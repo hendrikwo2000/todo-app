@@ -6277,6 +6277,55 @@ html.breit .kopf-knopf.timer-knopf.laeuft:not([hidden]) {
 }
 html.breit .kopf-knopf.timer-knopf.laeuft .timer-zeit { font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 html.breit .kopf-knopf.timer-knopf.laeuft svg { width: 20px; height: 20px; }
+
+/* ---------- Fokus F3 (seit 01.12.2026 abends, Hendriks Wahl) ----------
+   Notiz/Unterpunkte als eigene Spalte .zf-rechts. Am Handy unter der Uhr
+   (sie blaettert, wenn sie nicht passt), Knoepfe unten. Am PC mit Liste
+   zwei Spalten: links Uhr + Knoepfe, rechts die Liste; ohne Liste eine
+   Spalte mittig, die Knoepfe direkt unter der Uhr. */
+.zeit-fokus .zf-inhalt { flex: none; overflow: visible; padding-bottom: 12px; }
+.zeit-fokus .zf-rechts { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; width: min(560px, 100%); margin: 0 auto 14px; }
+.zeit-fokus .zf-rechts[hidden] { display: none; }
+.zf-ueber { display: flex; justify-content: space-between; margin: 0 6px 6px; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.zeit-fokus .zf-knoepfe { margin-top: auto; }
+@media (min-width: 1000px) {
+  .zeit-fokus:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 560px) 1fr;
+    grid-template-rows: auto 1fr auto auto 1fr;
+    grid-template-areas: "kopf kopf kopf" ". . ." ". links ." ". knoepfe ." ". . .";
+    column-gap: 56px;
+  }
+  .zeit-fokus .zf-kopf { grid-area: kopf; }
+  .zeit-fokus .zf-inhalt { grid-area: links; padding: 0 0 34px; width: 100%; margin: 0; }
+  .zeit-fokus .zf-knoepfe { grid-area: knoepfe; margin: 0 auto; width: min(400px, 100%); }
+  .zeit-fokus .zf-rechts { grid-area: rechts; margin: 0; width: 100%; align-self: center; max-height: 100%; }
+  .zeit-fokus.mit-liste:not([hidden]) {
+    grid-template-columns: 1fr minmax(0, 500px) minmax(0, 520px) 1fr;
+    grid-template-areas: "kopf kopf kopf kopf" ". . rechts ." ". links rechts ." ". knoepfe rechts ." ". . rechts .";
+  }
+}
+
+/* ---------- Unterpunkte auf der Karte: zugeklappt "1 von 4 ›" (U1) ---------- */
+.unterpunkte-huelle { margin-top: 3px; }
+.unterpunkte-schalter {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 0 0 0 -2px; padding: 2px 4px; border: 0; border-radius: 6px;
+  background: none; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.unterpunkte-schalter svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.unterpunkte-pfeil { display: inline-block; transition: transform .15s; }
+.unterpunkte-schalter[aria-expanded="true"] .unterpunkte-pfeil { transform: rotate(90deg); }
+@media (hover: hover) { .unterpunkte-schalter:hover { color: var(--accent); } }
+.unterpunkte-huelle .unterpunkte { margin-top: 3px; }
+
+/* ---------- ⧉ und ＋ an Themen nur beim Darueberfahren (K1) ----------
+   Nur mit Maus; am Finger gibt es kein Darueberfahren, dort bleiben sie. */
+@media (hover: hover) and (pointer: fine) {
+  .thema-head .thema-add.kopf-plus, .thema-head .thema-kopier { opacity: 0 !important; transition: opacity .15s ease !important; }
+  .thema-head:is(:hover, :focus-within) .thema-add.kopf-plus,
+  .thema-head:is(:hover, :focus-within) .thema-kopier { opacity: 1 !important; }
+}
 /* Neu-Fenster: die vorgemerkten Unterpunkte zeigen einen leeren Kreis */
 .anlegen-up-kreis { display: block; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); opacity: .6; }
 

@@ -1562,6 +1562,7 @@ const zfNotizEl = document.getElementById("zfNotiz");
 const zfUpEl = document.getElementById("zfUnterpunkte");
 const zfErledigtEl = document.getElementById("zfErledigt");
 const zfPauseEl = document.getElementById("zfPause");
+const zfRechtsEl = document.getElementById("zfRechts");
 const ZF_KEY = "zeitFokusOffen";
 const ZF_SITZUNG_KEY = "zeitFokusSitzung";
 
@@ -1683,6 +1684,13 @@ function zfZeichne() {
     }
   }
   zfGruppeEl.hidden = !notiz && !punkte.length;
+  // Rechte Spalte (F3): Ueberschrift "Unterpunkte · 1 von 4" bzw. "Notiz";
+  // ohne beides eine Spalte mittig wie vorher.
+  zfRechtsEl.hidden = zfGruppeEl.hidden;
+  zfEl.classList.toggle("mit-liste", !zfGruppeEl.hidden);
+  document.getElementById("zfUeberText").textContent = punkte.length ? "Unterpunkte" : "Notiz";
+  document.getElementById("zfUeberZahl").textContent = punkte.length
+    ? `${punkte.filter(u => u.done).length} von ${punkte.length}` : "";
   zfErledigtEl.hidden = !fund || fund.todo.done;
 }
 

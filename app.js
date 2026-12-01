@@ -4115,11 +4115,45 @@ function updateDateButton(calBtn, clearBtn, value) {
 // umstaendlich, z. B. beim Einkaufen). Blendet sich aus, sobald das ToDo
 // selbst erledigt ist, wie die Notiz auch. null, wenn keine Punkte da sind -
 // dann haengt renderTodo nichts an.
+// Seit 01.12.2026 abends zugeklappt (Hendriks Wahl U1): auf der Karte steht nur
+// "1 von 4 ›", ein Tipp klappt die Liste auf - gemerkt pro ToDo und Geraet.
+const UP_OFFEN_KEY = "unterpunkteOffen";
+let upOffen = new Set();
+try { upOffen = new Set(JSON.parse(localStorage.getItem(UP_OFFEN_KEY) || "[]")); }
+catch (e) { /* kein Speicher - dann alle zu */ }
+function merkeUpOffen() {
+  // Nur ToDos, die es noch gibt (sonst waechst die Liste ewig).
+  const ids = new Set(Object.values(daten).flatMap(d => (d.todos || []).map(t => t.id)));
+  try { localStorage.setItem(UP_OFFEN_KEY, JSON.stringify([...upOffen].filter(id => ids.has(id)))); }
+  catch (e) { /* gilt dann nur bis zum Neuladen */ }
+}
+
 function baueUnterpunkteAnzeige(t) {
   const liste = unterpunkteVon(t.id);
   if (!liste.length) return null;
+  const offen = upOffen.has(t.id);
+  const huelle = document.createElement("div");
+  huelle.className = "unterpunkte-huelle";
+  const schalter = document.createElement("button");
+  schalter.type = "button";
+  schalter.className = "unterpunkte-schalter";
+  schalter.setAttribute("aria-expanded", String(offen));
+  const fertig = liste.filter(u => u.done).length;
+  schalter.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg><span>${fertig} von ${liste.length}</span><span class="unterpunkte-pfeil" aria-hidden="true">›</span>`;
+  schalter.title = offen ? "Unterpunkte zuklappen" : "Unterpunkte aufklappen";
+  schalter.addEventListener("click", e => {
+    e.stopPropagation();
+    if (upOffen.has(t.id)) upOffen.delete(t.id); else upOffen.add(t.id);
+    merkeUpOffen();
+    render();
+  });
+  // Kein Doppelklick-Bearbeiten, wenn man zweimal schnell auf- und zuklappt.
+  schalter.addEventListener("dblclick", e => e.stopPropagation());
+  huelle.appendChild(schalter);
+  if (!offen) return huelle;
   const box = document.createElement("ul");
   box.className = "unterpunkte";
+  huelle.appendChild(box);
   liste.forEach(u => {
     const zeile = document.createElement("li");
     zeile.className = "unterpunkt" + (u.done ? " is-done" : "");
@@ -4140,7 +4174,7 @@ function baueUnterpunkteAnzeige(t) {
 
     box.appendChild(zeile);
   });
-  return box;
+  return huelle;
 }
 
 function renderTodo(t) {

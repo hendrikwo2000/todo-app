@@ -25,10 +25,13 @@
    ========================================================================= */
 
 const geschafftEl = document.getElementById("geschafftHeute");
-const GESCHAFFT_ZU_KEY = "geschafftZu";
-let geschafftZu = false;
-try { geschafftZu = localStorage.getItem(GESCHAFFT_ZU_KEY) === "1"; }
-catch (e) { /* kein Speicher - dann eben aufgeklappt */ }
+// Seit 01.12.2026 abends standardmaessig ZU (Hendriks Wahl G1: "etwas
+// ueberladen") - nur die Bilanz steht da. Neuer Schluessel, damit ein frueher
+// gemerktes "offen" nicht den neuen Standard ueberdeckt.
+const GESCHAFFT_ZU_KEY = "geschafftOffen";
+let geschafftZu = true;
+try { geschafftZu = localStorage.getItem(GESCHAFFT_ZU_KEY) !== "1"; }
+catch (e) { /* kein Speicher - dann eben zu */ }
 
 // Lokaler Tag ("YYYY-MM-DD") eines ISO-Zeitpunkts - completedAt ist UTC.
 function geschafftTag(iso) {
@@ -238,7 +241,7 @@ function zeichneGeschafft() {
   beschriftung.appendChild(pfeil);
   beschriftung.addEventListener("click", () => {
     geschafftZu = !geschafftZu;
-    try { localStorage.setItem(GESCHAFFT_ZU_KEY, geschafftZu ? "1" : "0"); }
+    try { localStorage.setItem(GESCHAFFT_ZU_KEY, geschafftZu ? "0" : "1"); }
     catch (e) { /* kein Speicher - gilt dann nur bis zum Neuladen */ }
     zeichneGeschafft();
   });

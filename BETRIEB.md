@@ -4225,3 +4225,21 @@ schnellem Tippen sichtbar genug ist), Safari-Darstellung von `backdrop-filter`, 
   38-px-Kreis) mit `ztUhrText(zfSekunden())` - gleiche Zahl und gleiches Format
   wie der Fokus, auch in der Leiste; `ztKnopfText` (mm:ss) ist weg.
   `zfSitzung` ist `var`, weil `ztZeichneKnoepfe` weiter oben im Skript laufen kann.
+
+## Fokus in zwei Spalten, Startseite ruhiger (seit 01.12.2026 abends, Runde 8)
+
+Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
+`favoriten.html`): F3, U1, G1, K1.
+- **F3 Fokus:** Notiz/Unterpunkte stehen in `#zfRechts` (Ueberschrift
+  "Unterpunkte · 1 von 4" bzw. "Notiz"). Ab 1000 px Grid: links Ort/Titel/Uhr +
+  Knoepfe, rechts die Liste (`.zeit-fokus.mit-liste`); ohne Liste eine Spalte
+  mittig, Knoepfe direkt unter der Uhr. Darunter: Liste unter der Uhr, sie
+  blaettert, Knoepfe unten. Die neuen Regeln tragen `.zeit-fokus` davor, weil
+  die alten `.zf-inhalt`/`.zf-knoepfe`-Regeln spaeter in der Datei stehen.
+- **U1 Karte:** `baueUnterpunkteAnzeige` liefert `.unterpunkte-huelle` mit
+  Knopf "☑ 1 von 4 ›"; aufgeklappt pro ToDo in localStorage `unterpunkteOffen`.
+  Der Knopf ist ein `button` - Tipp-/Doppelklick-Bearbeiten lassen ihn aus.
+- **G1:** "Heute geschafft" standardmaessig zu; neuer Schluessel
+  `geschafftOffen` ("1" = offen), der alte `geschafftZu` wird ignoriert.
+- **K1:** ⧉ und ＋ in Themen-Zeilen nur bei `(hover: hover) and (pointer: fine)`
+  unsichtbar bis :hover/:focus-within; am Finger unveraendert.
