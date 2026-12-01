@@ -103,9 +103,12 @@ const VORLAEUFE = [
 ];
 
 // Eingeklappte Erledigt-Bereiche pro Kategorie (in localStorage gemerkt).
-let doneCollapsed = {};
-try { doneCollapsed = JSON.parse(localStorage.getItem("doneCollapsed") || "{}"); }
-catch (e) { doneCollapsed = {}; }
+// "Erledigt (n)" startet seit 01.12.2026 abends ZU (Hendrik: "standardmaessig
+// nicht ausklappen, nur wenn man draufdrueckt"). Gemerkt wird jetzt, welche
+// OFFEN sind - neuer Schluessel, das alte "doneCollapsed" zaehlt nicht mehr.
+let doneOffen = {};
+try { doneOffen = JSON.parse(localStorage.getItem("doneOffen") || "{}"); }
+catch (e) { doneOffen = {}; }
 
 // Eingeklappte Ueber-Themen, Schluessel ist die Themen-id (ebenfalls gemerkt).
 let themaCollapsed = {};
@@ -3167,8 +3170,9 @@ async function deleteThema(themaId) {
 }
 
 function toggleDoneCollapse(catId) {
-  doneCollapsed[catId] = !doneCollapsed[catId];
-  localStorage.setItem("doneCollapsed", JSON.stringify(doneCollapsed));
+  if (doneOffen[catId]) delete doneOffen[catId]; else doneOffen[catId] = true;
+  try { localStorage.setItem("doneOffen", JSON.stringify(doneOffen)); }
+  catch (e) { /* gilt dann nur bis zum Neuladen */ }
   render();
 }
 
@@ -3644,7 +3648,7 @@ function renderColumn(cat) {
   if (done.length) {
     const section = document.createElement("div");
     section.className = "done-section";
-    const collapsed = !!doneCollapsed[cat.id];
+    const collapsed = !doneOffen[cat.id];
 
     const dhead = document.createElement("div");
     dhead.className = "done-head";
@@ -4483,9 +4487,21 @@ let fingerZug = null;
 
 // Ablage oben einblenden - nur sinnvoll, solange das ToDo ueberhaupt in einem
 // Bereich liegt.
+// Seit 01.12.2026 abends schwebt die Ablage ueber dem Board (position:
+// fixed), statt oben eingeschoben zu werden - vorher rutschte beim Ziehen alles
+// nach unten (Hendrik). Breite und Hoehe nach dem Board und der Kopfzeile.
 function zeigeOhneZone(id) {
   const t = findTodo(id);
-  ohneZone.hidden = !(t && aktiveListe && t.categoryId !== ohneBereichId(aktiveListe));
+  const zeigen = !!(t && aktiveListe && t.categoryId !== ohneBereichId(aktiveListe));
+  if (zeigen) {
+    const b = board.getBoundingClientRect();
+    const kopf = document.querySelector(".topbar")?.getBoundingClientRect();
+    const oben = Math.max(8, kopf ? kopf.bottom + 8 : 8);
+    ohneZone.style.left = Math.max(8, b.left) + "px";
+    ohneZone.style.width = Math.min(b.width, window.innerWidth - 16) + "px";
+    ohneZone.style.top = oben + "px";
+  }
+  ohneZone.hidden = !zeigen;
 }
 function versteckeOhneZone() {
   ohneZone.hidden = true;

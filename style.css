@@ -6306,6 +6306,27 @@ html.breit .kopf-knopf.timer-knopf.laeuft svg { width: 20px; height: 20px; }
   }
 }
 
+/* ---------- Ablage "aus dem Bereich loesen" schwebt (seit 01.12.2026 abends) ----------
+   Vorher oben ins Board eingeschoben - alles rutschte beim Ziehen nach unten.
+   Jetzt fest ueber dem Board; Lage und Breite setzt zeigeOhneZone. */
+.ohne-zone {
+  position: fixed; z-index: 70; margin: 0 !important;
+  background: color-mix(in srgb, var(--row) 92%, transparent) !important;
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .14);
+}
+.ohne-zone.drop-target { background: color-mix(in srgb, var(--accent) 14%, var(--row)) !important; }
+
+/* ---------- Gewohnheiten am PC zuklappbar ---------- */
+.fok-heute-kopf {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+  padding: 2px 4px; border: 0; border-radius: 6px; background: none;
+  font: inherit; color: var(--muted); cursor: pointer;
+}
+.fok-heute-pfeil { font-size: 13px; color: var(--muted); transition: transform .15s; }
+.fok-heute.zu .fok-heute-pfeil { transform: rotate(-90deg); }
+@media (hover: hover) { .fok-heute-kopf:hover .fok-heute-pfeil, .fok-heute-kopf:hover .fok-heute-bilanz { color: var(--text); } }
+
 /* ---------- Unterpunkte auf der Karte: zugeklappt "1 von 4 ›" (U1) ---------- */
 .unterpunkte-huelle { margin-top: 3px; }
 .unterpunkte-schalter {

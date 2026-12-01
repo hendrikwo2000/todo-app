@@ -402,7 +402,13 @@
             </button>
             <span class="kal-heute-chip">heute</span>
           </span>
-          <span id="fokHeuteBilanz" class="fok-heute-bilanz"></span>
+          <!-- Seit 01.12.2026 abends klappt die Bilanz mit Pfeil die Liste zu
+               (Hendrik: "Gewohnheiten toggeln", Standard offen); das Wort
+               "Gewohnheiten ›" oeffnet weiter den Verlauf. -->
+          <button type="button" id="fokHeuteKopf" class="fok-heute-kopf" aria-expanded="true" title="Auf- und zuklappen">
+            <span id="fokHeuteBilanz" class="fok-heute-bilanz"></span>
+            <span class="fok-heute-pfeil" aria-hidden="true">▾</span>
+          </button>
         </h3>
         <!-- Die Liste (#fokInhalt): fokus.js haengt sie je nach Breite hierher
              oder in #fokOben. -->

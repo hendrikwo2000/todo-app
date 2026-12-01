@@ -66,6 +66,12 @@ const FOK_OBEN_KEY = "fokObenOffen";
 let fokObenOffen = false;
 try { fokObenOffen = localStorage.getItem(FOK_OBEN_KEY) === "1"; }
 catch (e) { /* kein Speicher - dann eben zu */ }
+// Am PC (Heute-Spalte) zuklappbar, Standard offen (seit 01.12.2026 abends).
+const FOK_HEUTE_ZU_KEY = "fokHeuteZu";
+let fokHeuteZu = false;
+try { fokHeuteZu = localStorage.getItem(FOK_HEUTE_ZU_KEY) === "1"; }
+catch (e) { /* kein Speicher - dann eben offen */ }
+const fokHeuteKopf = document.getElementById("fokHeuteKopf");
 let fokListe = null;        // Antwort von gewohnheiten/heute
 let fokLaedt = false;
 let fokFehler = "";
@@ -99,7 +105,9 @@ function fokPlatziere() {
   fokObenKopf.setAttribute("aria-expanded", String(fokObenOffen));
   // Am PC steht die Liste immer da, solange der Abschnitt steht - sonst nur
   // aufgeklappt.
-  fokInhalt.hidden = amTag ? !fokHeuteAn : !(fokObenAn && fokObenOffen);
+  fokInhalt.hidden = amTag ? !(fokHeuteAn && !fokHeuteZu) : !(fokObenAn && fokObenOffen);
+  fokHeuteKopf.setAttribute("aria-expanded", String(!fokHeuteZu));
+  fokHeuteBox.classList.toggle("zu", fokHeuteZu);
 }
 
 // Die Tagesbilanz ("2 von 5") steht am Abschnitt - am PC in der Heute-Spalte,
@@ -464,6 +472,12 @@ for (const id of ["fokObenEinstellungen", "fokHeuteEinstellungen"]) {
 
 // Ein Tipp auf den Kopf (ab "heute" bis zum Pfeil) klappt den Abschnitt in der
 // Kachel auf und zu; die Wahl bleibt pro Geraet gemerkt.
+fokHeuteKopf.addEventListener("click", () => {
+  fokHeuteZu = !fokHeuteZu;
+  try { localStorage.setItem(FOK_HEUTE_ZU_KEY, fokHeuteZu ? "1" : "0"); }
+  catch (e) { /* voller Speicher - dann eben ungemerkt */ }
+  fokPlatziere();
+});
 fokObenKopf.addEventListener("click", () => {
   fokObenOffen = !fokObenOffen;
   try { localStorage.setItem(FOK_OBEN_KEY, fokObenOffen ? "1" : "0"); }

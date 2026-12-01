@@ -4243,3 +4243,10 @@ Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
   `geschafftOffen` ("1" = offen), der alte `geschafftZu` wird ignoriert.
 - **K1:** ⧉ und ＋ in Themen-Zeilen nur bei `(hover: hover) and (pointer: fine)`
   unsichtbar bis :hover/:focus-within; am Finger unveraendert.
+- **Runde 9 (gleicher Abend):** "Erledigt (n)" startet zu (localStorage
+  `doneOffen` merkt die OFFENEN, altes `doneCollapsed` ignoriert). Ablage "aus
+  dem Bereich loesen" ist `position: fixed` ueber dem Board, Lage/Breite aus
+  `board`/`.topbar` in `zeigeOhneZone` (vorher schob sie das Board nach unten).
+  Gewohnheiten in der Heute-Spalte zuklappbar ueber Bilanz + Pfeil
+  (`#fokHeuteKopf`, localStorage `fokHeuteZu`, Standard offen); "Gewohnheiten ›"
+  oeffnet weiter den Verlauf.
