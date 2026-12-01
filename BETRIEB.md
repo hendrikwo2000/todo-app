@@ -4255,3 +4255,8 @@ Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
   Bereiche #1f1f22 mit 0,5-px-Kante (outline), Kopf 14 % Bereichsfarbe, Titel und
   ＋ im Kopf in heller Bereichsfarbe. Block am Dateiende von style.css
   ("Darkmode D"), schlaegt die aelteren Regeln (Kopf 30 %, weisses ＋).
+- **Heller Modus D (gleicher Abend, sw v100):** Hendriks Wahl aus
+  `Claude-Code/ToDo-Entwurf-Fokus/hellmodus.html`, Gegenstueck zu Darkmode D: Grund
+  #eff0f4, Bereiche weiss mit Hauch Schatten + 0,5-px-Kante, Kopf 8 % Farbe mit
+  feiner Linie, Titel und ＋ in dunkler Bereichsfarbe (68 % Farbe + Schwarz).
+  Block "Heller Modus D" am Dateiende von style.css.
