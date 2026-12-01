@@ -42,12 +42,20 @@ const FARBEN_ERLAUBT = new Set([
 // ToDo vor seinem Termin unter Heute steht. NULL = Standard der App. Geprueft
 // wird nur der Rahmen, nicht die Liste der Auswahl - "Sofort" ist 3650.
 const VORLAUF_MAX = 3650;
+// Kopier-Rahmen eines Bereichs (seit 01.12.2026): freier Text, nur begrenzt.
+const RAHMEN_MAX = 4000;
+function rahmenOk(v) { return v == null || (typeof v === "string" && v.length <= RAHMEN_MAX); }
+function zeitOk(v) { return v == null || (typeof v === "string" && v.length <= 40); }
+
 function vorlaufOk(v) { return v == null || (Number.isInteger(v) && v >= 0 && v <= VORLAUF_MAX); }
 
 // Zeilen aus der Datenbank in die Form, die die App kennt. Von GET (alle
 // Listen) und vom 409 im PUT (eine Liste) gemeinsam benutzt, damit beide
 // Antworten garantiert gleich aussehen - die App vergleicht sie feldweise.
-function bereichAus(l) { return { id: l.id, name: l.name, farbe: l.farbe || null }; }
+function bereichAus(l) {
+  return { id: l.id, name: l.name, farbe: l.farbe || null,
+           promptVor: l.prompt_vor || null, promptNach: l.prompt_nach || null };
+}
 function themaAus(th) { return { id: th.id, categoryId: th.list_id, name: th.name }; }
 function todoAus(t) {
   return {
@@ -64,14 +72,17 @@ function todoAus(t) {
     vorlauf: t.vorlauf ?? null,   // null = Standard der App
   };
 }
-function unterpunktAus(u) { return { id: u.id, todoId: u.todo_id, text: u.text, done: u.done === 1 }; }
+function unterpunktAus(u) {
+  return { id: u.id, todoId: u.todo_id, text: u.text, done: u.done === 1,
+           erledigtAm: u.erledigt_am || null };
+}
 
 // Kompletter Inhalt EINER Liste, wie GET ihn liefert. Nur nach der
 // Zugriffspruefung aufrufen.
 async function inhaltDerListe(env, boardId) {
   const [bereiche, themen, todos, unterpunkte] = await env.DB.batch([
     env.DB.prepare(
-      "SELECT id, name, farbe FROM lists WHERE board_id = ? ORDER BY position, name"
+      "SELECT id, name, farbe, prompt_vor, prompt_nach FROM lists WHERE board_id = ? ORDER BY position, name"
     ).bind(boardId),
     env.DB.prepare(
       `SELECT th.id, th.list_id, th.name FROM themen th
@@ -87,7 +98,7 @@ async function inhaltDerListe(env, boardId) {
         WHERE l.board_id = ?`
     ).bind(boardId),
     env.DB.prepare(
-      `SELECT u.id, u.todo_id, u.text, u.done FROM unterpunkte u
+      `SELECT u.id, u.todo_id, u.text, u.done, u.erledigt_am FROM unterpunkte u
          JOIN todos t ON t.id = u.todo_id
          JOIN lists l ON l.id = t.list_id
         WHERE l.board_id = ?
@@ -125,7 +136,7 @@ export async function onRequestGet({ request, env }) {
     // 3) Alle Bereiche, Ueber-Themen und ToDos aller zugaenglichen Listen in je
     //    einer Abfrage, danach in JS nach Liste gruppiert.
     const bereiche = await env.DB.prepare(
-      `SELECT l.id, l.board_id, l.name, l.farbe
+      `SELECT l.id, l.board_id, l.name, l.farbe, l.prompt_vor, l.prompt_nach
          FROM lists l
          JOIN board_members m ON m.board_id = l.board_id
         WHERE m.user_id = ?
@@ -151,7 +162,7 @@ export async function onRequestGet({ request, env }) {
     ).bind(nutzerId).all();
 
     const unterpunkte = await env.DB.prepare(
-      `SELECT u.id, u.todo_id, u.text, u.done, l.board_id
+      `SELECT u.id, u.todo_id, u.text, u.done, u.erledigt_am, l.board_id
          FROM unterpunkte u
          JOIN todos t ON t.id = u.todo_id
          JOIN lists l ON l.id = t.list_id
@@ -243,7 +254,8 @@ export async function onRequestPut({ request, env }) {
     return json({ error: "Ungueltige Datenstruktur" }, 400);
   }
   if (zustand.categories.some(c => !c || typeof c.id !== "string" || typeof c.name !== "string"
-                     || (c.farbe != null && !FARBEN_ERLAUBT.has(c.farbe)))) {
+                     || (c.farbe != null && !FARBEN_ERLAUBT.has(c.farbe))
+                     || !rahmenOk(c.promptVor) || !rahmenOk(c.promptNach))) {
     return json({ error: "Ungueltiger Bereich" }, 400);
   }
   if (themen.some(th => !th || typeof th.id !== "string" || typeof th.name !== "string"
@@ -255,7 +267,7 @@ export async function onRequestPut({ request, env }) {
     return json({ error: "Ungueltiges ToDo" }, 400);
   }
   if (unterpunkte.some(u => !u || typeof u.id !== "string" || typeof u.text !== "string"
-                     || typeof u.todoId !== "string")) {
+                     || typeof u.todoId !== "string" || !zeitOk(u.erledigtAm))) {
     return json({ error: "Ungueltiger Unterpunkt" }, 400);
   }
 
@@ -305,8 +317,8 @@ export async function onRequestPut({ request, env }) {
   zustand.categories.forEach((c, i) => {
     anweisungen.push(
       env.DB.prepare(
-        "INSERT INTO lists (id, board_id, name, position, farbe) VALUES (?, ?, ?, ?, ?)"
-      ).bind(c.id, boardId, c.name, i, c.farbe || null)
+        "INSERT INTO lists (id, board_id, name, position, farbe, prompt_vor, prompt_nach) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      ).bind(c.id, boardId, c.name, i, c.farbe || null, c.promptVor || null, c.promptNach || null)
     );
   });
 
@@ -367,8 +379,8 @@ export async function onRequestPut({ request, env }) {
     const pos = (unterpunktZaehler[u.todoId] = (unterpunktZaehler[u.todoId] ?? -1) + 1);
     anweisungen.push(
       env.DB.prepare(
-        "INSERT INTO unterpunkte (id, todo_id, text, done, position) VALUES (?, ?, ?, ?, ?)"
-      ).bind(u.id, u.todoId, u.text, u.done ? 1 : 0, pos)
+        "INSERT INTO unterpunkte (id, todo_id, text, done, position, erledigt_am) VALUES (?, ?, ?, ?, ?, ?)"
+      ).bind(u.id, u.todoId, u.text, u.done ? 1 : 0, pos, u.done ? (u.erledigtAm || null) : null)
     );
   }
 

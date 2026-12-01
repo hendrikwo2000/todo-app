@@ -1844,6 +1844,16 @@ function bereichFenster(cat = null) {
         ${FARBEN.map(f => `<button type="button" class="farbe-swatch farbe-${f.id}" data-farbe="${f.id}" role="radio" title="${f.name}" aria-label="${f.name}"></button>`).join("")}
         <button type="button" class="farbe-swatch farbe-keine" data-farbe="" role="radio" title="Keine Farbe" aria-label="Keine Farbe">✕</button>
       </div>
+      <details class="bereich-rahmen">
+        <summary>Text zum Kopieren</summary>
+        <p class="bereich-rahmen-hinweis">Steht er da, kopiert ein Knopf im Bereich alle offenen ToDos samt diesem Text – z. B. als Auftrag an Claude.</p>
+        <label class="bereich-rahmen-feld">Davor
+          <textarea class="eingabe-feld rahmen-vor" rows="2" placeholder="z. B. Zu der ToDo App:"></textarea>
+        </label>
+        <label class="bereich-rahmen-feld">Danach
+          <textarea class="eingabe-feld rahmen-nach" rows="3" placeholder="z. B. Alle Änderungen kurz lokal testen und dann committen und pushen."></textarea>
+        </label>
+      </details>
       ${cat ? `<button type="button" class="bereich-loeschen">Bereich löschen</button>` : ""}
       <div class="knopfreihe">
         <button type="button" class="btn bereich-ab">Abbrechen</button>
@@ -1852,6 +1862,12 @@ function bereichFenster(cat = null) {
     overlay.appendChild(box);
     const feld = box.querySelector(".eingabe-feld");
     feld.value = cat ? cat.name : "";
+    // Kopier-Rahmen (seit 01.12.2026): aufgeklappt, sobald schon Text drin ist.
+    const rahmenVor = box.querySelector(".rahmen-vor");
+    const rahmenNach = box.querySelector(".rahmen-nach");
+    rahmenVor.value = (cat && cat.promptVor) || "";
+    rahmenNach.value = (cat && cat.promptNach) || "";
+    if (rahmenVor.value || rahmenNach.value) box.querySelector(".bereich-rahmen").open = true;
     const zeigeFarbe = () => {
       for (const s of box.querySelectorAll("[data-farbe]")) {
         const an = s.dataset.farbe === farbe;
@@ -1878,14 +1894,22 @@ function bereichFenster(cat = null) {
     const nimm = () => {
       const name = feld.value.trim();
       if (!name) { feld.focus(); return; }
+      const promptVor = rahmenVor.value.trim() || null;
+      const promptNach = rahmenNach.value.trim() || null;
       let id;
-      if (cat) {
-        cat.name = name;
-        cat.farbe = farbe || null;
-        id = cat.id;
+      // Frisch nachschlagen: ein Abgleich im Hintergrund (anderes Geraet,
+      // Neuladen) ersetzt die Bereichs-Objekte, waehrend das Fenster offen
+      // ist - dann landete die Aenderung im alten Objekt und ging verloren.
+      const ziel = cat ? (state.categories.find(c => c.id === cat.id) || cat) : null;
+      if (ziel) {
+        ziel.name = name;
+        ziel.farbe = farbe || null;
+        ziel.promptVor = promptVor;
+        ziel.promptNach = promptNach;
+        id = ziel.id;
       } else {
         id = uid();
-        state.categories.push({ id, name, farbe: farbe || null });
+        state.categories.push({ id, name, farbe: farbe || null, promptVor, promptNach });
       }
       render();
       save();
@@ -2738,6 +2762,10 @@ function toggleUnterpunkt(id, boardId = aktiveListe) {
   const u = (inhalt.unterpunkte || []).find(x => x.id === id);
   if (!u) return;
   u.done = !u.done;
+  // Wann abgehakt - fuer "Heute geschafft" in der Heute-Spalte (geschafft.js).
+  // Nur beim eigenen Haken, nicht beim Nachziehen durch das Haupt-Haekchen
+  // (toggleDone): da zaehlt das ToDo selbst.
+  u.erledigtAm = u.done ? new Date().toISOString() : null;
   const t = findTodo(u.todoId, inhalt);
   if (t) {
     const geschwister = unterpunkteVon(u.todoId, inhalt);
@@ -3676,6 +3704,13 @@ function renderThemaGruppe(cat, th, open) {
     plus.setAttribute("aria-label", plus.title);
     plus.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>`;
     plus.addEventListener("click", () => oeffneAnlegen({ bereich: cat.id, thema: th.id }));
+    // Kopier-Knopf auch am Thema, wenn der Bereich einen Kopier-Rahmen hat
+    // (seit 01.12.2026) - kopiert nur die offenen ToDos dieses Themas.
+    if (hatKopierRahmen(cat) && !leer) {
+      const kopier = baueKopierKnopf(cat, th.id);
+      kopier.classList.add("thema-kopier");
+      head.appendChild(kopier);
+    }
     head.appendChild(plus);
   }
   gruppe.appendChild(head);
@@ -3717,9 +3752,71 @@ function toggleThemaCollapse(themaId) {
 // Es oeffnet das Neu-Fenster mit diesem Bereich vorgewaehlt. Farbe und neue
 // Themen gibt es seitdem im Fenster "Bereich" bzw. am ＋ der Thema-Zeile im
 // Neu-/Bearbeiten-Fenster - die aufklappende Werkzeugzeile ist entfallen.
+// Kopier-Knopf (seit 01.12.2026): nur an Bereichen mit Kopier-Rahmen
+// (Fenster "Bereich" > "Text zum Kopieren"). Kopiert die offenen ToDos samt
+// Rahmen, siehe kopiereBereich. themaId: nur dieses Ueber-Thema.
+function baueKopierKnopf(cat, themaId = null) {
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = "kopier-knopf";
+  const th = themaId ? state.themen.find(x => x.id === themaId) : null;
+  knopf.title = th ? `Offene ToDos aus „${th.name}“ kopieren` : `Offene ToDos aus „${cat.name}“ kopieren`;
+  knopf.setAttribute("aria-label", knopf.title);
+  knopf.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg>`;
+  knopf.addEventListener("click", e => { e.stopPropagation(); kopiereBereich(cat, themaId); });
+  return knopf;
+}
+
+function hatKopierRahmen(cat) { return !!(cat && (cat.promptVor || cat.promptNach)); }
+
+// Text fuer die Zwischenablage: Rahmen davor, die offenen ToDos nummeriert
+// (in Board-Reihenfolge, Themen als Zwischenzeile), je mit Notiz und offenen
+// Unterpunkten eingerueckt, Rahmen danach. Hendrik kopiert das als Auftrag in
+// Claude - deshalb schlichter Text, keine Zeichen, die erst stoeren.
+function bereichAlsText(cat, themaId = null) {
+  const offen = state.todos.filter(t => t.categoryId === cat.id && !t.done);
+  const gruppen = [];
+  const frei = offen.filter(t => !t.themaId).sort(sortOpen);
+  if (!themaId && frei.length) gruppen.push({ name: "", todos: frei });
+  for (const th of themenIn(cat.id)) {
+    if (themaId && th.id !== themaId) continue;
+    const drin = offen.filter(t => t.themaId === th.id).sort(sortOpen);
+    if (drin.length) gruppen.push({ name: th.name, todos: drin });
+  }
+  const zeilen = [];
+  let nr = 0;
+  const mitTitel = !themaId && gruppen.some(g => g.name);
+  for (const g of gruppen) {
+    if (mitTitel && g.name) { if (zeilen.length) zeilen.push(""); zeilen.push(g.name + ":"); }
+    for (const t of g.todos) {
+      nr++;
+      zeilen.push(`${nr}. ${t.text}`);
+      if (t.note) for (const z of t.note.split(/\r?\n/)) if (z.trim()) zeilen.push("   " + z.trimEnd());
+      for (const u of unterpunkteVon(t.id)) if (!u.done) zeilen.push(`   - ${u.text}`);
+    }
+  }
+  const teile = [];
+  if (cat.promptVor) teile.push(cat.promptVor);
+  teile.push(zeilen.join("\n"));
+  if (cat.promptNach) teile.push(cat.promptNach);
+  return { text: teile.join("\n\n"), anzahl: nr };
+}
+
+async function kopiereBereich(cat, themaId = null) {
+  const { text, anzahl } = bereichAlsText(cat, themaId);
+  if (!anzahl) { snackInfo("Keine offenen ToDos zum Kopieren."); return; }
+  if (await kopiere(text)) {
+    snackInfo(anzahl === 1 ? "1 ToDo kopiert." : `${anzahl} ToDos kopiert.`);
+  } else {
+    // Ohne Zwischenablage-Freigabe: Text zum Selbst-Kopieren zeigen.
+    textEingabe({ titel: "Zum Kopieren", wert: text, readonly: true, icon: "📋" });
+  }
+}
+
 function baueAddKnopfzeile(cat) {
   const zeile = document.createElement("div");
   zeile.className = "col-tools";
+  if (hatKopierRahmen(cat)) zeile.appendChild(baueKopierKnopf(cat));
   const todoBtn = document.createElement("button");
   todoBtn.type = "button";
   todoBtn.className = "col-add-btn kopf-plus";

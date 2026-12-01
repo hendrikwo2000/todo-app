@@ -114,6 +114,8 @@ CREATE TABLE lists (
   board_id   TEXT NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
   name       TEXT NOT NULL,
   farbe      TEXT,
+  prompt_vor  TEXT,   -- Kopier-Rahmen: Text vor den offenen ToDos (migration-geschafft.sql)
+  prompt_nach TEXT,   -- ... und danach
   position   INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -170,7 +172,8 @@ CREATE TABLE unterpunkte (
   todo_id  TEXT NOT NULL REFERENCES todos(id) ON DELETE CASCADE,
   text     TEXT NOT NULL,
   done     INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)),
-  position INTEGER NOT NULL DEFAULT 0
+  position INTEGER NOT NULL DEFAULT 0,
+  erledigt_am TEXT   -- wann abgehakt (fuer "Heute geschafft"), NULL = offen/unbekannt
 );
 
 -- --------------------------------------------------- Push-Anmeldungen ---

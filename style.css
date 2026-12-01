@@ -2349,6 +2349,30 @@ html.kal-split #kalWahl {
    sind in der schmalen Spalte so eng wie am Handy: das Mengenfeld rutscht
    unter den Namen (dieselbe Regel wie bei max-width: 420px weiter unten). */
 .fok-heute .fok-inhalt { flex: none; overflow: visible; padding-bottom: 0; }
+
+/* "Heute geschafft" (seit 01.12.2026, geschafft.js): direkt unter dem Tag,
+   gleicher Aufbau wie dessen Abschnitte (Kopf + weisse Gruppe). Statt des
+   Haekchens ein ruhiges Zeichen: ✓ erledigt, ◔ nur Zeit gebucht, ⏱ laeuft. */
+.geschafft { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.geschafft[hidden] { display: none; }
+.geschafft .kal-gruppe-text { white-space: nowrap; }
+.geschafft-bilanz {
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--text); white-space: nowrap;
+}
+.geschafft-zeichen {
+  display: inline-flex; justify-content: center; flex: none;
+  width: 46px; padding-top: 10px;
+  font-size: 14px; line-height: 1.3; color: var(--muted);
+}
+.geschafft-zeichen.ist-erledigt { color: var(--green); font-weight: 700; }
+.geschafft-zeile .kal-eintrag { align-items: flex-start; }
+.geschafft-zeile div.kal-eintrag { cursor: default; }
+.geschafft-zeile .kal-eintrag-text { flex: 1; }
+.geschafft-zeit {
+  flex: none; margin-left: auto; padding-top: 1px;
+  font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
 .fok-heute .fok-gew.mit-menge { flex-wrap: wrap; }
 .fok-heute .fok-gew.mit-menge .fok-gew-haupt { flex-basis: 100%; }
 .fok-heute .fok-menge { margin-left: auto; }
@@ -5002,6 +5026,7 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 /* Abschnittskoepfe wie iOS-Listenkoepfe */
 .tag-oben .kal-gruppe,
 #kalTagesliste .kal-gruppe,
+.geschafft .kal-gruppe,
 .fok-heute .kal-gruppe {
   margin: 14px 14px 6px;
   padding: 0;
@@ -7328,6 +7353,44 @@ html.breit.kopf-klein .topbar {
 .thema-head .thema-add.kopf-plus { width: 26px !important; height: 26px; margin-left: auto; }
 .thema-head .thema-add.kopf-plus svg { width: 14px; height: 14px; }
 .kopf-plus:active { opacity: .55; }
+
+/* Kopier-Knopf im Bereichs- und Themen-Kopf (seit 01.12.2026, app.js
+   baueKopierKnopf): nur an Bereichen mit "Text zum Kopieren". Blaues Symbol
+   ohne Flaeche wie das ＋ daneben, eine Spur kleiner. */
+.kopier-knopf {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; flex: none;
+  padding: 0; border: 0; background: none; border-radius: 8px;
+  color: var(--accent); cursor: pointer;
+}
+.kopier-knopf::after { content: ""; position: absolute; inset: -6px; }
+.kopier-knopf svg {
+  width: 17px; height: 17px; fill: none; stroke: currentColor;
+  stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round;
+}
+.kopier-knopf:active { opacity: .55; }
+@media (hover: hover) { .kopier-knopf:hover { opacity: .7; } }
+.thema-head .thema-kopier { margin-left: auto; width: 26px; height: 26px; }
+.thema-head .thema-kopier svg { width: 15px; height: 15px; }
+.thema-head .thema-kopier + .thema-add.kopf-plus { margin-left: 2px; }
+
+/* "Text zum Kopieren" im Fenster Bereich: zugeklappt, damit das Fenster fuer
+   die meisten Bereiche so ruhig bleibt wie vorher. */
+.bereich-rahmen { margin: 4px 0 2px; }
+.bereich-rahmen > summary {
+  cursor: pointer; font-size: 14px; color: var(--accent);
+  list-style: none; padding: 6px 0;
+}
+.bereich-rahmen > summary::-webkit-details-marker { display: none; }
+.bereich-rahmen > summary::after { content: " ›"; display: inline-block; transition: transform .15s; }
+.bereich-rahmen[open] > summary::after { transform: rotate(90deg); }
+.bereich-rahmen-hinweis { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+.bereich-rahmen-feld {
+  display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;
+  font-size: 12.5px; color: var(--muted);
+}
+.bereich-rahmen-feld textarea { resize: vertical; font: inherit; font-size: 14px; color: var(--text); }
 @media (hover: hover) { .kopf-plus:hover { background: var(--row) !important; } }
 
 /* ---------- Fenster "Bereich": Name, Farbe, Loeschen ---------- */

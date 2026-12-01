@@ -670,6 +670,7 @@ function ztZeichneHeute() {
 function ztZeichne() {
   ztZeichneKnoepfe();
   zfZeichne();
+  window.zeichneGeschafft?.();   // gebuchte Zeit in "Heute geschafft"
   if (!ztOffen) return;
   ztInhaltEl.hidden = !ztGeladen;
   ztHinweisEl.hidden = ztGeladen && !ztFehler;

@@ -766,6 +766,7 @@ function zeichneKalender() {
   else kalTagesliste.replaceChildren();
   zeichneTagKarte(tage, tageTermine, ueberfaellige, heute);
   zeichneHeuteSpalte();
+  window.zeichneGeschafft?.();   // "Heute geschafft" unter dem Tag (geschafft.js)
   // Die Tagesansicht ueber den ToDos folgt dem gewaehlten Tag (iPad, kleinere
   // Fenster) - eigene Funktion, weil sie auch bei zugeklapptem Kalender
   // gezeichnet wird.

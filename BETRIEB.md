@@ -4141,3 +4141,21 @@ plus `glas.js`, `sw.js` v89):
 **Ungeprüft:** echtes iPhone/iPad (Gefühl der Feder beim Tippen, `:active`-Verhalten, ob `data-druck` bei
 schnellem Tippen sichtbar genug ist), Safari-Darstellung von `backdrop-filter`, Hover mit echter Maus nur
 über Pane-Hover gemessen, nicht mit dem Auge in Bewegung.
+
+## Heute geschafft + Kopier-Rahmen (seit 01.12.2026)
+
+- **Heute geschafft** (`geschafft.js`, `#geschafftHeute` in der Heute-Spalte, nur
+  ab 1380 px): heute abgehakte ToDos (`completedAt`), heute abgehakte Unterpunkte
+  (`unterpunkte.erledigt_am`, gesetzt in `toggleUnterpunkt`, NICHT beim
+  Nachziehen durch das Haupt-Haekchen) und heute gebuchte Zeit (`ztHeute` +
+  laufende Uhr) - je ToDo eine Zeile (✓ erledigt, ◔ nur Zeit/Punkte, ⏱ laeuft).
+  Gilt immer fuer heute, leer = Block weg. Gezeichnet aus `zeichneKalender()`
+  und `ztZeichne()`, bei laufender Uhr jede Minute.
+- **Kopier-Rahmen**: `lists.prompt_vor` / `prompt_nach` (Fenster Bereich >
+  "Text zum Kopieren"). Nur Bereiche damit bekommen den Kopier-Knopf im Kopf
+  (und an jedem nicht-leeren Thema); kopiert Rahmen + offene ToDos nummeriert,
+  Notiz und offene Unterpunkte eingerueckt (`bereichAlsText` in app.js).
+- Migration `migration-geschafft.sql`, live am 01.12.2026 per Cloudflare-MCP gelaufen.
+- Nebenbei behoben: `bereichFenster` schlaegt den Bereich beim Speichern frisch
+  nach - ein Abgleich im Hintergrund ersetzte die Objekte, Aenderungen
+  (auch Name/Farbe) gingen dann verloren.

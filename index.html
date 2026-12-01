@@ -376,6 +376,9 @@
          fokus.js verschiebt dafuer #fokInhalt hierher und dorthin. -->
     <div id="kalHeuteSpalte" class="kal-liste">
       <div id="kalTagesliste" class="kal-tagblock"></div>
+      <!-- "Heute geschafft" (seit 01.12.2026, geschafft.js): heute erledigte
+           ToDos/Unterpunkte und heute gebuchte Zeit. Nur hier am PC. -->
+      <section id="geschafftHeute" class="geschafft" aria-label="Heute geschafft" hidden></section>
       <section id="fokHeute" class="fok-heute" aria-label="Gewohnheiten heute" hidden>
         <!-- "Gewohnheiten ›" oeffnet das Fenster Gewohnheiten im Verlauf, wie am
              Handy (24.11.2026; bis dahin die Einstellungen). -->
@@ -1569,6 +1572,9 @@
   <!-- Zeiterfassung (seit 18.10.2026): Knopf ⏱, Fenster, Statistik. Braucht
        gewApi aus gewohnheiten-daten.js und den Zustand aus app.js. -->
   <script src="zeiterfassung.js"></script>
+  <!-- "Heute geschafft" in der Heute-Spalte (seit 01.12.2026). Braucht
+       app.js, kalender.js und den Zustand aus zeiterfassung.js. -->
+  <script src="geschafft.js"></script>
   <!-- Hilfe-Fenster (seit 19.10.2026). Braucht einstellungenPopup aus app.js. -->
   <script src="hilfe.js"></script>
   <!-- Anlegen-Fenster (seit 15.11.2026), dann die Leiste: welche Stelle sie
