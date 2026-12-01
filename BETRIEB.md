@@ -4268,3 +4268,8 @@ Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
   Zahl rechts; "Überfällig (3)" heisst jetzt "Überfällig" + 3, nichts mehr rot.
   Gilt auch fuer Tagesansicht oben und Tages-Karte am Handy (dieselben Zeilen).
   `bisText` wird dort nicht mehr benutzt. Termine unveraendert (nur Anzahl).
+- **Trenner Heute / Bereiche (gleicher Abend, sw v102):** `#listenTrenner` in
+  index.html vor `#board`: Linie 1,5 px mit dem Listennamen fett in der Mitte.
+  Sichtbar genau dann, wenn `#tagOben` steht (zeichneTagOben setzt hidden und
+  Namen), also Handy/iPad/unter 1380 px; am breiten PC mit Heute-Spalte nicht.
+  Hendriks Mischung aus Entwurf B und D (`ToDo-Entwurf-Fokus/trennung-2.html`).

@@ -138,6 +138,15 @@
       ⬆️ Hierher ziehen: aus dem Bereich lösen
     </div>
 
+    <!-- Trenner zwischen der Tagesansicht oben und den Bereichen (seit
+         01.12.2026 abends, Hendriks Mischung aus Entwurf B und D): Linie mit
+         dem Namen der Liste. Nur, solange #tagOben steht (kalender.js,
+         zeichneTagOben). -->
+    <div id="listenTrenner" class="listen-trenner" hidden>
+      <span class="listen-trenner-linie" aria-hidden="true"></span>
+      <span id="listenTrennerName" class="listen-trenner-name"></span>
+      <span class="listen-trenner-linie" aria-hidden="true"></span>
+    </div>
     <main id="board" class="board"><!-- Spalten werden per JS eingefuegt --></main>
 
     <!-- Datenschutz und Kontakt stehen fuer Angemeldete seit 18.10.2026 ganz

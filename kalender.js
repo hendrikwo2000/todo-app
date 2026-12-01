@@ -823,6 +823,13 @@ function zeichneTagOben() {
   // bei offenem Kalender gar nicht im Dokumentfluss) und erst mit einer Liste.
   const zeigen = tagOben() && !(kalOffen && !istSplit()) && !!aktiveListe;
   tagObenEl.hidden = !zeigen;
+  // Trenner zu den Bereichen darunter, mit dem Namen der Liste.
+  const trenner = document.getElementById("listenTrenner");
+  if (trenner) {
+    trenner.hidden = !zeigen;
+    const meta = listen.find(b => b.id === aktiveListe);
+    document.getElementById("listenTrennerName").textContent = meta ? meta.name : "";
+  }
   if (!zeigen) {
     tagObenEl.replaceChildren();
     window.fokusOben?.(false);

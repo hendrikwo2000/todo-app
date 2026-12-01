@@ -8223,3 +8223,13 @@ html.breit .kopf-knopf:not([hidden]):is(:active, [data-druck]) {
 .kal-faellig.orange { background: color-mix(in srgb, var(--orange) 15%, transparent); color: color-mix(in srgb, var(--orange) 80%, var(--text)); }
 .kal-faellig.rot { background: color-mix(in srgb, var(--red) 13%, transparent); color: color-mix(in srgb, var(--red) 85%, var(--text)); }
 .kal-todo-zeile .kal-eintrag-text { flex: 1 1 auto; }
+
+
+/* ===================== Trenner Heute / Bereiche (seit 01.12.2026 abends) =====================
+   Hendriks Mischung aus B und D (trennung-2.html): Linie 1,5 px, in der Mitte der
+   Listenname fett in normaler Schrift, etwas Luft davor. */
+.listen-trenner { display: flex; align-items: center; gap: 12px; margin: 26px 2px 12px; }
+.listen-trenner[hidden] { display: none; }
+.listen-trenner-linie { flex: 1; border-top: 1.5px solid rgba(60, 60, 67, .36); }
+.listen-trenner-name { flex: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; color: var(--text); }
+:root[data-theme="dark"] .listen-trenner-linie { border-color: rgba(235, 235, 245, .3); }
