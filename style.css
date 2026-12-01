@@ -2356,6 +2356,15 @@ html.kal-split #kalWahl {
 .geschafft { display: flex; flex-direction: column; gap: 5px; flex: none; }
 .geschafft[hidden] { display: none; }
 .geschafft .kal-gruppe-text { white-space: nowrap; }
+/* Einklappen am Kopf (seit 01.12.2026 abends): der Titel ist ein Knopf,
+   der Pfeil dreht sich wie bei "Heute gebucht" in der Zeiterfassung. */
+.geschafft-toggle {
+  padding: 0; border: 0; background: none; font: inherit; color: inherit;
+  letter-spacing: inherit; text-transform: inherit; cursor: pointer;
+}
+.geschafft-pfeil { display: inline-block; font-size: 14px; line-height: 1; transition: transform .15s; }
+.geschafft-toggle[aria-expanded="true"] .geschafft-pfeil { transform: rotate(90deg); }
+@media (hover: hover) { .geschafft-toggle:hover { color: var(--text); } }
 .geschafft-bilanz {
   font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none;
   color: var(--text); white-space: nowrap;

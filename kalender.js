@@ -3267,6 +3267,7 @@ function aktualisiereAuswahl() {
     zeichneTagesliste(nachTagen(todos), termineNachTagen(),
                       todos.filter(t => t.due < heute), heute);
     setzeGewohnheitenChip();
+    window.zeichneGeschafft?.();   // "Geschafft" folgt dem gewaehlten Tag
   }
   zeichneTagOben();
 }

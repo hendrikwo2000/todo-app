@@ -4149,7 +4149,10 @@ schnellem Tippen sichtbar genug ist), Safari-Darstellung von `backdrop-filter`, 
   (`unterpunkte.erledigt_am`, gesetzt in `toggleUnterpunkt`, NICHT beim
   Nachziehen durch das Haupt-Haekchen) und heute gebuchte Zeit (`ztHeute` +
   laufende Uhr) - je ToDo eine Zeile (✓ erledigt, ◔ nur Zeit/Punkte, ⏱ laeuft).
-  Gilt immer fuer heute, leer = Block weg. Gezeichnet aus `zeichneKalender()`
+  Folgt seit 01.12.2026 abends dem im Kalender gewaehlten Tag ("Geschafft";
+  Zeit vergangener Tage per GET /api/zeit/eintraege, gemerkt bis Tageswechsel),
+  Zukunft und leere Tage = Block weg. Einklappbar am Kopf (localStorage
+  `geschafftZu`), die Bilanz bleibt stehen. Gezeichnet aus `zeichneKalender()`
   und `ztZeichne()`, bei laufender Uhr jede Minute.
 - **Kopier-Rahmen**: `lists.prompt_vor` / `prompt_nach` (Fenster Bereich >
   "Text zum Kopieren"). Nur Bereiche damit bekommen den Kopier-Knopf im Kopf

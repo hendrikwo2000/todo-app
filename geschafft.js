@@ -14,9 +14,10 @@
    (unterpunkte.erledigtAm, seit migration-geschafft.sql - aeltere Haken
    kennen keine Zeit und zaehlen nicht). Gewohnheiten zaehlen nicht mit.
 
-   Gilt immer fuer HEUTE, auch wenn die Spalte darueber einen anderen Tag
-   zeigt. Ist heute noch nichts passiert, steht der Block gar nicht da - kein
-   "noch nichts"-Text (dieselbe Regel wie beim leeren ToDo-Abschnitt).
+   Folgt seit 01.12.2026 abends dem im Kalender gewaehlten Tag ("Heute
+   geschafft" bzw. "Geschafft"), Zukunft zeigt nichts. Ist an dem Tag nichts
+   passiert, steht der Block gar nicht da - kein "noch nichts"-Text (dieselbe
+   Regel wie beim leeren ToDo-Abschnitt). Einklappbar am Kopf, pro Geraet.
 
    Braucht aus app.js: daten, FARBEN, todayStr; aus kalender.js:
    springeZuToDo; aus zeiterfassung.js: ztHeute, ztLaeuft, ztGeladen,
@@ -24,6 +25,10 @@
    ========================================================================= */
 
 const geschafftEl = document.getElementById("geschafftHeute");
+const GESCHAFFT_ZU_KEY = "geschafftZu";
+let geschafftZu = false;
+try { geschafftZu = localStorage.getItem(GESCHAFFT_ZU_KEY) === "1"; }
+catch (e) { /* kein Speicher - dann eben aufgeklappt */ }
 
 // Lokaler Tag ("YYYY-MM-DD") eines ISO-Zeitpunkts - completedAt ist UTC.
 function geschafftTag(iso) {
@@ -48,9 +53,30 @@ function geschafftAlleTodos() {
   return alle;
 }
 
-// Die Zeilen fuer heute, zusammengesucht aus ToDos, Unterpunkten und Zeit.
-function geschafftDaten() {
-  const heute = todayStr();
+// Seit 01.12.2026 abends: der Block folgt dem im Kalender gewaehlten Tag
+// (Hendrik: "wenn ich einen anderen Tag auswaehle, soll da stehen, was an dem
+// Tag geschafft ist"). Zukunft und Tage ohne alles: kein Block.
+// Fuer heute kommt die Zeit aus der Zeiterfassung (ztHeute + laufende Uhr),
+// fuer vergangene Tage einmal per GET /api/zeit/eintraege nachgeladen und
+// gemerkt, bis ein anderer Tag gewaehlt wird.
+let geschafftZeitTag = "";       // Tag, dessen Eintraege in geschafftZeitEintraege liegen
+let geschafftZeitEintraege = null; // null = noch nicht da (laedt oder Fehler)
+let geschafftZeitNr = 0;
+
+async function geschafftLadeZeit(tag) {
+  const nr = ++geschafftZeitNr;
+  geschafftZeitTag = tag;
+  geschafftZeitEintraege = null;
+  const antwort = await ztApi(`/eintraege?von=${tag}&bis=${tag}`);
+  if (nr !== geschafftZeitNr) return;   // inzwischen ein anderer Tag gewaehlt
+  geschafftZeitEintraege = antwort.ok ? (antwort.daten.eintraege || []) : [];
+  zeichneGeschafft();
+}
+
+// Die Zeilen fuer einen Tag, zusammengesucht aus ToDos, Unterpunkten und Zeit.
+function geschafftDaten(tag) {
+  const heute = tag;
+  const istHeute = tag === todayStr();
   const alle = geschafftAlleTodos();
   const zeilen = new Map();   // Schluessel: ToDo-id, "ohne" fuer Zeit ohne ToDo
   const zeile = (id, fund, ersatzText) => {
@@ -99,7 +125,9 @@ function geschafftDaten() {
     z.sek += s;
     if (laeuft) z.laeuft = true;
   };
-  if (typeof ztGeladen !== "undefined" && ztGeladen) {
+  if (!istHeute) {
+    for (const e of geschafftZeitEintraege || []) bucheAuf(e.todoId, e.todoText, e.sek, false);
+  } else if (typeof ztGeladen !== "undefined" && ztGeladen) {
     for (const e of ztHeute || []) bucheAuf(e.todoId, e.todoText, e.sek, false);
     if (ztLaeuft && (!ztLaeuft.datum || ztLaeuft.datum === heute)) {
       bucheAuf(ztLaeuft.todoId, ztLaeuft.todoText, ztVerstrichen(), true);
@@ -183,14 +211,37 @@ function zeichneGeschafft() {
   const spalte = document.getElementById("kalHeuteSpalte");
   if (!spalte || spalte.hidden || !daten) { geschafftEl.hidden = true; return; }
 
-  const { erledigt, sek, liste } = geschafftDaten();
-  if (!liste.length) { geschafftEl.hidden = true; geschafftEl.replaceChildren(); return; }
+  // Der im Kalender gewaehlte Tag (kalender.js); Zukunft: nichts.
+  const heute = todayStr();
+  const tag = (typeof kalAuswahl === "string" && kalAuswahl) || heute;
+  const weg = () => { geschafftEl.hidden = true; geschafftEl.replaceChildren(); };
+  if (tag > heute) { weg(); return; }
+  if (tag !== heute && geschafftZeitTag !== tag) geschafftLadeZeit(tag);
+
+  const { erledigt, sek, liste } = geschafftDaten(tag);
+  if (!liste.length) { weg(); return; }
 
   const kopf = document.createElement("p");
   kopf.className = "kal-gruppe";
-  const beschriftung = document.createElement("span");
-  beschriftung.className = "kal-gruppe-text";
-  beschriftung.textContent = "Heute geschafft";
+  // Einklappbar am Kopf (Hendriks Wahl, 01.12.2026), gemerkt pro Geraet wie
+  // die Tagesansicht oben. Die Bilanz bleibt zugeklappt stehen.
+  const beschriftung = document.createElement("button");
+  beschriftung.type = "button";
+  beschriftung.className = "kal-gruppe-text geschafft-toggle";
+  beschriftung.setAttribute("aria-expanded", String(!geschafftZu));
+  beschriftung.title = geschafftZu ? "Liste aufklappen" : "Liste zuklappen";
+  beschriftung.append(tag === heute ? "Heute geschafft" : "Geschafft");
+  const pfeil = document.createElement("span");
+  pfeil.className = "geschafft-pfeil";
+  pfeil.setAttribute("aria-hidden", "true");
+  pfeil.textContent = "›";
+  beschriftung.appendChild(pfeil);
+  beschriftung.addEventListener("click", () => {
+    geschafftZu = !geschafftZu;
+    try { localStorage.setItem(GESCHAFFT_ZU_KEY, geschafftZu ? "1" : "0"); }
+    catch (e) { /* kein Speicher - gilt dann nur bis zum Neuladen */ }
+    zeichneGeschafft();
+  });
   kopf.appendChild(beschriftung);
   const bilanz = document.createElement("span");
   bilanz.className = "geschafft-bilanz";
@@ -204,11 +255,14 @@ function zeichneGeschafft() {
     .filter(Boolean).join(", ");
   kopf.appendChild(bilanz);
 
-  const gruppe = document.createElement("div");
-  gruppe.className = "tag-gruppe";
-  for (const z of liste) gruppe.appendChild(geschafftZeile(z));
-
-  geschafftEl.replaceChildren(kopf, gruppe);
+  if (geschafftZu) {
+    geschafftEl.replaceChildren(kopf);
+  } else {
+    const gruppe = document.createElement("div");
+    gruppe.className = "tag-gruppe";
+    for (const z of liste) gruppe.appendChild(geschafftZeile(z));
+    geschafftEl.replaceChildren(kopf, gruppe);
+  }
   geschafftEl.hidden = false;
 }
 
