@@ -4218,3 +4218,10 @@ schnellem Tippen sichtbar genug ist), Safari-Darstellung von `backdrop-filter`, 
   hintereinander koennten sich um den Stand (409) streiten.
 - Nebenbei: Haken im Fokus sassen trotz Runde 5 mittig - die alte `.zf-up`-Regel
   steht spaeter in der Datei; jetzt `.zeit-fokus .zf-up`.
+- **Runde 7 (gleicher Tag):** Rueckfrage links "1 von 4 erledigt" (Anzahl
+  abgehakter Unterpunkte; nichts abgehakt = "Nur Uhr stoppen"). Fokus offen =
+  `html`/`body` overflow hidden (Mausrad bewegte die Seite dahinter). Kopf-Uhr
+  am PC als eigene Kapsel (`.timer-knopf.laeuft`, accent-soft, Breite auto statt
+  38-px-Kreis) mit `ztUhrText(zfSekunden())` - gleiche Zahl und gleiches Format
+  wie der Fokus, auch in der Leiste; `ztKnopfText` (mm:ss) ist weg.
+  `zfSitzung` ist `var`, weil `ztZeichneKnoepfe` weiter oben im Skript laufen kann.

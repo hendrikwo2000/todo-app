@@ -6264,6 +6264,19 @@ html:not(.breit) .nur-pc { display: none; }
 /* Meldungen ("... gebucht") ueber den Fokus-Knoepfen statt darauf - seit
    Pause bleibt der Bildschirm ja stehen. */
 body:has(.zeit-fokus:not([hidden])) #snackbar { bottom: calc(86px + env(safe-area-inset-bottom)); }
+/* Fokus offen = nichts dahinter scrollt mit (Hendrik); passt die Liste nicht
+   auf den Bildschirm, blaettert nur sie (.zf-inhalt). */
+html:has(.zeit-fokus:not([hidden])), body:has(.zeit-fokus:not([hidden])) { overflow: hidden; }
+.zeit-fokus, .zf-inhalt { overscroll-behavior: contain; }
+/* Laufende Uhr im Kopf (PC) als eigene Kapsel "⏱ 0:16:59": vorher ein 38-px-
+   Kreis, die Zeit lief darueber hinaus und klebte am ＋, der Druck-Kreis sass
+   nur auf dem Symbol. Gleichbreite Ziffern, damit nichts springt. */
+html.breit .kopf-knopf.timer-knopf.laeuft:not([hidden]) {
+  width: auto; height: 38px; gap: 6px; padding: 0 13px 0 10px; margin-right: 4px;
+  border-radius: 19px; background-color: var(--accent-soft);
+}
+html.breit .kopf-knopf.timer-knopf.laeuft .timer-zeit { font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+html.breit .kopf-knopf.timer-knopf.laeuft svg { width: 20px; height: 20px; }
 /* Neu-Fenster: die vorgemerkten Unterpunkte zeigen einen leeren Kreis */
 .anlegen-up-kreis { display: block; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); opacity: .6; }
 

@@ -131,11 +131,6 @@ function ztUhrText(sek) {
   return `${Math.floor(s / 3600)}:${ztZwei(Math.floor(s % 3600 / 60))}:${ztZwei(s % 60)}`;
 }
 
-// Am Knopf in der Kopfzeile ist es enger: unter einer Stunde 23:41.
-function ztKnopfText(sek) {
-  const s = Math.max(0, Math.floor(sek));
-  return s < 3600 ? `${Math.floor(s / 60)}:${ztZwei(s % 60)}` : ztUhrText(s);
-}
 
 const ZT_UHRZEIT = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" });
 const ZT_WOCHENTAG = new Intl.DateTimeFormat("de-DE", { weekday: "short" });
@@ -573,13 +568,15 @@ async function ztLade() {
 // ---------- Zeichnen: Knopf in der Kopfzeile ----------
 function ztZeichneKnoepfe() {
   const da = ztBereit && ztErlaubt();
-  const sek = ztVerstrichen();
+  // Seit 01.12.2026 dieselbe Zahl und dasselbe Format wie die grosse Uhr im
+  // Fokus (Hendrik: "16:59" las sich wie eine Uhrzeit) - mit Pausen davor.
+  const sek = zfSekunden();
   for (const k of ztKnoepfe) {
     k.hidden = !da;
     k.classList.toggle("laeuft", !!ztLaeuft);
     // Ein gekappter Eintrag wartet auf einen Blick: Punkt am Knopf.
     k.classList.toggle("hinweis", !ztLaeuft && ztGekappt.length > 0);
-    k.querySelector(".timer-zeit").textContent = ztLaeuft ? ztKnopfText(sek) : "";
+    k.querySelector(".timer-zeit").textContent = ztLaeuft ? ztUhrText(sek) : "";
     const ziehen = k.draggable
       ? (ztLaeuft ? " – auf ein anderes ToDo ziehen wechselt" : " – auf ein ToDo ziehen startet die Uhr") : "";
     k.title = (ztLaeuft ? `Uhr läuft: ${ztNameVon(ztLaeuft)}` : "Zeiterfassung") + ziehen;
@@ -1571,7 +1568,8 @@ const ZF_SITZUNG_KEY = "zeitFokusSitzung";
 // Die laufende Fokus-Sitzung: { todoId, buchung, sek, pausiert, eintrag }.
 // sek = schon gebuchte Abschnitte davor, eintrag = id des Abschnitts, der
 // gerade laeuft (sonst gehoert die Summe nicht zu dieser Uhr).
-let zfSitzung = (() => {
+// var statt let: ztZeichneKnoepfe (weiter oben) kann vor dieser Zeile laufen.
+var zfSitzung = (() => {
   try { return JSON.parse(localStorage.getItem(ZF_SITZUNG_KEY) || "null"); } catch (e) { return null; }
 })();
 function zfSitzungMerke(neu) {
@@ -1583,9 +1581,13 @@ function zfSitzungMerke(neu) {
 }
 
 // Was die grosse Uhr zeigt: die ganze Sitzung, nicht nur der letzte Abschnitt.
+// Die Summe davor zaehlt nur, wenn die Sitzung zu dieser Uhr gehoert (die
+// Kopf-Uhr fragt auch bei ausgeblendetem Fokus).
 function zfSekunden() {
-  const vorher = zfSitzung ? (zfSitzung.sek || 0) : 0;
-  return vorher + (ztLaeuft ? ztVerstrichen() : 0);
+  if (!ztLaeuft) return zfSitzung?.pausiert ? (zfSitzung.sek || 0) : 0;
+  const passt = zfSitzung && zfSitzung.todoId === (ztLaeuft.todoId || null)
+    && (zfSitzung.pausiert || zfSitzung.eintrag === ztLaeuft.id);
+  return (passt ? (zfSitzung.sek || 0) : 0) + ztVerstrichen();
 }
 
 // Passt die gemerkte Sitzung noch zur Uhr? Pausiert und dann dasselbe ToDo
@@ -1709,15 +1711,19 @@ zfErledigtEl.addEventListener("click", async () => {
   const todoId = ztLaeuft?.todoId || zfSitzung?.buchung?.todoId;
   const fund = todoId ? ztFindeTodo(todoId) : null;
   if (!fund || fund.todo.done) return;
-  const offen = (daten[fund.boardId]?.unterpunkte || []).filter(u => u.todoId === todoId && !u.done).length;
+  const alle = (daten[fund.boardId]?.unterpunkte || []).filter(u => u.todoId === todoId);
+  const offen = alle.filter(u => !u.done).length;
   if (offen) {
+    // Hendrik: links steht, wie viel geschafft ist ("1 von 4 erledigt") -
+    // ToDo bleibt offen, Uhr stoppt. Noch nichts abgehakt: "Nur Uhr stoppen".
+    const geschafft = alle.length - offen;
     const wahl = await bestaetigen({
       titel: "Ganzes ToDo erledigt?",
       text: offen === 1
         ? "Ein Unterpunkt ist noch offen. „Alles erledigt“ hakt ihn mit ab."
         : `${offen} Unterpunkte sind noch offen. „Alles erledigt“ hakt sie mit ab.`,
       okText: "Alles erledigt",
-      abText: "Nur Uhr stoppen",
+      abText: geschafft ? `${geschafft} von ${alle.length} erledigt` : "Nur Uhr stoppen",
       icon: "✓",
       neutral: true,
     });
