@@ -6196,14 +6196,15 @@ html:not(.breit) .nur-pc { display: none; }
 .bearbeiten-up .check-tap { width: 34px; height: 34px; margin: -6px; display: grid; place-items: center; }
 .bearbeiten-up-text { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
 /* Seit 01.12.2026 ein Eingabefeld (umschreibbar) - soll aber aussehen wie der
-   Text vorher: ohne Rahmen, Flaeche und Fokus-Ring. */
-.admin-popup-box input.bearbeiten-up-text,
-.admin-popup-box input.bearbeiten-up-text:focus {
-  padding: 8px 0; border: 0; border-radius: 0;
-  background: none; box-shadow: none; outline: none;
-  color: var(--text); font: inherit; font-size: 16px;
+   Text vorher: ohne Rahmen, Flaeche und Fokus-Ring. Mehrzeilig und
+   mitwachsend wie die Notiz (Hoehe setzt passeNotizHoeheAn). */
+.admin-popup-box textarea.bearbeiten-up-text,
+.admin-popup-box textarea.bearbeiten-up-text:focus {
+  display: block; padding: 8px 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; outline: none; resize: none; overflow: hidden;
+  color: var(--text); font: inherit; font-size: 16px; line-height: 1.35;
 }
-.admin-popup-box .bearbeiten-up.is-done input.bearbeiten-up-text { color: var(--muted); text-decoration: line-through; }
+.admin-popup-box .bearbeiten-up.is-done textarea.bearbeiten-up-text { color: var(--muted); text-decoration: line-through; }
 .bearbeiten-up.is-done .bearbeiten-up-text { color: var(--muted); text-decoration: line-through; }
 .bearbeiten-up-weg {
   flex: none;
@@ -6226,9 +6227,9 @@ html:not(.breit) .nur-pc { display: none; }
   cursor: text;
 }
 .bearbeiten-up-plus { width: 22px; text-align: center; color: var(--accent); font-size: 18px; }
-.admin-popup-box input.bearbeiten-up-feld,
-.admin-popup-box input.bearbeiten-up-feld:focus {
-  flex: 1; min-width: 0;
+.admin-popup-box textarea.bearbeiten-up-feld,
+.admin-popup-box textarea.bearbeiten-up-feld:focus {
+  flex: 1; min-width: 0; display: block; resize: none; overflow: hidden; line-height: 1.35;
   padding: 12px 0;
   border: 0; border-radius: 0;
   background: none; box-shadow: none; outline: none;
@@ -7408,7 +7409,7 @@ html.breit.kopf-klein .topbar {
   display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;
   font-size: 12.5px; color: var(--muted);
 }
-.bereich-rahmen-feld textarea { resize: vertical; font: inherit; font-size: 14px; color: var(--text); }
+.bereich-rahmen-feld textarea { resize: none; overflow: hidden; display: block; font: inherit; font-size: 14px; color: var(--text); }
 .bereich-rahmen .rahmen-wahl { display: flex; margin: 2px 0 8px; }
 .bereich-rahmen .rahmen-wahl[hidden], .rahmen-bereich[hidden], .rahmen-themen[hidden] { display: none; }
 .bereich-rahmen .rahmen-wahl .anlegen-reiter-knopf { flex: 1; }
@@ -7417,10 +7418,45 @@ html.breit.kopf-klein .topbar {
 @media (hover: hover) { .kopf-plus:hover { background: var(--row) !important; } }
 
 /* ---------- Fenster "Bereich": Name, Farbe, Loeschen ---------- */
-.bereich-fenster .admin-popup-box { width: min(360px, 100%); gap: 14px; text-align: left; }
+/* Seit 01.12.2026 oben angedockt statt mittig (Hendrik): mit vielen Themen
+   wurde es hoeher als der Bildschirm, und beim Auf-/Zuklappen sprang es.
+   Titel, Name und Farbe bleiben oben, die Knoepfe unten - nur die Mitte
+   (Kopier-Texte, Loeschen) blaettert. */
+.bereich-fenster { align-items: flex-start; padding-top: max(8vh, calc(var(--oben) + 12px)); }
+.bereich-fenster .admin-popup-box {
+  width: min(360px, 100%); gap: 14px; text-align: left;
+  max-height: calc(100dvh - max(8vh, calc(var(--oben) + 12px)) - 20px);
+}
 .bereich-fenster h2 { margin: 0; font-size: 18px; text-align: center; }
-.bereich-farben { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; justify-items: center; }
-.bereich-farben .farbe-swatch { width: 32px; height: 32px; border-width: 3px; }
+.bereich-kopf { position: relative; display: flex; flex-direction: column; gap: 8px; flex: none; }
+.bereich-mitte {
+  display: flex; flex-direction: column; gap: 14px;
+  flex: 0 1 auto; min-height: 0; overflow-y: auto;
+  /* Platz fuer den Fokus-Ring der Felder, den der Scroll-Rand sonst kappt */
+  margin: -4px; padding: 4px;
+}
+.bereich-fenster .knopfreihe { flex: none; }
+/* Zeile "Farbe ● Gruen ›" - sieht aus wie das Namensfeld darueber */
+.bereich-farbe-zeile {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 9px 11px; border: 0; border-radius: 14px;
+  background: var(--fuellung3); color: var(--text);
+  font: inherit; font-size: 14px; cursor: pointer; text-align: left;
+}
+.bereich-farbe-wert { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+.bereich-farbe-punkt { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 0; padding: 0; cursor: inherit; }
+.bereich-farbe-punkt.ohne { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.bereich-farbe-pfeil { font-size: 16px; transition: transform .15s; }
+.bereich-farbe-zeile[aria-expanded="true"] .bereich-farbe-pfeil { transform: rotate(90deg); }
+/* Das kleine Popup mit den Punkten, unter der Zeile rechts */
+.bereich-farben {
+  position: absolute; top: 100%; right: 0; z-index: 3; margin-top: 6px;
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; justify-items: center;
+  padding: 12px; border-radius: 20px;
+  background: var(--row); box-shadow: var(--schatten-gross);
+}
+.bereich-farben[hidden] { display: none; }
+.bereich-farben .farbe-swatch { width: 28px; height: 28px; border-width: 3px; }
 .bereich-farben .farbe-swatch.aktiv { border-color: var(--text); box-shadow: inset 0 0 0 2px var(--row); }
 .bereich-loeschen { align-self: center; border: 0; background: none; color: var(--red); font: inherit; font-size: 15px; padding: 4px 8px; cursor: pointer; }
 

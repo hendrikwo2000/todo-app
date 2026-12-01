@@ -4162,3 +4162,23 @@ schnellem Tippen sichtbar genug ist), Safari-Darstellung von `backdrop-filter`, 
 - Nebenbei behoben: `bereichFenster` schlaegt den Bereich beim Speichern frisch
   nach - ein Abgleich im Hintergrund ersetzte die Objekte, Aenderungen
   (auch Name/Farbe) gingen dann verloren.
+
+## Fenster „Bereich“ aufgeraeumt, Unterpunkte mitwachsend (seit 01.12.2026, Runde 4)
+
+- **Unterpunkte im Bearbeiten-Fenster** sind `textarea` (rows=1) und wachsen wie
+  die Notiz (`passeNotizHoeheAn(feld, true)` - zweiter Parameter = ohne 45%-Deckel,
+  weil das Blatt selbst blaettert). Enter uebernimmt weiter, Umbrueche werden zu
+  Leerzeichen (`einzeilig`).
+- **Rausklicken speicherte nicht**: `schliesseBearbeiten` versteckt das Fenster,
+  waehrend das Feld noch Fokus hat - ein verstecktes Feld feuert kein `change`.
+  Jetzt uebernimmt `uebernimmUnterpunktTexte()` vor dem Verstecken alle Felder
+  (auch bei Abbrechen/✕/Escape: Unterpunkte gelten ja sofort).
+- **Fenster Bereich**: oben angedockt (`.bereich-fenster` align flex-start),
+  Kopf (Titel, Name, Farbe) und Knopfreihe fest, nur `.bereich-mitte` blaettert.
+  Farbe als Zeile „Farbe ● Gruen ›“ mit kleinem Popup (`.bereich-farben`,
+  braucht eigene `[hidden]`-Zeile); Escape schliesst erst das Popup. „Text zum
+  Kopieren“ startet immer zugeklappt; die Felder wachsen mit (gemessen beim
+  Aufklappen/Umschalten, nur sichtbare).
+- Testfalle: ausgeblendetes Browser-Pane hat `innerWidth` 0 - Hoehen werden dann
+  riesig gemessen. Vorher `resize_window` setzen. Programmatisch gesetzter
+  `value` loest kein `change` aus - Rausklicken nur mit echtem Tippen pruefbar.

@@ -74,12 +74,17 @@ function oeffneBearbeiten(id) {
   bearbeitenPopup.hidden = false;
   // Erst sichtbar hat das Notizfeld eine Hoehe, an der es wachsen kann.
   passeNotizHoeheAn(bearbeitenNotiz);
+  passeUnterpunktHoehenAn();
   // Bewusst KEIN Fokus (wie frueher beim Doppelklick): am Handy ginge sonst
   // die Tastatur auf und verdeckte die Notiz, die man lesen wollte.
 }
 
 function schliesseBearbeiten() {
   if (!bearbeitenOffen()) return false;
+  // Ein gerade umgeschriebener Unterpunkt gilt auch, wenn das Fenster zugeht,
+  // bevor das Feld den Fokus verliert (Hendrik, 01.12.2026: "rausklicken
+  // speichert nicht") - ein verstecktes Feld meldet kein "change" mehr.
+  uebernimmUnterpunktTexte();
   bearbeitenPopup.hidden = true;
   bearbeitenId = null;
   editingId = null;
@@ -143,21 +148,20 @@ function zeichneBearbeitenUnterpunkte() {
     // Seit 01.12.2026 ein Feld statt reinem Text: Unterpunkte lassen sich
     // umschreiben. Gilt beim Verlassen des Felds (oder Enter) sofort, wie
     // Abhaken und Loeschen hier auch. Ganz leer = alter Text bleibt.
-    const text = document.createElement("input");
-    text.type = "text";
+    // Mehrzeilig und mitwachsend wie die Notiz (Hendrik, gleicher Tag) - eine
+    // Zeile bleibt es trotzdem: Enter uebernimmt, statt umzubrechen.
+    const text = document.createElement("textarea");
+    text.rows = 1;
     text.className = "bearbeiten-up-text";
     text.value = u.text;
+    text.dataset.upId = u.id;
     text.autocomplete = "off";
     text.setAttribute("aria-label", "Unterpunkt");
+    text.addEventListener("input", () => passeNotizHoeheAn(text, true));
     text.addEventListener("change", () => {
-      const echt = state.unterpunkte.find(x => x.id === u.id);
-      if (!echt) return;
-      const neu = text.value.trim();
-      if (!neu) { text.value = echt.text; return; }
-      if (neu === echt.text) return;
-      echt.text = neu;
-      cb.setAttribute("aria-label", neu);
-      weg.setAttribute("aria-label", `„${neu}“ löschen`);
+      if (!uebernimmUnterpunktText(text)) return;
+      cb.setAttribute("aria-label", text.value);
+      weg.setAttribute("aria-label", `„${text.value}“ löschen`);
       render();
       save();
     });
@@ -185,12 +189,45 @@ function zeichneBearbeitenUnterpunkte() {
   });
   bearbeitenUpListe.replaceChildren(...zeilen);
   bearbeitenUpListe.hidden = !zeilen.length;
+  if (bearbeitenOffen()) passeUnterpunktHoehenAn();
+}
+
+// Alle Unterpunkt-Felder (und das Feld zum Hinzufuegen) auf ihren Inhalt
+// strecken - geht erst, wenn das Fenster sichtbar ist.
+function passeUnterpunktHoehenAn() {
+  for (const f of bearbeitenUpListe.querySelectorAll(".bearbeiten-up-text")) passeNotizHoeheAn(f, true);
+  passeNotizHoeheAn(bearbeitenUpNeu, true);
+}
+
+// Text eines Felds in den Unterpunkt schreiben. true = wirklich geaendert.
+// Zeilenumbrueche (eingefuegter Text) werden zu Leerzeichen; leer = alter Text.
+function uebernimmUnterpunktText(feld) {
+  const echt = state.unterpunkte.find(x => x.id === feld.dataset.upId);
+  if (!echt) return false;
+  const neu = einzeilig(feld.value);
+  if (!neu) { feld.value = echt.text; passeNotizHoeheAn(feld, true); return false; }
+  feld.value = neu;
+  if (neu === echt.text) return false;
+  echt.text = neu;
+  return true;
+}
+
+// Ein Unterpunkt ist eine Zeile: eingefuegte Umbrueche werden zu Leerzeichen.
+function einzeilig(s) { return s.replace(/\s*\n\s*/g, " ").trim(); }
+
+// Alle noch nicht uebernommenen Aenderungen auf einmal (beim Schliessen).
+function uebernimmUnterpunktTexte() {
+  let geaendert = false;
+  for (const f of bearbeitenUpListe.querySelectorAll(".bearbeiten-up-text")) {
+    if (uebernimmUnterpunktText(f)) geaendert = true;
+  }
+  if (geaendert) save();
 }
 
 function bearbeitenUnterpunktDazu() {
   const text = bearbeitenUpNeu.value.trim();
   if (!text || !bearbeitenId) return;
-  addUnterpunkt(bearbeitenId, text);
+  addUnterpunkt(bearbeitenId, einzeilig(text));
   bearbeitenUpNeu.value = "";
   zeichneBearbeitenUnterpunkte();
   bearbeitenUpNeu.focus();
@@ -203,7 +240,7 @@ function speichereBearbeiten() {
   const text = bearbeitenTitel.value.trim();
   if (!text) { bearbeitenTitel.focus(); return; }
   // Ein halb getippter Unterpunkt geht nicht verloren.
-  if (bearbeitenUpNeu.value.trim()) addUnterpunkt(t.id, bearbeitenUpNeu.value);
+  if (bearbeitenUpNeu.value.trim()) addUnterpunkt(t.id, einzeilig(bearbeitenUpNeu.value));
 
   t.text = text;
   t.note = bearbeitenNotiz.value.trim() || null;
@@ -281,6 +318,7 @@ bearbeitenBisWeg.addEventListener("click", () => setzeBearbeitenBis(""));
 bearbeitenNotiz.addEventListener("input", () => passeNotizHoeheAn(bearbeitenNotiz));
 // Enter im Titel speichert (wie vorher in der Zeile), im Unterpunkt-Feld legt
 // es den Punkt an - nicht das ganze Formular abschicken.
+bearbeitenUpNeu.addEventListener("input", () => passeNotizHoeheAn(bearbeitenUpNeu, true));
 bearbeitenUpNeu.addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
   e.preventDefault();

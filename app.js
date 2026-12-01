@@ -400,9 +400,12 @@ function openDatePicker(input) {
 // Nach oben gedeckelt auf 45% der Fensterhoehe: ein Roman im Notizfeld wuerde
 // sonst die Knopfzeile aus dem Bild schieben. Ab da scrollt es doch, aber erst
 // dann.
-function passeNotizHoeheAn(feld) {
+// ohneGrenze (seit 01.12.2026): fuer Felder in einem Fenster, das selbst
+// blaettert (Unterpunkte, Kopier-Texte) - dort waere ein zweiter Scrollbalken
+// im Feld nur im Weg.
+function passeNotizHoeheAn(feld, ohneGrenze = false) {
   if (!feld) return;
-  const grenze = Math.max(90, Math.round(window.innerHeight * 0.45));
+  const grenze = ohneGrenze ? Infinity : Math.max(90, Math.round(window.innerHeight * 0.45));
   feld.style.height = "auto";
   // scrollHeight zaehlt Inhalt + Innenabstand, aber NICHT den Rahmen - bei
   // box-sizing:border-box (gilt hier global) frisst der Rahmen sonst zwei
@@ -1838,12 +1841,19 @@ function bereichFenster(cat = null) {
     box.setAttribute("aria-label", cat ? "Bereich bearbeiten" : "Neuer Bereich");
     box.innerHTML = `
       <h2>${cat ? "Bereich bearbeiten" : "Neuer Bereich"}</h2>
-      <input type="text" class="eingabe-feld" autocomplete="off" aria-label="Name"
-             placeholder="Name, z. B. Haushalt oder Arbeit">
-      <div class="bereich-farben" role="radiogroup" aria-label="Farbe">
-        ${FARBEN.map(f => `<button type="button" class="farbe-swatch farbe-${f.id}" data-farbe="${f.id}" role="radio" title="${f.name}" aria-label="${f.name}"></button>`).join("")}
-        <button type="button" class="farbe-swatch farbe-keine" data-farbe="" role="radio" title="Keine Farbe" aria-label="Keine Farbe">✕</button>
+      <div class="bereich-kopf">
+        <input type="text" class="eingabe-feld" autocomplete="off" aria-label="Name"
+               placeholder="Name, z. B. Haushalt oder Arbeit">
+        <button type="button" class="bereich-farbe-zeile" aria-haspopup="true" aria-expanded="false">
+          <span>Farbe</span>
+          <span class="bereich-farbe-wert"><span class="bereich-farbe-punkt"></span><span class="bereich-farbe-name"></span><span class="bereich-farbe-pfeil" aria-hidden="true">›</span></span>
+        </button>
+        <div class="bereich-farben" role="radiogroup" aria-label="Farbe" hidden>
+          ${FARBEN.map(f => `<button type="button" class="farbe-swatch farbe-${f.id}" data-farbe="${f.id}" role="radio" title="${f.name}" aria-label="${f.name}"></button>`).join("")}
+          <button type="button" class="farbe-swatch farbe-keine" data-farbe="" role="radio" title="Keine Farbe" aria-label="Keine Farbe">✕</button>
+        </div>
       </div>
+      <div class="bereich-mitte">
       <details class="bereich-rahmen">
         <summary>Text zum Kopieren</summary>
         <div class="anlegen-reiter rahmen-wahl" role="tablist" aria-label="Text gilt für" data-schalter="rahmen-wahl" hidden>
@@ -1862,6 +1872,7 @@ function bereichFenster(cat = null) {
         <div class="rahmen-themen" hidden></div>
       </details>
       ${cat ? `<button type="button" class="bereich-loeschen">Bereich löschen</button>` : ""}
+      </div>
       <div class="knopfreihe">
         <button type="button" class="btn bereich-ab">Abbrechen</button>
         <button type="button" class="btn primary bereich-ok">${cat ? "Fertig" : "Anlegen"}</button>
@@ -1905,7 +1916,21 @@ function bereichFenster(cat = null) {
       rahmenHinweis.textContent = rahmenFuer === "themen"
         ? "Jedes Thema mit Text bekommt einen Kopier-Knopf. Er kopiert die offenen ToDos dieses Themas samt seinem Text."
         : "Steht er da, kopiert ein Knopf im Bereich alle offenen ToDos samt diesem Text – z. B. als Auftrag an Claude.";
+      passeRahmenFelderAn();
     };
+    // Die Felder wachsen mit dem Text wie die Notiz (seit 01.12.2026) - messen
+    // geht nur an sichtbaren, also auch beim Aufklappen und Umschalten.
+    const rahmenDetails = box.querySelector(".bereich-rahmen");
+    const passeRahmenFelderAn = () => {
+      if (!rahmenDetails.open || !box.isConnected) return;
+      for (const f of box.querySelectorAll(".bereich-rahmen textarea")) {
+        if (f.offsetParent) passeNotizHoeheAn(f, true);
+      }
+    };
+    box.querySelector(".bereich-rahmen").addEventListener("input", e => {
+      if (e.target.matches("textarea")) passeNotizHoeheAn(e.target, true);
+    });
+    rahmenDetails.addEventListener("toggle", passeRahmenFelderAn);
     rahmenWahl.hidden = !rahmenThemen.length;
     rahmenWahl.addEventListener("click", e => {
       const k = e.target.closest("[data-rahmen-fuer]");
@@ -1914,20 +1939,47 @@ function bereichFenster(cat = null) {
       zeigeRahmen();
     });
     zeigeRahmen();
-    if (rahmenVor.value || rahmenNach.value || rahmenFuer === "themen") box.querySelector(".bereich-rahmen").open = true;
+    // Seit 01.12.2026 immer zugeklappt (Hendrik) - auch wenn schon Text drin
+    // ist; vorher klappte es dann von selbst auf.
+
+    // Farbe als Zeile "Farbe ● Gruen ›", die Auswahl als kleines Popup darunter
+    // (seit 01.12.2026, Hendriks Wahl statt der zwei Reihen Punkte im Fenster).
+    // Eine Wahl schliesst es, ein Klick daneben oder Escape auch.
+    const farbZeile = box.querySelector(".bereich-farbe-zeile");
+    const farbPopup = box.querySelector(".bereich-farben");
+    const farbPopupZu = () => {
+      if (farbPopup.hidden) return false;
+      farbPopup.hidden = true;
+      farbZeile.setAttribute("aria-expanded", "false");
+      return true;
+    };
     const zeigeFarbe = () => {
-      for (const s of box.querySelectorAll("[data-farbe]")) {
+      for (const s of farbPopup.querySelectorAll("[data-farbe]")) {
         const an = s.dataset.farbe === farbe;
         s.classList.toggle("aktiv", an);
         s.setAttribute("aria-checked", String(an));
       }
+      const f = FARBEN.find(x => x.id === farbe);
+      box.querySelector(".bereich-farbe-punkt").className = "bereich-farbe-punkt " + (f ? `farbe-swatch farbe-${f.id}` : "ohne");
+      box.querySelector(".bereich-farbe-name").textContent = f ? f.name : "Keine";
     };
     zeigeFarbe();
-    box.querySelector(".bereich-farben").addEventListener("click", e => {
+    farbZeile.addEventListener("click", () => {
+      if (farbPopupZu()) return;
+      farbPopup.hidden = false;
+      farbZeile.setAttribute("aria-expanded", "true");
+      (farbPopup.querySelector(".aktiv") || farbPopup.querySelector("[data-farbe]")).focus();
+    });
+    farbPopup.addEventListener("click", e => {
       const s = e.target.closest("[data-farbe]");
       if (!s) return;
       farbe = s.dataset.farbe;
       zeigeFarbe();
+      farbPopupZu();
+      farbZeile.focus();
+    });
+    box.addEventListener("click", e => {
+      if (!farbPopup.contains(e.target) && !farbZeile.contains(e.target)) farbPopupZu();
     });
 
     let fertig = false;
@@ -1973,7 +2025,11 @@ function bereichFenster(cat = null) {
       schliess(id);
     };
     const aufTaste = e => {
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); schliess(null); }
+      if (e.key === "Escape") {
+        e.preventDefault(); e.stopPropagation();
+        // Erst das Farb-Popup, dann das Fenster.
+        if (farbPopupZu()) farbZeile.focus(); else schliess(null);
+      }
       else if (e.key === "Enter" && e.target === feld) { e.preventDefault(); e.stopPropagation(); nimm(); }
     };
     document.addEventListener("keydown", aufTaste, true);
