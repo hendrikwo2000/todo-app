@@ -140,9 +140,34 @@ function zeichneBearbeitenUnterpunkte() {
     });
     tap.appendChild(cb);
 
-    const text = document.createElement("span");
+    // Seit 01.12.2026 ein Feld statt reinem Text: Unterpunkte lassen sich
+    // umschreiben. Gilt beim Verlassen des Felds (oder Enter) sofort, wie
+    // Abhaken und Loeschen hier auch. Ganz leer = alter Text bleibt.
+    const text = document.createElement("input");
+    text.type = "text";
     text.className = "bearbeiten-up-text";
-    text.textContent = u.text;
+    text.value = u.text;
+    text.autocomplete = "off";
+    text.setAttribute("aria-label", "Unterpunkt");
+    text.addEventListener("change", () => {
+      const echt = state.unterpunkte.find(x => x.id === u.id);
+      if (!echt) return;
+      const neu = text.value.trim();
+      if (!neu) { text.value = echt.text; return; }
+      if (neu === echt.text) return;
+      echt.text = neu;
+      cb.setAttribute("aria-label", neu);
+      weg.setAttribute("aria-label", `„${neu}“ löschen`);
+      render();
+      save();
+    });
+    // Enter legt hier keinen Punkt an und schickt nicht das Formular ab -
+    // es uebernimmt nur die Aenderung.
+    text.addEventListener("keydown", e => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      text.blur();
+    });
 
     const weg = document.createElement("button");
     weg.type = "button";

@@ -6195,6 +6195,15 @@ html:not(.breit) .nur-pc { display: none; }
 .bearbeiten-up .check { width: 22px; height: 22px; }
 .bearbeiten-up .check-tap { width: 34px; height: 34px; margin: -6px; display: grid; place-items: center; }
 .bearbeiten-up-text { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+/* Seit 01.12.2026 ein Eingabefeld (umschreibbar) - soll aber aussehen wie der
+   Text vorher: ohne Rahmen, Flaeche und Fokus-Ring. */
+.admin-popup-box input.bearbeiten-up-text,
+.admin-popup-box input.bearbeiten-up-text:focus {
+  padding: 8px 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; outline: none;
+  color: var(--text); font: inherit; font-size: 16px;
+}
+.admin-popup-box .bearbeiten-up.is-done input.bearbeiten-up-text { color: var(--muted); text-decoration: line-through; }
 .bearbeiten-up.is-done .bearbeiten-up-text { color: var(--muted); text-decoration: line-through; }
 .bearbeiten-up-weg {
   flex: none;
@@ -7400,6 +7409,11 @@ html.breit.kopf-klein .topbar {
   font-size: 12.5px; color: var(--muted);
 }
 .bereich-rahmen-feld textarea { resize: vertical; font: inherit; font-size: 14px; color: var(--text); }
+.bereich-rahmen .rahmen-wahl { display: flex; margin: 2px 0 8px; }
+.bereich-rahmen .rahmen-wahl[hidden], .rahmen-bereich[hidden], .rahmen-themen[hidden] { display: none; }
+.bereich-rahmen .rahmen-wahl .anlegen-reiter-knopf { flex: 1; }
+.rahmen-thema { border: 0; padding: 0; margin: 0 0 6px; min-width: 0; }
+.rahmen-thema legend { padding: 0; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--text); }
 @media (hover: hover) { .kopf-plus:hover { background: var(--row) !important; } }
 
 /* ---------- Fenster "Bereich": Name, Farbe, Loeschen ---------- */

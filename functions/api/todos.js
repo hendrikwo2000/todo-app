@@ -56,7 +56,12 @@ function bereichAus(l) {
   return { id: l.id, name: l.name, farbe: l.farbe || null,
            promptVor: l.prompt_vor || null, promptNach: l.prompt_nach || null };
 }
-function themaAus(th) { return { id: th.id, categoryId: th.list_id, name: th.name }; }
+// Kopier-Rahmen gibt es seit 01.12.2026 auch je Thema (entweder am Bereich
+// ODER an den Themen, das haelt die App auseinander).
+function themaAus(th) {
+  return { id: th.id, categoryId: th.list_id, name: th.name,
+           promptVor: th.prompt_vor || null, promptNach: th.prompt_nach || null };
+}
 function todoAus(t) {
   return {
     id: t.id,
@@ -85,7 +90,7 @@ async function inhaltDerListe(env, boardId) {
       "SELECT id, name, farbe, prompt_vor, prompt_nach FROM lists WHERE board_id = ? ORDER BY position, name"
     ).bind(boardId),
     env.DB.prepare(
-      `SELECT th.id, th.list_id, th.name FROM themen th
+      `SELECT th.id, th.list_id, th.name, th.prompt_vor, th.prompt_nach FROM themen th
          JOIN lists l ON l.id = th.list_id
         WHERE l.board_id = ?
         ORDER BY th.list_id, th.position, th.name`
@@ -144,7 +149,7 @@ export async function onRequestGet({ request, env }) {
     ).bind(nutzerId).all();
 
     const themen = await env.DB.prepare(
-      `SELECT th.id, th.list_id, th.name, l.board_id
+      `SELECT th.id, th.list_id, th.name, th.prompt_vor, th.prompt_nach, l.board_id
          FROM themen th
          JOIN lists l ON l.id = th.list_id
          JOIN board_members m ON m.board_id = l.board_id
@@ -259,7 +264,8 @@ export async function onRequestPut({ request, env }) {
     return json({ error: "Ungueltiger Bereich" }, 400);
   }
   if (themen.some(th => !th || typeof th.id !== "string" || typeof th.name !== "string"
-                     || typeof th.categoryId !== "string")) {
+                     || typeof th.categoryId !== "string"
+                     || !rahmenOk(th.promptVor) || !rahmenOk(th.promptNach))) {
     return json({ error: "Ungueltiges Ueber-Thema" }, 400);
   }
   if (zustand.todos.some(t => !t || typeof t.id !== "string" || typeof t.text !== "string"
@@ -335,8 +341,8 @@ export async function onRequestPut({ request, env }) {
     themaZuBereich.set(th.id, th.categoryId);
     anweisungen.push(
       env.DB.prepare(
-        "INSERT INTO themen (id, list_id, name, position) VALUES (?, ?, ?, ?)"
-      ).bind(th.id, th.categoryId, th.name, pos)
+        "INSERT INTO themen (id, list_id, name, position, prompt_vor, prompt_nach) VALUES (?, ?, ?, ?, ?, ?)"
+      ).bind(th.id, th.categoryId, th.name, pos, th.promptVor || null, th.promptNach || null)
     );
   }
 
