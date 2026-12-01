@@ -1636,7 +1636,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // zu suchen, dort ist es weder faellig noch entstanden.
     if (faelligHeute && ueberfaellige.length) {
       ziel.appendChild(baueGruppenKopf(
-        `Überfällig (${ueberfaellige.length})`, null, null, true, ""));
+        "Überfällig", null, null, false, "", ueberfaellige.length));
       for (const t of ueberfaellige) ziel.appendChild(baueEintrag(t, true, true));
     }
 
@@ -1645,7 +1645,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       // das Kommende darunter bleibt ruhig, auch die Ueberschrift, solange
       // nur Kommendes dasteht.
       ziel.appendChild(baueGruppenKopf("ToDos", todoPlus,
-        "ToDo", faelligHeute && todosDesTages.some(t => isUrgent(t.due)), ""));
+        "ToDo", false, "", todosDesTages.length));
       if (aktiv && todoEingabeOffen && aktiveListe) ziel.appendChild(baueAnlegeZeile(tag));
       for (const t of todosDesTages) {
         ziel.appendChild(baueEintrag(t, false, faelligHeute && isUrgent(t.due), faelligHeute));
@@ -1667,7 +1667,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     const ganztags = termineDesTages.filter(e => e.termin.ganztags);
     const mitZeit  = termineDesTages.filter(e => !e.termin.ganztags);
 
-    ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, ""));
+    ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termineDesTages.length));
     // Symbol und Startzeit stehen wie bei Samsung nur einmal - beim ersten
     // ganztaegigen bzw. beim ersten Termin einer Uhrzeit.
     ganztags.forEach((e, i) => ziel.appendChild(baueTerminZeile(e.termin, i === 0)));
@@ -2955,7 +2955,9 @@ function legeToDoAn(tag, text) {
 // dadurch schon am Rand, bevor man das Wort gelesen hat. Vorher sahen beide
 // Ueberschriften gleich aus (dieselbe graue Kapitaelchen-Zeile) und die
 // Abschnitte liefen ineinander.
-function baueGruppenKopf(text, beimPlus, einzahl, faellig, symbol) {
+// anzahl (seit 01.12.2026 abends, Hendriks Wahl B): die Zahl steht grau rechts
+// statt rot im Titel - die roten Kanten an den Zeilen zeigen das Draengende schon.
+function baueGruppenKopf(text, beimPlus, einzahl, faellig, symbol, anzahl = null) {
   const kopf = document.createElement("p");
   kopf.className = "kal-gruppe" + (faellig ? " faellig" : "");
   const beschriftung = document.createElement("span");
@@ -2969,6 +2971,12 @@ function baueGruppenKopf(text, beimPlus, einzahl, faellig, symbol) {
   }
   beschriftung.appendChild(document.createTextNode(text));
   kopf.appendChild(beschriftung);
+  if (anzahl) {
+    const zahl = document.createElement("span");
+    zahl.className = "kal-gruppe-anzahl";
+    zahl.textContent = String(anzahl);
+    kopf.appendChild(zahl);
+  }
   if (beimPlus) {
     const plus = document.createElement("button");
     plus.type = "button";
@@ -3173,20 +3181,28 @@ function baueEintrag(t, mitDatum, faellig, mitBis = false) {
   // Der Bereich in seiner Farbe (seit 19.11.2026, Hendrik: "wenn das ToDo
   // einen Bereich hat, den Bereich in der gewaehlten Farbe"). Die Farbe nur aus
   // der festen Palette (FARBEN in app.js), nie als freier Text in einen Stil.
+  // Seit 01.12.2026 abends (Hendriks Wahl B): der Bereich als kleiner Farbpunkt
+  // mit grauem Namen, die Faelligkeit rechts als Kapsel - die rechte Kante
+  // ueberfliegt man und weiss, was drueckt. "noch N Tage" bleibt im Text.
   const teile = [];
-  if (mitDatum) teile.push(formatDate(t.due));
   if (t.boardId !== aktiveListe && t.boardName) teile.push(t.boardName);
   if (t.bereich) {
     const bereich = document.createElement("span");
     bereich.className = "kal-eintrag-bereich";
-    bereich.textContent = t.bereich;
     if (t.farbe && FARBEN.some(f => f.id === t.farbe)) {
-      bereich.classList.add("mit-farbe");
-      bereich.style.setProperty("--bereich-farbe", `var(--farbe-${t.farbe})`);
+      const punkt = document.createElement("span");
+      punkt.className = "kal-eintrag-punkt";
+      punkt.style.setProperty("--bereich-farbe", `var(--farbe-${t.farbe})`);
+      bereich.appendChild(punkt);
     }
+    bereich.append(t.bereich);
     teile.push(bereich);
   }
-  if (mitBis) teile.push(bisText(t.due));
+  if (mitBis && t.due) {
+    const heute0 = isoAlsDate(todayStr());
+    const tage = Math.round((isoAlsDate(t.due) - heute0) / 86400000);
+    if (tage > 1) teile.push(`noch ${tage} Tage`);
+  }
   if (teile.length) {
     const meta = document.createElement("span");
     meta.className = "kal-eintrag-meta";
@@ -3198,8 +3214,22 @@ function baueEintrag(t, mitDatum, faellig, mitBis = false) {
   }
 
   knopf.appendChild(text);
+  if ((mitDatum || mitBis) && t.due) knopf.appendChild(faelligKapsel(t.due));
   zeile.appendChild(knopf);
   return zeile;
+}
+
+// Die Kapsel rechts: ueberfaellig und morgen rot, heute orange (wie am Board),
+// spaeter grau mit Datum.
+function faelligKapsel(iso) {
+  const heute = todayStr();
+  const k = document.createElement("span");
+  k.className = "kal-faellig";
+  if (iso < heute) { k.classList.add("rot"); k.textContent = datumOhneJahr(iso); k.title = terminText(iso, false); }
+  else if (iso === heute) { k.classList.add("orange"); k.textContent = "heute"; }
+  else if (iso === addDaysStr(1)) { k.classList.add("rot"); k.textContent = "morgen"; }
+  else { k.textContent = datumOhneJahr(iso); k.title = `bis ${tagKurz(iso)}`; }
+  return k;
 }
 
 // ---------- Springen ----------

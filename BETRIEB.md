@@ -4260,3 +4260,11 @@ Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
   #eff0f4, Bereiche weiss mit Hauch Schatten + 0,5-px-Kante, Kopf 8 % Farbe mit
   feiner Linie, Titel und ＋ in dunkler Bereichsfarbe (68 % Farbe + Schwarz).
   Block "Heller Modus D" am Dateiende von style.css.
+- **Heute-Spalte B (gleicher Abend, sw v101):** Hendriks Wahl aus
+  `Claude-Code/ToDo-Entwurf-Fokus/heute-spalte.html`. `baueEintrag` (kalender.js):
+  Bereich als Farbpunkt `.kal-eintrag-punkt` + grauer Name, Faelligkeit rechts als
+  Kapsel (`faelligKapsel`: ueberfaellig/morgen rot, heute orange, sonst grau mit
+  Datum), "noch N Tage" bleibt im Text. `baueGruppenKopf(..., anzahl)`: Titel grau,
+  Zahl rechts; "Überfällig (3)" heisst jetzt "Überfällig" + 3, nichts mehr rot.
+  Gilt auch fuer Tagesansicht oben und Tages-Karte am Handy (dieselben Zeilen).
+  `bisText` wird dort nicht mehr benutzt. Termine unveraendert (nur Anzahl).

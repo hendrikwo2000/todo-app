@@ -8201,3 +8201,25 @@ html.breit .kopf-knopf:not([hidden]):is(:active, [data-druck]) {
   background-color: color-mix(in srgb, var(--col-farbe) 15%, transparent) !important;
   color: color-mix(in srgb, var(--col-farbe) 68%, #000) !important;
 }
+
+
+/* ===================== Heute-Spalte B (seit 01.12.2026 abends) =====================
+   Hendriks Wahl aus heute-spalte.html: Abschnittstitel grau mit Anzahl rechts,
+   Bereich als Farbpunkt mit grauem Namen, Faelligkeit rechts als Kapsel. */
+.kal-gruppe-anzahl { margin-left: auto; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.kal-gruppe-anzahl + .kal-gruppe-plus { margin-left: 4px; }
+.kal-gruppe.faellig, .tag-oben .kal-gruppe.faellig, #kalTagesliste .kal-gruppe.faellig { color: inherit; }
+.kal-eintrag-bereich { color: var(--muted) !important; font-weight: 400; }
+.kal-eintrag-punkt {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  margin-right: 5px; vertical-align: 1px; background: var(--bereich-farbe);
+}
+.kal-faellig {
+  flex: none; margin-left: auto; align-self: center;
+  border-radius: 999px; padding: 2px 9px;
+  font-size: 12px; font-weight: 600; line-height: 1.35; white-space: nowrap;
+  background: var(--fuellung3); color: var(--text);
+}
+.kal-faellig.orange { background: color-mix(in srgb, var(--orange) 15%, transparent); color: color-mix(in srgb, var(--orange) 80%, var(--text)); }
+.kal-faellig.rot { background: color-mix(in srgb, var(--red) 13%, transparent); color: color-mix(in srgb, var(--red) 85%, var(--text)); }
+.kal-todo-zeile .kal-eintrag-text { flex: 1 1 auto; }
