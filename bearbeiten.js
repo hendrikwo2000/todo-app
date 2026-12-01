@@ -128,6 +128,11 @@ function zeigeBearbeitenBis() {
 // Die Unterpunkte als Zeilen: Kaestchen, Text, Papierkorb. Nach jeder Aenderung
 // neu - die Aenderung selbst speichert app.js sofort.
 function zeichneBearbeitenUnterpunkte() {
+  // Wer gerade in einem anderen Unterpunkt tippt, bleibt dort (die Felder
+  // werden neu gebaut, das alte mit dem Fokus fiele sonst einfach weg).
+  const aktiv = document.activeElement;
+  const fokusId = aktiv && aktiv.dataset ? aktiv.dataset.upId : null;
+  const auswahl = fokusId ? [aktiv.selectionStart, aktiv.selectionEnd] : null;
   const zeilen = unterpunkteVon(bearbeitenId).map(u => {
     const zeile = document.createElement("div");
     zeile.className = "bearbeiten-up" + (u.done ? " is-done" : "");
@@ -147,9 +152,9 @@ function zeichneBearbeitenUnterpunkte() {
 
     // Seit 01.12.2026 ein Feld statt reinem Text: Unterpunkte lassen sich
     // umschreiben. Gilt beim Verlassen des Felds (oder Enter) sofort, wie
-    // Abhaken und Loeschen hier auch. Ganz leer = alter Text bleibt.
-    // Mehrzeilig und mitwachsend wie die Notiz (Hendrik, gleicher Tag) - eine
-    // Zeile bleibt es trotzdem: Enter uebernimmt, statt umzubrechen.
+    // Abhaken und Loeschen hier auch. Mehrzeilig und mitwachsend wie die
+    // Notiz; Enter macht (seit Runde 5, Hendrik) eine neue Zeile wie dort.
+    // Ganz leer geraeumt und verlassen = der Punkt ist weg.
     const text = document.createElement("textarea");
     text.rows = 1;
     text.className = "bearbeiten-up-text";
@@ -159,18 +164,13 @@ function zeichneBearbeitenUnterpunkte() {
     text.setAttribute("aria-label", "Unterpunkt");
     text.addEventListener("input", () => passeNotizHoeheAn(text, true));
     text.addEventListener("change", () => {
-      if (!uebernimmUnterpunktText(text)) return;
+      const was = uebernimmUnterpunktText(text);
+      if (was === "geloescht") { setTimeout(zeichneBearbeitenUnterpunkte); return; }
+      if (!was) return;
       cb.setAttribute("aria-label", text.value);
       weg.setAttribute("aria-label", `„${text.value}“ löschen`);
       render();
       save();
-    });
-    // Enter legt hier keinen Punkt an und schickt nicht das Formular ab -
-    // es uebernimmt nur die Aenderung.
-    text.addEventListener("keydown", e => {
-      if (e.key !== "Enter") return;
-      e.preventDefault();
-      text.blur();
     });
 
     const weg = document.createElement("button");
@@ -190,6 +190,10 @@ function zeichneBearbeitenUnterpunkte() {
   bearbeitenUpListe.replaceChildren(...zeilen);
   bearbeitenUpListe.hidden = !zeilen.length;
   if (bearbeitenOffen()) passeUnterpunktHoehenAn();
+  if (fokusId) {
+    const neu = bearbeitenUpListe.querySelector(`[data-up-id="${fokusId}"]`);
+    if (neu) { neu.focus(); neu.setSelectionRange(...auswahl); }
+  }
 }
 
 // Alle Unterpunkt-Felder (und das Feld zum Hinzufuegen) auf ihren Inhalt
@@ -199,38 +203,45 @@ function passeUnterpunktHoehenAn() {
   passeNotizHoeheAn(bearbeitenUpNeu, true);
 }
 
-// Text eines Felds in den Unterpunkt schreiben. true = wirklich geaendert.
-// Zeilenumbrueche (eingefuegter Text) werden zu Leerzeichen; leer = alter Text.
+// Text eines Felds in den Unterpunkt schreiben. Ergebnis: false (nichts
+// geaendert), true (Text neu) oder "geloescht" (leer verlassen - Hendrik:
+// "Text entfernen und woanders hinklicken = Punkt weg"). Speichert selbst nur
+// beim Loeschen (deleteUnterpunkt), sonst der Aufrufer.
 function uebernimmUnterpunktText(feld) {
   const echt = state.unterpunkte.find(x => x.id === feld.dataset.upId);
   if (!echt) return false;
-  const neu = einzeilig(feld.value);
-  if (!neu) { feld.value = echt.text; passeNotizHoeheAn(feld, true); return false; }
-  feld.value = neu;
+  const neu = putzeUnterpunkt(feld.value);
+  if (!neu) { deleteUnterpunkt(echt.id); return "geloescht"; }
   if (neu === echt.text) return false;
   echt.text = neu;
   return true;
 }
 
-// Ein Unterpunkt ist eine Zeile: eingefuegte Umbrueche werden zu Leerzeichen.
-function einzeilig(s) { return s.replace(/\s*\n\s*/g, " ").trim(); }
+// Mehrzeilig erlaubt, aber ohne Leerzeilen am Anfang/Ende und ohne
+// Leerzeichen am Zeilenende.
+function putzeUnterpunkt(s) { return s.replace(/[ \t]+$/gm, "").trim(); }
 
-// Alle noch nicht uebernommenen Aenderungen auf einmal (beim Schliessen).
+// Alle noch nicht uebernommenen Aenderungen auf einmal (beim Schliessen),
+// samt einem halb getippten neuen Punkt.
 function uebernimmUnterpunktTexte() {
   let geaendert = false;
   for (const f of bearbeitenUpListe.querySelectorAll(".bearbeiten-up-text")) {
-    if (uebernimmUnterpunktText(f)) geaendert = true;
+    if (uebernimmUnterpunktText(f) === true) geaendert = true;
   }
-  if (geaendert) save();
+  if (geaendert) { render(); save(); }
+  bearbeitenUnterpunktDazu();
 }
 
+// Das Feld "Unterpunkt hinzufuegen": Enter macht eine neue Zeile (Hendriks
+// Wahl, Runde 5), angelegt wird der Punkt beim Verlassen des Felds - oder
+// beim Schliessen des Fensters.
 function bearbeitenUnterpunktDazu() {
-  const text = bearbeitenUpNeu.value.trim();
-  if (!text || !bearbeitenId) return;
-  addUnterpunkt(bearbeitenId, einzeilig(text));
+  const text = putzeUnterpunkt(bearbeitenUpNeu.value);
+  if (!text || !bearbeitenId) return false;
   bearbeitenUpNeu.value = "";
-  zeichneBearbeitenUnterpunkte();
-  bearbeitenUpNeu.focus();
+  addUnterpunkt(bearbeitenId, text);
+  if (bearbeitenOffen()) passeNotizHoeheAn(bearbeitenUpNeu, true);
+  return true;
 }
 
 function speichereBearbeiten() {
@@ -239,8 +250,8 @@ function speichereBearbeiten() {
   if (!t) { schliesseBearbeiten(); render(); return; }
   const text = bearbeitenTitel.value.trim();
   if (!text) { bearbeitenTitel.focus(); return; }
-  // Ein halb getippter Unterpunkt geht nicht verloren.
-  if (bearbeitenUpNeu.value.trim()) addUnterpunkt(t.id, einzeilig(bearbeitenUpNeu.value));
+  // Ein halb getippter Unterpunkt geht nicht verloren: das erledigt
+  // schliesseBearbeiten (uebernimmUnterpunktTexte).
 
   t.text = text;
   t.note = bearbeitenNotiz.value.trim() || null;
@@ -316,13 +327,12 @@ bearbeitenBis.addEventListener("input", zeigeBearbeitenBis);
 bearbeitenBis.addEventListener("change", zeigeBearbeitenBis);
 bearbeitenBisWeg.addEventListener("click", () => setzeBearbeitenBis(""));
 bearbeitenNotiz.addEventListener("input", () => passeNotizHoeheAn(bearbeitenNotiz));
-// Enter im Titel speichert (wie vorher in der Zeile), im Unterpunkt-Feld legt
-// es den Punkt an - nicht das ganze Formular abschicken.
+// Enter im Titel speichert (wie vorher in der Zeile). Im Unterpunkt-Feld macht
+// Enter eine neue Zeile; der Punkt entsteht beim Verlassen. Neu gezeichnet erst
+// nach dem Fokuswechsel, damit ein Klick in einen anderen Punkt dort ankommt.
 bearbeitenUpNeu.addEventListener("input", () => passeNotizHoeheAn(bearbeitenUpNeu, true));
-bearbeitenUpNeu.addEventListener("keydown", e => {
-  if (e.key !== "Enter") return;
-  e.preventDefault();
-  bearbeitenUnterpunktDazu();
+bearbeitenUpNeu.addEventListener("change", () => {
+  if (bearbeitenUnterpunktDazu()) setTimeout(zeichneBearbeitenUnterpunkte);
 });
 
 // Escape in der Einfangphase: sonst klappte der Kalender-Handler im selben

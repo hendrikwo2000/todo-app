@@ -4182,3 +4182,14 @@ schnellem Tippen sichtbar genug ist), Safari-Darstellung von `backdrop-filter`, 
 - Testfalle: ausgeblendetes Browser-Pane hat `innerWidth` 0 - Hoehen werden dann
   riesig gemessen. Vorher `resize_window` setzen. Programmatisch gesetzter
   `value` loest kein `change` aus - Rausklicken nur mit echtem Tippen pruefbar.
+
+- **Runde 5 (gleicher Tag):** Unterpunkte sind mehrzeilig - Enter macht ueberall
+  eine neue Zeile, auch im Feld "Unterpunkt hinzufuegen" (Hendriks Wahl); der neue
+  Punkt entsteht beim Verlassen des Felds (`change`) oder beim Schliessen des
+  Fensters. Leer geraeumt und verlassen = Punkt geloescht. Neu gezeichnet wird
+  per `setTimeout`, damit ein Klick in einen anderen Punkt dort ankommt
+  (`zeichneBearbeitenUnterpunkte` stellt Fokus + Auswahl per `data-up-id` wieder
+  her). Gruppe Unterpunkte steht direkt unter Titel/Notiz. Karte, Fenster und
+  Fokus-Bildschirm: Haken an der ersten Zeile (`align-items: flex-start`),
+  `white-space: pre-line` + `overflow-wrap: anywhere`. Kopier-Text rueckt
+  Folgezeilen unter den Text ein.

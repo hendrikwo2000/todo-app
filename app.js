@@ -3908,7 +3908,9 @@ function bereichAlsText(cat, themaId = null) {
       nr++;
       zeilen.push(`${nr}. ${t.text}`);
       if (t.note) for (const z of t.note.split(/\r?\n/)) if (z.trim()) zeilen.push("   " + z.trimEnd());
-      for (const u of unterpunkteVon(t.id)) if (!u.done) zeilen.push(`   - ${u.text}`);
+      // Mehrzeilige Unterpunkte (seit Runde 5): Folgezeilen unter den Text
+      // eingerueckt, nicht unter den Strich.
+      for (const u of unterpunkteVon(t.id)) if (!u.done) zeilen.push(`   - ${u.text.split(/\r?\n/).map(z => z.trimEnd()).join("\n     ")}`);
     }
   }
   // Der Rahmen kommt vom Thema, wenn nur ein Thema kopiert wird.

@@ -307,6 +307,17 @@
                enterkeyhint="done" aria-label="Titel" placeholder="Titel">
         <textarea id="bearbeitenNotiz" class="anlegen-notiz" rows="2" placeholder="Notiz" aria-label="Notiz"></textarea>
       </div>
+      <!-- Unterpunkte: Abhaken, Loeschen und Hinzufuegen gelten sofort (wie
+           bisher in der Bearbeiten-Zeile), nicht erst mit "Fertig". Seit 01.12.2026 (Runde 5)
+           direkt unter der Notiz (Hendrik: "ergibt mehr Sinn"). -->
+      <div class="anlegen-gruppe bearbeiten-unterpunkte">
+        <div id="bearbeitenUnterpunkte" class="bearbeiten-up-liste"></div>
+        <label class="bearbeiten-up-neu">
+          <span class="bearbeiten-up-plus" aria-hidden="true">＋</span>
+          <textarea id="bearbeitenUnterpunktNeu" class="bearbeiten-up-feld" rows="1" autocomplete="off"
+                    enterkeyhint="enter" placeholder="Unterpunkt hinzufügen" aria-label="Unterpunkt hinzufügen"></textarea>
+        </label>
+      </div>
       <div class="anlegen-gruppe anlegen-felder">
         <!-- Mit ＋ wie im Neu-Fenster (seit 23.11.2026): neuer Bereich (Fenster
              "Bereich" mit Farbe) bzw. neues Thema, gleich ausgewaehlt. -->
@@ -332,16 +343,6 @@
         <label id="bearbeitenVorlaufZeile" class="anlegen-zeile" hidden>
           <span class="anlegen-etikett anlegen-etikett-breit">Unter Heute ab</span>
           <select id="bearbeitenVorlauf" class="anlegen-wahl"></select>
-        </label>
-      </div>
-      <!-- Unterpunkte: Abhaken, Loeschen und Hinzufuegen gelten sofort (wie
-           bisher in der Bearbeiten-Zeile), nicht erst mit "Fertig". -->
-      <div class="anlegen-gruppe bearbeiten-unterpunkte">
-        <div id="bearbeitenUnterpunkte" class="bearbeiten-up-liste"></div>
-        <label class="bearbeiten-up-neu">
-          <span class="bearbeiten-up-plus" aria-hidden="true">＋</span>
-          <textarea id="bearbeitenUnterpunktNeu" class="bearbeiten-up-feld" rows="1" autocomplete="off"
-                    enterkeyhint="enter" placeholder="Unterpunkt hinzufügen" aria-label="Unterpunkt hinzufügen"></textarea>
         </label>
       </div>
       <div class="anlegen-knoepfe knopfreihe blatt-fuss">
