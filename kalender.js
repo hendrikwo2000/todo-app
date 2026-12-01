@@ -1398,6 +1398,14 @@ function baueTagesZelle(tag, spalte, ctx) {
   }
   if (iso === heute) zelle.classList.add("heute");
   if (iso === kalAuswahl) zelle.classList.add("gewaehlt");
+  // Wochen als Streifen (seit 01.12.2026 abends, Hendriks Wahl D): Anfang und
+  // Ende der Zeile bekommen die Rundung, Sa/So einen leisen Ton, vergangene
+  // Tage dieses Monats werden blasser (die ToDos darin nicht - die sind
+  // ueberfaellig und sollen auffallen).
+  if (spalte === 0) zelle.classList.add("w-anfang");
+  if (spalte === 6) zelle.classList.add("w-ende");
+  if (spalte >= 5) zelle.classList.add("wochenende");
+  if (!nachbar && iso < heute) zelle.classList.add("vergangen");
   // Rot faerbt nur faelliges ToDo-Datum, nie ein vergangener Termin. HEUTE
   // zaehlt mit: was heute drankommt, ist genauso dringend wie Liegengebliebenes
   // - die Regel im Raster ist damit schlicht "rot = da liegt was an".

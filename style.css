@@ -8233,3 +8233,47 @@ html.breit .kopf-knopf:not([hidden]):is(:active, [data-druck]) {
 .listen-trenner-linie { flex: 1; border-top: 1.5px solid rgba(60, 60, 67, .36); }
 .listen-trenner-name { flex: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; color: var(--text); }
 :root[data-theme="dark"] .listen-trenner-linie { border-color: rgba(235, 235, 245, .3); }
+
+
+/* ===================== Kalender D: Wochen als Streifen (seit 01.12.2026 abends) =====================
+   Hendriks Wahl aus kalender-entwurf.html (Claude-Code/ToDo-Entwurf-Fokus). Jede Woche
+   ist ein Streifen in der Kartenfarbe mit Rundung, getrennt durch Abstand statt Linie.
+   Die Zellen fuellen die 2-px-Spaltenluecke rechts mit ihrer eigenen Farbe (box-shadow),
+   die Breite der mehrtaegigen Balken rechnet weiter mit Rand und Luecke wie bisher. */
+:root { --streifen: #fff; --streifen-wochenende: color-mix(in srgb, #767680 3.5%, #fff); }
+:root[data-theme="dark"] { --streifen: #1f1f22; --streifen-wochenende: color-mix(in srgb, #fff 3%, #1f1f22); }
+.kal-raster { row-gap: 6px !important; }
+.kal-raster .kal-tag,
+.kal-raster .kal-tag.heute,
+.kal-raster .kal-tag.gewaehlt {
+  --zell-grund: var(--streifen);
+  background: var(--zell-grund);
+  box-shadow: 2px 0 0 0 var(--zell-grund);
+  border-radius: 0;
+}
+.kal-raster .kal-tag.wochenende { --zell-grund: var(--streifen-wochenende); }
+.kal-raster .kal-tag.w-anfang { border-radius: 12px 0 0 12px; }
+.kal-raster .kal-tag.w-ende { border-radius: 0 12px 12px 0; box-shadow: none; }
+.kal-raster .kal-tag::before { border-top: 0 !important; }
+:root:not([data-theme="dark"]) .kal-raster .kal-tag.w-anfang { box-shadow: 2px 0 0 0 var(--zell-grund), -.5px 0 0 0 rgba(0, 0, 0, .05); }
+:root[data-theme="dark"] .kal-raster .kal-tag { outline: 0; }
+@media (hover: hover) {
+  .kal-raster .kal-tag:hover { background: color-mix(in srgb, var(--text) 6%, var(--zell-grund)); border-radius: 8px; }
+  .kal-raster .kal-tag.w-anfang:hover { border-radius: 12px 8px 8px 12px; }
+  .kal-raster .kal-tag.w-ende:hover { border-radius: 8px 12px 12px 8px; }
+}
+/* Vergangene Tage blasser - Zahl und Termine, die ToDos bleiben kraeftig. */
+.kal-raster .kal-tag.vergangen:not(.gewaehlt) .kal-zahl,
+.kal-raster .kal-tag.vergangen .kal-balken:not(.kal-balken-luecke) { opacity: .5; }
+/* Termin-Chips wie die Bereichskoepfe: getoente Flaeche ohne farbige Kante (die Kante
+   bleibt als 3 px durchsichtig, damit der Text buendig steht). Dunkel: unveraendert
+   "Farbe in der Schrift". */
+:root:not([data-theme="dark"]) .kal-balken:not(.kal-balken-luecke):not(.serie) {
+  border-left-color: transparent;
+  background: color-mix(in srgb, var(--balken-farbe) 15%, var(--streifen));
+  color: color-mix(in srgb, var(--balken-farbe) 62%, #000);
+}
+:root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke):not(.serie) {
+  border-left-color: transparent;
+  background: color-mix(in srgb, var(--balken-farbe) 20%, var(--streifen));
+}

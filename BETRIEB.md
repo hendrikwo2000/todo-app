@@ -4273,3 +4273,12 @@ Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
   Sichtbar genau dann, wenn `#tagOben` steht (zeichneTagOben setzt hidden und
   Namen), also Handy/iPad/unter 1380 px; am breiten PC mit Heute-Spalte nicht.
   Hendriks Mischung aus Entwurf B und D (`ToDo-Entwurf-Fokus/trennung-2.html`).
+- **Kalender D (gleicher Abend, sw v103):** Hendriks Wahl aus
+  `Claude-Code/ToDo-Entwurf-Fokus/kalender-entwurf.html`. Wochen als Streifen:
+  Zellen in `--streifen`, die 2-px-Spaltenluecke per `box-shadow: 2px 0 0` in
+  Zellfarbe gefuellt (Balkenbreite rechnet weiter mit Rand + Luecke), Klassen
+  `w-anfang`/`w-ende` (Rundung), `wochenende` (3,5 % Ton - mehr verschwimmt mit
+  dem Grund zu einer Spalte), `vergangen` (Zahl + Termine 50 %, ToDos nicht),
+  gesetzt in `baueTagesZelle`. Wochenlinie (::before) aus, row-gap 6 px.
+  Termin-Chips hell: getoent ohne farbige Kante, Schrift dunkle Terminfarbe.
+  Testhilfe: `testdaten-lokal.js` spielt Oktober-Termine ein (kalMonatNr=9).
