@@ -558,7 +558,7 @@ async function ztLade() {
     // wenn der Fokus-Bildschirm offen war, als die Seite ging.
     if (!zfGeprueft) {
       zfGeprueft = true;
-      if (ztLaeuft && zfGemerkt()) zfZeige();
+      if ((ztLaeuft || zfSitzung?.pausiert) && zfGemerkt()) zfZeige();
     }
     ztHeute = antwort.daten.heute || [];
     ztGekappt = antwort.daten.gekappt || [];
@@ -1484,7 +1484,7 @@ setInterval(() => {
     return;
   }
   ztZeichneKnoepfe();
-  if (zfOffen) zfUhrEl.textContent = ztUhrText(ztVerstrichen());
+  if (zfOffen) zfUhrEl.textContent = ztUhrText(zfSekunden());
 }, 1000);
 
 // Zurueck in der App: an einem anderen Geraet kann die Uhr gestartet oder
@@ -1545,6 +1545,16 @@ window.zeitStarteAuf = id => ztStarteAuf(id);
    - "Zeiterfassung" oben rechts oeffnet das Fenster darueber: dort ordnet man
      einer Uhr ohne ToDo eins zu, traegt nach, sieht die Statistik.
    - Erledigt hakt das ToDo ab, das stoppt die Uhr (wie bisher beim Abhaken).
+     Seit 01.12.2026 mit Rueckfrage, wenn noch Unterpunkte offen sind (Hendrik
+     hatte nur einen erledigt, und alles war abgehakt): "Nur Uhr stoppen"
+     oder "Alles erledigt".
+   - Pause statt Stoppen (seit 01.12.2026, Hendriks Wahl): die Uhr haelt an und
+     bucht (wie Stoppen), der Bildschirm bleibt aber mit "Weiter" stehen. Weiter
+     startet einen neuen Eintrag auf demselben ToDo; die Anzeige zaehlt die
+     Sitzung durch (zfSitzung.sek = Summe der Abschnitte davor). Gemerkt pro
+     Geraet, damit Neuladen die Pause nicht verliert.
+   - Abgehakte Unterpunkte werden blasser und rutschen nach unten (Hendrik:
+     "damit zu sehen ist, was jetzt frei ist").
    ==================================================================== */
 const zfEl = document.getElementById("zeitFokus");
 const zfOrtEl = document.getElementById("zfOrt");
@@ -1554,7 +1564,45 @@ const zfGruppeEl = document.getElementById("zfGruppe");
 const zfNotizEl = document.getElementById("zfNotiz");
 const zfUpEl = document.getElementById("zfUnterpunkte");
 const zfErledigtEl = document.getElementById("zfErledigt");
+const zfPauseEl = document.getElementById("zfPause");
 const ZF_KEY = "zeitFokusOffen";
+const ZF_SITZUNG_KEY = "zeitFokusSitzung";
+
+// Die laufende Fokus-Sitzung: { todoId, buchung, sek, pausiert, eintrag }.
+// sek = schon gebuchte Abschnitte davor, eintrag = id des Abschnitts, der
+// gerade laeuft (sonst gehoert die Summe nicht zu dieser Uhr).
+let zfSitzung = (() => {
+  try { return JSON.parse(localStorage.getItem(ZF_SITZUNG_KEY) || "null"); } catch (e) { return null; }
+})();
+function zfSitzungMerke(neu) {
+  zfSitzung = neu;
+  try {
+    if (neu) localStorage.setItem(ZF_SITZUNG_KEY, JSON.stringify(neu));
+    else localStorage.removeItem(ZF_SITZUNG_KEY);
+  } catch (e) { /* dann eben nur bis zum Neuladen */ }
+}
+
+// Was die grosse Uhr zeigt: die ganze Sitzung, nicht nur der letzte Abschnitt.
+function zfSekunden() {
+  const vorher = zfSitzung ? (zfSitzung.sek || 0) : 0;
+  return vorher + (ztLaeuft ? ztVerstrichen() : 0);
+}
+
+// Passt die gemerkte Sitzung noch zur Uhr? Pausiert und dann dasselbe ToDo
+// wieder gestartet (Weiter, oder die Uhr an der Karte) = es geht weiter.
+// Ein anderes ToDo oder ein fremder Abschnitt = neue Sitzung.
+function zfSitzungAbgleichen() {
+  if (!ztLaeuft) return;
+  const todoId = ztLaeuft.todoId || null;
+  if (zfSitzung && zfSitzung.todoId === todoId
+      && (zfSitzung.pausiert || zfSitzung.eintrag === ztLaeuft.id)) {
+    if (zfSitzung.pausiert || zfSitzung.eintrag !== ztLaeuft.id) {
+      zfSitzungMerke({ ...zfSitzung, pausiert: false, eintrag: ztLaeuft.id });
+    }
+    return;
+  }
+  zfSitzungMerke({ todoId, buchung: { ...ztLaeuft }, sek: 0, pausiert: false, eintrag: ztLaeuft.id });
+}
 
 function zfGemerkt() {
   try { return localStorage.getItem(ZF_KEY) === "1"; } catch (e) { return false; }
@@ -1564,7 +1612,7 @@ function zfMerke(offen) {
 }
 
 function zfZeige() {
-  if (!ztLaeuft || !ztErlaubt()) return;
+  if ((!ztLaeuft && !zfSitzung?.pausiert) || !ztErlaubt()) return;
   zfOffen = true;
   zfEl.hidden = false;
   zfMerke(true);
@@ -1573,6 +1621,9 @@ function zfZeige() {
 
 function zfAusblenden() {
   if (!zfOffen) return;
+  // Ausgeblendet in der Pause ist die Sitzung vorbei (die Zeit ist ja
+  // gebucht); laeuft die Uhr, zaehlt sie weiter durch.
+  if (zfSitzung?.pausiert) zfSitzungMerke(null);
   zfOffen = false;
   zfEl.hidden = true;
   zfMerke(false);
@@ -1581,24 +1632,36 @@ function zfAusblenden() {
 function zfZeichne() {
   if (!zfOffen) return;
   // Gestoppt (hier, an einem anderen Geraet, durch Abhaken oder den Deckel):
-  // der Bildschirm geht von selbst.
-  if (!ztLaeuft) { zfAusblenden(); return; }
-  const fund = ztLaeuft.todoId ? ztFindeTodo(ztLaeuft.todoId) : null;
-  zfTitelEl.textContent = ztNameVon(ztLaeuft);
-  zfTitelEl.classList.toggle("ohne", !ztLaeuft.todoId);
-  const ort = ztOrtVon(ztLaeuft);
-  zfOrtEl.textContent = ort || (ztLaeuft.todoId ? "" : "Über „Zeiterfassung“ lässt sich ein ToDo zuordnen");
+  // der Bildschirm geht von selbst - ausser in der Pause.
+  zfSitzungAbgleichen();
+  if (!ztLaeuft && !zfSitzung?.pausiert) { zfSitzungMerke(null); zfAusblenden(); return; }
+  const pausiert = !ztLaeuft;
+  const quelle = ztLaeuft || zfSitzung.buchung || {};
+  const fund = quelle.todoId ? ztFindeTodo(quelle.todoId) : null;
+  zfTitelEl.textContent = ztNameVon(quelle);
+  zfTitelEl.classList.toggle("ohne", !quelle.todoId);
+  const ort = ztOrtVon(quelle);
+  zfOrtEl.textContent = ort || (quelle.todoId || pausiert ? "" : "Über „Zeiterfassung“ lässt sich ein ToDo zuordnen");
   zfOrtEl.style.setProperty("--zt-farbe", ztFarbwert(fund?.farbe));
   zfOrtEl.classList.toggle("mit-farbe", !!fund?.farbe);
-  zfUhrEl.textContent = ztUhrText(ztVerstrichen());
+  zfUhrEl.textContent = ztUhrText(zfSekunden());
+  zfEl.classList.toggle("pausiert", pausiert);
+  zfPauseEl.innerHTML = pausiert
+    ? '<svg class="zf-zeichen" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Weiter'
+    : '<svg class="zf-zeichen" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>Pause';
 
   const notiz = notizKompakt(fund?.todo.note);
   zfNotizEl.textContent = notiz;
   zfNotizEl.hidden = !notiz;
-  const punkte = fund ? (daten[fund.boardId]?.unterpunkte || []).filter(u => u.todoId === fund.todo.id) : [];
+  // Offene zuerst, abgehakte darunter (Reihenfolge je Gruppe bleibt). Wer
+  // umzieht, gleitet an den neuen Platz statt zu springen.
+  const alle = fund ? (daten[fund.boardId]?.unterpunkte || []).filter(u => u.todoId === fund.todo.id) : [];
+  const punkte = [...alle.filter(u => !u.done), ...alle.filter(u => u.done)];
+  const vorher = new Map([...zfUpEl.children].map(z => [z.dataset.upId, z.getBoundingClientRect().top]));
   zfUpEl.replaceChildren(...punkte.map(u => {
     const zeile = document.createElement("label");
     zeile.className = "zf-up" + (u.done ? " is-done" : "");
+    zeile.dataset.upId = u.id;
     const cb = document.createElement("input");
     cb.type = "checkbox";
     cb.className = "check";
@@ -1610,16 +1673,69 @@ function zfZeichne() {
     return zeile;
   }));
   zfUpEl.hidden = !punkte.length;
+  if (vorher.size && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (const z of zfUpEl.children) {
+      const alt = vorher.get(z.dataset.upId);
+      const dy = alt === undefined ? 0 : alt - z.getBoundingClientRect().top;
+      if (Math.abs(dy) > 1) z.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.32,.72,0,1)" });
+    }
+  }
   zfGruppeEl.hidden = !notiz && !punkte.length;
   zfErledigtEl.hidden = !fund || fund.todo.done;
 }
 
+// Pause: Uhr anhalten und buchen, Bildschirm bleibt. Weiter: neuer Abschnitt
+// auf demselben ToDo (bzw. wieder ohne ToDo).
+async function zfPauseOderWeiter() {
+  if (ztLaeuft) {
+    zfSitzungAbgleichen();
+    const sek = (zfSitzung?.sek || 0) + ztVerstrichen();
+    zfSitzungMerke({ ...zfSitzung, buchung: { ...ztLaeuft }, sek, pausiert: true, eintrag: null });
+    await ztStoppe(false);
+    return;
+  }
+  if (!zfSitzung?.pausiert) return;
+  const b = zfSitzung.buchung || {};
+  const fund = b.todoId ? ztFindeTodo(b.todoId) : null;
+  // Das ToDo gibt es nicht mehr (geloescht, anderswo erledigt): ohne weiter.
+  await ztStarteMit(fund ? ztBuchungAus(fund) : {}, null);
+}
+
+
 document.getElementById("zfAusblenden").addEventListener("click", zfAusblenden);
 document.getElementById("zfMehr").addEventListener("click", ztOeffne);
-document.getElementById("zfStopp").addEventListener("click", () => ztStoppe(false));
-zfErledigtEl.addEventListener("click", () => {
-  const fund = ztLaeuft?.todoId ? ztFindeTodo(ztLaeuft.todoId) : null;
+zfPauseEl.addEventListener("click", zfPauseOderWeiter);
+zfErledigtEl.addEventListener("click", async () => {
+  const todoId = ztLaeuft?.todoId || zfSitzung?.buchung?.todoId;
+  const fund = todoId ? ztFindeTodo(todoId) : null;
   if (!fund || fund.todo.done) return;
+  const offen = (daten[fund.boardId]?.unterpunkte || []).filter(u => u.todoId === todoId && !u.done).length;
+  if (offen) {
+    const wahl = await bestaetigen({
+      titel: "Ganzes ToDo erledigt?",
+      text: offen === 1
+        ? "Ein Unterpunkt ist noch offen. „Alles erledigt“ hakt ihn mit ab."
+        : `${offen} Unterpunkte sind noch offen. „Alles erledigt“ hakt sie mit ab.`,
+      okText: "Alles erledigt",
+      abText: "Nur Uhr stoppen",
+      icon: "✓",
+      neutral: true,
+    });
+    if (!wahl) return;
+    if (wahl === "ab") {
+      // ToDo bleibt offen, Zeit ist gebucht, der Bildschirm geht.
+      zfSitzungMerke(null);
+      if (ztLaeuft) await ztStoppe(false);
+      else zfAusblenden();
+      return;
+    }
+  }
+  const frisch = ztFindeTodo(todoId);
+  if (!frisch || frisch.todo.done) return;
+  zfSitzungMerke(null);
   // toggleDone ruft zeitBeiAbhaken - das stoppt die Uhr und meldet die Zeit.
-  toggleDone(fund.todo.id, fund.boardId);
+  // In der Pause laeuft keine, dann schliesst der Bildschirm hier.
+  const pausiert = !ztLaeuft;
+  toggleDone(frisch.todo.id, frisch.boardId);
+  if (pausiert) zfAusblenden();
 });

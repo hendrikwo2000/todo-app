@@ -6251,9 +6251,21 @@ html:not(.breit) .nur-pc { display: none; }
 .bearbeiten-up-weg { margin-top: -1px; }
 .bearbeiten-up-neu { align-items: flex-start; }
 .bearbeiten-up-plus { line-height: 24px; padding-top: 11px; }
-.zf-up { align-items: flex-start; }
-.zf-up .check { margin-top: 1px; }
+.zeit-fokus .zf-up { align-items: flex-start; }
+.zeit-fokus .zf-up .check { margin-top: 0; }
 .zf-up span { flex: 1; min-width: 0; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+/* Fokus (seit 01.12.2026): abgehakte Unterpunkte blasser und unten; Pause
+   statt Stoppen - in der Pause ist auch die Uhr blass. */
+.zf-up.is-done { opacity: .5; }
+.zf-pause { background: var(--fuellung3) !important; color: var(--accent); }
+.zf-zeichen { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.zeit-fokus.pausiert .zf-zeichen { fill: currentColor; stroke-width: 1.6; }
+.zeit-fokus.pausiert .zf-uhr { color: var(--muted); }
+/* Meldungen ("... gebucht") ueber den Fokus-Knoepfen statt darauf - seit
+   Pause bleibt der Bildschirm ja stehen. */
+body:has(.zeit-fokus:not([hidden])) #snackbar { bottom: calc(86px + env(safe-area-inset-bottom)); }
+/* Neu-Fenster: die vorgemerkten Unterpunkte zeigen einen leeren Kreis */
+.anlegen-up-kreis { display: block; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); opacity: .6; }
 
 /* ===================== Termin-Formular gruppiert (seit 19.11.2026) =====================
    Wie das Neu-Fenster der ToDos: Titel und Notiz als weisse Gruppe oben,

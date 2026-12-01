@@ -54,6 +54,12 @@ const anlegenThemaPlus   = document.getElementById("anlegenThemaPlus");
 const anlegenBis         = document.getElementById("anlegenBis");
 const anlegenBisWeg      = document.getElementById("anlegenBisWeg");
 const anlegenOk          = document.getElementById("anlegenOk");
+const anlegenUpListe     = document.getElementById("anlegenUnterpunkte");
+const anlegenUpNeu       = document.getElementById("anlegenUnterpunktNeu");
+
+// Unterpunkte, die mit dem neuen ToDo entstehen (seit 01.12.2026) - nur Texte,
+// angelegt werden sie erst mit dem ToDo.
+let anlegenPunkte = [];
 
 // Was beim Oeffnen mitkam (seit 19.11.2026): tag = Tag aus der Tageskarte
 // (Termin-Beginn bzw. "bis"), ohneBereich = kein ＋ am Bereich (aus dem
@@ -89,6 +95,9 @@ function oeffneAnlegen(vorgabe = {}) {
 
   anlegenTitel.value = vorgabe.titel || "";
   anlegenNotiz.value = vorgabe.notiz || "";
+  anlegenPunkte = [];
+  anlegenUpNeu.value = "";
+  zeichneAnlegenPunkte();
   anlegenBereichPlus.hidden = anlegenVorgabe.ohneBereich;
   fuelleAnlegenBereiche();
   if (vorgabe.bereich && !istOhneBereich(vorgabe.bereich)
@@ -104,7 +113,56 @@ function oeffneAnlegen(vorgabe = {}) {
   if (vorgabe.thema) zeigeAnlegenThema(vorgabe.thema);
   anlegenPopup.hidden = false;
   passeNotizHoeheAn(anlegenNotiz);
+  passeNotizHoeheAn(anlegenUpNeu, true);
   anlegenTitel.focus();
+}
+
+// Die vorgemerkten Unterpunkte als Zeilen wie im Bearbeiten-Fenster (Kreis,
+// Text, Papierkorb) - nur ohne Abhaken, das ToDo gibt es ja noch nicht.
+function zeichneAnlegenPunkte() {
+  // Jeder Punkt ist ein Objekt { text } - das Feld haelt sein Objekt fest, so
+  // passt es auch, solange das Neuzeichnen noch aussteht.
+  const zeilen = anlegenPunkte.map(punkt => {
+    const zeile = document.createElement("div");
+    zeile.className = "bearbeiten-up anlegen-up";
+    const kreis = document.createElement("span");
+    kreis.className = "check-tap";
+    kreis.innerHTML = '<span class="check anlegen-up-kreis" aria-hidden="true"></span>';
+    const feld = document.createElement("textarea");
+    feld.rows = 1;
+    feld.className = "bearbeiten-up-text";
+    feld.value = punkt.text;
+    feld.setAttribute("aria-label", "Unterpunkt");
+    feld.addEventListener("input", () => { punkt.text = feld.value; passeNotizHoeheAn(feld, true); });
+    // Leer verlassen = weg.
+    feld.addEventListener("change", () => {
+      if (feld.value.trim()) return;
+      anlegenPunkte = anlegenPunkte.filter(p => p !== punkt);
+      setTimeout(zeichneAnlegenPunkte);
+    });
+    const weg = document.createElement("button");
+    weg.type = "button";
+    weg.className = "bearbeiten-up-weg";
+    weg.title = "Unterpunkt entfernen";
+    weg.setAttribute("aria-label", "Unterpunkt entfernen");
+    weg.innerHTML = symbolSvg("papierkorb");
+    weg.addEventListener("click", () => { anlegenPunkte = anlegenPunkte.filter(p => p !== punkt); zeichneAnlegenPunkte(); });
+    zeile.append(kreis, feld, weg);
+    return zeile;
+  });
+  anlegenUpListe.replaceChildren(...zeilen);
+  anlegenUpListe.hidden = !zeilen.length;
+  if (!anlegenPopup.hidden) for (const f of anlegenUpListe.querySelectorAll("textarea")) passeNotizHoeheAn(f, true);
+}
+
+// Was im Feld "Unterpunkt hinzufuegen" steht, wird ein vorgemerkter Punkt.
+function anlegenPunktDazu() {
+  const text = anlegenUpNeu.value.replace(/[ \t]+$/gm, "").trim();
+  if (!text) return false;
+  anlegenPunkte.push({ text });
+  anlegenUpNeu.value = "";
+  passeNotizHoeheAn(anlegenUpNeu, true);
+  return true;
 }
 
 // Vom Termin-Formular zurueck ("ToDo" in dessen Umschalter, kalender.js).
@@ -239,8 +297,13 @@ async function legeAusFensterAn() {
   const thema = anlegenThemaZeile.hidden ? null : (anlegenThema.value || null);
   const bereichName = state.categories.find(c => c.id === bereich)?.name || OHNE_NAME;
   const themaName = thema ? state.themen.find(th => th.id === thema)?.name : null;
+  // Auch ein halb getippter Unterpunkt kommt mit, und was in den Feldern
+  // umgeschrieben, aber noch nicht verlassen wurde.
+  anlegenPunktDazu();
+  const punkte = anlegenPunkte.map(p => p.text.replace(/[ \t]+$/gm, ""));
+  anlegenPunkte = [];
   schliesseAnlegen();
-  addTodoTo(bereich, thema, text, anlegenBis.value || null, anlegenNotiz.value);   // rendert und speichert selbst
+  addTodoTo(bereich, thema, text, anlegenBis.value || null, anlegenNotiz.value, punkte);   // rendert und speichert selbst
   // Das neue ToDo kann ausserhalb des Bildes landen (anderer Bereich, im
   // Kalender gar nicht zu sehen) - kurz sagen, dass und wo es liegt.
   const wo = istOhneBereich(bereich) ? "" : ` in ${bereichName}${themaName ? " › " + themaName : ""}`;
@@ -274,6 +337,8 @@ anlegenBereich.addEventListener("change", () => zeigeAnlegenThema());
 anlegenBis.addEventListener("input", zeigeAnlegenBis);
 anlegenBis.addEventListener("change", zeigeAnlegenBis);
 anlegenNotiz.addEventListener("input", () => passeNotizHoeheAn(anlegenNotiz));
+anlegenUpNeu.addEventListener("input", () => passeNotizHoeheAn(anlegenUpNeu, true));
+anlegenUpNeu.addEventListener("change", () => { if (anlegenPunktDazu()) setTimeout(zeichneAnlegenPunkte); });
 anlegenBisWeg.addEventListener("click", () => setzeAnlegenBis(""));
 // Escape in der Einfangphase und mit stopImmediatePropagation: app.js und
 // kalender.js haengen ihre Escape-Handler an denselben Knoten, der des

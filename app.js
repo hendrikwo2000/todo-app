@@ -2083,7 +2083,9 @@ function bestaetigen(optionen) {
     const ab = document.createElement("button");
     ab.type = "button";
     ab.className = "btn";
-    ab.textContent = "Abbrechen";
+    // abText (seit 01.12.2026): der linke Knopf ist dann ein eigener Weg und
+    // liefert "ab" - Escape und Klick daneben bleiben false (= nichts tun).
+    ab.textContent = o.abText || "Abbrechen";
     const ok = document.createElement("button");
     ok.type = "button";
     ok.className = o.neutral ? "btn primary" : "btn gefahr";
@@ -2105,7 +2107,7 @@ function bestaetigen(optionen) {
     };
     document.addEventListener("keydown", aufTaste, true);
     ok.addEventListener("click", () => schliess(true));
-    ab.addEventListener("click", () => schliess(false));
+    ab.addEventListener("click", () => schliess(o.abText ? "ab" : false));
     overlay.addEventListener("click", e => { if (e.target === overlay) schliess(false); });
 
     document.body.appendChild(overlay);
@@ -2902,7 +2904,10 @@ function nextOrder(catId, themaId, inhalt = state) {
   return orders.length ? Math.max(...orders) + 1 : 0;
 }
 
-function addTodoTo(categoryId, themaId, text, due, note) {
+// unterpunkte (seit 01.12.2026): Texte aus dem Neu-Fenster - in DERSELBEN
+// Speicherung wie das ToDo, zwei schnelle save() hintereinander koennten sich
+// sonst um den Stand (409) streiten.
+function addTodoTo(categoryId, themaId, text, due, note, unterpunkte = []) {
   text = (text || "").trim();
   if (!text) return false;
   const todo = {
@@ -2918,6 +2923,10 @@ function addTodoTo(categoryId, themaId, text, due, note) {
   };
   if (!todo.due) todo.order = nextOrder(categoryId, todo.themaId);
   state.todos.push(todo);
+  for (const u of unterpunkte) {
+    const t = (u || "").trim();
+    if (t) state.unterpunkte.push({ id: uid(), todoId: todo.id, text: t, done: false });
+  }
   addingCat = null;   // Eingabe nach dem Hinzufuegen wieder einklappen
   addingThema = null;
   render();

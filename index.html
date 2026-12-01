@@ -236,6 +236,17 @@
         <!-- Notiz gleich beim Anlegen (Hendrik, 18.11.2026). Fuer ToDos und Termine. -->
         <textarea id="anlegenNotiz" class="anlegen-notiz" rows="2" placeholder="Notiz" aria-label="Notiz"></textarea>
       </div>
+      <!-- Unterpunkte gleich beim Anlegen (seit 01.12.2026, Hendrik). Wie im
+           Bearbeiten-Fenster: Enter macht eine neue Zeile, ein Punkt entsteht
+           beim Verlassen des Felds; angelegt werden sie mit dem ToDo. -->
+      <div class="anlegen-gruppe bearbeiten-unterpunkte" data-fuer="todo">
+        <div id="anlegenUnterpunkte" class="bearbeiten-up-liste" hidden></div>
+        <label class="bearbeiten-up-neu">
+          <span class="bearbeiten-up-plus" aria-hidden="true">＋</span>
+          <textarea id="anlegenUnterpunktNeu" class="bearbeiten-up-feld" rows="1" autocomplete="off"
+                    enterkeyhint="enter" placeholder="Unterpunkt hinzufügen" aria-label="Unterpunkt hinzufügen"></textarea>
+        </label>
+      </div>
       <div class="anlegen-gruppe anlegen-felder">
 
       <!-- ToDo. Das kleine Plus rechts legt gleich hier einen neuen Bereich bzw.
@@ -1379,9 +1390,10 @@
       </div>
     </div>
     <div class="zf-knoepfe">
-      <button type="button" id="zfStopp" class="zf-knopf zf-stopp">
-        <span class="zf-stopp-quadrat" aria-hidden="true"></span>Stoppen
-      </button>
+      <!-- Seit 01.12.2026 Pause statt Stoppen (Hendriks Wahl): die Uhr haelt
+           an, die Zeit ist gebucht, der Bildschirm bleibt mit "Weiter".
+           Inhalt setzt zfZeichne. -->
+      <button type="button" id="zfPause" class="zf-knopf zf-pause"></button>
       <button type="button" id="zfErledigt" class="zf-knopf zf-erledigt">✓ Erledigt</button>
     </div>
   </div>

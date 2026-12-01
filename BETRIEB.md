@@ -4193,3 +4193,28 @@ schnellem Tippen sichtbar genug ist), Safari-Darstellung von `backdrop-filter`, 
   Fokus-Bildschirm: Haken an der ersten Zeile (`align-items: flex-start`),
   `white-space: pre-line` + `overflow-wrap: anywhere`. Kopier-Text rueckt
   Folgezeilen unter den Text ein.
+
+## Fokus: Pause statt Stoppen, Erledigt mit Rueckfrage; Unterpunkte im Neu-Fenster (seit 01.12.2026, Runde 6)
+
+- **Pause / Weiter** (`zfPauseOderWeiter`, zeiterfassung.js): Pause stoppt und
+  bucht wie bisher Stoppen (`/stop`), der Bildschirm bleibt aber stehen
+  (`.zeit-fokus.pausiert`, Uhr blass). Weiter = neuer Eintrag per `ztStarteMit`
+  auf dasselbe ToDo. Die grosse Uhr zaehlt die Sitzung durch: `zfSitzung`
+  (localStorage `zeitFokusSitzung`: todoId, buchung, sek, pausiert, eintrag) -
+  `sek` sind die Abschnitte davor, `eintrag` die id des laufenden Abschnitts.
+  `zfSitzungAbgleichen` verwirft sie, sobald ein anderes ToDo oder ein fremder
+  Abschnitt laeuft. Ausblenden in der Pause beendet die Sitzung.
+- **Erledigt** fragt bei offenen Unterpunkten: "Nur Uhr stoppen" (ToDo bleibt
+  offen, Bildschirm geht) oder "Alles erledigt" (toggleDone wie bisher).
+  Dafuer kann `bestaetigen` jetzt `abText`: der linke Knopf liefert dann "ab",
+  Escape/Klick daneben weiter false.
+- Abgehakte Unterpunkte im Fokus: `opacity .5`, offene zuerst, Umzug per
+  FLIP-Animation (`el.animate`, nicht bei prefers-reduced-motion).
+- Meldungen (`#snackbar`) sitzen bei offenem Fokus ueber den Knoepfen.
+- **Neu-Fenster**: Gruppe Unterpunkte unter Titel/Notiz (`data-fuer="todo"`),
+  Punkte als Objekte `{ text }` in `anlegenPunkte` (das Feld haelt sein Objekt -
+  stimmt auch, solange das Neuzeichnen per setTimeout noch aussteht). Angelegt
+  mit dem ToDo in EINEM save: `addTodoTo(..., unterpunkte)` - zwei saves direkt
+  hintereinander koennten sich um den Stand (409) streiten.
+- Nebenbei: Haken im Fokus sassen trotz Runde 5 mittig - die alte `.zf-up`-Regel
+  steht spaeter in der Datei; jetzt `.zeit-fokus .zf-up`.
