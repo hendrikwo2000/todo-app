@@ -8159,3 +8159,25 @@ html.breit .kopf-knopf:not([hidden]):is(:active, [data-druck]) {
     --glas-alert: var(--bg);
   }
 }
+
+
+/* ===================== Darkmode D: Ebenen statt Schwarz (seit 01.12.2026 abends) =====================
+   Hendriks Wahl aus darkmode.html (Claude-Code/ToDo-Entwurf-Fokus): "Bereichskoepfe zu kraeftig"
+   und "alles zu flach". Grund knapp ueber Schwarz, Bereiche eine Stufe heller mit feiner Kante,
+   Koepfe nur noch leise getoent, Titel und ＋ in der hellen Bereichsfarbe. Kein Verlauf, kein
+   Schein (Apple-Massstab, siehe "Liquid Glass reagiert"). Steht am Dateiende, damit es die
+   aelteren Darkmode-Regeln (Kopf 30 %, weisses ＋) schlaegt. */
+:root[data-theme="dark"] { --bg: #0d0d0f; --muted: #a1a1a8; --line: rgba(120, 120, 128, .32); }
+:root[data-theme="dark"] .column,
+:root[data-theme="dark"] .column.ohne-bereich:not(.drop-target) { background: #1f1f22; }
+:root[data-theme="dark"] .column:not(.drop-target):not(:has(.col-koerper:empty)) { outline: .5px solid rgba(255, 255, 255, .09); outline-offset: -.5px; }
+:root[data-theme="dark"] .column.ohne-bereich:not(.drop-target):has(.col-koerper:empty) { background: none; }
+:root[data-theme="dark"] .column[data-farbe] {
+  --kopf-ton: color-mix(in srgb, var(--col-farbe) 14%, #1f1f22);
+}
+:root[data-theme="dark"] .column[data-farbe] .col-head { box-shadow: inset 0 -.5px 0 rgba(255, 255, 255, .06); }
+:root[data-theme="dark"] .column[data-farbe] .col-title { color: color-mix(in srgb, var(--col-farbe) 55%, #fff); }
+:root[data-theme="dark"] .column[data-farbe] .col-head .kopf-plus {
+  background-color: color-mix(in srgb, var(--col-farbe) 22%, transparent) !important;
+  color: color-mix(in srgb, var(--col-farbe) 70%, #fff) !important;
+}

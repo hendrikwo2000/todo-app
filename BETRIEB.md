@@ -4250,3 +4250,8 @@ Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
   Gewohnheiten in der Heute-Spalte zuklappbar ueber Bilanz + Pfeil
   (`#fokHeuteKopf`, localStorage `fokHeuteZu`, Standard offen); "Gewohnheiten ›"
   oeffnet weiter den Verlauf.
+- **Darkmode D (gleicher Abend, sw v99):** Hendriks Wahl aus
+  `Claude-Code/ToDo-Entwurf-Fokus/darkmode.html`. Grund #0d0d0f statt #000,
+  Bereiche #1f1f22 mit 0,5-px-Kante (outline), Kopf 14 % Bereichsfarbe, Titel und
+  ＋ im Kopf in heller Bereichsfarbe. Block am Dateiende von style.css
+  ("Darkmode D"), schlaegt die aelteren Regeln (Kopf 30 %, weisses ＋).
