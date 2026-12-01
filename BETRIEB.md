@@ -4282,3 +4282,5 @@ Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
   gesetzt in `baueTagesZelle`. Wochenlinie (::before) aus, row-gap 6 px.
   Termin-Chips hell: getoent ohne farbige Kante, Schrift dunkle Terminfarbe.
   Testhilfe: `testdaten-lokal.js` spielt Oktober-Termine ein (kalMonatNr=9).
+- **Vergangenes nicht mehr blass (sw v104):** Hendrik mochte das Ausgrauen vergangener
+  Tage nicht - Klasse `vergangen` samt CSS wieder raus. Nicht wieder einbauen.

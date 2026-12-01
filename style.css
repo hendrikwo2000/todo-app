@@ -8262,9 +8262,6 @@ html.breit .kopf-knopf:not([hidden]):is(:active, [data-druck]) {
   .kal-raster .kal-tag.w-anfang:hover { border-radius: 12px 8px 8px 12px; }
   .kal-raster .kal-tag.w-ende:hover { border-radius: 8px 12px 12px 8px; }
 }
-/* Vergangene Tage blasser - Zahl und Termine, die ToDos bleiben kraeftig. */
-.kal-raster .kal-tag.vergangen:not(.gewaehlt) .kal-zahl,
-.kal-raster .kal-tag.vergangen .kal-balken:not(.kal-balken-luecke) { opacity: .5; }
 /* Termin-Chips wie die Bereichskoepfe: getoente Flaeche ohne farbige Kante (die Kante
    bleibt als 3 px durchsichtig, damit der Text buendig steht). Dunkel: unveraendert
    "Farbe in der Schrift". */
