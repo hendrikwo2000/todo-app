@@ -7490,7 +7490,7 @@ html.breit.kopf-klein .topbar {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; flex: none;
-  padding: 0; border: 0; background: none; border-radius: 8px;
+  padding: 0; border: 0; background: none; border-radius: 50%;
   color: var(--accent); cursor: pointer;
 }
 .kopier-knopf::after { content: ""; position: absolute; inset: -6px; }
@@ -7498,8 +7498,8 @@ html.breit.kopf-klein .topbar {
   width: 17px; height: 17px; fill: none; stroke: currentColor;
   stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round;
 }
-.kopier-knopf:active { opacity: .55; }
-@media (hover: hover) { .kopier-knopf:hover { opacity: .7; } }
+/* Hover und Druck wie beim ＋ daneben: runde getoente Flaeche, beim Druck federt
+   der Knopf ein (Block "Reaktion Stufe 3" weiter unten, gleiche Listen). */
 .thema-head .thema-kopier { margin-left: auto; width: 26px; height: 26px; }
 .thema-head .thema-kopier svg { width: 15px; height: 15px; }
 .thema-head .thema-kopier + .thema-add.kopf-plus { margin-left: 2px; }
@@ -8018,22 +8018,22 @@ html.breit .kopf-knopf:not([hidden]):is(:active, [data-druck]) {
 .fusszeile.hat-linse .fuss-knopf:is(:active, [data-druck]):not([aria-pressed="true"]) { background-color: var(--glas-wasch-druck) !important; }
 
 /* ---------- Reaktion Stufe 3: kleine Kreise und Plus auf dem Inhalt ---------- */
-:is(.kopf-plus, .anlegen-plus, .kal-gruppe-plus, .kal-tagkarte-plus, .thema-add, .act, .fok-menge button, .gw-menge button, .gw-stift, .add-icon) {
+:is(.kopf-plus, .kopier-knopf, .anlegen-plus, .kal-gruppe-plus, .kal-tagkarte-plus, .thema-add, .act, .fok-menge button, .gw-menge button, .gw-stift, .add-icon) {
   transition: scale var(--feder-dauer) var(--feder), background-color .2s ease, color .2s ease, border-color .2s ease !important;
   --druck: .92;
 }
 @media (hover: hover) {
-  :is(.kopf-plus, .anlegen-plus, .kal-gruppe-plus, .kal-tagkarte-plus, .thema-add, .gw-menge button, .gw-stift, .add-icon):hover:not(:disabled):not([data-druck]):not(:active) {
+  :is(.kopf-plus, .kopier-knopf, .anlegen-plus, .kal-gruppe-plus, .kal-tagkarte-plus, .thema-add, .gw-menge button, .gw-stift, .add-icon):hover:not(:disabled):not([data-druck]):not(:active) {
     background-color: color-mix(in srgb, var(--accent) 14%, var(--glas-gruppe, var(--row))) !important;
     color: var(--accent) !important;
     opacity: 1 !important;
   }
-  :root[data-theme="dark"] .kopf-plus:hover:not([data-druck]):not(:active) {
+  :root[data-theme="dark"] :is(.kopf-plus, .kopier-knopf):hover:not([data-druck]):not(:active) {
     background-color: rgba(255,255,255,.26) !important;
     color: #fff !important;
   }
 }
-:is(.kopf-plus, .anlegen-plus, .kal-gruppe-plus, .kal-tagkarte-plus, .thema-add, .act, .fok-menge button, .gw-menge button, .gw-stift, .add-icon):is(:active, [data-druck]):not(:disabled) {
+:is(.kopf-plus, .kopier-knopf, .anlegen-plus, .kal-gruppe-plus, .kal-tagkarte-plus, .thema-add, .act, .fok-menge button, .gw-menge button, .gw-stift, .add-icon):is(:active, [data-druck]):not(:disabled) {
   scale: var(--druck);
   background-color: color-mix(in srgb, var(--accent) 26%, var(--glas-gruppe, var(--row))) !important;
   color: var(--accent) !important;
@@ -8041,7 +8041,7 @@ html.breit .kopf-knopf:not([hidden]):is(:active, [data-druck]) {
   transition: scale .16s cubic-bezier(.2, .9, .3, 1), background-color .1s ease-out !important;
 }
 .act.del:is(:active, [data-druck]) { background-color: var(--del-soft) !important; color: var(--red) !important; }
-:root[data-theme="dark"] .kopf-plus:is(:active, [data-druck]) { background-color: rgba(255,255,255,.34) !important; color: #fff !important; }
+:root[data-theme="dark"] :is(.kopf-plus, .kopier-knopf):is(:active, [data-druck]) { background-color: rgba(255,255,255,.34) !important; color: #fff !important; }
 
 /* ---------- Reaktion Stufe 4: Abhak-Kreise ---------- */
 .check { transition: scale var(--feder-dauer) var(--feder), background-color .15s, border-color .15s !important; }

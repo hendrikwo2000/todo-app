@@ -13,6 +13,7 @@ const SYMBOL_PFADE = {
   stift: '<path d="M15 5l4 4M4 20l1-5L16 4l4 4L9 19z"/>',
   uhr: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.8 3h4.4M12 3v3"/>',
   papierkorb: '<path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13M10 10.5v6.5M14 10.5v6.5"/>',
+  kopieren: '<rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>',
   kreuz: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   flamme: '<path class="voll" d="M12 21.5c-3.7 0-6.2-2.5-6.2-5.8 0-3.6 2.7-5.4 3.7-8.7.4 1.9 1.7 2.9 2.7 3.3.5-2.6 1.5-5.3 1.1-7.6 3.5 2.3 5 6.2 5 10.2 0 5.9-2.6 8.6-6.3 8.6z"/>',
   zahnrad: '<circle cx="12" cy="12" r="3.2"/><path d="M10.2 4.8l.4-2.3h2.8l.4 2.3 2 .8 1.9-1.4 2 2-1.4 1.9.8 2 2.3.4v2.8l-2.3.4-.8 2 1.4 1.9-2 2-1.9-1.4-2 .8-.4 2.3h-2.8l-.4-2.3-2-.8-1.9 1.4-2-2 1.4-1.9-.8-2-2.3-.4v-2.8l2.3-.4.8-2-1.4-1.9 2-2 1.9 1.4z"/>',
@@ -3919,20 +3920,54 @@ function bereichAlsText(cat, themaId = null) {
     if (mitTitel && g.name) { if (zeilen.length) zeilen.push(""); zeilen.push(g.name + ":"); }
     for (const t of g.todos) {
       nr++;
-      zeilen.push(`${nr}. ${t.text}`);
-      if (t.note) for (const z of t.note.split(/\r?\n/)) if (z.trim()) zeilen.push("   " + z.trimEnd());
-      // Mehrzeilige Unterpunkte (seit Runde 5): Folgezeilen unter den Text
-      // eingerueckt, nicht unter den Strich.
-      for (const u of unterpunkteVon(t.id)) if (!u.done) zeilen.push(`   - ${u.text.split(/\r?\n/).map(z => z.trimEnd()).join("\n     ")}`);
+      zeilen.push(...todoKopierZeilen(t, nr));
     }
   }
   // Der Rahmen kommt vom Thema, wenn nur ein Thema kopiert wird.
   const rahmen = (themaId && state.themen.find(x => x.id === themaId)) || cat;
+  return { text: mitKopierRahmen(rahmen, zeilen), anzahl: nr };
+}
+
+// Die Zeilen EINES ToDos im Kopiertext: Nummer und Text, darunter eingerueckt
+// die Notiz und die offenen Unterpunkte. Eine Stelle fuer Bereich, Thema und
+// einzelnes ToDo, damit alle drei denselben Aufbau liefern.
+function todoKopierZeilen(t, nr) {
+  const zeilen = [`${nr}. ${t.text}`];
+  if (t.note) for (const z of t.note.split(/\r?\n/)) if (z.trim()) zeilen.push("   " + z.trimEnd());
+  // Mehrzeilige Unterpunkte (seit Runde 5): Folgezeilen unter den Text
+  // eingerueckt, nicht unter den Strich.
+  for (const u of unterpunkteVon(t.id)) if (!u.done) zeilen.push(`   - ${u.text.split(/\r?\n/).map(z => z.trimEnd()).join("\n     ")}`);
+  return zeilen;
+}
+
+// Rahmen davor, die Zeilen, Rahmen danach - leere Rahmen entfallen.
+function mitKopierRahmen(rahmen, zeilen) {
   const teile = [];
-  if (rahmen.promptVor) teile.push(rahmen.promptVor);
+  if (rahmen?.promptVor) teile.push(rahmen.promptVor);
   teile.push(zeilen.join("\n"));
-  if (rahmen.promptNach) teile.push(rahmen.promptNach);
-  return { text: teile.join("\n\n"), anzahl: nr };
+  if (rahmen?.promptNach) teile.push(rahmen.promptNach);
+  return teile.join("\n\n");
+}
+
+// Kopiertext fuer ein einzelnes ToDo (seit 07.12.2026, Hendrik: "auch einzelne
+// ToDos kopieren, mit dem Text"). Rahmen wie beim Bereich: vom Thema, wenn das
+// Thema einen eigenen hat, sonst vom Bereich - Bereich und Thema tragen nie
+// beide einen (siehe Umschalter im Fenster Bereich). Ohne Rahmen: nur das ToDo.
+function todoAlsText(t) {
+  const th = t.themaId ? state.themen.find(x => x.id === t.themaId) : null;
+  const cat = state.categories.find(c => c.id === t.categoryId);
+  const rahmen = hatKopierRahmen(th) ? th : cat;
+  return mitKopierRahmen(rahmen, todoKopierZeilen(t, 1));
+}
+
+async function kopiereTodo(t) {
+  const text = todoAlsText(t);
+  if (await kopiere(text)) {
+    snackInfo("ToDo kopiert.");
+  } else {
+    // Ohne Zwischenablage-Freigabe: Text zum Selbst-Kopieren zeigen.
+    textEingabe({ titel: "Zum Kopieren", wert: text, readonly: true, icon: "📋" });
+  }
 }
 
 async function kopiereBereich(cat, themaId = null) {
@@ -4278,6 +4313,18 @@ function renderTodo(t) {
   // Fokus-Bildschirm geht auf. Nur mit eingeschalteter Zeiterfassung (Schalter
   // "Anzeige" im Reiter Timer) und nur an offenen ToDos. Laeuft die Uhr schon
   // darauf, ist sie blau und holt den Fokus-Bildschirm zurueck.
+  // Kopieren (seit 07.12.2026): nur an offenen ToDos, ganz links - die
+  // harmloseste Aktion zuerst, der Papierkorb bleibt am weitesten aussen.
+  // Text: kopiereTodo (Rahmen vom Thema oder Bereich, wie beim Bereichs-Knopf).
+  if (!t.done) {
+    const kopieren = document.createElement("button");
+    kopieren.className = "act kopieren";
+    kopieren.title = "ToDo kopieren";
+    kopieren.innerHTML = symbolSvg("kopieren");
+    kopieren.setAttribute("aria-label", "ToDo kopieren");
+    kopieren.addEventListener("click", e => { e.stopPropagation(); kopiereTodo(t); });
+    actions.appendChild(kopieren);
+  }
   if (!t.done && window.zeitErlaubt?.()) {
     const uhr = document.createElement("button");
     const laeuft = !!window.zeitLaeuftAuf?.(t.id);

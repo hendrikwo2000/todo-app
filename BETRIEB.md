@@ -4284,3 +4284,12 @@ Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
   Testhilfe: `testdaten-lokal.js` spielt Oktober-Termine ein (kalMonatNr=9).
 - **Vergangenes nicht mehr blass (sw v104):** Hendrik mochte das Ausgrauen vergangener
   Tage nicht - Klasse `vergangen` samt CSS wieder raus. Nicht wieder einbauen.
+- **Einzelnes ToDo kopieren + Hover am Kopier-Knopf (sw v105, 07.12.2026):** Kopier-Knopf
+  als erster `.act` in der Knopfreihe jeder OFFENEN Karte (PC: beim Darueberfahren, Finger:
+  beim Wischen; `--aktionen` zaehlt automatisch mit). Text: `todoAlsText` - Rahmen vom Thema,
+  wenn das Thema einen hat, sonst vom Bereich, ohne Rahmen nur das ToDo. Die Zeilen kommen
+  aus `todoKopierZeilen` (gemeinsam mit `bereichAlsText`). Der Kopier-Knopf an Bereich und
+  Thema steht jetzt in den Hover-/Druck-Listen von "Reaktion Stufe 3" (rund wie das ＋).
+  Gemessen (Dunkelmodus): das ＋ im Bereichs-KOPF zeigt dort keinen sichtbaren Hover - die
+  Farbregel `.column[data-farbe] .col-head .kopf-plus` schlaegt die Hover-Regel. Nur das
+  Thema-＋ und der Kopier-Knopf zeigen ihn.
