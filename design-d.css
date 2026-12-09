@@ -468,6 +468,15 @@ html.d-gross .kal-tagkarte-zu {
 @media (min-width: 1000px) {
   html.d-gross.d-tag-offen .kalender { right: 380px !important; }
 }
+/* iPad hochkant (700-999 px): Seitenleiste + Kalender + Spalte passen nicht
+   nebeneinander (834 - 240 - 380 = 214 px). Solange die Spalte offen ist, geht die
+   Seitenleiste weg und der Kalender nimmt ihren Platz (834 - 380 = 454 px, Mo bis So
+   sichtbar, Tagwechsel im Raster bleibt). Mit ✕ kommt sie zurueck (Hendrik, Variante A,
+   10.12.2026). */
+@media (max-width: 999px) {
+  html.d-gross.d-tag-offen .d-seite { display: none !important; }
+  html.d-gross.d-tag-offen .kalender { left: 0 !important; right: 380px !important; }
+}
 
 /* iPad als Homescreen-App (10.12.2026): oben alles verschwommen. iOS legt unter die
    Statusleiste einen Unschaerfe-Streifen, der ein Stueck in die Seite reicht; die

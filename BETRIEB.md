@@ -4446,8 +4446,11 @@ das iPad hoch):**
   offen: ein Klick auf einen anderen Tag im Raster wechselt sie. Ab 1000 px rueckt der Kalender
   (`html.d-tag-offen`, `right: 380px`; bis 10.12.2026 erst ab 1200 - am 11-Zoll-iPad quer, 1194 pt, verdeckte
   die Spalte dann Fr-So samt gewaehltem Tag; bei 1000 px bleibt er 380 px breit, 1194 px: 574 px). Darunter
-  (iPad hoch, 810-834 pt) liegt sie ueber seinem rechten Rand (die sichtbaren Tage bleiben klickbar) -
-  dort sieht man nur Mo-Di, **offen**. z-index 57: ueber dem Kalender (56), unter Detail (58/60) und
+  (iPad hoch, 700-999 px) passen Seitenleiste + Kalender + Spalte nicht nebeneinander (834 - 240 - 380 = 214 px,
+  vorher sah man nur Mo-Di): solange die Spalte offen ist, geht die Seitenleiste weg (`display: none`) und der
+  Kalender nimmt ihren Platz (`left: 0`, 834 px: 454 px breit, 744 px: 364 px). Mit ✕/Escape kommt sie zurueck;
+  in der Zwischenzeit fehlt die Navigation links (Hendriks Variante A; B = Spalte als Blatt unten, C = Schleier
+  wurden verworfen - C haette den Tagwechsel im Raster genommen). z-index 57: ueber dem Kalender (56), unter Detail (58/60) und
   Neu/Termin (120). Am Handy unveraendert (Karte mit Nachbarn und Schleier).
   Folgen im Code (kalender.js): `springeZuToDo` laesst den Kalender am PC/iPad stehen, das
   Detailfenster legt sich ueber die Spalte (vorher sprang es in die Liste); Escape schliesst von
