@@ -6,7 +6,7 @@
    Zeigt alle offenen ToDos MIT Termin aus ALLEN geladenen Listen (eigene
    und geteilte) sowie - falls verknuepft - die Termine aus Google Kalender:
    Tagesliste oben, Monatsraster darunter (am breiten Rechner seit
-   09.10.2026 nebeneinander, siehe istDrei). Ein Tipp auf ein ToDo schliesst
+   09.10.2026 nebeneinander, bis Entwurf D). Ein Tipp auf ein ToDo schliesst
    das Panel und oeffnet es im gewohnten Bearbeiten-Modus auf dem Board -
    der Kalender braucht dadurch keine eigene Speicher-, Wiederholungs- oder
    Unterpunkt-Logik. Google-Termine dagegen bearbeitet er selbst (Titel,
@@ -18,14 +18,10 @@
    einzige Beruehrung in der Gegenrichtung ist window.kalenderNeuZeichnen()
    aus render().
 
-   Zwei Modi, unterschieden allein an der Fensterbreite (SPLIT_AB):
-
-   - Split (breites Fenster): der Kalender steht fest neben der Liste. Der
-     body macht ihm per padding-right Platz, das Panel selbst bleibt
-     position:fixed.
-   - Umschalt-Modus (Handy, schmales Fenster): der Kalender ist eine eigene
-     Ansicht. Das Raster fuellt sie, ein Tag oeffnet sich als Karte darueber
-     (seit 24.09.2026, nach dem Samsung Kalender).
+   Der Kalender ist ueberall eine eigene Ansicht (seit Entwurf D, 09.12.2026,
+   auch am PC - den Split neben der Liste gibt es nicht mehr). Das Raster
+   fuellt sie, ein Tag oeffnet sich als Karte darueber (seit 24.09.2026,
+   nach dem Samsung Kalender).
 
    Bedient wird beides ueber denselben Umschalter "Liste | Kalender" - in der
    Kopfzeile der App, und noch einmal im Kalender an genau derselben Stelle,
@@ -83,33 +79,6 @@ const UHR_FORMAT   = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute:
 // ISO-Datums in kalAuswahl, weil Ueberfaelliges ueber viele Tage verstreut
 // liegt und sonst in irgendeinem Vormonat verschwinden wuerde.
 
-// Ab dieser Fensterbreite steht der Kalender NEBEN der Liste (Split) statt
-// eine eigene Ansicht zu sein. Gehoert zu --kal-breite und html.kal-split in
-// style.css. Passt seit 09.10.2026 von selbst: der schmalste Kalender (560)
-// plus eine Board-Spalte (320) sind 880 px.
-const SPLIT_AB = 1000;
-// Was das Board neben Heute-Spalte und Kalender mindestens behalten soll:
-// zwei Spalten (je 250) plus Raender. Erst ab da gibt es die eigene
-// Heute-Spalte (istDrei), darunter steht die Tagesansicht ueber den ToDos.
-const BOARD_MINDEST = 520;
-// Grenzen der ziehbaren Kalenderbreite. Unter 560 zeigt ein Balken in seiner
-// Zelle keine neun Zeichen mehr ("HNT Train..." statt "HNT Tr...") - gemessen
-// am 09.10.2026: Zelle = (Breite - 64) / 7, davon gehen 17 px an Rahmen,
-// Kante und Abstaende. Bis dahin lag die Untergrenze bei 360.
-const BREITE_MIN = 560;
-const BREITE_MAX = 720;
-const BREITE_KEY = "kalBreite";
-// Breite der Heute-Spalte samt Abstand zum Kalender, gehoert zu --heute-breite
-// in style.css.
-const HEUTE_BREITE = 300;
-// Wie schmal das Board werden darf, wenn jemand den Kalender breit zieht:
-// EINE Spalte (min. 250) plus die Raender der App (2 x 26) plus 18 px fuer
-// eine feste Scrollleiste (Windows; am iPad liegt sie ueber dem Inhalt).
-const BOARD_EINSPALTIG = 320;
-// Darunter passt die Kopfzeile der App (Titel, ＋ToDo, ＋Bereich, Zahnrad,
-// Umschalter) nicht mehr in eine Zeile; sie bricht dann um wie am Handy
-// (html.board-schmal, siehe style.css).
-const BOARD_SCHMAL = 600;
 // Jeder Balken traegt seinen Titel, auch der eintaegige. Vom 20. bis zum
 // 21.08.2026 war das anders (TITEL_AB_TAGEN = 2): bei rund 55 px
 // Spaltenbreite blieb von einem Titel nur "Finn H..." uebrig, und der Text
@@ -117,13 +86,6 @@ const BOARD_SCHMAL = 600;
 // abgeschnittener Name sagt mehr als ein namenloser Farbbalken - im Raster
 // steht sonst nur "da ist was", ohne zu verraten, was.
 
-// 0 = keine eigene Breite gezogen. Geklemmt wird erst bei der Anwendung
-// (kalBreite): ein Wert von frueher, als die Untergrenze noch bei 360 lag,
-// gilt dann einfach als 560.
-function gemerkteBreite() {
-  const roh = Number(localStorage.getItem(BREITE_KEY));
-  return roh > 0 && roh <= BREITE_MAX ? roh : 0;
-}
 // Gemerkte Ansicht: "liste" (Streifen zu) oder "kalender". EIN Schluessel fuer
 // beide Modi - wer den Streifen am Rechner zuklappt, will ihn beim naechsten
 // Laden auch nicht sehen, und am Handy gilt dasselbe. Alte Werte ("tag" aus der
@@ -131,114 +93,12 @@ function gemerkteBreite() {
 // "kalender" verstanden - alles ausser "liste" heisst Kalender.
 const ANSICHT_KEY = "kalAnsicht";
 
-// Am PC (ab SPLIT_AB) gibt es seit 19.11.2026 keine Knoepfe ToDos/Kalender
-// mehr - Hendrik: "Am Desktop habe ich Kalender immer an, also brauche ich die
-// 2 Knoepfe gar nicht." Stattdessen zwei Schalter in den Einstellungen,
-// "Kalender anzeigen" und "Heute anzeigen", pro Geraet, Standard an. Am PC
-// entscheiden NUR sie, was rechts steht (Escape und Wischen schliessen dort
-// nichts mehr); ANSICHT_KEY gilt nur noch unterhalb der Split-Grenze.
-const PC_KALENDER_KEY = "pcKalender";
-const PC_HEUTE_KEY = "pcHeute";
-function liesPcSchalter(key) {
-  try { return localStorage.getItem(key) !== "aus"; }
-  catch (e) { return true; }
-}
-let pcKalenderAn = liesPcSchalter(PC_KALENDER_KEY);
-let pcHeuteAn = liesPcSchalter(PC_HEUTE_KEY);
-
-/**
- * Drei Aufbauten, entschieden allein an der Fensterbreite (seit 09.10.2026):
- *
- *   ab 1380 px  Board | Heute | Kalender   (istDrei)
- *   ab 1000 px  Board (Tagesansicht oben) | Kalender   (istSplit)
- *   darunter    Handy: Board ODER Kalender, Tagesansicht ueber den ToDos
- *
- * Der Kalender hat in beiden Split-Aufbauten die volle Hoehe. Den gestapelten
- * Streifen (Tagesliste ueber dem Raster, mit Teilungs-Griff) und das
- * Kalender-Vollbild gibt es nicht mehr: fuer beides war kein Platz mehr da,
- * auf dem es einen Unterschied gemacht haette.
- */
-function istSplit() {
-  // Entwurf D (seit 09.12.2026, Etappe 2): Board, Heute-Spalte und Kalender
-  // stehen nirgends mehr nebeneinander - der Kalender ist eine eigene Ansicht
-  // (Hendriks Wahl), auch am PC. Damit gilt ueberall der Aufbau, der frueher
-  // nur unter SPLIT_AB galt; die Seitenleiste am PC/iPad kommt aus ansichten.js.
-  return false;
-}
-
-// Eigene Heute-Spalte nur, wenn neben ihr und dem schmalsten Kalender noch
-// ZWEI Board-Spalten passen (560 + 300 + 520). Eine Woche lang (bzw. einen
-// Abend) reichte eine - dann stand am iPad ein 270 px schmales Board neben
-// einer eigenen Heute-Spalte; Hendrik wollte die Tagesansicht dort lieber
-// ueber den ToDos.
-// Seit 19.11.2026 zusaetzlich nur, wenn "Heute anzeigen" an ist.
-function istDrei() {
-  // Entwurf D (Etappe 2, 09.12.2026): keine Heute-Spalte mehr - Heute ist eine
-  // eigene Ansicht (ansichten.js), wie am Handy.
-  return false;
-}
-
-// Kalender am PC aus, Heute an und genug Platz: das Panel steht trotzdem da,
-// aber nur mit der Heute-Spalte (html.nur-heute).
-function istNurHeute() {
-  return istSplit() && !pcKalenderAn && istDrei();
-}
-
-// Soll das Panel am PC offen sein? Unterhalb der Split-Grenze bedeutungslos.
-function pcPanelSollOffen() {
-  return pcKalenderAn || istNurHeute();
-}
-
-// Steht die Tagesansicht ueber den ToDos? Ueberall, wo es keine eigene
-// Heute-Spalte gibt - am PC aber nur, solange "Heute anzeigen" an ist. Ob sie
-// gerade zu SEHEN ist, entscheidet zeichneTagOben() (das Board muss sichtbar
-// sein).
-function tagOben() {
-  if (istSplit() && !pcHeuteAn) return false;
-  return !istDrei();
-}
-
-// Wie breit der Kalender hoechstens sein darf: was neben der Heute-Spalte
-// (falls es sie gibt) und einer Board-Spalte bleibt.
-function breiteMax() {
-  const heute = istDrei() ? HEUTE_BREITE : 0;
-  return Math.max(BREITE_MIN, Math.min(BREITE_MAX, window.innerWidth - heute - BOARD_EINSPALTIG));
-}
-
-// Die Breite, mit der der Kalender tatsaechlich steht: die gemerkte, sonst ein
-// knappes Drittel des Fensters - geklemmt auf das, was passt.
-function kalBreite() {
-  const wunsch = gemerkteBreite() || Math.round(window.innerWidth * 0.32);
-  return Math.round(klemme(wunsch, BREITE_MIN, breiteMax()));
-}
-
-// --kal-breite am :root setzen: im Split immer (geklemmt, und ohne den
-// gemerkten Wert zu ueberschreiben - sonst waere eine am grossen Bildschirm
-// gezogene Breite nach einmaligem Oeffnen am iPad verloren), am Handy gar
-// nicht - dort fuellt der Kalender die Ansicht.
-function wendeBreiteAn() {
-  const stil = document.documentElement.style;
-  if (istSplit()) stil.setProperty("--kal-breite", kalBreite() + "px");
-  else stil.removeProperty("--kal-breite");
-}
-
-/**
- * Die Klasse `breit` am <html> sagt dem CSS, ob NEBENEINANDER ueberhaupt geht -
- * unabhaengig davon, ob gerade ein Panel offen ist. `kal-split` allein reicht
- * dafuer nicht mehr: seit es ein zweites Panel gibt (fokus.js), kann der
- * rechte Streifen auch ohne Kalender belegt sein, und Regeln wie "die
- * Umschalter-Zeile im Panel ausblenden" gelten dann trotzdem.
- */
-function pflegeBreit() {
-  const panel = istNurHeute() ? HEUTE_BREITE : kalBreite() + (istDrei() ? HEUTE_BREITE : 0);
-  document.documentElement.classList.toggle("breit", istSplit());
-  document.documentElement.classList.toggle("dreispaltig", istDrei());
-  document.documentElement.classList.toggle("nur-heute", istNurHeute());
-  document.documentElement.classList.toggle("board-schmal",
-    istSplit() && window.innerWidth - panel < BOARD_SCHMAL);
-  wendeBreiteAn();
-}
-pflegeBreit();
+// Den Split (Kalender und Heute-Spalte fest neben der Liste), seine ziehbare
+// Breite und die Schalter "Kalender anzeigen"/"Heute anzeigen" gibt es seit
+// Entwurf D nicht mehr (Etappe 4, 09.12.2026) - ihre gemerkten Werte raeumen
+// wir einmal weg.
+try { for (const k of ["pcKalender", "pcHeute", "kalBreite"]) localStorage.removeItem(k); }
+catch (e) { /* kein Speicher - dann liegt eben nichts da */ }
 
 let kalOffen = false;
 let kalJahr = 0;         // angezeigter Monat
@@ -766,10 +626,8 @@ function zeichneKalender() {
   // Das Raster arbeitet mit dem Spurenplan (feste Reihen), die Tagesliste mit
   // der zeitlichen Sortierung - zwei verschiedene Fragen an dieselben Daten.
   zeichneRaster(tage, baueSpurenplan(), heute);
-  // Die Liste im Panel nur als Heute-Spalte - sonst stuende eine offene
-  // Anlege-Zeile zweimal im Dokument (hier versteckt, oben sichtbar).
-  if (istDrei()) zeichneTagesliste(tage, tageTermine, ueberfaellige, heute);
-  else kalTagesliste.replaceChildren();
+  // Die Liste im Panel gab es nur in der Heute-Spalte (bis Entwurf D).
+  kalTagesliste.replaceChildren();
   zeichneTagKarte(tage, tageTermine, ueberfaellige, heute);
   zeichneHeuteSpalte();
   window.zeichneGeschafft?.();   // "Heute geschafft" unter dem Tag (geschafft.js)
@@ -829,7 +687,7 @@ function zeichneTagOben() {
   // bei offenem Kalender gar nicht im Dokumentfluss) und erst mit einer Liste.
   // Entwurf D (seit 09.12.2026, ansichten.js): am Handy steht der Tag nur im
   // Reiter "Heute", im Reiter "ToDos" nicht.
-  const zeigen = tagOben() && !(kalOffen && !istSplit()) && !!aktiveListe
+  const zeigen = !kalOffen && !!aktiveListe
     && !window.dVerbirgtTagOben?.();
   tagObenEl.hidden = !zeigen;
   // Trenner zu den Bereichen darunter, mit dem Namen der Liste.
@@ -3266,11 +3124,9 @@ function faelligKapsel(iso) {
 // vorne und uebergibt an den Bearbeiten-Modus des Boards. Das kurze
 // Aufblinken zeigt, wo man gelandet ist.
 function springeZuToDo(boardId, todoId) {
-  // Im Umschalt-Modus liegt der Kalender ueber dem Board und muss weichen,
-  // sonst landet die Bearbeitung unsichtbar dahinter. Im Split steht das
-  // Board schon daneben - dort waere Zuklappen ein ungefragter Rueckbau der
-  // Ansicht, die man sich eingestellt hat.
-  if (!istSplit()) schliesseKalender();
+  // Der Kalender liegt als eigene Ansicht ueber dem Board und muss weichen,
+  // sonst landet die Bearbeitung unsichtbar dahinter.
+  schliesseKalender();
   if (boardId !== aktiveListe) wechsleListe(boardId);
   startEdit(todoId);
   const karte = document.querySelector(`.todo[data-id="${todoId}"]`);
@@ -3286,22 +3142,10 @@ function waehleTag(iso) {
   // 26.09.2026, Hendriks Wunsch). Zwei Tage lang markierte der erste Tipp
   // nur, und erst der zweite oeffnete; ein leerer Tag sprang dabei gleich in
   // "Neuer Termin". In der Karte steht fuer beides ein ＋.
-  if (!istSplit()) {
-    kalAuswahl = iso;
-    schliesseEingaben();
-    aktualisiereAuswahl();
-    oeffneTagKarte();
-    return;
-  }
-  // Ein Tipp waehlt den Tag, ein zweiter auf denselben tut nichts. Frueher
-  // schaltete er hier zwischen Tag und Fokus hin und her bzw. wählte ab - das
-  // hatte seinen Grund, solange beide sich denselben Platz teilten. Seit die
-  // Tagesliste immer dasteht, gibt es nichts wegzuschalten: ein leerer
-  // Tagesbereich waere kein Zustand, den jemand haben will.
   kalAuswahl = iso;
   schliesseEingaben();
-  setzePanel(kalOffen, true);
   aktualisiereAuswahl();
+  oeffneTagKarte();
 }
 
 /**
@@ -3319,14 +3163,6 @@ function waehleTag(iso) {
 function aktualisiereAuswahl() {
   for (const zelle of kalRaster.querySelectorAll(".kal-tag")) {
     zelle.classList.toggle("gewaehlt", zelle.dataset.tag === kalAuswahl);
-  }
-  if (istDrei()) {
-    const todos = kalenderTermine();
-    const heute = todayStr();
-    zeichneTagesliste(nachTagen(todos), termineNachTagen(),
-                      todos.filter(t => t.due < heute), heute);
-    setzeGewohnheitenChip();
-    window.zeichneGeschafft?.();   // "Geschafft" folgt dem gewaehlten Tag
   }
   zeichneTagOben();
 }
@@ -3431,8 +3267,7 @@ function zeigeMonat(jahr, monat, tag) {
   if (tag) {
     kalAuswahl = tag;
     schliesseEingaben();
-    if (!istSplit()) { oeffneTagKarte(); return; }   // zeichnet selbst
-    zeichneKalender();
+    oeffneTagKarte();   // zeichnet selbst
     return;
   }
   const heute = todayStr();
@@ -3440,8 +3275,7 @@ function zeigeMonat(jahr, monat, tag) {
   // Am Handy gibt es neben dem Raster keine Tagesliste, die leer aussehen
   // koennte - ein von selbst gewaehlter Erster waere dort nur eine
   // Markierung ohne Grund. Heute bleibt gewaehlt, wenn er im Monat liegt.
-  if (!istSplit()) kalAuswahl = imMonat ? heute : null;
-  else kalAuswahl = imMonat ? heute : isoTag(jahr, monat, 1);
+  kalAuswahl = imMonat ? heute : null;
   zeichneKalender();
 }
 
@@ -3487,21 +3321,14 @@ function springeZuHeute() {
  * soll der Kalender einfach dastehen und nicht erst hereinfahren.
  */
 function setzePanel(offen, sofort) {
-  const split = istSplit();
-  // Unterhalb der Split-Grenze loesen Board und Kalender einander ab, statt
-  // sich zu ueberlagern - dahinter liegt dann nichts mehr, was abgedunkelt
-  // oder gegen Scrollen gesperrt werden muesste. Ob sich daran gerade etwas
-  // aendert, muss VOR dem Umschalten der Klasse feststehen.
-  const alsAnsicht = offen && !split;
+  // Board und Kalender loesen einander ab, statt sich zu ueberlagern -
+  // dahinter liegt dann nichts mehr, was abgedunkelt oder gegen Scrollen
+  // gesperrt werden muesste. Ob sich daran gerade etwas aendert, muss VOR
+  // dem Umschalten der Klasse feststehen.
+  const alsAnsicht = offen;
   const wechselt = alsAnsicht !== document.documentElement.classList.contains("kal-ansicht");
   if (wechselt && alsAnsicht) listeScroll = window.scrollY;
 
-  document.documentElement.classList.toggle("kal-split", offen && split);
-  // Animiert wird nur im Split. Unterhalb loesen sich zwei Ansichten ab - da
-  // faehrt nichts herein, und genau dieses Hereinfahren ruckelte, weil der
-  // body gleichzeitig sein padding-right aenderte (ein Layout-Umbruch, der
-  // nicht fluessig animieren kann).
-  kalPanel.classList.toggle("animiert", !sofort && split);
   kalPanel.style.transform = offen ? "translateX(0)" : "";
   kalPanel.setAttribute("aria-hidden", offen ? "false" : "true");
   document.documentElement.classList.toggle("kal-offen", offen);
@@ -3538,12 +3365,8 @@ function setzePanel(offen, sofort) {
   // dort, wo man sie verlassen hat (im Test gefunden).
   if (wechselt && alsAnsicht) window.scrollTo(0, 0);
 
-  // Am PC entscheiden die Schalter in den Einstellungen, nicht der letzte
-  // Zustand (seit 19.11.2026).
-  if (!split) {
-    try { localStorage.setItem(ANSICHT_KEY, offen ? "kalender" : "liste"); }
-    catch (e) { /* voller Speicher - dann eben ungemerkt */ }
-  }
+  try { localStorage.setItem(ANSICHT_KEY, offen ? "kalender" : "liste"); }
+  catch (e) { /* voller Speicher - dann eben ungemerkt */ }
 
   // Die Tagesansicht ueber den ToDos zeigt bei offenem Kalender den gewaehlten
   // Tag, bei zugeklapptem heute - sie haengt also an genau diesem Zustand.
@@ -3613,9 +3436,10 @@ function setzeGewohnheitenChip() {
 }
 
 function zeichneHeuteSpalte() {
-  kalHeuteSpalte.hidden = !istDrei();
+  // Seit Entwurf D (09.12.2026) immer zu: Heute ist eine eigene Ansicht.
+  kalHeuteSpalte.hidden = true;
   setzeGewohnheitenChip();
-  window.fokusHeute?.(istDrei() && kalOffen);
+  window.fokusHeute?.(false);
 }
 
 // Gemerkte Ansicht wiederherstellen, einmalig. Haengt am ersten Zeichnen und
@@ -3631,8 +3455,7 @@ function stelleAnsichtHer() {
   // Ohne gemerkten Zustand entscheidet der Platz: am Rechner steht der
   // Streifen gleich daneben, am Handy naehme er der Liste den Bildschirm weg.
   // Alte Werte ("tag", "fokus") heissen "kalender" - alles ausser "liste".
-  // Am PC gelten die Schalter "Kalender" und "Heute" (seit 19.11.2026).
-  const auf = istSplit() ? pcPanelSollOffen() : (gemerkt ? gemerkt !== "liste" : false);
+  const auf = gemerkt ? gemerkt !== "liste" : false;
   if (!auf) { setzePanel(false, true); return; }
   frischOeffnen();
   kalOffen = true;
@@ -3657,44 +3480,6 @@ function oeffneKalender() {
 }
 
 window.kalenderIstOffen = () => kalOffen;
-
-// ---------- Schalter "Kalender anzeigen" / "Heute anzeigen" (PC) ----------
-// In den Einstellungen, nur ab SPLIT_AB sichtbar (seit 19.11.2026). Ein
-// Wechsel greift sofort: pflegeSplit gleicht das Panel mit den Schaltern ab.
-const pcKalenderSwitch = document.getElementById("pcKalenderSwitch");
-const pcHeuteSwitch = document.getElementById("pcHeuteSwitch");
-function zeigePcSchalter() {
-  pcKalenderSwitch.checked = pcKalenderAn;
-  document.getElementById("pcKalenderLabel").textContent = pcKalenderAn ? "An" : "Aus";
-  pcHeuteSwitch.checked = pcHeuteAn;
-  document.getElementById("pcHeuteLabel").textContent = pcHeuteAn ? "An" : "Aus";
-}
-function schaltePc(key, an) {
-  if (key === PC_KALENDER_KEY) pcKalenderAn = an; else pcHeuteAn = an;
-  try { localStorage.setItem(key, an ? "an" : "aus"); }
-  catch (e) { /* voller Speicher - gilt dann bis zum Neuladen */ }
-  zeigePcSchalter();
-  // Ohne Raster gibt es keinen anderen Tag zu waehlen: die Heute-Spalte
-  // zeigt dann wieder heute.
-  if (!pcKalenderAn) kalAuswahl = todayStr();
-  const warDrei = document.documentElement.classList.contains("dreispaltig");
-  pflegeSplit();
-  // Blieb das Panel offen, hat sich aber sein Aufbau geaendert (Heute-Spalte
-  // dazu oder weg, nur Heute): frisch zeichnen.
-  if (kalOffen && istSplit()) {
-    setzePanel(true, true);
-    zeichneHeuteSpalte();
-    if (warDrei !== istDrei()) { vollbildPlaetze = 0; }
-    zeichneKalender();
-  }
-  zeichneTagOben();
-}
-zeigePcSchalter();
-pcKalenderSwitch.addEventListener("change", () => schaltePc(PC_KALENDER_KEY, pcKalenderSwitch.checked));
-pcHeuteSwitch.addEventListener("change", () => schaltePc(PC_HEUTE_KEY, pcHeuteSwitch.checked));
-// Fuer fokus.js: steht die Heute-Spalte da (ab 1380 px)? Dann wohnen die
-// Gewohnheiten dort und nicht unter der Tagesansicht ueber den ToDos.
-window.kalenderDreispaltig = istDrei;
 
 function schliesseKalender() {
   if (!kalOffen) return;
@@ -3726,9 +3511,6 @@ let klickSchlucken = false;
 // Keine Geste, solange ein Dialog offen ist oder gerade etwas gezogen wird -
 // sonst kaempft der Kalender mit dem Drag & Drop des Boards.
 function darfGeste() {
-  // Im Split ist der Kalender kein Panel, das man hereinzieht, sondern eine
-  // Spalte, die da ist oder nicht - das macht der Umschalter.
-  if (istSplit()) return false;
   if (!einstellungenPopup.hidden) return false;
   // Das Fenster "Gewohnheiten" hat seine eigene Wischgeste (Monat im
   // Verlauf) - der Rand-Wisch des Streifens darf da nicht mitziehen. Ebenso
@@ -3766,80 +3548,11 @@ function gestenZone(ziel) {
   if (!ziel || !ziel.closest) return "zu";
   // In einem Eingabefeld zieht man Text, nicht den Kalender.
   if (ziel.closest("input, textarea, select")) return null;
-  // Auf dem Ziehgriff gehoert die Bewegung dem Griff. Ohne das koennte ein
-  // leicht schraeger Zug als Wisch durchgehen und das Panel zumachen, waehrend
-  // man die Breite einstellt.
-  if (ziel.closest(".kal-griff")) return null;
   // Die Tages-Karte blaettert den Tag, wie die Tagesliste am Rechner.
   if (ziel.closest("#kalTagPopup")) return "tag";
   if (ziel.closest("#kalRasterBahn, #kalWochentage")) return "monat";
   if (ziel.closest("#kalTagesliste")) return "tag";
-  // Blaettern bleibt auch im Split (ein Tablet quer hat Platz UND Finger),
-  // nur Zuziehen nicht: die Spalte wandert nicht mit dem Finger.
-  return istSplit() ? null : "zu";
-}
-
-// ---------- Ziehgriff ----------
-// Die Breite des Kalenders (nur im Split). Bis zum 09.10.2026 gab es einen
-// zweiten Griff fuer die Aufteilung zwischen Tagesliste und Raster - daher
-// die allgemeine Form mit `achse`. Pointer-Ereignisse statt Maus UND Touch:
-// ein Weg fuer beide Eingaben.
-//
-//   achse    "breite" waagerecht, "hoehe" senkrecht
-//   start    Wert beim Anfassen, in px
-//   setze    wendet einen bereits geklemmten Wert an
-//   zurueck  Doppelklick: gemerkten Wert vergessen
-//   min/max  Grenzen; max als Funktion, weil das Fenster sich aendert
-function klemme(wert, min, max) { return Math.min(max, Math.max(min, wert)); }
-
-function zieheGriff(griff, o) {
-  // Welcher Zeiger zieht gerade? Eigene Variable statt hasPointerCapture:
-  // das Einfangen kann fehlschlagen (und tut es bei nachgebauten Ereignissen
-  // immer), und dann duerfte der Griff nicht einfach tot sein.
-  let anfang = 0, wertAnfang = 0, aktiv = null;
-
-  griff.addEventListener("pointerdown", e => {
-    anfang = o.achse === "breite" ? e.clientX : e.clientY;
-    wertAnfang = o.start();
-    aktiv = e.pointerId;
-    // Haelt die Bewegung beim Griff, auch wenn der Zeiger ihn verlaesst.
-    try { griff.setPointerCapture(e.pointerId); } catch (err) { /* geht auch ohne */ }
-    griff.classList.add("zieht");
-    e.preventDefault();
-  });
-
-  griff.addEventListener("pointermove", e => {
-    if (aktiv !== e.pointerId) return;
-    const jetzt = o.achse === "breite" ? e.clientX : e.clientY;
-    // Der Streifen sitzt rechts: nach LINKS ziehen macht ihn breiter. Die
-    // Hoehe waechst dagegen nach unten, daher das andere Vorzeichen.
-    const weg = o.achse === "breite" ? anfang - jetzt : jetzt - anfang;
-    o.setze(klemme(wertAnfang + weg, o.min(), o.max()));
-  });
-
-  const loslassen = e => {
-    if (aktiv !== e.pointerId) return;
-    aktiv = null;
-    try { griff.releasePointerCapture(e.pointerId); } catch (err) { /* war nie gefangen */ }
-    griff.classList.remove("zieht");
-  };
-  griff.addEventListener("pointerup", loslassen);
-  griff.addEventListener("pointercancel", loslassen);
-
-  griff.addEventListener("dblclick", o.zurueck);
-
-  // Die App ist durchgehend mit der Tastatur bedienbar - ein Griff, der nur
-  // auf die Maus hoert, waere der erste Bruch darin.
-  griff.addEventListener("keydown", e => {
-    const runter = o.achse === "breite" ? "ArrowLeft" : "ArrowDown";
-    const hoch = o.achse === "breite" ? "ArrowRight" : "ArrowUp";
-    if (e.key !== runter && e.key !== hoch) return;
-    // Bei "breite" zeigt ArrowLeft nach aussen, macht also GROESSER.
-    const vorzeichen = o.achse === "breite" ? -1 : 1;
-    const schritt = (e.shiftKey ? 64 : 16) * (e.key === hoch ? 1 : -1) * vorzeichen;
-    o.setze(klemme(o.start() + schritt, o.min(), o.max()));
-    e.preventDefault();
-  });
+  return "zu";
 }
 
 /* ---------- Karussell: Monat und Tag gleiten ---------- */
@@ -4073,34 +3786,6 @@ for (const seg of document.querySelectorAll(".fuss-ansicht")) {
   });
 }
 
-// Die gezogene Breite ueberschreibt --kal-breite am :root. Alles, was daran
-// haengt (body-padding im Split, Panelbreite, Versatz der Snackbar), zieht von
-// selbst mit - eine zweite Stelle mit einer Breite gibt es bewusst nicht.
-function setzeBreite(px) {
-  document.documentElement.style.setProperty("--kal-breite", Math.round(px) + "px");
-  try { localStorage.setItem(BREITE_KEY, String(Math.round(px))); }
-  catch (e) { /* voller Speicher - dann eben ungemerkt */ }
-}
-
-// Den Griff zwischen Tagesliste und Raster ("Aufteilung", gemerkt unter
-// kalTeilung) gibt es seit 09.10.2026 nicht mehr - mit ihm den gestapelten
-// Streifen, zu dem er gehoerte. Ein alter gemerkter Wert bleibt ungelesen
-// liegen und stoert nicht.
-
-// Im Drei-Spalten-Aufbau zieht der Griff nur den Kalender-Teil: die
-// Heute-Spalte bleibt fest, Start und Obergrenze rechnen ohne sie.
-zieheGriff(document.getElementById("kalGriffBreite"), {
-  achse: "breite",
-  start: () => kalPanel.getBoundingClientRect().width - (istDrei() ? HEUTE_BREITE : 0),
-  setze: px => { setzeBreite(px); pflegeSplit(); },
-  zurueck: () => {
-    localStorage.removeItem(BREITE_KEY);
-    pflegeSplit();
-  },
-  min: () => BREITE_MIN,
-  max: breiteMax,
-});
-
 kalMonatName.addEventListener("click", schalteWahl);
 // Auch die Pfeile blaettern mit Gleiten - derselbe Weg wie der Wisch.
 document.getElementById("kalZurueck").addEventListener("click", () => blaettere("monat", -1));
@@ -4310,57 +3995,17 @@ function schliesseObersteEbene() {
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || !kalOffen) return;
   if (schliesseObersteEbene()) return;
-  // Am PC ist der Kalender eine Einstellung, kein Fenster (seit 19.11.2026):
-  // Escape schliesst nur, was darueber liegt.
-  if (istSplit()) return;
   schliesseKalender();
 });
 
 // Gedrehtes Handy, geaenderte Fenstergroesse: die Zellen sind dann anders
 // hoch, und die gemessene Zeilenzahl stimmt nicht mehr. Ein Monatswechsel
 // misst von selbst nach (zeichneKalender), eine Drehung nicht.
-//
-// Ausserdem kann das Fenster ueber SPLIT_AB hinweg wachsen oder schrumpfen -
-// aus dem Panel wird dann eine Spalte oder umgekehrt. Ohne diesen Abgleich
-// bliebe ein am Handy geoeffneter Kalender nach dem Drehen ein Overlay, das
-// die halbe Liste verdeckt.
-// Auch nach dem Ziehen aufgerufen, nicht nur bei resize: die Kalenderbreite
-// entscheidet mit, ob die Kopfzeile umbricht (board-schmal).
-function pflegeSplit() {
-  // Vorher merken: pflegeBreit() schaltet die Klassen gleich um.
-  const warBreit = document.documentElement.classList.contains("breit");
-  const warDrei = document.documentElement.classList.contains("dreispaltig");
-  // Vor dem Ausstieg: die Klasse gilt auch bei zugeklapptem Kalender, das
-  // Fokus-Panel haengt ebenfalls daran.
-  pflegeBreit();
-  const anders = istSplit() !== warBreit || istDrei() !== warDrei;
-  // Am PC steht rechts, was die Schalter sagen (seit 19.11.2026) - auch nach
-  // dem Groesserziehen des Fensters. Wird es schmaler als der Split, bleibt
-  // die Liste stehen statt ploetzlich der Kalender als ganze Ansicht.
-  if (istSplit()) {
-    const soll = pcPanelSollOffen();
-    if (soll && !kalOffen) { oeffneKalender(); return; }
-    if (!soll && kalOffen) { schliesseKalender(); zeichneTagOben(); return; }
-  } else if (warBreit && kalOffen) {
-    schliesseKalender();
-    return;
-  }
-  // Zugeklappt kann sich trotzdem aendern, ob die Tagesansicht ueber den
-  // ToDos steht (z. B. Fenster ueber 1380 px gezogen).
-  if (!kalOffen) { if (anders) zeichneTagOben(); return; }
-  if (anders || istSplit() !== document.documentElement.classList.contains("kal-split")) {
-    // Handy <-> Rechner: die Tages-Karte gibt es nur am Handy, die Heute-
-    // Spalte nur ab 1380 px - also frisch zeichnen statt nur nachzumessen.
-    setzePanel(true, true);
-    schliesseTagKarte();
-    vollbildPlaetze = 0;
-    zeichneKalender();
-    return;
-  }
-  messeVollbild();
+function nachGroessenwechsel() {
+  if (kalOffen) messeVollbild();
 }
 
-window.addEventListener("resize", pflegeSplit);
+window.addEventListener("resize", nachGroessenwechsel);
 
 // Aus render() aufgerufen: haelt das offene Panel auf Stand, wenn sich am
 // Board etwas aendert (Abhaken, Sync vom Server). Zugeklappt zeichnet es nur

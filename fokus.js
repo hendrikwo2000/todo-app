@@ -85,9 +85,9 @@ function fokErlaubt() {
 }
 
 // Wohnen die Gewohnheiten gerade in der Heute-Spalte (PC) statt unter der
-// Tagesansicht? Das entscheidet allein die Breite (istDrei in kalender.js).
+// Tagesansicht? Seit Entwurf D (09.12.2026) nie - die Heute-Spalte ist immer zu.
 function fokAmTag() {
-  return !!window.kalenderDreispaltig?.();
+  return false;
 }
 
 // Die Gewohnheiten-Liste (#fokInhalt) an ihren Platz bringen: am PC in die

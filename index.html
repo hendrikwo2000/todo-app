@@ -428,22 +428,16 @@
     </form>
   </div>
 
-  <!-- Kalender: rechte Haelfte des Bildschirms. In breiten Fenstern steht er
-       fest neben der Liste (Split), in schmalen faehrt er als Panel darueber -
-       ueber den Umschalter in der Kopfzeile oder per Wisch vom rechten
-       Bildschirmrand. Zeigt Termine aus ALLEN
+  <!-- Kalender: eigene Ansicht (seit Entwurf D auch am PC), ueber die Leiste
+       bzw. Seitenleiste oder per Wisch vom rechten Bildschirmrand. Zeigt Termine aus ALLEN
        Listen und ist rein lesend - ein Tipp auf einen Eintrag oeffnet das
        ToDo im gewohnten Bearbeiten-Modus auf dem Board. Inhalt kommt aus
        kalender.js. -->
   <aside id="kalenderPanel" class="kalender" aria-label="Kalender" aria-hidden="true">
-    <!-- Zieht die Breite des Streifens. Nur im Split sichtbar - im
-         Umschalt-Modus nimmt der Kalender ohnehin den ganzen Bildschirm. -->
-    <div id="kalGriffBreite" class="kal-griff kal-griff-breite" role="separator"
-         tabindex="0" aria-orientation="vertical"
-         aria-label="Breite des Kalenders"
-         title="Breite ziehen, Doppelklick setzt zurück"></div>
-
-    <!-- Der gewaehlte Tag als eigene Heute-Spalte neben dem Raster - nur ab
+    <!-- Heute-Spalte: seit Entwurf D (09.12.2026) immer versteckt - Heute ist
+         eine eigene Ansicht (ansichten.js). Steht noch, weil #geschafftHeute und
+         #fokHeute hier geparkt werden (Etappe 4 bewusst nicht entfernt).
+         Frueher: der gewaehlte Tag als eigene Spalte neben dem Raster, ab
          1380 px (html.dreispaltig). Darunter steht der Tag ueber den ToDos
          (#tagOben), am Handy zusaetzlich in der Tages-Karte.
          Die Spalte (#kalHeuteSpalte) hat zwei Teile: den Tag (#kalTagesliste, von
@@ -667,29 +661,6 @@
             <label class="switch" id="themeSwitchWrap">
               <input type="checkbox" id="themeSwitch">
               <span class="switch-label" id="themeSwitchLabel">Hell</span>
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
-          </div>
-
-          <!-- Seit 19.11.2026, nur am PC (ab 1000 px, .nur-pc): was rechts neben
-               den ToDos steht. Ersetzt die Knoepfe ToDos/Kalender, die es am PC
-               nicht mehr gibt (Hendrik: "Am Desktop habe ich Kalender immer an").
-               Pro Geraet, Standard an; Logik in kalender.js. -->
-          <div class="ein-abschnitt ein-zeile nur-pc" data-abschnitt="pc-kalender">
-            <span class="ein-kopf-icon kachel kachel-rot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-            <span class="ein-kopf-text">Kalender anzeigen</span>
-            <label class="switch">
-              <input type="checkbox" id="pcKalenderSwitch">
-              <span class="switch-label" id="pcKalenderLabel">An</span>
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </label>
-          </div>
-          <div class="ein-abschnitt ein-zeile nur-pc" data-abschnitt="pc-heute">
-            <span class="ein-kopf-icon kachel kachel-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></span>
-            <span class="ein-kopf-text">Heute anzeigen</span>
-            <label class="switch">
-              <input type="checkbox" id="pcHeuteSwitch">
-              <span class="switch-label" id="pcHeuteLabel">An</span>
               <span class="switch-track"><span class="switch-thumb"></span></span>
             </label>
           </div>
@@ -1656,7 +1627,7 @@
        erst der gemeinsame Datenteil, dann der Streifen, dann Fenster und
        Dialoge - jede Datei braucht die davor. -->
   <script src="gewohnheiten-daten.js"></script>
-  <!-- Nach kalender.js: fokus.js benutzt dessen istSplit()/schliesseKalender()
+  <!-- Nach kalender.js: fokus.js benutzt dessen schliesseKalender()
        und haengt sich in denselben Umschalter. -->
   <script src="fokus.js"></script>
   <script src="gewohnheiten.js"></script>

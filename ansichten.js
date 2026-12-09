@@ -53,8 +53,8 @@ const D_MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
 // statt der Leiste unten. Dort gibt es zusaetzlich die Ansicht "ueber"
 // (Ueberfaellig); "Alle Bereiche", ein Bereich und "Gewohnheiten" sind
 // dAnsicht "todos" mit dem passenden dFilter - wie die Chips am Handy.
-// Den Split (Kalender fest daneben) gibt es nicht mehr: istSplit() in
-// kalender.js ist immer false, D gilt also ueberall (dHandy - Name aus Etappe 1).
+// Den Split (Kalender fest daneben) gibt es nicht mehr (Etappe 2, Code in
+// Etappe 4 entfernt), D gilt also ueberall (dHandy - Name aus Etappe 1).
 const D_SEITE_AB = 700;
 function dKlein() { return window.innerWidth < D_SEITE_AB; }
 function dHandy() { return true; }

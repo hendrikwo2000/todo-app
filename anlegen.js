@@ -36,7 +36,7 @@
 
    Braucht aus app.js: state, aktiveListe, addTodoTo, addThema, textEingabe,
    ohneBereichId, istOhneBereich, OHNE_NAME, themenIn, uid, render, save,
-   snackInfo, todayStr. Aus kalender.js: kalOffen, kalAuswahl, googleZustand, istSplit,
+   snackInfo, todayStr. Aus kalender.js: kalOffen, kalAuswahl, googleZustand,
    oeffneTerminFormular, formularFelder, zeichneTerminPopup, kalTerminBox.
    ==================================================================== */
 
@@ -106,7 +106,7 @@ function oeffneAnlegen(vorgabe = {}) {
   }
   // In der Kalenderansicht am Handy hat ein neues ToDo den gewaehlten Tag als
   // "bis" (wie das ＋ an "ToDos" in der Tages-Karte); sonst keins.
-  const kalAnsicht = kalOffen && !istSplit();
+  const kalAnsicht = kalOffen;
   setzeAnlegenBis(anlegenVorgabe.tag || (kalAnsicht ? anlegenStartTag() : ""));
   waehleAnlegenArt("todo");
   // Vom ＋ einer Thema-Zeile auf dem Board: das Thema gleich mit (seit 23.11.2026).

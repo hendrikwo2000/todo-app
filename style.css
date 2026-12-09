@@ -315,18 +315,6 @@ html.ohne-zoom { touch-action: pan-x pan-y; }
   .topbar::after { content: ""; order: 2; flex-basis: 100%; width: 0; }
   #addTodoBtn, #addCatBtn, #saveStatus { order: 3; }
 }
-/* Dasselbe, wenn das Board neben Heute und Kalender schmal wird (iPad quer:
-   rund 270 px, seit 09.10.2026). html.board-schmal setzt kalender.js aus der
-   tatsaechlichen Breite; .kal-split, weil das Board bei zugeklapptem Kalender
-   wieder die volle Breite hat. Eine Container-Abfrage auf .app waere die
-   elegantere Form - sie machte .app aber je nach Browser zum Bezugsrahmen
-   fuer position:fixed darin. */
-html.board-schmal.kal-split .topbar { flex-wrap: wrap; row-gap: 6px; column-gap: 8px; }
-html.board-schmal.kal-split .topbar h1 { flex: 1 1 0; }
-html.board-schmal.kal-split .topbar::after { content: ""; order: 2; flex-basis: 100%; width: 0; }
-html.board-schmal.kal-split #addTodoBtn,
-html.board-schmal.kal-split #addCatBtn,
-html.board-schmal.kal-split #saveStatus { order: 3; }
 
 input[type="text"],
 input[type="date"] {
@@ -1805,57 +1793,6 @@ button.lz-name:hover { color: var(--accent); }
    deshalb ersatzlos entfallen. Siehe BETRIEB.md, Abschnitt "Kalender". */
 html.kal-ansicht .app { display: none; }
 
-/* ---------- Split-Modus (breite Fenster) ---------- */
-/* Ab einer Fensterbreite von SPLIT_AB (kalender.js) ist der Kalender kein
-   Overlay mehr, sondern die rechte Spalte des Bildschirms. Das Panel bleibt
-   dabei technisch position:fixed - so gelten seine ganze Hoehe und alle
-   inneren Flex-Regeln unveraendert weiter; Platz macht ihm stattdessen der
-   body per padding-right. Geschaltet wird ueber die Klasse html.kal-split aus
-   dem JS statt ueber eine Media Query, weil der Kalender auch am Rechner
-   zugeklappt sein darf - die Breite allein entscheidet das nicht. */
-:root { --kal-breite: min(440px, 38vw); }
-
-/* ---------- Ziehgriffe ---------- */
-/* touch-action: none, damit der Finger den Griff zieht statt die Seite zu
-   scrollen oder die Wischgeste des Panels auszuloesen. */
-.kal-griff { background: transparent; touch-action: none; }
-.kal-griff:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-
-/* Die Breite gibt es nur im Split. Der Griff liegt AUF der linken Kante -
-   absolut positioniert, damit er dem Inhalt keinen Platz wegnimmt.
-   .kalender ist position:fixed und damit schon der Bezugsrahmen. */
-.kal-griff-breite { display: none; }
-html.kal-split .kal-griff-breite {
-  display: block;
-  position: absolute;
-  left: -6px; top: 0; bottom: 0;
-  width: 12px;
-  cursor: col-resize;
-  z-index: 2;
-}
-.kal-griff-breite.zieht,
-.kal-griff-breite:hover { background: var(--accent-soft); }
-
-/* Den waagerechten Griff zwischen Tagesliste und Raster gibt es seit
-   09.10.2026 nicht mehr - mit ihm den gestapelten Streifen. */
-
-html.kal-split body { padding-right: var(--kal-breite); }
-html.kal-split .kalender {
-  width: var(--kal-breite);
-  /* Der Schlagschatten trennte das schwebende Panel vom Inhalt darunter.
-     Nebeneinander reicht die Trennlinie - ein Schatten sieht hier aus, als
-     laege die Liste im Halbdunkel. */
-  box-shadow: none;
-}
-/* Die Snackbar haengt als position:fixed am Bildschirm, nicht am body - ohne
-   diesen Versatz stuende sie mittig ueber BEIDEN Haelften und schoebe sich bei
-   knappem Split unter das Panel (z-index 50 gegen 56). Sie gehoert zum Board,
-   also zentriert sie sich auch darueber. */
-html.kal-split .snackbar { left: calc(50% - var(--kal-breite) / 2); }
-/* Die Zeile ueber dem Kopf (.kal-ansicht-zeile, mit ✕ am PC und der Leiste am
-   iPad) gibt es seit 19.11.2026 nicht mehr: am PC schalten die Einstellungen
-   den Kalender, darunter steht die Leiste unten. */
-
 
 .kalender {
   position: fixed;
@@ -1925,18 +1862,6 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   padding: 20px;
 }
 .kal-popup[hidden] { display: none; }
-/* Monatswahl neben der Liste (Kalender als Spalte rechts, html.kal-split): sie
-   geht ueber der Kalender-Spalte auf, direkt unter dem Monatsnamen, auf den
-   man gerade geklickt hat. Mittig auf dem Bildschirm musste die Maus quer durchs
-   Fenster (Hendrik, 18.10.2026). padding-left in Prozent der Bildschirmbreite
-   schiebt die Mitte des Kastens auf die Mitte der Kalender-Spalte; --kal-breite
-   gilt auch neben der Heute-Spalte, der Kalender-Teil behaelt genau diese
-   Breite. Die uebrigen Dialoge (Tag, Rueckfrage) bleiben mittig, das
-   Termin-Fenster sitzt oben (#kalTerminPopup weiter unten). */
-html.kal-split #kalWahl {
-  align-items: flex-start;
-  padding: 84px 0 20px calc(100% - var(--kal-breite));
-}
 .kal-popup-box {
   display: flex;
   flex-direction: column;
@@ -2386,43 +2311,6 @@ html.kal-split #kalWahl {
 .fok-heute .fok-gew.mit-menge .fok-gew-haupt { flex-basis: 100%; }
 .fok-heute .fok-menge { margin-left: auto; }
 
-/* ---------- Drei Spalten: Board | Heute | Kalender ---------- */
-/* Seit 09.10.2026, sobald neben Heute und dem Kalender noch zwei
-   Board-Spalten passen (istDrei() in kalender.js, Klasse html.dreispaltig).
-   Die Tagesliste zieht aus dem Streifen aus und steht als eigene Spalte
-   zwischen Board und Kalender; der Kalender bekommt die volle Hoehe.
-
-   Technisch bleibt es EIN Panel: es wird um --heute-breite breiter und teilt
-   sich innen per Grid. Oeffnen, Schliessen, Animation und Umschalter bleiben
-   damit unveraendert - 📅 und 📋 schalten Heute und Kalender gemeinsam.
-   --heute-breite ist die Spalte SAMT Abstand zum Kalender, der Kalender-Teil
-   behaelt so genau --kal-breite. Gehoert zu HEUTE_BREITE in kalender.js. */
-:root { --heute-breite: 300px; }
-html.dreispaltig.kal-split body { padding-right: calc(var(--kal-breite) + var(--heute-breite)); }
-html.dreispaltig.kal-split .kalender { width: calc(var(--kal-breite) + var(--heute-breite)); }
-html.dreispaltig.kal-split .snackbar { left: calc(50% - (var(--kal-breite) + var(--heute-breite)) / 2); }
-/* Zeilen: ✕ ueber beiden Spalten, darunter der Kalender-Block rechts und die
-   Heute-Spalte links. Bis 18.10.2026 stand dazwischen eine Reiterzeile in einer
-   eigenen Zeile. row-gap 0 und Abstaende an den Zeilen selbst. */
-html.dreispaltig .kalender {
-  display: grid;
-  grid-template-columns: calc(var(--heute-breite) - 14px) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  column-gap: 14px;
-  row-gap: 0;
-}
-
-html.dreispaltig .kal-oben { grid-column: 2; grid-row: 2; }
-/* Die Heute-Spalte sieht aus wie eine Spalte im Board: grauer Kasten bis
-   unten. */
-html.dreispaltig .kalender .kal-liste {
-  grid-column: 1;
-  grid-row: 2 / -1;
-  margin-bottom: max(14px, env(safe-area-inset-bottom));
-  padding: 10px 12px 14px;
-  border-radius: 12px;
-  background: var(--col-bg);
-}
 /* ---------- Tagesansicht ueber den ToDos ---------- */
 /* Seit 09.10.2026 ueberall, wo es keine Heute-Spalte gibt (Handy, iPad,
    Fenster unter 1380 px), siehe zeichneTagOben() in kalender.js. Derselbe
@@ -5142,7 +5030,6 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 }
 
 /* Heute-Spalte am PC: kein grauer Kasten mehr, Gruppen auf dem Grund. */
-html.dreispaltig .kalender .kal-liste { background: none; padding: 0 0 14px; border-radius: 0; }
 .fok-heute { border-top: 0; padding-top: 6px; }
 .fok-heute .kal-gruppe { margin: 0 14px 6px; display: flex; }
 .fok-heute .kal-gruppe .kal-gruppe-symbol { display: inline-flex; }
@@ -5575,9 +5462,6 @@ html.dreispaltig .kalender .kal-liste { background: none; padding: 0 0 14px; bor
 .kal-schliessen::before { content: "Fertig"; font-size: 17px; font-weight: 600; }
 .ein-schliessen:hover, .kal-schliessen:hover { background: none; color: var(--accent); }
 @media (hover: hover) { .ein-schliessen:hover, .kal-schliessen:hover { opacity: .7; } }
-/* Im Kalender am PC steht das ✕ ueber dem Raster - dort bleibt es ein Zeichen. */
-html.kal-split .kal-schliessen { font-size: 15px; color: var(--muted); }
-html.kal-split .kal-schliessen::before { content: none; }
 
 /* Fenster: grauer Grund, Inhalt in weissen Gruppen - wie die Einstellungen. */
 .admin-popup-box,
@@ -5870,8 +5754,7 @@ body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }
 .kal-rad-wert { color: var(--muted); }
 /* Schliessen in Kalender-Fenstern: grauer Kreis mit ✕ wie in iOS-Blaettern
    (dort heisst es Abbrechen, nicht Fertig). */
-.kal-popup-kopf .kal-schliessen,
-html.kal-split .kal-popup-kopf .kal-schliessen {
+.kal-popup-kopf .kal-schliessen {
   display: grid;
   place-items: center;
   width: 30px; height: 30px;
@@ -5956,30 +5839,6 @@ html.kal-split .kal-popup-kopf .kal-schliessen {
 :root[data-theme="dark"] .todo:has(.edit-row),
 :root[data-theme="dark"] .column[data-farbe] .col-koerper .todo:not(.is-done):has(.edit-row) { background: rgba(118, 118, 128, .18); }
 
-/* "Gespeichert ✓" steht am PC rechtsbuendig LINKS NEBEN der Knopfgruppe (seit
-   24.11.2026; Hendrik: "verbugt, rechtsbuendig machen"). Bis dahin klebte es
-   absolut links unter dem Listennamen und lag dort halb auf dem ersten
-   Bereich. Jetzt ist es ein normales Feld der Kopfzeile, das sich nach dem
-   Platz richtet (min-width 0, Ellipse) - das Zahnrad schiebt es nicht aus der
-   Leiste, was die alte Absolut-Loesung verhindern sollte.
-   NUR am PC (html.breit, ab 1000 px - dort, wo .kopf-knoepfe stehen). Bis
-   23.11.2026 galt die Regel ueberall: am iPhone ist die Kopfzeile 0 px hoch
-   (Listenname ausgeblendet, siehe max-width 560px), "top: 100%" legte den
-   Text damit mitten auf den Kopf der Heute-Kachel. Unter 1000 px gilt die
-   Regel "Kopfzeile: nur Listenname und Gespeichert" (max-width 999px). */
-html.breit .topbar > .save-status {
-  position: static;
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 40%;
-  margin: 0 14px 0 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: right;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
-html.breit .topbar > .save-status ~ .kopf-knoepfe { margin-left: 0; }
 body.verwaltung .topbar > .save-status { position: static; }
 
 /* ---------- Restliche Flaechen mit altem 1px-Rand (Runde 3, Durchsicht) ----------
@@ -6087,61 +5946,15 @@ body.verwaltung .topbar > .save-status { position: static; }
 .zt-gesamt, .zt-knoten { border-bottom: .5px solid var(--line); }
 a.btn { text-decoration: none; }
 
-/* ===================== Kopf am PC (seit 19.11.2026) =====================
-   Hendrik: "Am Desktop habe ich Kalender immer an, also brauche ich die 2
-   Knoepfe gar nicht." Ab der Split-Grenze (html.breit, 1000 px) gibt es keine
-   Leiste mehr. Uhr und ＋ stehen rechts in der Kopfzeile der ToDos (seine Wahl
-   "Uhr neben dem ＋"), das Zahnrad ganz rechts in der Ecke: im Panel, solange
-   es offen ist, sonst am Ende der Kopfzeile. Alle als blaue Symbole ohne
-   Flaeche (Symbolknopf aus Tageswerte/DESIGN.md) - "alle Buttons gleich". */
+/* Kopf-Knoepfe (Uhr, Zahnrad): von Haus aus versteckt, design-d.css blendet sie
+   ein. Den Kopf am PC (html.breit, seit 19.11.2026) gibt es seit Entwurf D
+   nicht mehr (Etappe 4). */
 .kopf-knoepfe, .kopf-knopf { display: none; }
-html.breit .kopf-knoepfe { display: flex; align-items: center; gap: 2px; margin-left: auto; flex: none; }
-html.breit .kopf-knopf:not([hidden]) {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 22px;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
 .kopf-knopf svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .kopf-knopf .fuss-symbol { display: flex; width: auto; height: auto; border-radius: 0; background: none; }
 .kopf-knopf .timer-zeit { font-size: 16px; font-weight: 600; }
 .kopf-knopf.timer-knopf.hinweis::after { top: 9px; right: 9px; }
 .kopf-knopf:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (hover: hover) {
-  html.breit .kopf-knopf:hover { opacity: .7; }
-}
-/* Das Panel ohne die Zeile darueber: Kopf auf die Mittellinie der App-
-   Kopfzeile (24 px Rand + 44 px Zeile). */
-html.kal-split .kalender { padding-top: max(26px, var(--oben)); }
-
-/* Nur Heute (Kalender am PC aus, Heute an, ab 1380 px): das Panel ist dann
-   nur so breit wie die Heute-Spalte, ohne Raster und ohne Breiten-Griff. */
-html.nur-heute.kal-split body { padding-right: var(--heute-breite); }
-html.nur-heute.kal-split .kalender {
-  width: var(--heute-breite);
-  grid-template-columns: minmax(0, 1fr);
-}
-html.nur-heute .kal-oben,
-html.nur-heute .kal-griff-breite { display: none; }
-html.nur-heute.kal-split .snackbar { left: calc(50% - var(--heute-breite) / 2); }
-html.nur-heute .kalender .kal-liste { padding-right: 0; }
-
-/* Schalter "Kalender" und "Heute" in den Einstellungen gelten nur am PC. */
-html:not(.breit) .nur-pc { display: none; }
 
 /* "‹ Einstellungen" links oben in Hilfe, Verlauf & Statistik und der
    Zeit-Statistik, wenn sie aus den Einstellungen kamen (seit 19.11.2026). */
@@ -6268,15 +6081,6 @@ body:has(.zeit-fokus:not([hidden])) #snackbar { bottom: calc(86px + env(safe-are
    auf den Bildschirm, blaettert nur sie (.zf-inhalt). */
 html:has(.zeit-fokus:not([hidden])), body:has(.zeit-fokus:not([hidden])) { overflow: hidden; }
 .zeit-fokus, .zf-inhalt { overscroll-behavior: contain; }
-/* Laufende Uhr im Kopf (PC) als eigene Kapsel "⏱ 0:16:59": vorher ein 38-px-
-   Kreis, die Zeit lief darueber hinaus und klebte am ＋, der Druck-Kreis sass
-   nur auf dem Symbol. Gleichbreite Ziffern, damit nichts springt. */
-html.breit .kopf-knopf.timer-knopf.laeuft:not([hidden]) {
-  width: auto; height: 38px; gap: 6px; padding: 0 13px 0 10px; margin-right: 4px;
-  border-radius: 19px; background-color: var(--accent-soft);
-}
-html.breit .kopf-knopf.timer-knopf.laeuft .timer-zeit { font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
-html.breit .kopf-knopf.timer-knopf.laeuft svg { width: 20px; height: 20px; }
 
 /* ---------- Fokus F3 (seit 01.12.2026 abends, Hendriks Wahl) ----------
    Notiz/Unterpunkte als eigene Spalte .zf-rechts. Am Handy unter der Uhr
@@ -6689,29 +6493,6 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
 .column:not([data-farbe]) { --kopf-ton: var(--row); }
 .column:not([data-farbe]) .col-head { box-shadow: inset 0 -.5px 0 var(--line); }
 
-/* ===================== Kopfzeile am PC bleibt stehen (seit 19.11.2026) =====================
-   Wer im Board nach unten scrollte, verlor Uhr, ＋ und Zahnrad. Jetzt klebt die
-   Zeile oben; sobald gescrollt ist (html.kopf-klein, navigation.js), bekommt
-   sie einen durchscheinenden Grund mit Unschaerfe und eine feine Linie, und der
-   grosse Titel wird kleiner - wie die Navigationsleiste in iOS. Die Hoehe
-   bleibt dabei gleich, sonst sprang der Inhalt beim Uebergang. */
-html.breit .topbar {
-  position: sticky;
-  top: 0;
-  z-index: 45;
-  margin: calc(-1 * max(24px, var(--oben))) calc(-1 * max(26px, env(safe-area-inset-right))) 12px calc(-1 * max(26px, env(safe-area-inset-left)));
-  padding: max(24px, var(--oben)) max(26px, env(safe-area-inset-right)) 6px max(26px, env(safe-area-inset-left));
-  transition: background-color .2s, box-shadow .2s;
-}
-html.breit .topbar h1 { transition: font-size .2s; }
-html.breit.kopf-klein .topbar {
-  background: var(--leiste);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: inset 0 -.5px 0 var(--line);
-}
-html.breit.kopf-klein .topbar h1 { font-size: 20px; }
-html.breit.kopf-klein .topbar > .save-status { opacity: 0; }
 
 /* Termin-Ansicht gruppiert (seit 19.11.2026): Titel wie im Formular, Notiz in
    derselben Gruppe darunter. */
@@ -7242,7 +7023,6 @@ html.breit.kopf-klein .topbar > .save-status { opacity: 0; }
 
 /* ---------- Glas-Bausteine ---------- */
 .fusszeile.unten:not([hidden]),
-html.breit .kopf-knoepfe,
 .kopf-rund:not(.kopf-ok),
 .kopf-korb,
 .kopf-text:not(.kopf-ok),
@@ -7333,16 +7113,6 @@ html.breit .kopf-knoepfe,
 .col-koerper,
 .column.ohne-bereich .col-koerper { border-radius: var(--rund-inhalt) !important; }
 .tag-oben, #kalTagesliste .tag-gruppe, .kal-tagkarte { border-radius: var(--rund-inhalt); }
-
-/* ---------- PC: Kopf-Knoepfe als schwebende Glas-Gruppe ---------- */
-html.breit .kopf-knoepfe { padding: 4px !important; gap: 2px !important; border-radius: 999px; }
-html.breit .kopf-knopf { width: 38px; height: 38px; border-radius: 50%; }
-@media (hover: hover) { html.breit .kopf-knopf:hover { background: var(--glas-spur); } }
-html.breit.kopf-klein .topbar {
-  background: var(--glas-kopf-klein) !important;
-  -webkit-backdrop-filter: var(--glas-unscharf);
-  backdrop-filter: var(--glas-unscharf);
-}
 
 /* ---------- Handy / iPad hoch: schwebende Leiste ---------- */
 @media (max-width: 999px) {
@@ -7609,8 +7379,16 @@ html.breit.kopf-klein .topbar {
     --blatt-fuell-dicht: var(--bg);
     --glas-alert: var(--bg);
   }
-  .fusszeile.unten, html.breit .kopf-knoepfe, .kopf-rund, .kopf-korb, .kopf-text, .ein-zurueck,
-  .topbar h1, .admin-popup-box, .kal-popup-box, .btn, .lock-box, html.breit.kopf-klein .topbar {
+  .fusszeile.unten,
+  .kopf-rund,
+  .kopf-korb,
+  .kopf-text,
+  .ein-zurueck,
+  .topbar h1,
+  .admin-popup-box,
+  .kal-popup-box,
+  .btn,
+  .lock-box {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -7781,7 +7559,6 @@ html.breit.kopf-klein .topbar {
 /* Am PC teilt sich der Titel die Zeile mit der Knopfgruppe (~150 px samt Abstand);
    die alten 40 % schnitten "Meine Liste" in der schmalen Spalte neben Heute und
    Kalender zu "Mein..." ab. */
-html.breit body:not(.verwaltung) .topbar h1 { max-width: calc(100% - 150px); }
 @media (min-width: 561px) and (max-width: 999px) { body:not(.verwaltung) .topbar h1 { max-width: 70%; } }
 
 /* ===================== Darkmode: Blaetter wie bei Apple (seit 24.11.2026) =====================
@@ -7982,23 +7759,6 @@ html.breit body:not(.verwaltung) .topbar h1 { max-width: calc(100% - 150px); }
 :root:not([data-theme="dark"]) .btn:not(.primary):not(.gefahr):hover:not(:disabled),
 :root:not([data-theme="dark"]) .kal-fuss-knopf:not(.primaer):not(.gefahr):hover:not(:disabled) { color: var(--accent) !important; }
 
-/* ---------- Reaktion: Kopf-Knoepfe in der Glas-Gruppe (PC) ---------- */
-/* Die aelteren Regeln (html.breit .kopf-knopf:not([hidden]) und :hover mit "background:") setzen
-   das ganze background zurueck - daher dieselbe Spezifitaet und !important. */
-html.breit .kopf-knopf:not([hidden]) {
-  background-color: transparent;
-  transition: scale var(--feder-dauer) var(--feder), background-color .2s ease !important;
-  --druck: 1.1;
-}
-@media (hover: hover) {
-  html.breit .kopf-knopf:not([hidden]):hover:not([data-druck]):not(:active) { background-color: var(--glas-wasch) !important; opacity: 1 !important; }
-}
-html.breit .kopf-knopf:not([hidden]):is(:active, [data-druck]) {
-  scale: var(--druck);
-  background-color: var(--glas-wasch-druck) !important;
-  opacity: 1 !important;
-  transition: scale .16s cubic-bezier(.2, .9, .3, 1), background-color .1s ease-out !important;
-}
 
 /* ---------- Reaktion: die Leiste unten ---------- */
 @media (max-width: 999px) {
