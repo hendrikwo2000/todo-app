@@ -821,7 +821,10 @@ function zeichneTagOben() {
   if (!tagObenEl) return;
   // Nur ohne Heute-Spalte, nur wenn das Board zu sehen ist (am Handy liegt es
   // bei offenem Kalender gar nicht im Dokumentfluss) und erst mit einer Liste.
-  const zeigen = tagOben() && !(kalOffen && !istSplit()) && !!aktiveListe;
+  // Entwurf D (seit 09.12.2026, ansichten.js): am Handy steht der Tag nur im
+  // Reiter "Heute", im Reiter "ToDos" nicht.
+  const zeigen = tagOben() && !(kalOffen && !istSplit()) && !!aktiveListe
+    && !window.dVerbirgtTagOben?.();
   tagObenEl.hidden = !zeigen;
   // Trenner zu den Bereichen darunter, mit dem Namen der Liste.
   const trenner = document.getElementById("listenTrenner");
@@ -833,22 +836,24 @@ function zeichneTagOben() {
   if (!zeigen) {
     tagObenEl.replaceChildren();
     window.fokusOben?.(false);
+    window.dNachTagOben?.();
     return;
   }
 
   const heute = todayStr();
-  const tag = kalOffen && kalAuswahl ? kalAuswahl : heute;
+  // Ohne offenen Kalender heute - ausser am Handy im Reiter "Heute" ist im
+  // Wochenstreifen ein anderer Tag gewaehlt (Entwurf D, ansichten.js).
+  const tag = kalOffen && kalAuswahl ? kalAuswahl : (window.dTagWahl?.() || heute);
   if (!kalOffen) {
-    // Google laedt den angezeigten Monat. Zugeklappt zeigt nichts einen
-    // anderen als den heutigen - beim naechsten Oeffnen springt der Kalender
-    // ohnehin auf heute (frischOeffnen).
-    const jetzt = new Date();
-    kalJahr = jetzt.getFullYear();
-    kalMonatNr = jetzt.getMonth();
+    // Google laedt den angezeigten Monat - den des gezeigten Tages. Beim
+    // naechsten Oeffnen springt der Kalender ohnehin auf heute (frischOeffnen).
+    const [j, m] = tag.split("-").map(Number);
+    kalJahr = j;
+    kalMonatNr = m - 1;
     // Auch die Auswahl: ein Termin oeffnet mit kalAuswahl als seinem Tag
     // (baueTerminZeile), und die stuende sonst noch auf dem zuletzt im
     // Kalender angetippten.
-    kalAuswahl = heute;
+    kalAuswahl = tag;
     ladeGoogle();
   }
 
@@ -861,15 +866,19 @@ function zeichneTagOben() {
   // Zeichnen oben hat das Ziel geleert und sie dabei hinausgeworfen - darum werden
   // sie hier jedes Mal neu hineingereicht.
   window.fokusOben?.(true, tagObenEl);
+  window.dNachTagOben?.();
 
+  // Im Reiter "Heute" (Entwurf D) ist der Tag der ganze Inhalt - zuklappen
+  // gibt es dort nicht, der Kopf ist ausgeblendet.
+  const zu = tagObenZu && !window.dHandy?.();
   const kopf = tagObenEl.querySelector(".kal-liste-kopf");
-  tagObenEl.classList.toggle("zu", tagObenZu);
+  tagObenEl.classList.toggle("zu", zu);
   if (!kopf) return;
   kopf.setAttribute("role", "button");
   kopf.tabIndex = 0;
-  kopf.setAttribute("aria-expanded", String(!tagObenZu));
-  kopf.title = tagObenZu ? "Tag aufklappen" : "Tag zuklappen";
-  if (tagObenZu) {
+  kopf.setAttribute("aria-expanded", String(!zu));
+  kopf.title = zu ? "Tag aufklappen" : "Tag zuklappen";
+  if (zu) {
     // Zugeklappt sagt die Zusammenfassung alles; ein ＋ oeffnete eine Zeile,
     // die man nicht sieht.
     kopf.querySelector(".kal-kopf-plus")?.remove();

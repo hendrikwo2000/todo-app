@@ -4293,3 +4293,27 @@ Hendriks Wahl aus Entwuerfen (`Claude-Code/ToDo-Entwurf-Fokus/entwuerfe.html`,
   Gemessen (Dunkelmodus): das ＋ im Bereichs-KOPF zeigt dort keinen sichtbaren Hover - die
   Farbregel `.column[data-farbe] .col-head .kopf-plus` schlaegt die Hover-Regel. Nur das
   Thema-＋ und der Kopier-Knopf zeigen ihn.
+
+## Umbau auf Entwurf D (seit 09.12.2026)
+
+Vorlage: `ToDo-Entwurf-Ruhig/d.html` (ausserhalb des Repos). Alles Neue steht in
+`ansichten.js` und `design-d.css` (nach style.css geladen), damit das Alte in der
+letzten Etappe sauber entfernt werden kann. Etappen direkt auf main.
+
+**Etappe 1 - Handy (alles unter der Split-Grenze 1000 px, bis Etappe 2 also auch
+das iPad hoch):**
+- Leiste: Heute | ToDos | Kalender | Neu. Zeit und Einstellungen sind dort
+  ausgeblendet; oben rechts stehen das Zahnrad und - nur solange sie laeuft - die
+  Uhr (`.kopf-knoepfe`, am Handy jetzt sichtbar, ＋ dort ausgeblendet).
+- `html.d-handy` + `d-heute` / `d-todos` (gemerkt in `localStorage.dAnsicht`);
+  der Kalender bleibt `kal-ansicht` aus kalender.js.
+- Heute: grosser Titel, Datum, Wochenstreifen (Punkt blau = faellige ToDos,
+  orange = Termine; Wischen = Woche weiter). Darunter #tagOben ohne eigenen Kopf
+  (nicht zuklappbar), "Heute geschafft" (seit D auch am Handy) und die
+  Gewohnheiten. kalender.js fragt `window.dTagWahl()` nach dem gewaehlten Tag und
+  `dVerbirgtTagOben()`, und ruft nach jedem Zeichnen `window.dNachTagOben()`.
+- ToDos: nur die Bereiche, Chips filtern per eigener `<style id="dFilterStil">`
+  (render() baut die Spalten jedes Mal neu). Chip "Gewohnheiten" holt den
+  Abschnitt per `fokusOben(true, #dGew)` heraus, dort immer aufgeklappt.
+- Falle: #geschafftHeute wird von zeichneTagOben mit geleert - ansichten.js haelt
+  den Block deshalb in einer Konstante, getElementById faende ihn nicht mehr.

@@ -44,10 +44,16 @@
   <meta name="twitter:image" content="https://todo.it-wolf.org/og-bild.png">
 
   <link rel="stylesheet" href="style.css">
+  <!-- Entwurf D (seit 09.12.2026): alles Neue des Umbaus, nach style.css. -->
+  <link rel="stylesheet" href="design-d.css">
 </head>
 <body>
   <div class="app">
     <header class="topbar">
+      <!-- Entwurf D (seit 09.12.2026, ansichten.js): am Handy der grosse Titel
+           der Ansicht ("Heute", "ToDos"); der Listenname bleibt nur als
+           Umschalter, wenn es mehrere Listen gibt. -->
+      <h2 id="dTitel" class="d-titel" hidden></h2>
       <h1 id="titel">ToDo-Liste</h1>
       <span id="saveStatus" class="save-status"></span>
       <!-- Rechts neben dem Titel steht seit 15.11.2026 die Leiste (#fusszeile,
@@ -84,6 +90,17 @@
         </button>
       </div>
     </header>
+
+    <!-- Entwurf D am Handy (seit 09.12.2026, ansichten.js): unter dem Titel im
+         Reiter "Heute" Datum und Wochenstreifen, im Reiter "ToDos" die Chips
+         zum Filtern (Alle, je Bereich, Gewohnheiten). #dGew nimmt die
+         Gewohnheiten auf, solange der Chip "Gewohnheiten" gewaehlt ist. -->
+    <div id="dKopf" class="d-kopf" hidden>
+      <p id="dDatum" class="d-datum"></p>
+      <nav id="dWoche" class="d-woche" aria-label="Woche"></nav>
+      <div id="dChips" class="d-chips" role="group" aria-label="Filter"></div>
+      <div id="dGew" class="d-gew"></div>
+    </div>
 
     <!-- Erscheint, solange der Server nicht erreichbar ist bzw. noch nicht
          gespeicherte Aenderungen warten - JS blendet per [hidden] um. -->
@@ -171,6 +188,15 @@
          ToDos | Kalender | ＋ | Zeit | Einstellungen setzt order. Bis 19.11.2026
          war sie am PC ein Segment-Schalter in der Kopfzeile. -->
     <div class="fuss-segment">
+    <!-- "Heute" (Entwurf D, seit 09.12.2026, ansichten.js): der Tag mit
+         Wochenstreifen; "ToDos" zeigt seitdem nur noch die Bereiche. -->
+    <button type="button" class="fuss-knopf fuss-heute" aria-pressed="false" title="Heute">
+      <span class="fuss-symbol"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>
+      </svg></span>
+      <span class="fuss-text">Heute</span>
+    </button>
     <button type="button" class="fuss-knopf fuss-ansicht" data-ansicht="liste" aria-pressed="true" title="ToDo-Liste">
       <span class="fuss-symbol"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
         <rect x="4" y="4" width="16" height="16" rx="3.5"/>
@@ -1616,6 +1642,9 @@
   <script src="anlegen.js"></script>
   <script src="bearbeiten.js"></script>
   <script src="navigation.js"></script>
+  <!-- Entwurf D (seit 09.12.2026): Ansichten Heute | ToDos am Handy. Braucht
+       app.js (state), kalender.js (zeichneTagOben, Kalender) und geschafft.js. -->
+  <script src="ansichten.js"></script>
   <script src="schalter.js"></script>
   <script src="glas.js"></script>
 </body>

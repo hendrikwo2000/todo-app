@@ -212,7 +212,10 @@ function zeichneGeschafft() {
   if (!geschafftEl) return;
   // Nur, wenn die Heute-Spalte ueberhaupt steht - sonst Arbeit fuer nichts.
   const spalte = document.getElementById("kalHeuteSpalte");
-  if (!spalte || spalte.hidden || !daten) { geschafftEl.hidden = true; return; }
+  // Am Handy (Entwurf D, seit 09.12.2026) steht der Block am Ende von "Heute" -
+  // ansichten.js haengt ihn dort ein, die Heute-Spalte gibt es dann nicht.
+  const imHeute = window.dHandy?.() && geschafftEl.closest("#tagOben");
+  if (!daten || (!imHeute && (!spalte || spalte.hidden))) { geschafftEl.hidden = true; return; }
 
   // Der im Kalender gewaehlte Tag (kalender.js); Zukunft: nichts.
   const heute = todayStr();

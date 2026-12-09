@@ -1,0 +1,161 @@
+/* ====================================================================
+   Entwurf D (Umbau seit 09.12.2026, Vorlage ToDo-Entwurf-Ruhig/d.html).
+   Alles Neue des Umbaus steht hier, nach style.css - die alten Regeln dort
+   werden in der letzten Etappe aufgeraeumt.
+
+   Etappe 1: Handy (html.d-handy = unter der Split-Grenze, ansichten.js).
+   html.d-heute / html.d-todos sagen, welcher Reiter gilt; der Kalender
+   bleibt html.kal-ansicht aus kalender.js.
+   ==================================================================== */
+
+/* ---------- Kopf: grosser Titel links, Uhr + Zahnrad rechts ---------- */
+.d-titel { display: none; }
+html.d-handy .topbar {
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 0;
+  min-height: 0;
+  margin: 0;
+  padding-top: 6px;
+}
+html.d-handy .d-titel:not([hidden]) {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  order: 0;
+}
+html.d-handy .d-titel .d-anzahl { font-size: 20px; font-weight: 600; color: var(--muted); }
+/* Der Listenname nur, wenn er der Umschalter ist (mehrere Listen) - dann als
+   kleine Zeile unter dem Titel. */
+html.d-handy .topbar h1:not(.titel-schaltbar) { display: none; }
+html.d-handy .topbar h1.titel-schaltbar { order: 3; flex-basis: 100%; justify-content: flex-start; font-size: 15px; font-weight: 600; margin-top: 2px; }
+html.d-handy .topbar #saveStatus { order: 4; }
+/* Raster statt Flex-Zeile: Titel links, Knoepfe rechts, der Listen-Umschalter
+   in einer eigenen Zeile darunter. */
+html.d-handy .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+html.d-handy .topbar > * { grid-column: 1; }
+html.d-handy .topbar > .kopf-knoepfe { grid-column: 2; grid-row: 1; }
+html.d-handy .topbar > .d-titel { grid-row: 1; }
+html.d-handy .topbar > h1.titel-schaltbar { justify-self: start; }
+
+html.d-handy .kopf-knoepfe { display: flex; align-items: center; gap: 0; margin-left: auto; margin-right: -8px; order: 1; flex: none; }
+html.d-handy .kopf-knopf:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Neu sitzt am Handy in der Leiste; die Uhr erscheint oben nur, solange sie laeuft. */
+html.d-handy .kopf-knoepfe .neu-knopf,
+html.d-handy .kopf-knoepfe .timer-knopf:not(.laeuft) { display: none !important; }
+html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* ---------- Unter dem Titel: Datum, Wochenstreifen, Chips ---------- */
+.d-kopf[hidden] { display: none; }
+.d-datum { margin: 4px 0 0; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 12px; }
+.d-zu-heute { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-size: 15px; cursor: pointer; }
+
+.d-woche { display: grid; grid-template-columns: repeat(7, 1fr); margin: 14px -2px 6px; }
+.d-wtag {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 0 6px; border: 0; border-radius: 12px; background: none;
+  color: var(--text); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.d-wt { font-size: 12px; color: var(--muted); }
+.d-nr { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 17px; }
+.d-wtag.heute .d-nr { background: var(--accent); color: #fff; font-weight: 600; }
+.d-wtag.gewaehlt:not(.heute) .d-nr { background: var(--chip); font-weight: 600; }
+.d-wtag.heute:not(.gewaehlt) .d-nr { background: none; color: var(--accent); }
+.d-punkte { display: flex; gap: 3px; height: 5px; }
+.d-punkt { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+.d-punkt.todo { background: var(--accent); }
+.d-punkt.termin { background: var(--orange); }
+@media (hover: hover) { .d-wtag:hover { background: var(--hover); } }
+
+.d-chips {
+  display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none;
+  margin: 14px -16px 4px; padding: 2px 16px 4px;
+}
+.d-chips::-webkit-scrollbar { display: none; }
+.d-chip {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  min-height: 38px; padding: 0 13px; border: 0; border-radius: 99px;
+  background: var(--chip); color: var(--text); font: inherit; font-size: 15px; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s;
+}
+.d-chip-punkt { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.d-chip-symbol { fill: currentColor; color: var(--orange); flex: none; }
+.d-zahl { color: var(--muted); font-size: 14.5px; }
+.d-ueber { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+.d-chip.an { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.d-chip.an .d-zahl { color: var(--accent); }
+
+/* Welcher Reiter zeigt was */
+html.d-handy .d-kopf:not([hidden]) { display: block; }
+html.d-todos .d-datum, html.d-todos .d-woche { display: none; }
+html.d-heute .d-chips, html.d-handy .d-gew { display: none; }
+html.d-gew-filter .d-gew { display: block; margin-top: 12px; }
+html.d-gew-filter #board { display: none; }
+html.d-handy #listenTrenner { display: none !important; }
+html.d-heute #board, html.d-heute #ohneBereichZone { display: none !important; }
+/* Der Tag ist im Reiter Heute der ganze Inhalt: sein eigener Kopf (Datum,
+   Zuklappen, ＋) entfaellt - Titel und Datum stehen oben, Neu in der Leiste. */
+html.d-heute #tagOben .kal-liste-kopf { display: none; }
+html.d-heute #tagOben { margin-top: 6px; }
+
+/* ---------- Leiste: Heute | ToDos | Kalender | Neu, flach am Rand ---------- */
+html.d-handy .fusszeile .timer-knopf,
+html.d-handy .fusszeile .ein-knopf { display: none !important; }
+html.d-handy .fuss-heute { order: 0; }
+html.d-handy .fuss-ansicht[data-ansicht="liste"] { order: 1; }
+html.d-handy .fuss-ansicht[data-ansicht="kalender"] { order: 2; }
+html.d-handy #fussPlus { order: 3; }
+
+html.d-handy .fusszeile.unten:not([hidden]) {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: auto !important;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+  border: 0 !important;
+  border-top: .5px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: var(--bg) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html.d-handy.leiste-klein .fuss-text { display: block; }
+html.d-handy .fuss-knopf { color: var(--muted); border-radius: 12px; font-size: 11px; }
+html.d-handy .fuss-knopf[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
+/* Neu als farbige Pille (Entwurf D) */
+html.d-handy #fussPlus { color: var(--accent); font-weight: 600; }
+html.d-handy #fussPlus .fuss-symbol {
+  width: 50px; height: 30px; border-radius: 15px;
+  background: var(--accent) !important; color: #fff !important;
+  display: grid; place-items: center;
+}
+html.d-handy #fussPlus .fuss-symbol svg { width: 21px; height: 21px; stroke-width: 2.4; }
+
+/* Chip "Gewohnheiten": dort sind sie der ganze Inhalt - immer aufgeklappt. */
+#dGew .fok-oben.zu .fok-oben-koerper { display: block; }
+#dGew .fok-oben-pfeil { display: none; }
