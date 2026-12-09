@@ -431,7 +431,7 @@ html.d-gross :is(#gewDialog .blatt-fuss, #ztDialog .blatt-fuss, .bereich-fenster
 /* Tagesspalte im Kalender (Hendrik: "kein Popup, sondern rechts erscheinen").
    Es ist die Tageskarte (#kalTagPopup): Nachbartage verschwinden, die Karte
    wird zur Spalte rechts. Kein Schleier - der Kalender bleibt bedienbar, ein
-   Klick auf einen anderen Tag wechselt die Spalte. Ab 1200 px rueckt der
+   Klick auf einen anderen Tag wechselt die Spalte. Ab 1000 px rueckt der
    Kalender zur Seite, darunter liegt sie ueber seinem rechten Rand. z-index 57:
    ueber dem Kalender (56), unter Detail (58/60) und Neu/Termin (120). */
 .kal-tagkarte-zu { display: none; }
@@ -462,7 +462,10 @@ html.d-gross .kal-tagkarte-zu {
 @media (prefers-reduced-motion: reduce) {
   html.d-gross #kalTagPopup .kal-popup-box.kal-tagkarte { animation: none; }
 }
-@media (min-width: 1200px) {
+/* Ab 1000 px (bis 10.12.2026 erst ab 1200): am 11-Zoll-iPad quer (1194 pt) verdeckte
+   die Spalte sonst Fr bis So samt gewaehltem Tag. Der Kalender bleibt dabei mindestens
+   380 px breit (1000 - 240 Seitenleiste - 380 Spalte), so schmal ist er am iPhone auch. */
+@media (min-width: 1000px) {
   html.d-gross.d-tag-offen .kalender { right: 380px !important; }
 }
 

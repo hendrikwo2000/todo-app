@@ -4443,9 +4443,11 @@ das iPad hoch):**
 - **Tagesspalte statt Tages-Popup (ab 700 px, `html.d-gross`).** `#kalTagPopup` ist am PC/iPad
   eine Spalte (380 px) rechts, ohne Schleier (`pointer-events: none` am Popup, nur die Karte nimmt
   Klicks), Nachbartage ausgeblendet, ✕ im Kopf (`.kal-tagkarte-zu`, nur dort sichtbar). Sie BLEIBT
-  offen: ein Klick auf einen anderen Tag im Raster wechselt sie. Ab 1200 px rueckt der Kalender
-  (`html.d-tag-offen`, `right: 380px`), darunter liegt sie ueber seinem rechten Rand (die sichtbaren
-  Tage bleiben klickbar). z-index 57: ueber dem Kalender (56), unter Detail (58/60) und
+  offen: ein Klick auf einen anderen Tag im Raster wechselt sie. Ab 1000 px rueckt der Kalender
+  (`html.d-tag-offen`, `right: 380px`; bis 10.12.2026 erst ab 1200 - am 11-Zoll-iPad quer, 1194 pt, verdeckte
+  die Spalte dann Fr-So samt gewaehltem Tag; bei 1000 px bleibt er 380 px breit, 1194 px: 574 px). Darunter
+  (iPad hoch, 810-834 pt) liegt sie ueber seinem rechten Rand (die sichtbaren Tage bleiben klickbar) -
+  dort sieht man nur Mo-Di, **offen**. z-index 57: ueber dem Kalender (56), unter Detail (58/60) und
   Neu/Termin (120). Am Handy unveraendert (Karte mit Nachbarn und Schleier).
   Folgen im Code (kalender.js): `springeZuToDo` laesst den Kalender am PC/iPad stehen, das
   Detailfenster legt sich ueber die Spalte (vorher sprang es in die Liste); Escape schliesst von

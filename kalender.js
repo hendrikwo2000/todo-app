@@ -3193,7 +3193,7 @@ function oeffneTagKarte() {
   if (!kalAuswahl) return;
   tagKarteOffen = true;
   kalTagPopup.hidden = false;
-  // Am PC/iPad ist sie eine Spalte rechts (design-d.css): ab 1200 px rueckt der Kalender.
+  // Am PC/iPad ist sie eine Spalte rechts (design-d.css): ab 1000 px rueckt der Kalender.
   document.documentElement.classList.add("d-tag-offen");
   kalTagKarte.querySelector(".kal-tagkarte-liste").scrollTop = 0;
   zeichneKalender();   // zeichnet die Karten mit
