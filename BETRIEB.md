@@ -4469,3 +4469,14 @@ das iPad hoch):**
   nachgebautem Rand (Test-`<style>` mit `padding-bottom: calc(6px + 34px)` an der Leiste und
   `bottom: calc(6px + 34px)` an der Linse; Linse und Knopf sind dann je 53,6 px hoch). Ungeprueft: echtes
   iPhone.
+- **iPad als Homescreen-App: oben war alles verschwommen** (Hendriks Bild, 11-Zoll quer). iOS legt unter die
+  Statusleiste einen Unschaerfe-Streifen, der ein Stueck in die Seite reicht; `--oben` (style.css, bei `:root`)
+  weicht ihm aus, gilt aber nur als Homescreen-App auf iOS (sonst 0). Der Kalender nutzte `--oben` schon, die
+  neuen Teile von Entwurf D nicht: Seitenleiste (`.d-seite`, 22 px), Liste (`html.d-gross .app`, 30 px
+  `!important` - das schlug auch die alte `--oben`-Regel), Detail-/Neu-/Termin-/Bereich-/Gewohnheit-/Zeit-Fenster
+  rechts (14 px) und Tagesspalte (22 px) sassen mitten im Streifen. Jetzt `padding-top: max(<alter Wert>,
+  var(--oben))` in einem Block am Ende von design-d.css. Am PC und im Browser aendert sich nichts (gemessen:
+  30/22/14/18 px wie vorher). **Test:** im Browser-Pane gibt es `--oben` nicht, also ein `<style>` mit
+  `:root{--oben:48px !important}` setzen - dann stehen alle Abstaende auf 48 px. Das Verschwimmen selbst laesst
+  sich nur am echten iPad sehen. Ungeprueft: echtes iPad (Hoehe des Streifens, `--oben` dort ist
+  Sicherheitsrand + 24 px).

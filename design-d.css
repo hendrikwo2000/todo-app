@@ -465,3 +465,22 @@ html.d-gross .kal-tagkarte-zu {
 @media (min-width: 1200px) {
   html.d-gross.d-tag-offen .kalender { right: 380px !important; }
 }
+
+/* iPad als Homescreen-App (10.12.2026): oben alles verschwommen. iOS legt unter die
+   Statusleiste einen Unschaerfe-Streifen, der ein Stueck in die Seite reicht; die
+   Seite weicht ihm mit --oben aus (Erklaerung bei :root in style.css, gilt nur als
+   Homescreen-App auf iOS, sonst ist --oben 0). Die neuen Teile von Entwurf D
+   (Seitenleiste, Liste, Fenster und Tagesspalte rechts) hatten feste 14-30 px
+   Abstand oben und sassen mitten im Streifen - nur der Kalender (eigene Regel in
+   style.css) war scharf. Jetzt ist der Abstand oben mindestens --oben. Am PC und
+   im Browser ist --oben = 0, dort aendert sich nichts. */
+html.d-gross .d-seite { padding-top: max(22px, var(--oben)); }
+html.d-gross .app { padding-top: max(30px, var(--oben)) !important; }
+#bearbeitenPopup.d-detail .admin-popup-box.anlegen-box,
+html.d-gross #anlegenPopup .admin-popup-box.anlegen-box,
+html.d-gross #kalTerminPopup.wie-neu .kal-popup-box,
+html.d-gross :is(#gewDialog .gw-dialog-box, #ztDialog .gw-dialog-box, .bereich-fenster .admin-popup-box) {
+  padding-top: max(14px, var(--oben)) !important;
+}
+html.d-gross #kalTerminPopup:not(.wie-neu) .kal-popup-box { padding-top: max(18px, var(--oben)); }
+html.d-gross #kalTagPopup .kal-popup-box.kal-tagkarte { padding-top: max(22px, var(--oben)); }
