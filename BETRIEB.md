@@ -4319,8 +4319,9 @@ das iPad hoch):**
   den Block deshalb in einer Konstante, getElementById faende ihn nicht mehr.
 
 **Etappe 2 - PC und iPad (seit 09.12.2026):**
-- `istSplit()` und `istDrei()` in kalender.js geben immer `false` zurueck: kein
-  Kalender fest daneben, keine Heute-Spalte, kein `html.breit`. Damit laeuft
+- Kein Kalender fest daneben, keine Heute-Spalte, kein `html.breit` mehr
+  (`istSplit()`/`istDrei()` gaben ab hier `false` zurueck; in Etappe 4
+  samt allem, was daran hing, entfernt). Damit laeuft
   ueberall die Logik, die frueher nur unter 1000 px galt; die Grenze ist jetzt
   700 px (`D_SEITE_AB` in ansichten.js, `html.d-klein` / `html.d-gross`).
 - Ab 700 px: Seitenleiste `#dSeite` (index.html) statt Leiste unten - Heute,
@@ -4336,8 +4337,8 @@ das iPad hoch):**
 - ansichten.js umwickelt `render()` aus app.js, damit Seitenleiste und Zahlen
   nach jeder Aenderung nachziehen.
 - Am Handy: Zahnrad zusaetzlich im Kopf des Kalenders (`.d-kal-zahnrad`).
-- Die Schalter "Kalender anzeigen"/"Heute anzeigen" in den Einstellungen sind
-  wirkungslos (verschwinden in Etappe 4).
+- Die Schalter "Kalender anzeigen"/"Heute anzeigen" waren ab hier wirkungslos
+  (in Etappe 4 entfernt).
 
 **Etappe 3 - Detailfenster rechts (seit 09.12.2026):**
 - Ab 700 px (`html.d-gross`) ist das Bearbeiten-Fenster `#bearbeitenPopup` das
@@ -4373,3 +4374,32 @@ das iPad hoch):**
 - ToDo mit der Maus auf einen Bereich der Seitenleiste ziehen = verschieben
   (ohne Thema, ansichten.js, Listener am Container `#dSeiteBereiche`). Am
   Finger nicht (fingerZug kennt die Seitenleiste nicht).
+
+**Etappe 4 - Aufraeumen (09.12.2026, Commit c0099ce, sw v109):**
+- Entfernt: die Schalter "Kalender anzeigen"/"Heute anzeigen" (index.html,
+  Logik in kalender.js; gemerkte Werte `pcKalender`, `pcHeute` und die
+  gezogene Kalenderbreite `kalBreite` raeumt kalender.js beim Laden aus
+  localStorage). `istSplit()`, `istDrei()`, `istNurHeute()`, `tagOben()`,
+  `pflegeBreit()`, `pflegeSplit()` (jetzt `nachGroessenwechsel()`), der
+  Breiten-Griff `#kalGriffBreite` samt `zieheGriff()`/`klemme()` und alle
+  Zweige dafuer; `window.kalenderDreispaltig` (fokus.js fragt nicht mehr,
+  `fokAmTag()` ist `false`). In style.css 49 Selektoren unter `html.kal-split`,
+  `.dreispaltig`, `.breit`, `.nur-heute`, `.board-schmal` (u. a. der alte
+  PC-Kopf mit klebender Kopfzeile und `.kopf-knoepfe`), dazu `--kal-breite`,
+  `--heute-breite`, `.kal-griff*` und `.nur-pc`. Nachweis vorher: keine JS-Zeile
+  setzt eine dieser Klassen mehr (sie wurden nur noch mit `false` getoggelt).
+  Gemacht mit einem Skript, das nur Regeln anfasst, deren Selektor eine
+  dieser Klassen verlangt - gemischte Selektorlisten verlieren nur den toten Teil.
+- Bewusst geblieben: `#kalHeuteSpalte` (immer `hidden`) mit `#kalTagesliste`
+  und `#fokHeute` - dort parkt ansichten.js "Heute geschafft" ausserhalb der
+  Heute-Ansicht, fokus.js haengt `#fokInhalt` daran, kalender.js leert die
+  Tagesliste und nutzt sie in Wischgeste/Karussell. Ein sauberer Ersatz waere
+  ein Umbau in drei Dateien, kein Aufraeumen. Ebenso `.fok-heute`-CSS.
+  `#fusszeile` bleibt (am Handy die Leiste); ihre Knoepfe Zeit und Zahnrad sind
+  zwar ueberall versteckt (design-d.css), haengen aber an `.timer-knopf` /
+  `.ein-knopf` (Hinweis-Punkt, Linse in schalter.js) - stehen gelassen.
+  `setzePanel(offen, sofort)`: `sofort` wirkt nicht mehr (Animation gab es nur
+  im Split), Signatur der Aufrufer wegen belassen.
+- Nebenfund, eigener Commit 73974b8 (sw v110): Die Linse der Handy-Leiste
+  (schalter.js, `SCHALTER_LEISTE_KNOEPFE`) kannte `.fuss-heute` nicht und blieb
+  in der Ansicht Heute auf ToDos stehen.
