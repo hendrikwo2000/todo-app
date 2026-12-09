@@ -166,6 +166,20 @@ html.d-handy #fussPlus .fuss-symbol {
 }
 html.d-handy #fussPlus .fuss-symbol svg { width: 21px; height: 21px; stroke-width: 2.4; }
 
+/* Linse und Druck passen zur flachen Leiste (10.12.2026). Die Linse hing mit
+   top/bottom 5 px an der GANZEN Leiste - am iPhone samt Sicherheitsrand fuer den
+   Home-Strich (rund 34 px): dann war sie ~90 px hoch und reichte hinter den
+   Home-Strich, der Knopf nur ~54 px. Jetzt liegt sie genau auf dem Knopf (oben
+   wie unten dasselbe Polster wie die Leiste) und hat dessen Rundung (12 px, nicht
+   die 28 px der frueheren schwebenden Glas-Leiste). Gedrueckt wird nur grau
+   gefaerbt, der Knopf waechst nicht mehr (das 1,04-Fache stammte auch von dort). */
+html.d-klein .fusszeile.hat-linse::before {
+  top: 6px;
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  border-radius: 12px;
+}
+html.d-klein .fusszeile .fuss-knopf { --druck: 1; }
+
 /* Chip "Gewohnheiten": dort sind sie der ganze Inhalt - immer aufgeklappt. */
 #dGew .fok-oben.zu .fok-oben-koerper { display: block; }
 #dGew .fok-oben-pfeil { display: none; }

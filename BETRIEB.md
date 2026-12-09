@@ -1192,6 +1192,9 @@ Pille. Die Regel greift für ihn nur am Rechner mit Touchscreen.)
 **Seit 19.11.2026 nur noch unter 1000 px (unten), am PC Knöpfe in der Kopfzeile** -
 siehe „Runde 4 am 19.11.2026“ unten. Was hier über „oben“ steht, ist Geschichte.
 
+**Seit 09./10.12.2026 (Entwurf D) ist sie am Handy flach (`design-d.css`);** Linse und Druck der Knöpfe
+wurden dort an die flache Form angepasst - siehe „Runde am 10.12.2026“, letzter Punkt.
+
 Eine Leiste wie in jeder App: **ToDos | Kalender | ＋ Neu | Zeit |
 Einstellungen**, Linien-Symbole mit Text, das aktive Feld blau mit getönter
 Pille, das ＋ in denselben Farben wie die anderen (zuerst war es eine blaue
@@ -4454,3 +4457,15 @@ das iPad hoch):**
   (`#gewDialog`), "Zeit-Eintrag" (`#ztDialog`) - wie das Neu-Fenster angedockt, Knopfreihe unten
   (design-d.css, ein gemeinsamer Block). Bewusst mittig geblieben: Rueckfragen und Namens-Eingaben
   (wie ein Hinweis) sowie die grossen Ansichten Einstellungen, Statistik, Hilfe, Timer.
+- **Handy-Leiste: Linse und Druck an die flache Leiste angepasst (iPhone, Homescreen-App).** Hendriks Bilder:
+  die graue Linse war ~90 px hoch und reichte hinter den Home-Strich, der gedrueckte Knopf nur ~54 px mit
+  12 px Rundung. Ursache: `.fusszeile.hat-linse::before` (style.css, noch aus der schwebenden Glas-Leiste)
+  hing mit `top/bottom: 5px` an der GANZEN Leiste, am iPhone samt `env(safe-area-inset-bottom)` (~34 px),
+  und war 28 px rund; der Druck liess den Knopf auf das 1,04-Fache wachsen (`--druck`). Jetzt in
+  design-d.css, nur `html.d-klein`: Linse `top: 6px; bottom: calc(6px + env(safe-area-inset-bottom));
+  border-radius: 12px` (= genau der Knopf) und `--druck: 1` (gedrueckt nur grau, kein Wachsen). Das Ziehen
+  der Linse (`--ls: 1.07` in schalter.js) blieb. PC/iPad ab 700 px unberuehrt (dort ist die Leiste aus).
+  **Falle beim Testen:** im Browser-Pane ist `env(safe-area-inset-bottom)` = 0, den Fehler sieht man nur mit
+  nachgebautem Rand (Test-`<style>` mit `padding-bottom: calc(6px + 34px)` an der Leiste und
+  `bottom: calc(6px + 34px)` an der Linse; Linse und Knopf sind dann je 53,6 px hoch). Ungeprueft: echtes
+  iPhone.
