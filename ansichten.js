@@ -51,7 +51,7 @@ const D_MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
 
 // Etappe 2 (09.12.2026): ab D_SEITE_AB steht links die Seitenleiste (#dSeite)
 // statt der Leiste unten. Dort gibt es zusaetzlich die Ansicht "ueber"
-// (Ueberfaellig); "Alle Bereiche", ein Bereich und "Gewohnheiten" sind
+// (Ueberfaellig); "Alle ToDos", ein Bereich und "Gewohnheiten" sind
 // dAnsicht "todos" mit dem passenden dFilter - wie die Chips am Handy.
 // Den Split (Kalender fest daneben) gibt es nicht mehr (Etappe 2, Code in
 // Etappe 4 entfernt), D gilt also ueberall (dHandy - Name aus Etappe 1).
@@ -139,7 +139,7 @@ function dAktualisieren() {
   } else {
     const offen = (typeof state === "object" && state.todos) ? state.todos.filter(t => !t.done).length : 0;
     // Am Handy "ToDos" (Filter per Chips), an der Seitenleiste der Eintrag.
-    dTitel.replaceChildren(dKlein() ? "ToDos" : dFilter === "gew" ? "Gewohnheiten" : "Alle Bereiche");
+    dTitel.replaceChildren(dKlein() ? "ToDos" : dFilter === "gew" ? "Gewohnheiten" : "Alle ToDos");
     if (dFilter === "gew" && !dKlein()) return;
     const zahl = document.createElement("span");
     zahl.className = "d-anzahl";
@@ -186,9 +186,25 @@ function dWocheZeichnen() {
     b.addEventListener("click", () => dTagWaehlen(d === heute ? null : d));
     knoepfe.push(b);
   }
-  dWoche.replaceChildren(...knoepfe);
+  // Dezente Pfeile links und rechts: eine Woche zurueck / vor (Hendrik,
+  // 09.12.2026). Wischen bleibt daneben erhalten.
+  const pfeil = (richtung) => {
+    const p = document.createElement("button");
+    p.type = "button";
+    p.className = "d-wpfeil";
+    const text = richtung < 0 ? "Woche früher" : "Woche später";
+    p.title = text;
+    p.setAttribute("aria-label", text);
+    p.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${richtung < 0 ? "M14.5 6l-6 6 6 6" : "M9.5 6l6 6-6 6"}"/></svg>`;
+    p.addEventListener("click", () => {
+      const ziel = dPlus(tag, 7 * richtung);
+      dTagWaehlen(ziel === heute ? null : ziel);
+    });
+    return p;
+  };
+  dWoche.replaceChildren(pfeil(-1), ...knoepfe, pfeil(1));
 }
-function dPunkt(art) { const p = document.createElement("i"); p.className = "d-punkt " + art; return p; }
+function dPunkt(art) { const p = document.createElement("i"); p.className = "d-punkt d-punkt-" + art; return p; }
 
 function dTagWaehlen(tag) {
   dTag = tag;
@@ -252,7 +268,7 @@ function dChip(schluessel, farbe, name, zahl, ueber) {
   }
   if (ueber) {
     const u = document.createElement("i");
-    u.className = "d-ueber";
+    u.className = "d-ueber-punkt";
     u.title = "Enthält Überfälliges";
     b.append(u);
   }
@@ -330,6 +346,7 @@ function dSeiteZeichnen() {
     knoepfe.push(b);
   }
   document.getElementById("dSeiteBereiche").replaceChildren(...knoepfe);
+  dListenNameSetzen();
 }
 
 // Ein Eintrag der Seitenleiste (oder ein Chip): Ansicht + Filter setzen.
@@ -447,6 +464,60 @@ window.addEventListener("resize", () => {
   dWarKlein = dKlein();
   if (dWarKlein && dAnsicht === "ueber") dAnsicht = "heute";
   zeichneTagOben();
+});
+
+// ---------- Listen-Wechsel im Kopf der Seitenleiste ----------
+// Gleiche Liste wie das Menue am Titel (app.js, aktualisiereMenue), aber immer
+// sichtbar - bei einer einzigen Liste fand Hendrik den Wechsel sonst nicht.
+// Darunter "Listen verwalten" (Einstellungen > ToDo > Listen).
+const dListenKnopf = document.getElementById("dListenKnopf");
+const dListenMenue = document.getElementById("dListenMenue");
+function dListenNameSetzen() {
+  if (typeof listen === "undefined") return;
+  const meta = listen.find(b => b.id === aktiveListe);
+  const name = meta ? meta.name : "ToDo-Liste";
+  const ziel = document.getElementById("dListenName");
+  if (ziel.textContent !== name) ziel.textContent = name;
+}
+function dListenMenueZu() {
+  dListenMenue.hidden = true;
+  dListenKnopf.setAttribute("aria-expanded", "false");
+}
+dListenKnopf.addEventListener("click", () => {
+  if (!dListenMenue.hidden) return dListenMenueZu();
+  const eintraege = listen.map(b => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("role", "menuitem");
+    btn.className = "menue-eintrag" + (b.id === aktiveListe ? " aktiv" : "");
+    const n = document.createElement("span");
+    n.textContent = b.name;
+    btn.append(n);
+    if (!b.istEigen && b.besitzerName) {
+      const von = document.createElement("span");
+      von.className = "menue-von";
+      von.textContent = `von ${b.besitzerName}`;
+      btn.append(von);
+    }
+    btn.addEventListener("click", () => { dListenMenueZu(); if (b.id !== aktiveListe) wechsleListe(b.id); });
+    return btn;
+  });
+  const verwalten = document.createElement("button");
+  verwalten.type = "button";
+  verwalten.setAttribute("role", "menuitem");
+  verwalten.className = "menue-eintrag d-listen-verwalten";
+  verwalten.textContent = "Listen verwalten …";
+  verwalten.addEventListener("click", () => { dListenMenueZu(); oeffneEinstellungenBei("todo", "listen"); });
+  dListenMenue.replaceChildren(...eintraege, verwalten);
+  dListenMenue.hidden = false;
+  dListenKnopf.setAttribute("aria-expanded", "true");
+});
+document.addEventListener("click", e => {
+  if (dListenMenue.hidden || e.target.closest(".d-listen-wahl")) return;
+  dListenMenueZu();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !dListenMenue.hidden) { dListenMenueZu(); dListenKnopf.focus(); }
 });
 
 // Nach jedem Zeichnen der Liste (app.js, render) Seitenleiste, Chips und

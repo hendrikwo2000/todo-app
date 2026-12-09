@@ -53,11 +53,17 @@
        ToDo" und das Zahnrad tragen die Klassen, an denen die vorhandene
        Verdrahtung haengt (.timer-knopf, .neu-knopf, .ein-knopf). -->
   <aside id="dSeite" class="d-seite" aria-label="Übersicht">
+    <!-- Listen-Wechsel (wie Entwurf D: Kopf der Seitenleiste). Immer da, auch
+         bei nur einer Liste - dann mit "Listen verwalten". ansichten.js -->
+    <div class="d-listen-wahl">
+      <button type="button" id="dListenKnopf" class="d-seite-titel" aria-haspopup="menu" aria-expanded="false"><span id="dListenName">ToDo-Liste</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+      <div id="dListenMenue" class="listen-menue" role="menu" hidden></div>
+    </div>
     <nav class="d-seite-nav">
       <button type="button" class="d-nav" data-d="heute"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg><span>Heute</span><span class="d-nzahl" data-zahl="heute"></span></button>
       <button type="button" class="d-nav" data-d="ueber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4z M12 10v4.5M12 17.3v.2"/></svg><span>Überfällig</span><span class="d-nzahl" data-zahl="ueber"></span></button>
       <button type="button" class="d-nav" data-d="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Kalender</span></button>
-      <button type="button" class="d-nav" data-d="alle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.2l2.5 2.5 4.9-5.1"/></svg><span>Alle Bereiche</span><span class="d-nzahl" data-zahl="alle"></span></button>
+      <button type="button" class="d-nav" data-d="alle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.2l2.5 2.5 4.9-5.1"/></svg><span>Alle ToDos</span><span class="d-nzahl" data-zahl="alle"></span></button>
     </nav>
     <h2 class="d-gruppe">Bereiche</h2>
     <nav id="dSeiteBereiche" class="d-seite-nav"></nav>
@@ -375,6 +381,7 @@
           <button type="button" id="bearbeitenKopieren" class="kopf-korb kopf-detail" aria-label="ToDo kopieren" title="ToDo kopieren"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg></button>
           <button type="button" id="bearbeitenUhr" class="kopf-korb kopf-detail" aria-label="Zeit starten" title="Zeit starten"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.8 3h4.4M12 3v3"/></svg></button>
           <button type="button" id="bearbeitenLoeschen" class="kopf-korb" aria-label="ToDo löschen" title="ToDo löschen"><svg class="sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13M10 10.5v6.5M14 10.5v6.5"/></svg></button>
+          <button type="button" id="bearbeitenSpeichern" class="d-speichern">Speichern</button>
           <button type="submit" class="kopf-rund kopf-ok" aria-label="Fertig" title="Fertig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
         </div>
       </div>

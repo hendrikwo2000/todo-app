@@ -48,7 +48,8 @@ const bearbeitenUpNeu     = document.getElementById("bearbeitenUnterpunktNeu");
 
 let bearbeitenId = null;   // id des ToDos im Fenster
 let bearbeitenDetail = false;   // offen als Detailfenster rechts (ab 700 px)
-let detailTimer = null;         // Tippen in Titel/Notiz: kurz warten, dann speichern
+let detailTimer = null;         // (alt, bleibt fuer clearTimeout-Aufrufe)
+let detailGeaendert = false;    // Detailfenster: Felder geaendert, noch nicht uebernommen
 const detailKopieren = document.getElementById("bearbeitenKopieren");
 const detailUhr = document.getElementById("bearbeitenUhr");
 
@@ -64,6 +65,9 @@ function oeffneBearbeiten(id) {
   // Steht das Detailfenster schon offen (anderes ToDo), gilt erst alles, was
   // dort noch nicht uebernommen ist - auch ein Feld, das noch den Fokus hat
   // (am iPad verliert es ihn beim Tipp auf ein anderes ToDo nicht).
+  // Dasselbe ToDo noch einmal angeklickt: offen lassen, nichts neu fuellen -
+  // sonst waeren ungespeicherte Aenderungen weg.
+  if (bearbeitenOffen() && bearbeitenDetail && bearbeitenId === id) return;
   if (bearbeitenOffen() && bearbeitenDetail && bearbeitenId !== id) {
     const aktiv = document.activeElement;
     if (aktiv && bearbeitenPopup.contains(aktiv)) aktiv.blur();
@@ -92,6 +96,7 @@ function oeffneBearbeiten(id) {
 // Alle Felder aus dem ToDo - beim Oeffnen und (Detailfenster) nach einem
 // Nachladen vom Server.
 function fuelleBearbeiten(t) {
+  detailGeaendert = false;
   bearbeitenTitel.value = t.text;
   bearbeitenNotiz.value = t.note || "";
 
@@ -339,16 +344,16 @@ function uebernimmBearbeiten(t) {
 // ---------- Detailfenster (Entwurf D, Etappe 3, seit 09.12.2026) ----------
 // Am PC und iPad (ab 700 px) steht das Bearbeiten-Formular als Fenster rechts
 // (Aussehen: design-d.css). Unter 1200 px faehrt es ueber die Liste mit
-// Schleier, ab 1200 px steht es als Spalte daneben. Hendriks Wahl: es
-// speichert SOFORT - jedes Feld beim Verlassen bzw. Aendern, Titel und Notiz
-// auch beim Tippen (kurz verzoegert). Kein Fertig/Abbrechen; ✕, Escape und
-// ein Klick auf den Schleier schliessen (und haben dann schon gespeichert).
+// Schleier, ab 1200 px steht es als Spalte daneben. Bis 09.12.2026 speicherte
+// es sofort; jetzt erst mit Speichern (oben rechts), ✕, Escape oder einem
+// Klick daneben - alle Wege aus dem Fenster speichern (Hendriks Wahl).
 // Die gewaehlte Zeile (Liste, Heute, Ueberfaellig) ist hervorgehoben.
 function detailSpeichern() {
   clearTimeout(detailTimer);
   if (!bearbeitenDetail || !bearbeitenOffen()) return;
   const t = findTodo(bearbeitenId);
   if (!t) return;
+  detailGeaendert = false;
   if (!uebernimmBearbeiten(t)) return;
   bearbeitenRender();
   save();
@@ -382,7 +387,7 @@ window.bearbeitenNachRender = () => {
   // Geloescht oder andere Liste gewaehlt: Fenster zu.
   if (!t) { schliesseBearbeiten(); return; }
   detailMarkieren();
-  if (bearbeitenPopup.contains(document.activeElement)) return;
+  if (detailGeaendert || bearbeitenPopup.contains(document.activeElement)) return;
   fuelleBearbeiten(t);
   passeNotizHoeheAn(bearbeitenNotiz);
   passeUnterpunktHoehenAn();
@@ -409,21 +414,36 @@ function bearbeitenZeigerLos() {
 document.addEventListener("pointerup", bearbeitenZeigerLos, true);
 document.addEventListener("pointercancel", bearbeitenZeigerLos, true);
 
-// Felder: Auswahl, Datum und Verlassen eines Textfelds speichern sofort,
-// Tippen in Titel und Notiz nach einer kurzen Pause.
-bearbeitenForm.addEventListener("change", e => {
-  if (!bearbeitenDetail) return;
-  if ([bearbeitenTitel, bearbeitenNotiz, bearbeitenBereich, bearbeitenThema, bearbeitenBis, bearbeitenVorlauf].includes(e.target)) {
-    detailSpeichern();
-  }
-});
-for (const feld of [bearbeitenTitel, bearbeitenNotiz]) {
-  feld.addEventListener("input", () => {
-    if (!bearbeitenDetail) return;
-    clearTimeout(detailTimer);
-    detailTimer = setTimeout(detailSpeichern, 600);
+// Seit 09.12.2026 (Hendrik nach Etappe 3): das Detailfenster speichert NICHT
+// mehr sofort - die Liste soll sich nicht schon beim Tippen aendern. Die
+// Felder merken sich nur, dass etwas offen ist (detailGeaendert); uebernommen
+// wird mit Speichern, Enter im Titel, ✕, Escape, einem Klick daneben oder auf
+// ein anderes ToDo. Unterpunkte gelten weiter sofort (eigene Objekte).
+const DETAIL_FELDER = [bearbeitenTitel, bearbeitenNotiz, bearbeitenBereich, bearbeitenThema, bearbeitenBis, bearbeitenVorlauf];
+for (const art of ["input", "change"]) {
+  bearbeitenForm.addEventListener(art, e => {
+    if (bearbeitenDetail && DETAIL_FELDER.includes(e.target)) detailGeaendert = true;
   });
 }
+document.getElementById("bearbeitenSpeichern").addEventListener("click", () => {
+  if (bearbeitenDetail) schliesseDetail(); else speichereBearbeiten();
+});
+// Klick daneben (ab 1200 px steht das Fenster ohne Schleier als Spalte): gilt
+// als Speichern und Schliessen. Ausgenommen: Klicks im Fenster, in einem
+// anderen Fenster darueber (Rueckfrage, Bereich anlegen ...) und auf eine
+// ToDo-Zeile - die oeffnet sich selbst und uebernimmt dabei das alte.
+// Neu gezeichnet wird erst nach dem Klick, sonst faende er sein Ziel nicht mehr.
+document.addEventListener("click", e => {
+  if (!bearbeitenDetail || !bearbeitenOffen()) return;
+  const z = e.target;
+  if (!(z instanceof Element) || !z.isConnected) return;
+  if (bearbeitenPopup.contains(z)) return;
+  if (z.closest(".admin-popup, .eingabe-popup, [role=dialog], .todo, .kal-todo-zeile")) return;
+  const t = findTodo(bearbeitenId);
+  const geaendert = t && detailGeaendert && uebernimmBearbeiten(t);
+  schliesseBearbeiten();
+  setTimeout(() => { render(); if (geaendert) save(); });
+}, true);
 detailKopieren.addEventListener("click", () => {
   detailSpeichern();
   const t = findTodo(bearbeitenId);
@@ -485,7 +505,7 @@ document.getElementById("bearbeitenBereichPlus").addEventListener("click", async
   if (!id || !bearbeitenOffen()) return;
   fuelleBearbeitenBereiche(id);
   zeigeBearbeitenThema("");
-  detailSpeichern();
+  detailGeaendert = true;
 });
 document.getElementById("bearbeitenThemaPlus").addEventListener("click", async () => {
   const bereich = bearbeitenBereich.value;
@@ -493,11 +513,11 @@ document.getElementById("bearbeitenThemaPlus").addEventListener("click", async (
   const id = await addThema(bereich);
   if (!id || !bearbeitenOffen() || bearbeitenBereich.value !== bereich) return;
   zeigeBearbeitenThema(id);
-  detailSpeichern();
+  detailGeaendert = true;
 });
 bearbeitenBis.addEventListener("input", zeigeBearbeitenBis);
 bearbeitenBis.addEventListener("change", zeigeBearbeitenBis);
-bearbeitenBisWeg.addEventListener("click", () => { setzeBearbeitenBis(""); detailSpeichern(); });
+bearbeitenBisWeg.addEventListener("click", () => { setzeBearbeitenBis(""); detailGeaendert = true; });
 bearbeitenNotiz.addEventListener("input", () => passeNotizHoeheAn(bearbeitenNotiz));
 // Enter im Titel speichert (wie vorher in der Zeile). Im Unterpunkt-Feld macht
 // Enter eine neue Zeile; der Punkt entsteht beim Verlassen. Neu gezeichnet erst

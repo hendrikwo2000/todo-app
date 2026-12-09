@@ -38,10 +38,13 @@ html.d-handy .topbar h1.titel-schaltbar { order: 3; flex-basis: 100%; justify-co
 html.d-handy .topbar #saveStatus { order: 4; }
 /* Raster statt Flex-Zeile: Titel links, Knoepfe rechts, der Listen-Umschalter
    in einer eigenen Zeile darunter. */
-html.d-handy .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-html.d-handy .topbar > * { grid-column: 1; }
-html.d-handy .topbar > .kopf-knoepfe { grid-column: 2; grid-row: 1; }
-html.d-handy .topbar > .d-titel { grid-row: 1; }
+html.d-handy .topbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+html.d-handy .topbar > * { grid-column: 1 / -1; }
+html.d-handy .topbar > .kopf-knoepfe { grid-column: 3; grid-row: 1; }
+html.d-handy .topbar > .d-titel { grid-column: 1; grid-row: 1; }
+/* "Gespeichert" (gruen) in derselben Zeile direkt neben dem Titel - stand
+   bis 09.12.2026 in einer eigenen Zeile darunter (Hendrik: "verbuggt"). */
+html.d-handy .topbar > #saveStatus { grid-column: 2; grid-row: 1; align-self: center; justify-self: start; margin: 0 0 0 4px; }
 html.d-handy .topbar > h1.titel-schaltbar { justify-self: start; }
 
 html.d-handy .kopf-knoepfe { display: flex; align-items: center; gap: 0; margin-left: auto; margin-right: -8px; order: 1; flex: none; }
@@ -74,7 +77,14 @@ html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-vari
 .d-datum { margin: 4px 0 0; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 12px; }
 .d-zu-heute { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-size: 15px; cursor: pointer; }
 
-.d-woche { display: grid; grid-template-columns: repeat(7, 1fr); margin: 14px -2px 6px; }
+.d-woche { display: grid; grid-template-columns: 26px repeat(7, 1fr) 26px; align-items: center; margin: 14px -6px 6px; }
+.d-wpfeil {
+  width: 26px; height: 44px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 9px; background: none; color: var(--muted); opacity: .55;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .15s, background .15s;
+}
+.d-wpfeil svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .d-wpfeil:hover { opacity: 1; background: var(--hover); } }
 .d-wtag {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 6px 0 6px; border: 0; border-radius: 12px; background: none;
@@ -87,8 +97,8 @@ html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-vari
 .d-wtag.heute:not(.gewaehlt) .d-nr { background: none; color: var(--accent); }
 .d-punkte { display: flex; gap: 3px; height: 5px; }
 .d-punkt { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
-.d-punkt.todo { background: var(--accent); }
-.d-punkt.termin { background: var(--orange); }
+.d-punkt-todo { background: var(--accent); }
+.d-punkt-termin { background: var(--orange); }
 @media (hover: hover) { .d-wtag:hover { background: var(--hover); } }
 
 .d-chips {
@@ -105,7 +115,7 @@ html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-vari
 .d-chip-punkt { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .d-chip-symbol { fill: currentColor; color: var(--orange); flex: none; }
 .d-zahl { color: var(--muted); font-size: 14.5px; }
-.d-ueber { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+.d-ueber-punkt { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 .d-chip.an { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .d-chip.an .d-zahl { color: var(--accent); }
 
@@ -222,8 +232,14 @@ html.d-gross .d-titel:not([hidden]) { font-size: 34px; }
 /* Ein Bereich: sein Spaltenkopf (Name, ＋ ToDo, Kopieren, Fenster Bereich) ist der Titel */
 html.d-gross.d-ein-bereich .d-titel { display: none !important; }
 html.d-gross.d-ein-bereich .topbar { margin: 0; }
-/* Alle Bereiche untereinander (wie am Handy), nicht als Spalten nebeneinander */
-html.d-gross #board { display: block; }
+/* Alle ToDos: die Streifen des Boards (ordneBereiche, app.js) nebeneinander -
+   bei genug Breite zwei, sonst einer. Dafuer darf die Flaeche hier breiter
+   sein (1000 px ergibt hoechstens zwei Streifen, siehe spaltenAnzahl).
+   Ein einzelner Bereich steht allein: Streifen untereinander, volle Breite. */
+html.d-gross.d-todos:not(.d-ein-bereich) .app { max-width: 1000px; }
+html.d-gross #board { gap: 18px; margin-top: 14px; }
+html.d-gross.d-ein-bereich #board { display: block; margin-top: 0; }
+html.d-gross.d-ein-bereich .board-spalte { max-width: none; }
 html.d-gross.d-heute #board, html.d-gross.d-ueber #board { display: none !important; }
 
 /* Ueberfaellig */
@@ -301,3 +317,57 @@ html.d-gross .tag-gruppe .kal-todo-zeile.d-gewaehlt { border-radius: 10px; }
 
 /* ToDo auf einen Bereich der Seitenleiste ziehen (ansichten.js) */
 .d-nav.drop-ziel { background: var(--accent-soft) !important; box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* ====================================================================
+   Nachbesserung 09.12.2026 (Hendriks Liste nach dem Umbau)
+   ==================================================================== */
+/* Listen-Wechsel als Kopf der Seitenleiste (wie Entwurf D). Der Titel-
+   Umschalter unter dem grossen Titel faellt an der Seitenleiste weg. */
+html.d-gross .topbar h1 { display: none !important; }
+.d-listen-wahl { position: relative; margin: 0 0 10px; }
+.d-seite-titel {
+  display: flex; align-items: center; gap: 6px; max-width: 100%;
+  min-height: 36px; padding: 4px 10px; border: 0; border-radius: 9px;
+  background: none; color: var(--text); font: inherit; font-size: 17px; font-weight: 700;
+  cursor: pointer; text-align: left;
+}
+.d-seite-titel span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-seite-titel svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .d-seite-titel:hover { background: var(--hover); } }
+.d-listen-wahl .listen-menue { left: 4px; right: 4px; max-width: none; min-width: 0; }
+.d-listen-verwalten { font-weight: 400 !important; color: var(--muted) !important; border-top: .5px solid var(--line) !important; border-radius: 0 0 8px 8px !important; margin-top: 4px; }
+
+/* Detailfenster: Speichern oben rechts (speichert und schliesst). Nur im
+   Detailfenster - das Vollbild-Fenster am Handy hat Fertig/✓. */
+.d-speichern { display: none; }
+#bearbeitenPopup.d-detail .d-speichern {
+  display: inline-flex; align-items: center; height: 34px; margin-left: 6px; padding: 0 15px;
+  border: 0; border-radius: 17px; background: var(--accent); color: #fff;
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+@media (hover: hover) { #bearbeitenPopup.d-detail .d-speichern:hover { filter: brightness(1.08); } }
+
+/* Neu-Fenster (#anlegenPopup, ToDo | Termin) und Termin-Fenster aus dem
+   Kalender (#kalTerminPopup) am PC/iPad rechts wie das Detailfenster - Hendrik,
+   09.12.2026: "Alles Neue rechts". Mit Schleier (ein Klick daneben verhaelt
+   sich wie bisher), Bedienung unveraendert. */
+html.d-gross #anlegenPopup,
+html.d-gross #kalTerminPopup {
+  padding: 0 !important;
+  justify-content: flex-end !important; align-items: stretch !important;
+  background: rgba(0, 0, 0, .22) !important;
+}
+html.d-gross #anlegenPopup .admin-popup-box.anlegen-box,
+html.d-gross #kalTerminPopup .kal-popup-box {
+  width: min(400px, 92vw) !important; height: 100% !important; max-height: none !important;
+  margin: 0 !important; border-radius: 0 !important;
+  border: 0 !important; border-left: .5px solid var(--line) !important;
+  box-shadow: none !important;
+  overflow-y: auto;
+  animation: dDetailRein .28s cubic-bezier(.2, .8, .2, 1);
+}
+html.d-gross #anlegenPopup .admin-popup-box.anlegen-box { padding: 14px 20px 40px !important; }
+@media (prefers-reduced-motion: reduce) {
+  html.d-gross #anlegenPopup .admin-popup-box.anlegen-box,
+  html.d-gross #kalTerminPopup .kal-popup-box { animation: none; }
+}

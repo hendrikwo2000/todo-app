@@ -4403,3 +4403,20 @@ das iPad hoch):**
 - Nebenfund, eigener Commit 73974b8 (sw v110): Die Linse der Handy-Leiste
   (schalter.js, `SCHALTER_LEISTE_KNOEPFE`) kannte `.fuss-heute` nicht und blieb
   in der Ansicht Heute auf ToDos stehen.
+
+### Nachbesserung nach dem Umbau (09.12.2026, sw v111)
+
+- **Klassen-Falle:** `html` traegt Zustandsklassen (`d-ueber`, `d-heute`, `d-todos` ...), Kinder duerfen
+  keine gleichnamige Klasse haben. Der rote Chip-Punkt hiess `.d-ueber` -> die ganze Seite wurde ein 6-px-Punkt
+  mit rotem Hintergrund (jetzt `.d-ueber-punkt`). Ebenso hiess der ToDo-Punkt im Wochenstreifen `todo` und erbte
+  die Karten-Stile (`.todo`) -> blauer Fleck (jetzt `.d-punkt-todo` / `.d-punkt-termin`).
+- **Detailfenster speichert nicht mehr sofort:** `detailGeaendert` merkt offene Aenderungen; uebernommen wird mit
+  Speichern (Kopf rechts), Enter im Titel, ✕, Escape, Klick daneben (Einfang-Listener am Dokument, render erst
+  danach per setTimeout) oder Klick auf ein anderes ToDo. `bearbeitenNachRender` fuellt bei offenen Aenderungen
+  nicht nach; derselbe ToDo-Klick fuellt nicht neu. Unterpunkte gelten weiter sofort.
+- **Alle ToDos** (vorher "Alle Bereiche"): die Streifen von `ordneBereiche` stehen wieder nebeneinander
+  (vorher `#board {display:block}` -> Streifen ohne Abstand untereinander). `.app` dort max. 1000 px = hoechstens 2.
+- Listen-Wechsel als Kopf der Seitenleiste (`#dListenKnopf`, immer sichtbar, mit "Listen verwalten").
+- `#saveStatus` steht im Raster der Kopfzeile neben dem Titel (Spalte 2), nicht mehr darunter.
+- Wochenstreifen mit Pfeilen `.d-wpfeil` (eine Woche vor/zurueck).
+- Neu-Fenster und Termin-Fenster ab 700 px rechts angedockt (nur CSS, mit Schleier).
