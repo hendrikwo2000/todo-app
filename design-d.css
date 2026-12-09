@@ -239,3 +239,65 @@ html.d-gross .kalender { left: var(--d-seite-b) !important; width: auto !importa
 .d-kal-zahnrad { display: none !important; }
 html.d-klein .d-kal-zahnrad:not([hidden]) { display: grid !important; place-items: center; color: var(--muted); }
 .d-kal-zahnrad svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ====================================================================
+   Etappe 3 (09.12.2026): Detailfenster rechts am PC und iPad (ab 700 px).
+   Es ist das Bearbeiten-Fenster (#bearbeitenPopup, bearbeiten.js) mit der
+   Klasse .d-detail - gleiches Formular, aber ohne Fertig/Abbrechen (speichert
+   sofort), dafuer ✕ sowie Kopieren und Uhr wie an der Karte.
+   Unter 1200 px faehrt es ueber die Flaeche, mit Schleier; ab 1200 px steht
+   es als feste Spalte (380 px) daneben, die Liste rueckt zur Seite.
+   ==================================================================== */
+.kopf-detail { display: none !important; }
+#bearbeitenPopup.d-detail .kopf-detail:not([hidden]) { display: grid !important; }
+#bearbeitenPopup.d-detail .kopf-detail .sym { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+#bearbeitenPopup.d-detail .kopf-detail { color: var(--muted); }
+#bearbeitenPopup.d-detail .kopf-detail.laeuft { color: var(--accent); }
+@media (hover: hover) { #bearbeitenPopup.d-detail .kopf-detail:hover { background: var(--hover); } }
+
+#bearbeitenPopup.d-detail {
+  padding: 0 !important;
+  justify-content: flex-end; align-items: stretch;
+  background: rgba(0, 0, 0, .22) !important;
+  z-index: 60;
+}
+#bearbeitenPopup.d-detail .admin-popup-box.anlegen-box {
+  width: min(400px, 92vw) !important; height: 100% !important; max-height: none !important;
+  margin: 0 !important; border-radius: 0 !important;
+  border: 0; border-left: .5px solid var(--line);
+  padding: 14px 20px 40px !important;
+  overflow-y: auto;
+  animation: dDetailRein .28s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes dDetailRein { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #bearbeitenPopup.d-detail .admin-popup-box.anlegen-box { animation: none; } }
+/* Kein Fertig/Abbrechen: unten nichts, oben ✕ auch mit Maus, ✓ nie */
+#bearbeitenPopup.d-detail .blatt-fuss,
+#bearbeitenPopup.d-detail .kopf-ok { display: none !important; }
+#bearbeitenPopup.d-detail .kopf-abbrechen {
+  display: grid !important; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--fuellung); color: var(--text);
+}
+#bearbeitenPopup.d-detail .kopf-abbrechen svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#bearbeitenPopup.d-detail .blatt-titel { visibility: hidden; }
+
+/* Gewaehlte Zeile und: ein Klick oeffnet (Zeiger statt Textcursor) */
+html.d-gross .todo-main { cursor: pointer; }
+html.d-gross .todo.d-gewaehlt,
+html.d-gross .kal-todo-zeile.d-gewaehlt { background: var(--accent-soft) !important; }
+html.d-gross .tag-gruppe .kal-todo-zeile.d-gewaehlt { border-radius: 10px; }
+
+/* Ab 1200 px: feste Spalte, kein Schleier, die Flaeche dahinter bleibt bedienbar */
+@media (min-width: 1200px) {
+  #bearbeitenPopup.d-detail { background: none !important; pointer-events: none; z-index: 58; }
+  #bearbeitenPopup.d-detail .admin-popup-box.anlegen-box {
+    width: 380px !important; pointer-events: auto;
+    box-shadow: none !important; animation: none;
+  }
+  html.d-gross.d-detail-offen body { padding-right: 380px !important; }
+  html.d-gross.d-detail-offen .kalender { right: 380px !important; }
+}
+
+/* ToDo auf einen Bereich der Seitenleiste ziehen (ansichten.js) */
+.d-nav.drop-ziel { background: var(--accent-soft) !important; box-shadow: inset 0 0 0 1.5px var(--accent); }

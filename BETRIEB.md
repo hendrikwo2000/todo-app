@@ -4336,6 +4336,40 @@ das iPad hoch):**
 - ansichten.js umwickelt `render()` aus app.js, damit Seitenleiste und Zahlen
   nach jeder Aenderung nachziehen.
 - Am Handy: Zahnrad zusaetzlich im Kopf des Kalenders (`.d-kal-zahnrad`).
-- Noch nicht: ToDo auf einen Bereich der Seitenleiste ziehen; Detailfenster
-  rechts (Etappe 3). Die Schalter "Kalender anzeigen"/"Heute anzeigen" in den
-  Einstellungen sind wirkungslos (verschwinden in Etappe 4).
+- Die Schalter "Kalender anzeigen"/"Heute anzeigen" in den Einstellungen sind
+  wirkungslos (verschwinden in Etappe 4).
+
+**Etappe 3 - Detailfenster rechts (seit 09.12.2026):**
+- Ab 700 px (`html.d-gross`) ist das Bearbeiten-Fenster `#bearbeitenPopup` das
+  Detailfenster: Klasse `.d-detail` am Popup, `html.d-detail-offen` solange
+  offen. Gleiches Formular, gleiche Logik (bearbeiten.js), Aussehen in
+  design-d.css. Unter 1200 px faehrt es ueber die Flaeche (Schleier, Klick
+  darauf schliesst), ab 1200 px steht es als Spalte (380 px) daneben,
+  `body` und `.kalender` ruecken per padding-right/right zur Seite; das Popup
+  selbst ist dort `pointer-events: none`, nur die Box nimmt Klicks.
+- Speichert SOFORT (Hendriks Wahl): `detailSpeichern()` bei jedem `change`
+  (Auswahl, Datum, Textfeld verlassen), Titel/Notiz zusaetzlich 600 ms nach
+  dem Tippen, ＋ Bereich/Thema und ✕ am Datum direkt. Kein Fertig/Abbrechen;
+  ✕, Escape, Schleier = speichern + schliessen (`schliesseDetail`). Kopf:
+  Kopieren, Uhr (nur offenes ToDo + Zeiterfassung an; schliesst das Fenster,
+  der Fokus-Bildschirm geht auf), Papierkorb mit Rueckfrage.
+- Oeffnen: ein Klick auf `.todo-main` (app.js, nur `d-gross`, nicht bei
+  markiertem Text), am iPad der Tipp ueber touchend; Heute/Ueberfaellig wie
+  bisher ueber `springeZuToDo` -> startEdit. Wechsel zu einem anderen ToDo
+  uebernimmt vorher alles Offene (auch ein Feld mit Fokus - am iPad verliert
+  es ihn beim Tipp nicht).
+- Fallen, die der Code abfaengt: (1) `editingId` bleibt im Detailmodus `null`,
+  sonst sperrte touchend jeden weiteren Tipp und das Nachladen vom Server.
+  (2) Klick auf ein anderes ToDo: Titelfeld verliert den Fokus -> change ->
+  render() baut die Liste neu, BEVOR die Maus losgelassen ist - der Klick
+  faende seine Karte nicht. `bearbeitenRender()` wartet deshalb, solange ein
+  Zeiger gedrueckt ist (pointerdown/-up in der Einfangphase).
+  (3) `window.bearbeitenNachRender` (aus dNachTagOben) markiert die Zeile
+  (`.d-gewaehlt` an `.todo` und `.kal-todo-zeile`), holt Aenderungen von
+  anderswo ins Fenster (nie unter einem Feld mit Fokus) und schliesst es, wenn
+  das ToDo weg ist.
+- Unter 700 px unveraendert das Vollbild-Fenster mit ✓/Fertig; Verkleinern
+  unter 700 px schliesst ein offenes Detailfenster.
+- ToDo mit der Maus auf einen Bereich der Seitenleiste ziehen = verschieben
+  (ohne Thema, ansichten.js, Listener am Container `#dSeiteBereiche`). Am
+  Finger nicht (fingerZug kennt die Seitenleiste nicht).

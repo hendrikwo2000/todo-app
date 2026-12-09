@@ -352,6 +352,41 @@ document.getElementById("dSeite").addEventListener("click", e => {
   if (d.startsWith("b:")) return dWaehle("todos", d.slice(2));
 });
 
+// ToDo mit der Maus auf einen Bereich der Seitenleiste ziehen = dorthin
+// verschieben (Etappe 3 nachgeholt). Am Container, weil dSeiteZeichnen die
+// Knoepfe bei jedem render() neu baut. Ins neue Bereich ohne Thema; auf den
+// eigenen Bereich passiert nichts. Am Finger (iPad) geht das nicht - das
+// Ziehen dort (fingerZug in app.js) kennt die Seitenleiste nicht.
+const dSeiteBereiche = document.getElementById("dSeiteBereiche");
+function dZielBereich(e) {
+  if (!draggedId) return null;
+  const n = e.target.closest('.d-nav[data-d^="b:"]');
+  if (!n) return null;
+  const t = findTodo(draggedId);
+  const id = n.dataset.d.slice(2);
+  if (!t || t.categoryId === id || !state.categories.some(c => c.id === id)) return null;
+  return { n, id };
+}
+function dZielWeg() { dSeiteBereiche.querySelectorAll(".drop-ziel").forEach(x => x.classList.remove("drop-ziel")); }
+dSeiteBereiche.addEventListener("dragover", e => {
+  const z = dZielBereich(e);
+  dZielWeg();
+  if (!z) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  z.n.classList.add("drop-ziel");
+});
+dSeiteBereiche.addEventListener("dragleave", e => { if (!dSeiteBereiche.contains(e.relatedTarget)) dZielWeg(); });
+dSeiteBereiche.addEventListener("drop", e => {
+  const z = dZielBereich(e);
+  dZielWeg();
+  if (!z) return;
+  e.preventDefault();
+  const id = draggedId;
+  versteckeOhneZone();
+  verschiebeToDo(id, z.id, null, null);
+});
+
 // "Heute geschafft" gehoert am Handy ans Ende von Heute, vor die Gewohnheiten;
 // am PC zurueck in die Heute-Spalte (vor #fokHeute).
 function dGeschafftPlatzieren() {
@@ -380,6 +415,8 @@ function dNachTagOben() {
   dSeiteZeichnen();
   dAktualisieren();      // die Seitenleiste ist neu - gewaehlten Eintrag markieren
   dGeschafftPlatzieren();
+  // Detailfenster (bearbeiten.js): gewaehlte Zeile markieren, Felder nachziehen.
+  window.bearbeitenNachRender?.();
 }
 window.dNachTagOben = dNachTagOben;
 

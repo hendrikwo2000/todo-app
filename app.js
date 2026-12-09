@@ -4271,6 +4271,17 @@ function renderTodo(t) {
   main.className = "todo-main";
   main.title = "Doppelklick zum Bearbeiten";
   main.addEventListener("dblclick", () => startEdit(t.id));
+  // Am PC/iPad (Entwurf D, Etappe 3) oeffnet schon EIN Klick das
+  // Detailfenster rechts (bearbeiten.js). Am Finger kommt der Tipp ueber
+  // touchend am Board, hier also nur die Maus.
+  main.addEventListener("click", e => {
+    if (!document.documentElement.classList.contains("d-gross")) return;
+    if (e.target.closest("input, textarea, button, label, select, a")) return;
+    // Wer Text markiert hat, wollte markieren, nicht oeffnen.
+    const auswahl = window.getSelection && String(window.getSelection());
+    if (auswahl) return;
+    startEdit(t.id);
+  });
 
   const txt = document.createElement("div");
   txt.className = "todo-text";
