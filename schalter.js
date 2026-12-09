@@ -35,7 +35,7 @@
    ==================================================================== */
 
 const SCHALTER_WAHL = ".anlegen-reiter, .ein-reiter, .gw-pillen";
-const SCHALTER_LEISTE_KNOEPFE = ".fuss-ansicht, .timer-knopf, .ein-knopf";
+const SCHALTER_LEISTE_KNOEPFE = ".fuss-heute, .fuss-ansicht, .timer-knopf, .ein-knopf";
 const SCHALTER_ZIEH_SCHWELLE = 5;   // px, ab denen aus einem Tipp ein Zug wird
 
 const alleSchalter = new Set();
