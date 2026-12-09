@@ -159,7 +159,11 @@ let pcHeuteAn = liesPcSchalter(PC_HEUTE_KEY);
  * auf dem es einen Unterschied gemacht haette.
  */
 function istSplit() {
-  return window.innerWidth >= SPLIT_AB;
+  // Entwurf D (seit 09.12.2026, Etappe 2): Board, Heute-Spalte und Kalender
+  // stehen nirgends mehr nebeneinander - der Kalender ist eine eigene Ansicht
+  // (Hendriks Wahl), auch am PC. Damit gilt ueberall der Aufbau, der frueher
+  // nur unter SPLIT_AB galt; die Seitenleiste am PC/iPad kommt aus ansichten.js.
+  return false;
 }
 
 // Eigene Heute-Spalte nur, wenn neben ihr und dem schmalsten Kalender noch
@@ -169,7 +173,9 @@ function istSplit() {
 // ueber den ToDos.
 // Seit 19.11.2026 zusaetzlich nur, wenn "Heute anzeigen" an ist.
 function istDrei() {
-  return pcHeuteAn && window.innerWidth >= BREITE_MIN + HEUTE_BREITE + BOARD_MINDEST;
+  // Entwurf D (Etappe 2, 09.12.2026): keine Heute-Spalte mehr - Heute ist eine
+  // eigene Ansicht (ansichten.js), wie am Handy.
+  return false;
 }
 
 // Kalender am PC aus, Heute an und genug Platz: das Panel steht trotzdem da,

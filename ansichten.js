@@ -49,10 +49,24 @@ const D_WT_LANG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "F
 const D_MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
   "August", "September", "Oktober", "November", "Dezember"];
 
-function dHandy() { return !istSplit(); }
+// Etappe 2 (09.12.2026): ab D_SEITE_AB steht links die Seitenleiste (#dSeite)
+// statt der Leiste unten. Dort gibt es zusaetzlich die Ansicht "ueber"
+// (Ueberfaellig); "Alle Bereiche", ein Bereich und "Gewohnheiten" sind
+// dAnsicht "todos" mit dem passenden dFilter - wie die Chips am Handy.
+// Den Split (Kalender fest daneben) gibt es nicht mehr: istSplit() in
+// kalender.js ist immer false, D gilt also ueberall (dHandy - Name aus Etappe 1).
+const D_SEITE_AB = 700;
+function dKlein() { return window.innerWidth < D_SEITE_AB; }
+function dHandy() { return true; }
 window.dHandy = dHandy;
-window.dTagWahl = () => (dHandy() && dAnsicht === "heute" ? dTag : null);
-window.dVerbirgtTagOben = () => dHandy() && dAnsicht === "todos";
+window.dTagWahl = () => (dAnsicht === "heute" ? dTag : null);
+window.dVerbirgtTagOben = () => dAnsicht !== "heute";
+try {
+  const a = localStorage.getItem(D_ANSICHT_KEY);
+  if (a === "ueber" && !dKlein()) dAnsicht = "ueber";
+  const f = localStorage.getItem("dFilter");
+  if (f) dFilter = f;
+} catch (e) { /* kein Speicher */ }
 
 // ---------- Datum ----------
 function dAusIso(iso) { const [j, m, t] = iso.split("-").map(Number); return new Date(j, m - 1, t); }
@@ -73,25 +87,44 @@ function dGrossTitel(iso) {
 // ---------- Zustand -> Klassen, Titel, Leiste ----------
 function dAktualisieren() {
   const h = document.documentElement;
-  const handy = dHandy();
+  const klein = dKlein();
   const kal = h.classList.contains("kal-offen");
-  h.classList.toggle("d-handy", handy);
-  h.classList.toggle("d-heute", handy && dAnsicht === "heute");
-  h.classList.toggle("d-todos", handy && dAnsicht === "todos");
-  h.classList.toggle("d-gew-filter", handy && dAnsicht === "todos" && dFilter === "gew");
+  const wechsel = (k, an) => { if (h.classList.contains(k) !== an) h.classList.toggle(k, an); };
+  wechsel("d-handy", true);
+  wechsel("d-klein", klein);
+  wechsel("d-gross", !klein);
+  wechsel("d-heute", dAnsicht === "heute");
+  wechsel("d-todos", dAnsicht === "todos");
+  wechsel("d-ueber", dAnsicht === "ueber");
+  wechsel("d-gew-filter", dAnsicht === "todos" && dFilter === "gew");
+  // Ein einzelner Bereich: sein Spaltenkopf (Name, ＋ ToDo, Kopieren) ist der Titel.
+  wechsel("d-ein-bereich", dAnsicht === "todos" && dFilter !== "alle" && dFilter !== "gew");
   if (dHeuteKnopf) {
-    const an = String(handy && !kal && dAnsicht === "heute");
+    const an = String(!kal && dAnsicht === "heute");
     if (dHeuteKnopf.getAttribute("aria-pressed") !== an) dHeuteKnopf.setAttribute("aria-pressed", an);
   }
   if (dListeKnopf) {
-    const an = String(!kal && (!handy || dAnsicht === "todos"));
+    const an = String(!kal && dAnsicht === "todos");
     if (dListeKnopf.getAttribute("aria-pressed") !== an) dListeKnopf.setAttribute("aria-pressed", an);
   }
-  dKopf.hidden = !handy;
-  dTitel.hidden = !handy;
-  if (!handy) return;
+  // Seitenleiste: der gewaehlte Eintrag
+  const schluessel = kal ? "kalender" : dAnsicht !== "todos" ? dAnsicht
+    : dFilter === "alle" ? "alle" : dFilter === "gew" ? "gew" : "b:" + dFilter;
+  for (const n of document.querySelectorAll("#dSeite .d-nav[data-d]")) {
+    const an = n.dataset.d === schluessel;
+    if (n.classList.contains("an") !== an) n.classList.toggle("an", an);
+    if (an) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current");
+  }
+  dKopf.hidden = false;
+  dTitel.hidden = false;
 
-  if (dAnsicht === "heute") {
+  if (dAnsicht === "ueber") {
+    dTitel.replaceChildren("Überfällig");
+    const zahl = document.createElement("span");
+    zahl.className = "d-anzahl";
+    zahl.textContent = dUeberfaellige().length;
+    dTitel.append(zahl);
+  } else if (dAnsicht === "heute") {
     const tag = dTag || todayStr();
     dTitel.textContent = dGrossTitel(tag);
     dDatum.replaceChildren(dLang(tag));
@@ -105,7 +138,9 @@ function dAktualisieren() {
     }
   } else {
     const offen = (typeof state === "object" && state.todos) ? state.todos.filter(t => !t.done).length : 0;
-    dTitel.replaceChildren("ToDos");
+    // Am Handy "ToDos" (Filter per Chips), an der Seitenleiste der Eintrag.
+    dTitel.replaceChildren(dKlein() ? "ToDos" : dFilter === "gew" ? "Gewohnheiten" : "Alle Bereiche");
+    if (dFilter === "gew" && !dKlein()) return;
     const zahl = document.createElement("span");
     zahl.className = "d-anzahl";
     zahl.textContent = offen;
@@ -119,7 +154,7 @@ new MutationObserver(dAktualisieren).observe(document.documentElement, { attribu
 
 // ---------- Wochenstreifen ----------
 function dWocheZeichnen() {
-  if (!dHandy() || dAnsicht !== "heute") return;
+  if (dAnsicht !== "heute") return;
   const heute = todayStr();
   const tag = dTag || heute;
   const mo = dPlus(tag, -dWtNr(tag));
@@ -174,11 +209,12 @@ dWoche.addEventListener("touchend", e => {
 
 // ---------- Chips im Reiter ToDos ----------
 function dChipsZeichnen() {
-  if (!dHandy() || dAnsicht !== "todos" || typeof state !== "object" || !state.categories) return;
-  const heute = todayStr();
-  const offene = state.todos.filter(t => !t.done);
+  if (typeof state !== "object" || !state.categories) return;
   // Gewaehlter Bereich geloescht (oder andere Liste): zurueck auf Alle.
   if (dFilter !== "alle" && dFilter !== "gew" && !state.categories.some(c => c.id === dFilter)) dFilter = "alle";
+  if (!dKlein() || dAnsicht !== "todos") return;
+  const heute = todayStr();
+  const offene = state.todos.filter(t => !t.done);
   const chips = [dChip("alle", null, "Alle", offene.length, false)];
   const reihe = (typeof bereichsReihenfolge !== "undefined" && bereichsReihenfolge.length)
     ? bereichsReihenfolge.map(id => state.categories.find(c => c.id === id)).filter(Boolean)
@@ -220,22 +256,101 @@ function dChip(schluessel, farbe, name, zahl, ueber) {
     u.title = "Enthält Überfälliges";
     b.append(u);
   }
-  b.addEventListener("click", () => {
-    dFilter = schluessel;
-    dNachTagOben();
-    window.scrollTo(0, 0);
-  });
+  b.addEventListener("click", () => dWaehle("todos", schluessel));
   return b;
 }
 
 function dFilterAnwenden() {
-  const bereich = dHandy() && dAnsicht === "todos" && dFilter !== "alle" && dFilter !== "gew" ? dFilter : null;
+  const bereich = dAnsicht === "todos" && dFilter !== "alle" && dFilter !== "gew" ? dFilter : null;
   dFilterStil.textContent = bereich
     ? `html.d-todos #board .column:not([data-cat="${CSS.escape(bereich)}"]) { display: none; }`
     : "";
   // Gewohnheiten als Filter: der Abschnitt zieht von der Heute-Kachel nach #dGew.
-  if (dHandy() && dAnsicht === "todos" && dFilter === "gew") window.fokusOben?.(true, dGew);
+  if (dAnsicht === "todos" && dFilter === "gew") window.fokusOben?.(true, dGew);
 }
+
+// ---------- Ansicht "Ueberfaellig" (nur PC/iPad) ----------
+function dUeberfaellige() {
+  const heute = todayStr();
+  try { return kalenderTermine().filter(t => t.due < heute).sort((a, b) => a.due.localeCompare(b.due)); }
+  catch (e) { return []; }
+}
+function dUeberZeichnen() {
+  const ziel = document.getElementById("dUeber");
+  if (dAnsicht !== "ueber") { ziel.replaceChildren(); return; }
+  const l = dUeberfaellige();
+  if (!l.length) {
+    const p = document.createElement("p");
+    p.className = "d-leer";
+    p.textContent = "Nichts überfällig.";
+    ziel.replaceChildren(p);
+    return;
+  }
+  // Dieselben Zeilen wie unter Heute (kalender.js) - Abhaken, Uhr, Antippen inklusive.
+  ziel.replaceChildren(...l.map(t => baueEintrag(t, true, true)));
+}
+
+// ---------- Seitenleiste ----------
+function dSeiteZeichnen() {
+  if (typeof state !== "object" || !state.categories) return;
+  const heute = todayStr();
+  const offene = state.todos.filter(t => !t.done);
+  const setze = (k, n) => { const e = document.querySelector(`#dSeite [data-zahl="${k}"]`); if (e) e.textContent = n || ""; };
+  let tagZahl = 0;
+  try { tagZahl = (nachTagen(kalenderTermine())[heute] || []).length; } catch (e) { /* noch keine Daten */ }
+  const ueber = dUeberfaellige().length;
+  setze("heute", tagZahl + ueber);
+  setze("ueber", ueber);
+  setze("alle", offene.length);
+  document.querySelector('#dSeite [data-d="ueber"]')?.classList.toggle("rot", ueber > 0);
+  const gewKnopf = document.getElementById("dNavGew");
+  if (gewKnopf) gewKnopf.hidden = !(typeof fokErlaubt === "function" && fokErlaubt());
+
+  const reihe = (typeof bereichsReihenfolge !== "undefined" && bereichsReihenfolge.length)
+    ? bereichsReihenfolge.map(id => state.categories.find(c => c.id === id)).filter(Boolean)
+    : state.categories;
+  const knoepfe = [];
+  for (const c of reihe) {
+    const n = offene.filter(t => t.categoryId === c.id).length;
+    // "Ohne Bereich" nur, wenn darin etwas liegt; echte Bereiche immer.
+    if (istOhneBereich(c.id) && !n) continue;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "d-nav";
+    b.dataset.d = "b:" + c.id;
+    const p = document.createElement("span");
+    p.className = "d-nav-punkt";
+    p.style.background = istOhneBereich(c.id) ? "var(--muted)" : `var(--farbe-${c.farbe || "grau"})`;
+    const name = document.createElement("span");
+    name.textContent = c.name;
+    const z = document.createElement("span");
+    z.className = "d-nzahl";
+    z.textContent = n || "";
+    b.append(p, name, z);
+    knoepfe.push(b);
+  }
+  document.getElementById("dSeiteBereiche").replaceChildren(...knoepfe);
+}
+
+// Ein Eintrag der Seitenleiste (oder ein Chip): Ansicht + Filter setzen.
+function dWaehle(ansicht, filter) {
+  if (filter) {
+    dFilter = filter;
+    try { localStorage.setItem("dFilter", filter); } catch (e) { /* egal */ }
+  }
+  if (kalOffen) schliesseKalender();
+  dAnsichtSetzen(ansicht);
+}
+
+document.getElementById("dSeite").addEventListener("click", e => {
+  const n = e.target.closest(".d-nav[data-d]");
+  if (!n) return;
+  const d = n.dataset.d;
+  if (d === "kalender") { if (!kalOffen) oeffneKalender(); return; }
+  if (d === "heute" || d === "ueber") return dWaehle(d);
+  if (d === "alle" || d === "gew") return dWaehle("todos", d);
+  if (d.startsWith("b:")) return dWaehle("todos", d.slice(2));
+});
 
 // "Heute geschafft" gehoert am Handy ans Ende von Heute, vor die Gewohnheiten;
 // am PC zurueck in die Heute-Spalte (vor #fokHeute).
@@ -243,7 +358,7 @@ function dGeschafftPlatzieren() {
   const g = dGeschafft;
   const tagOben = document.getElementById("tagOben");
   if (!g) return;
-  if (dHandy() && dAnsicht === "heute" && tagOben && !tagOben.hidden) {
+  if (dAnsicht === "heute" && tagOben && !tagOben.hidden) {
     const gew = tagOben.querySelector("#fokOben");
     if (gew) tagOben.insertBefore(g, gew);
     else tagOben.appendChild(g);
@@ -257,10 +372,13 @@ function dGeschafftPlatzieren() {
 // Von kalender.js nach jedem Zeichnen des Tages (auch, wenn er gerade nicht
 // zu sehen ist) und hier nach jedem Wechsel.
 function dNachTagOben() {
+  dChipsZeichnen();      // prueft auch, ob der gewaehlte Bereich noch existiert
   dAktualisieren();
   dWocheZeichnen();
-  dChipsZeichnen();
   dFilterAnwenden();
+  dUeberZeichnen();
+  dSeiteZeichnen();
+  dAktualisieren();      // die Seitenleiste ist neu - gewaehlten Eintrag markieren
   dGeschafftPlatzieren();
 }
 window.dNachTagOben = dNachTagOben;
@@ -282,17 +400,24 @@ dHeuteKnopf?.addEventListener("click", () => {
   if (kalOffen) schliesseKalender();
   dAnsichtSetzen("heute");
 });
-dListeKnopf?.addEventListener("click", () => {
-  if (!dHandy()) return;
-  dAnsichtSetzen("todos");
-});
+dListeKnopf?.addEventListener("click", () => dAnsichtSetzen("todos"));
 
-// Fensterbreite ueber die Split-Grenze: neu einordnen.
-let dWarHandy = dHandy();
+// Fensterbreite ueber die Grenze der Seitenleiste: neu einordnen. Am Handy
+// gibt es keine Ansicht "Ueberfaellig" - dort steht es oben in Heute.
+let dWarKlein = dKlein();
 window.addEventListener("resize", () => {
-  if (dHandy() === dWarHandy) return;
-  dWarHandy = dHandy();
+  if (dKlein() === dWarKlein) return;
+  dWarKlein = dKlein();
+  if (dWarKlein && dAnsicht === "ueber") dAnsicht = "heute";
   zeichneTagOben();
 });
+
+// Nach jedem Zeichnen der Liste (app.js, render) Seitenleiste, Chips und
+// Zahlen nachziehen - zeichneTagOben laeuft dabei nicht in jedem Fall.
+const dRenderAlt = render;
+render = function () {
+  dRenderAlt.apply(this, arguments);
+  dNachTagOben();
+};
 
 dAktualisieren();

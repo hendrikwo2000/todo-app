@@ -48,6 +48,30 @@
   <link rel="stylesheet" href="design-d.css">
 </head>
 <body>
+  <!-- Seitenleiste am PC und iPad (Entwurf D, Etappe 2 seit 09.12.2026,
+       ansichten.js). Zahlen und Bereiche fuellt ansichten.js. "Zeit", "Neues
+       ToDo" und das Zahnrad tragen die Klassen, an denen die vorhandene
+       Verdrahtung haengt (.timer-knopf, .neu-knopf, .ein-knopf). -->
+  <aside id="dSeite" class="d-seite" aria-label="Übersicht">
+    <nav class="d-seite-nav">
+      <button type="button" class="d-nav" data-d="heute"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg><span>Heute</span><span class="d-nzahl" data-zahl="heute"></span></button>
+      <button type="button" class="d-nav" data-d="ueber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4z M12 10v4.5M12 17.3v.2"/></svg><span>Überfällig</span><span class="d-nzahl" data-zahl="ueber"></span></button>
+      <button type="button" class="d-nav" data-d="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Kalender</span></button>
+      <button type="button" class="d-nav" data-d="alle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.2l2.5 2.5 4.9-5.1"/></svg><span>Alle Bereiche</span><span class="d-nzahl" data-zahl="alle"></span></button>
+    </nav>
+    <h2 class="d-gruppe">Bereiche</h2>
+    <nav id="dSeiteBereiche" class="d-seite-nav"></nav>
+    <h2 class="d-gruppe">Tag</h2>
+    <nav class="d-seite-nav">
+      <button type="button" class="d-nav" data-d="gew" id="dNavGew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-3.7 0-6.2-2.5-6.2-5.8 0-3.6 2.7-5.4 3.7-8.7.4 1.9 1.7 2.9 2.7 3.3.5-2.6 1.5-5.3 1.1-7.6 3.5 2.3 5 6.2 5 10.2 0 5.9-2.6 8.6-6.3 8.6z"/></svg><span>Gewohnheiten</span></button>
+      <button type="button" class="d-nav timer-knopf" title="Zeiterfassung" hidden><span class="fuss-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.8 3h4.4M12 3v3"/></svg></span><span>Zeit</span><span class="d-uhr timer-zeit"></span></button>
+    </nav>
+    <div class="d-fuss">
+      <button type="button" class="d-neu-knopf neu-knopf" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neues ToDo</button>
+      <button type="button" class="d-zahnrad ein-knopf" title="Einstellungen" aria-label="Einstellungen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.21 4.82 L10.58 2.51 L13.42 2.51 L13.79 4.82 L15.81 5.66 L17.71 4.28 L19.72 6.29 L18.34 8.19 L19.18 10.21 L21.49 10.58 L21.49 13.42 L19.18 13.79 L18.34 15.81 L19.72 17.71 L17.71 19.72 L15.81 18.34 L13.79 19.18 L13.42 21.49 L10.58 21.49 L10.21 19.18 L8.19 18.34 L6.29 19.72 L4.28 17.71 L5.66 15.81 L4.82 13.79 L2.51 13.42 L2.51 10.58 L4.82 10.21 L5.66 8.19 L4.28 6.29 L6.29 4.28 L8.19 5.66 Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+    </div>
+  </aside>
+
   <div class="app">
     <header class="topbar">
       <!-- Entwurf D (seit 09.12.2026, ansichten.js): am Handy der grosse Titel
@@ -100,6 +124,8 @@
       <nav id="dWoche" class="d-woche" aria-label="Woche"></nav>
       <div id="dChips" class="d-chips" role="group" aria-label="Filter"></div>
       <div id="dGew" class="d-gew"></div>
+      <!-- Ansicht "Ueberfaellig" (PC/iPad): die Zeilen wie unter Heute. -->
+      <div id="dUeber" class="d-ueber-liste"></div>
     </div>
 
     <!-- Erscheint, solange der Server nicht erreichbar ist bzw. noch nicht
@@ -483,6 +509,9 @@
            fuer die Position. -->
       <div id="kalFilter" class="kal-filter" role="menu" aria-label="Quellen" hidden></div>
       <button type="button" id="kalHeute" class="btn klein">Heute</button>
+      <!-- Zahnrad im Kalender-Reiter am Handy (Entwurf D, 09.12.2026): die
+           Einstellungen stehen dort oben rechts, nicht in der Leiste. -->
+      <button type="button" class="kal-pfeil d-kal-zahnrad ein-knopf" title="Einstellungen" aria-label="Einstellungen" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.21 4.82 L10.58 2.51 L13.42 2.51 L13.79 4.82 L15.81 5.66 L17.71 4.28 L19.72 6.29 L18.34 8.19 L19.18 10.21 L21.49 10.58 L21.49 13.42 L19.18 13.79 L18.34 15.81 L19.72 17.71 L17.71 19.72 L15.81 18.34 L13.79 19.18 L13.42 21.49 L10.58 21.49 L10.21 19.18 L8.19 18.34 L6.29 19.72 L4.28 17.71 L5.66 15.81 L4.82 13.79 L2.51 13.42 L2.51 10.58 L4.82 10.21 L5.66 8.19 L4.28 6.29 L6.29 4.28 L8.19 5.66 Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     </div>
 
     <div id="kalWochentage" class="kal-wochentage"></div>

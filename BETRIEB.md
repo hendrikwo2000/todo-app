@@ -4317,3 +4317,25 @@ das iPad hoch):**
   Abschnitt per `fokusOben(true, #dGew)` heraus, dort immer aufgeklappt.
 - Falle: #geschafftHeute wird von zeichneTagOben mit geleert - ansichten.js haelt
   den Block deshalb in einer Konstante, getElementById faende ihn nicht mehr.
+
+**Etappe 2 - PC und iPad (seit 09.12.2026):**
+- `istSplit()` und `istDrei()` in kalender.js geben immer `false` zurueck: kein
+  Kalender fest daneben, keine Heute-Spalte, kein `html.breit`. Damit laeuft
+  ueberall die Logik, die frueher nur unter 1000 px galt; die Grenze ist jetzt
+  700 px (`D_SEITE_AB` in ansichten.js, `html.d-klein` / `html.d-gross`).
+- Ab 700 px: Seitenleiste `#dSeite` (index.html) statt Leiste unten - Heute,
+  Ueberfaellig, Kalender, Alle Bereiche, je Bereich (alle echten, auch leere;
+  "Ohne Bereich" nur mit Inhalt), Gewohnheiten, Zeit; unten "Neues ToDo" und
+  Zahnrad. Zeit/Neu/Zahnrad haengen an `.timer-knopf` / `.neu-knopf` /
+  `.ein-knopf` (beim Laden eingesammelt - deshalb statisch im HTML).
+- Ansichten: dAnsicht `heute` | `ueber` | `todos` + dFilter (`alle`, Bereichs-ID,
+  `gew`), gemerkt in localStorage `dAnsicht` / `dFilter`. Ueberfaellig zeichnet
+  ansichten.js mit `baueEintrag` aus kalender.js. Ein einzelner Bereich zeigt
+  keinen grossen Titel - sein Spaltenkopf (Name, ＋ ToDo, Kopieren) ist der Titel.
+- Kalender: `kal-ansicht` wie am Handy, das Panel beginnt rechts der Seitenleiste.
+- ansichten.js umwickelt `render()` aus app.js, damit Seitenleiste und Zahlen
+  nach jeder Aenderung nachziehen.
+- Am Handy: Zahnrad zusaetzlich im Kopf des Kalenders (`.d-kal-zahnrad`).
+- Noch nicht: ToDo auf einen Bereich der Seitenleiste ziehen; Detailfenster
+  rechts (Etappe 3). Die Schalter "Kalender anzeigen"/"Heute anzeigen" in den
+  Einstellungen sind wirkungslos (verschwinden in Etappe 4).

@@ -114,7 +114,7 @@ html.d-handy .d-kopf:not([hidden]) { display: block; }
 html.d-todos .d-datum, html.d-todos .d-woche { display: none; }
 html.d-heute .d-chips, html.d-handy .d-gew { display: none; }
 html.d-gew-filter .d-gew { display: block; margin-top: 12px; }
-html.d-gew-filter #board { display: none; }
+html.d-gew-filter #board { display: none !important; }
 html.d-handy #listenTrenner { display: none !important; }
 html.d-heute #board, html.d-heute #ohneBereichZone { display: none !important; }
 /* Der Tag ist im Reiter Heute der ganze Inhalt: sein eigener Kopf (Datum,
@@ -159,3 +159,83 @@ html.d-handy #fussPlus .fuss-symbol svg { width: 21px; height: 21px; stroke-widt
 /* Chip "Gewohnheiten": dort sind sie der ganze Inhalt - immer aufgeklappt. */
 #dGew .fok-oben.zu .fok-oben-koerper { display: block; }
 #dGew .fok-oben-pfeil { display: none; }
+
+/* ====================================================================
+   Etappe 2 (09.12.2026): PC und iPad ab 700 px (html.d-gross) mit
+   Seitenleiste links (#dSeite) statt der Leiste unten. Kein Split mehr:
+   der Kalender ist eine eigene Ansicht rechts der Seitenleiste.
+   ==================================================================== */
+.d-seite { display: none; }
+html.d-gross { --d-seite-b: 264px; }
+@media (max-width: 1199px) { html.d-gross { --d-seite-b: 240px; } }
+
+html.d-gross .d-seite {
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 40;
+  width: var(--d-seite-b); overflow: auto;
+  padding: 22px 12px 14px;
+  background: var(--col-bg);
+  border-right: .5px solid var(--line);
+}
+/* Erst mit der Anmeldung (die Leiste wird dann sichtbar, app.js) */
+body:has(#fusszeile[hidden]) .d-seite { display: none !important; }
+.d-seite-nav { display: grid; gap: 1px; }
+.d-nav {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 38px; padding: 7px 10px; border: 0; border-radius: 9px;
+  background: none; color: var(--text); font: inherit; font-size: 15.5px; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.d-nav[hidden] { display: none; }
+.d-nav svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.d-nav#dNavGew svg { fill: var(--orange); stroke: none; }
+.d-nav .fuss-symbol { display: flex; width: auto; height: auto; background: none; border-radius: 0; }
+.d-nav > span:nth-last-child(1):not(.d-nzahl):not(.d-uhr) { flex: 1; }
+.d-nav > span:not(.d-nzahl):not(.d-uhr):not(.fuss-symbol):not(.d-nav-punkt) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-nzahl { margin-left: auto; color: var(--muted); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.d-nav.rot .d-nzahl { color: var(--red); font-weight: 600; }
+.d-nav.rot svg { stroke: var(--red); }
+.d-nav-punkt { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 5px; }
+.d-uhr { margin-left: auto; color: var(--accent); font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.d-nav.an { background: var(--chip); font-weight: 600; }
+.d-nav.an svg { stroke: var(--accent); }
+.d-nav.laeuft svg { stroke: var(--accent); }
+@media (hover: hover) { .d-nav:not(.an):hover { background: var(--hover); } }
+.d-gruppe { margin: 0; padding: 20px 10px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.d-fuss { margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 4px; }
+.d-neu-knopf {
+  flex: 1; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px;
+  border: 0; border-radius: 10px; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer;
+}
+.d-neu-knopf svg, .d-zahnrad svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.d-zahnrad { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 22px; background: none; color: var(--muted); cursor: pointer; }
+.d-zahnrad[hidden] { display: none; }
+@media (hover: hover) { .d-neu-knopf:hover { background: var(--accent-soft); } .d-zahnrad:hover { background: var(--hover); } }
+
+/* Flaeche rechts der Seitenleiste */
+html.d-gross body { padding-left: var(--d-seite-b) !important; padding-right: 0 !important; }
+html.d-gross .app { max-width: 760px; margin-left: auto !important; margin-right: auto !important; padding-top: 30px !important; padding-bottom: 80px !important; }
+html.d-gross #fusszeile,
+html.d-gross .kopf-knoepfe,
+html.d-gross .d-chips { display: none !important; }
+html.d-gross .d-titel:not([hidden]) { font-size: 34px; }
+/* Ein Bereich: sein Spaltenkopf (Name, ＋ ToDo, Kopieren, Fenster Bereich) ist der Titel */
+html.d-gross.d-ein-bereich .d-titel { display: none !important; }
+html.d-gross.d-ein-bereich .topbar { margin: 0; }
+/* Alle Bereiche untereinander (wie am Handy), nicht als Spalten nebeneinander */
+html.d-gross #board { display: block; }
+html.d-gross.d-heute #board, html.d-gross.d-ueber #board { display: none !important; }
+
+/* Ueberfaellig */
+.d-ueber-liste { display: none; }
+html.d-ueber .d-ueber-liste { display: block; margin-top: 16px; }
+html.d-ueber .d-datum, html.d-ueber .d-woche, html.d-ueber #tagOben { display: none !important; }
+.d-leer { padding: 24px 0; color: var(--muted); }
+
+/* Kalender: rechts der Seitenleiste statt ueber allem */
+html.d-gross .kalender { left: var(--d-seite-b) !important; width: auto !important; right: 0 !important; }
+
+/* Zahnrad im Kopf des Kalenders: nur am Handy (an der Seitenleiste steht es unten links) */
+.d-kal-zahnrad { display: none !important; }
+html.d-klein .d-kal-zahnrad:not([hidden]) { display: grid !important; place-items: center; color: var(--muted); }
+.d-kal-zahnrad svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
