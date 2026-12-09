@@ -528,4 +528,17 @@ render = function () {
   dNachTagOben();
 };
 
+// Umschalten ToDo | Termin im Neu-Fenster (anlegen.js, kalender.js): zwei
+// Fenster, die sich als eins ausgeben. Beim Wechsel setzen sie html.d-wechsel,
+// damit das zweite nicht noch einmal einfaehrt (design-d.css). Die Klasse darf
+// erst fallen, wenn beide zu sind - fiele sie vorher, startete die Einfahrt
+// beim Entfernen von "animation: none" von selbst.
+{
+  const dPaar = ["anlegenPopup", "kalTerminPopup"].map(id => document.getElementById(id));
+  const dBeobachter = new MutationObserver(() => {
+    if (dPaar.every(p => p.hidden)) document.documentElement.classList.remove("d-wechsel");
+  });
+  for (const p of dPaar) dBeobachter.observe(p, { attributes: true, attributeFilter: ["hidden"] });
+}
+
 dAktualisieren();

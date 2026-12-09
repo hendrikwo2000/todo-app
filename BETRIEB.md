@@ -4420,3 +4420,37 @@ das iPad hoch):**
 - `#saveStatus` steht im Raster der Kopfzeile neben dem Titel (Spalte 2), nicht mehr darunter.
 - Wochenstreifen mit Pfeilen `.d-wpfeil` (eine Woche vor/zurueck).
 - Neu-Fenster und Termin-Fenster ab 700 px rechts angedockt (nur CSS, mit Schleier).
+
+### Runde am 10.12.2026 (Hendriks Wuensche am PC/iPad)
+
+- **Neu im Kalender startet beim Termin.** Der Knopf in der Seitenleiste heisst nur noch "Neu"
+  (vorher "Neues ToDo"). `.neu-knopf` (Seitenleiste und Handy-Leiste) ruft in anlegen.js
+  `oeffneAnlegen({ art: "termin" })`, wenn `kalOffen`; ohne Schreibrecht bei Google faellt
+  `oeffneAnlegen` selbst auf ToDo zurueck. Tag = der gewaehlte (`anlegenStartTag`). Im Fenster
+  bleibt der Umschalter ToDo | Termin.
+- **Umschalten ToDo | Termin wirkte wie ein Neuaufbau.** Zwei Elemente (`#anlegenPopup`,
+  `#kalTerminPopup.wie-neu`), die sich als eins ausgeben. Am PC sassen Kopf und Umschalter im Termin
+  14 px hoeher und 4 px schmaler, die Knopfreihe im ToDo direkt unter dem Inhalt, im Termin am
+  Rand, und jedes Fenster fuhr neu ein (`dDetailRein`). Jetzt: gleiche Innenabstaende
+  (`14px 20px 24px`), Knopfreihe in beiden unten, und beim Umschalten setzen anlegen.js /
+  kalender.js `html.d-wechsel` (keine zweite Einfahrt). **Falle:** die Klasse darf nur fallen, wenn
+  BEIDE Fenster zu sind (MutationObserver am Ende von ansichten.js) - fiele sie vorher, startete die
+  Einfahrt beim Entfernen von `animation: none` von selbst. Messen im Test: Umschalter in beiden
+  Fenstern auf (1061, 80, 359x38), Knoepfe auf y=840.
+- **Tagesspalte statt Tages-Popup (ab 700 px, `html.d-gross`).** `#kalTagPopup` ist am PC/iPad
+  eine Spalte (380 px) rechts, ohne Schleier (`pointer-events: none` am Popup, nur die Karte nimmt
+  Klicks), Nachbartage ausgeblendet, ✕ im Kopf (`.kal-tagkarte-zu`, nur dort sichtbar). Sie BLEIBT
+  offen: ein Klick auf einen anderen Tag im Raster wechselt sie. Ab 1200 px rueckt der Kalender
+  (`html.d-tag-offen`, `right: 380px`), darunter liegt sie ueber seinem rechten Rand (die sichtbaren
+  Tage bleiben klickbar). z-index 57: ueber dem Kalender (56), unter Detail (58/60) und
+  Neu/Termin (120). Am Handy unveraendert (Karte mit Nachbarn und Schleier).
+  Folgen im Code (kalender.js): `springeZuToDo` laesst den Kalender am PC/iPad stehen, das
+  Detailfenster legt sich ueber die Spalte (vorher sprang es in die Liste); Escape schliesst von
+  innen nach aussen (Detail -> Spalte -> Kalender); `gestenZone` gibt fuer die Spalte `null` (kein
+  Wischen am iPad); `ebeneOffen()` zaehlt die Spalte nicht als sperrend (Mausrad/Pfeiltasten
+  blaettern den Monat weiter); `zeigeMonat` schliesst sie, wenn der neue Monat keinen gewaehlten Tag
+  hat.
+- **Weitere Formulare rechts statt mittig:** Fenster "Bereich" (`.bereich-fenster`), "Gewohnheit"
+  (`#gewDialog`), "Zeit-Eintrag" (`#ztDialog`) - wie das Neu-Fenster angedockt, Knopfreihe unten
+  (design-d.css, ein gemeinsamer Block). Bewusst mittig geblieben: Rueckfragen und Namens-Eingaben
+  (wie ein Hinweis) sowie die grossen Ansichten Einstellungen, Statistik, Hilfe, Timer.

@@ -2247,6 +2247,8 @@ function baueNeuKopf(f) {
     if (art === "todo") {
       b.addEventListener("click", () => {
         const mit = { titel: f.titel, notiz: f.notiz, ...(f.neuVorgabe || {}) };
+        // Das ToDo-Fenster faehrt nicht noch einmal ein (html.d-wechsel, design-d.css).
+        document.documentElement.classList.add("d-wechsel");
         schliesseTerminFormular();
         window.anlegenZuToDo?.(mit);
       });
@@ -3124,11 +3126,15 @@ function faelligKapsel(iso) {
 // vorne und uebergibt an den Bearbeiten-Modus des Boards. Das kurze
 // Aufblinken zeigt, wo man gelandet ist.
 function springeZuToDo(boardId, todoId) {
-  // Der Kalender liegt als eigene Ansicht ueber dem Board und muss weichen,
+  // Am PC/iPad (ab 700 px) bleibt der Kalender mit seiner Tagesspalte stehen:
+  // das Detailfenster legt sich rechts darueber (seit 10.12.2026).
+  const imKalender = kalOffen && document.documentElement.classList.contains("d-gross");
+  // Sonst liegt der Kalender als eigene Ansicht ueber dem Board und muss weichen,
   // sonst landet die Bearbeitung unsichtbar dahinter.
-  schliesseKalender();
+  if (!imKalender) schliesseKalender();
   if (boardId !== aktiveListe) wechsleListe(boardId);
   startEdit(todoId);
+  if (imKalender) return;
   const karte = document.querySelector(`.todo[data-id="${todoId}"]`);
   if (!karte) return;
   karte.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -3187,6 +3193,8 @@ function oeffneTagKarte() {
   if (!kalAuswahl) return;
   tagKarteOffen = true;
   kalTagPopup.hidden = false;
+  // Am PC/iPad ist sie eine Spalte rechts (design-d.css): ab 1200 px rueckt der Kalender.
+  document.documentElement.classList.add("d-tag-offen");
   kalTagKarte.querySelector(".kal-tagkarte-liste").scrollTop = 0;
   zeichneKalender();   // zeichnet die Karten mit
 }
@@ -3195,6 +3203,7 @@ function schliesseTagKarte() {
   if (!tagKarteOffen) return;
   tagKarteOffen = false;
   kalTagPopup.hidden = true;
+  document.documentElement.classList.remove("d-tag-offen");
   // Eine halb getippte ToDo-Zeile gehoert zu diesem Tag - beim naechsten
   // Oeffnen waere sie Altlast.
   todoEingabeOffen = false;
@@ -3231,6 +3240,18 @@ function zeichneTagKarte(tage, tageTermine, ueberfaellige, heute) {
       unter.appendChild(chip);
     }
     kopf.append(zahl, wochentag, unter);
+    // Die Spalte am PC/iPad hat kein Schleier zum Wegklicken: ein ✕ (am Handy
+    // per CSS ausgeblendet).
+    if (schritt === 0) {
+      const zu = document.createElement("button");
+      zu.type = "button";
+      zu.className = "kal-tagkarte-zu";
+      zu.title = "Schließen";
+      zu.setAttribute("aria-label", "Tag schließen");
+      zu.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+      zu.addEventListener("click", schliesseTagKarte);
+      kopf.appendChild(zu);
+    }
 
     zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
                       karte.querySelector(".kal-tagkarte-liste"), true, iso, schritt === 0);
@@ -3276,6 +3297,8 @@ function zeigeMonat(jahr, monat, tag) {
   // koennte - ein von selbst gewaehlter Erster waere dort nur eine
   // Markierung ohne Grund. Heute bleibt gewaehlt, wenn er im Monat liegt.
   kalAuswahl = imMonat ? heute : null;
+  // Die Tagesspalte am PC/iPad bleibt beim Blaettern stehen - nur ohne gewaehlten Tag nicht.
+  if (!kalAuswahl) schliesseTagKarte();
   zeichneKalender();
 }
 
@@ -3549,7 +3572,8 @@ function gestenZone(ziel) {
   // In einem Eingabefeld zieht man Text, nicht den Kalender.
   if (ziel.closest("input, textarea, select")) return null;
   // Die Tages-Karte blaettert den Tag, wie die Tagesliste am Rechner.
-  if (ziel.closest("#kalTagPopup")) return "tag";
+  // (Als Spalte am PC/iPad blaettert sie nicht - dort wechselt man den Tag im Raster.)
+  if (ziel.closest("#kalTagPopup")) return document.documentElement.classList.contains("d-gross") ? null : "tag";
   if (ziel.closest("#kalRasterBahn, #kalWochentage")) return "monat";
   if (ziel.closest("#kalTagesliste")) return "tag";
   return "zu";
@@ -3803,7 +3827,9 @@ document.getElementById("kalHeute").addEventListener("click", springeZuHeute);
 // braucht? Dieselben Ebenen wie in darfGeste(), nur ohne die Frage nach dem
 // Split: Rad und Tasten gibt es gerade im Split.
 function ebeneOffen() {
-  if (formularOffen || wahlOffen || tagKarteOffen || filterOffen || frageAufloesen) return true;
+  // Die Tagesspalte am PC/iPad steht neben dem Raster und blockiert nichts.
+  const tagKarteSperrt = tagKarteOffen && !document.documentElement.classList.contains("d-gross");
+  if (formularOffen || wahlOffen || tagKarteSperrt || filterOffen || frageAufloesen) return true;
   if (!einstellungenPopup.hidden) return true;
   const hilfe = document.getElementById("hilfeFenster");
   if (hilfe && !hilfe.hidden) return true;

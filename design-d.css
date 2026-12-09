@@ -371,3 +371,83 @@ html.d-gross #anlegenPopup .admin-popup-box.anlegen-box { padding: 14px 20px 40p
   html.d-gross #anlegenPopup .admin-popup-box.anlegen-box,
   html.d-gross #kalTerminPopup .kal-popup-box { animation: none; }
 }
+
+/* ====================================================================
+   Runde 10.12.2026 (Hendriks Wuensche am PC/iPad, ab 700 px)
+   ==================================================================== */
+
+/* ToDo | Termin im Neu-Fenster: eins statt zwei Fenstern. Es sind zwei
+   Elemente (#anlegenPopup, #kalTerminPopup.wie-neu). Beim Umschalten sassen
+   Kopf und Umschalter im Termin 14 px hoeher und 4 px breiter, die Knopfreihe
+   stand im ToDo direkt unter dem Inhalt, im Termin am Fensterrand, und das
+   zweite Fenster fuhr noch einmal ein - es sah aus, als baute sich alles neu
+   auf. Jetzt: gleiche Innenabstaende, Knopfreihe in beiden unten, und beim
+   Umschalten (html.d-wechsel, anlegen.js/kalender.js/ansichten.js) keine
+   zweite Einfahrt. */
+html.d-gross #anlegenPopup .admin-popup-box.anlegen-box { padding-bottom: 24px !important; }
+html.d-gross #kalTerminPopup.wie-neu .kal-popup-box { padding: 14px 20px 24px !important; }
+html.d-gross #anlegenPopup .anlegen-knoepfe { margin-top: auto; }
+html.d-wechsel #anlegenPopup .admin-popup-box.anlegen-box,
+html.d-wechsel #kalTerminPopup .kal-popup-box { animation: none !important; }
+
+/* Weitere Formulare rechts statt mittig: Bereich anlegen/bearbeiten, Gewohnheit
+   anlegen/bearbeiten, Zeit-Eintrag. Wie das Neu-Fenster: Schleier, Klick daneben
+   verhaelt sich wie bisher, Knopfreihe unten. Rueckfragen und Namens-
+   Eingaben bleiben mittig (wie ein Hinweis). */
+html.d-gross :is(#gewDialog, #ztDialog, .bereich-fenster) {
+  padding: 0 !important;
+  justify-content: flex-end !important; align-items: stretch !important;
+  background: rgba(0, 0, 0, .22) !important;
+}
+html.d-gross :is(#gewDialog .gw-dialog-box, #ztDialog .gw-dialog-box, .bereich-fenster .admin-popup-box) {
+  width: min(400px, 92vw) !important; height: 100% !important; max-height: none !important;
+  margin: 0 !important; border-radius: 0 !important;
+  border: 0 !important; border-left: .5px solid var(--line) !important;
+  box-shadow: none !important;
+  background: var(--blatt-fuell-dicht) !important;
+  padding: 14px 20px 24px !important;
+  overflow-y: auto;
+  animation: dDetailRein .28s cubic-bezier(.2, .8, .2, 1);
+}
+html.d-gross :is(#gewDialog .blatt-fuss, #ztDialog .blatt-fuss, .bereich-fenster .knopfreihe) { margin-top: auto; }
+@media (prefers-reduced-motion: reduce) {
+  html.d-gross :is(#gewDialog .gw-dialog-box, #ztDialog .gw-dialog-box, .bereich-fenster .admin-popup-box) { animation: none; }
+}
+
+/* Tagesspalte im Kalender (Hendrik: "kein Popup, sondern rechts erscheinen").
+   Es ist die Tageskarte (#kalTagPopup): Nachbartage verschwinden, die Karte
+   wird zur Spalte rechts. Kein Schleier - der Kalender bleibt bedienbar, ein
+   Klick auf einen anderen Tag wechselt die Spalte. Ab 1200 px rueckt der
+   Kalender zur Seite, darunter liegt sie ueber seinem rechten Rand. z-index 57:
+   ueber dem Kalender (56), unter Detail (58/60) und Neu/Termin (120). */
+.kal-tagkarte-zu { display: none; }
+html.d-gross #kalTagPopup {
+  left: auto; width: 380px; padding: 0;
+  background: none !important; pointer-events: none;
+  z-index: 57;
+}
+html.d-gross #kalTagPopup .kal-tagkarten { pointer-events: none; touch-action: auto; }
+html.d-gross #kalTagPopup .kal-tagkarte-nachbar { display: none !important; }
+html.d-gross #kalTagPopup .kal-popup-box.kal-tagkarte {
+  left: 0; top: 0; width: 100%; height: 100%;
+  transform: none !important;
+  border: 0 !important; border-left: .5px solid var(--line) !important; border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 22px 20px 20px;
+  pointer-events: auto;
+  animation: dDetailRein .28s cubic-bezier(.2, .8, .2, 1);
+}
+html.d-gross .kal-tagkarte-kopf { position: relative; padding-right: 44px; }
+html.d-gross .kal-tagkarte-zu {
+  display: grid; place-items: center; position: absolute; top: -2px; right: 0;
+  width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--fuellung); color: var(--text); cursor: pointer;
+}
+.kal-tagkarte-zu svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (hover: hover) { html.d-gross .kal-tagkarte-zu:hover { background: var(--hover); } }
+@media (prefers-reduced-motion: reduce) {
+  html.d-gross #kalTagPopup .kal-popup-box.kal-tagkarte { animation: none; }
+}
+@media (min-width: 1200px) {
+  html.d-gross.d-tag-offen .kalender { right: 380px !important; }
+}

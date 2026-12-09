@@ -178,7 +178,7 @@ function schliesseAnlegen() {
 function waehleAnlegenArt(art) {
   // Termin: das volle Formular uebernimmt (kalender.js), mit dem, was schon
   // getippt ist.
-  if (art === "termin") { anlegenZumTermin(anlegenTitel.value, anlegenNotiz.value); return; }
+  if (art === "termin") { anlegenZumTermin(anlegenTitel.value, anlegenNotiz.value, true); return; }
   // Der Umschalter: ToDo | Termin (Termin nur mit Schreibrecht bei Google).
   for (const k of anlegenReiter.children) {
     k.setAttribute("aria-selected", String(k.dataset.art === art));
@@ -193,7 +193,10 @@ function waehleAnlegenArt(art) {
 }
 
 // Ins volle Termin-Formular, an derselben Stelle und im selben Kopf.
-function anlegenZumTermin(titel, notiz) {
+// wechsel: vom ToDo-Reiter aus - das Termin-Fenster faehrt dann nicht noch
+// einmal ein (html.d-wechsel, design-d.css; aufgeraeumt in ansichten.js).
+function anlegenZumTermin(titel, notiz, wechsel = false) {
+  if (wechsel) document.documentElement.classList.add("d-wechsel");
   schliesseAnlegen();
   oeffneTerminFormular(anlegenStartTag(), null);
   if (!formularFelder) return;
@@ -350,5 +353,10 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && schliesseAnlegen()) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 
-// Das ＋ der Leiste (unter 1000 px) und das in der Kopfzeile am PC.
-for (const k of document.querySelectorAll(".neu-knopf")) k.addEventListener("click", () => oeffneAnlegen());
+// "Neu" in der Leiste (Handy) und in der Seitenleiste (PC/iPad). Im Kalender
+// startet es gleich beim Termin (Hendrik, 10.12.2026: "wenn man im Kalender ist
+// und auf Neu klickt, soll man automatisch bei Termin landen"); ohne Schreibrecht
+// bei Google faellt oeffneAnlegen auf ToDo zurueck. Der Tag ist der gewaehlte.
+for (const k of document.querySelectorAll(".neu-knopf")) {
+  k.addEventListener("click", () => oeffneAnlegen(kalOffen ? { art: "termin" } : {}));
+}
