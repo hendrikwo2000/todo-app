@@ -3405,8 +3405,21 @@ function setzePanel(offen, sofort) {
 // oft dort stehen. Darum nach dem Verlassen eines Feldes und wenn das
 // sichtbare Fenster wieder waechst zurueck auf 0 - aber nie, solange ein Feld
 // den Fokus hat: dann gehoert die Verschiebung der Tastatur.
+// Kurz = es gibt auf Seitenebene nichts zu scrollen: der Kalender (.app weg) oder, am
+// Handy (d-klein), eine Heute-/ToDo-Seite, deren Inhalt samt Platz fuer die Leiste auf
+// den Bildschirm passt. Dort ist die Seite durch die Mindesthoehe (style.css, nur iOS-
+// Homescreen-App) ein paar Punkte hoeher als der Bildschirm und soll trotzdem stehen.
+function kalSeiteIstKurz() {
+  const html = document.documentElement;
+  if (html.classList.contains("kal-ansicht")) return true;
+  if (!html.classList.contains("d-klein")) return false;
+  const app = document.querySelector(".app");
+  return !!app && app.offsetHeight <= window.innerHeight;
+}
 function kalAnsichtNachOben() {
-  if (!document.documentElement.classList.contains("kal-ansicht")) return;
+  const kurz = kalSeiteIstKurz();
+  document.documentElement.classList.toggle("seite-kurz", kurz);
+  if (!kurz) return;
   const fokus = document.activeElement;
   if (fokus && fokus.matches && fokus.matches("input, textarea, select, [contenteditable]")) return;
   if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
@@ -3414,6 +3427,12 @@ function kalAnsichtNachOben() {
 document.addEventListener("focusout", () => setTimeout(kalAnsichtNachOben, 60));
 window.visualViewport?.addEventListener("resize", kalAnsichtNachOben);
 window.addEventListener("scroll", kalAnsichtNachOben, { passive: true });
+// Wechsel zwischen Heute und ToDos (oder abhaken, loeschen): die Seite wird kuerzer oder
+// laenger, ohne dass jemand scrollt - dann muss die Scrollposition trotzdem nachgezogen werden.
+if (window.ResizeObserver) {
+  const kalAppEl = document.querySelector(".app");
+  if (kalAppEl) new ResizeObserver(kalAnsichtNachOben).observe(kalAppEl);
+}
 
 // Zurueck-Knopf des Browsers: eine Ansicht zurueck, nicht aus der App heraus.
 // Der Eintrag ist zu diesem Zeitpunkt schon vom Browser abgeraeumt, deshalb

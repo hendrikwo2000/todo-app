@@ -4397,12 +4397,19 @@ body:has(#einstellungenPopup:not([hidden]), #gewFenster:not([hidden]), #hilfeFen
    ueberstehen kann. Darum hier eine Mindesthoehe knapp ueber dem Bildschirm;
    gescrollt wird trotzdem nicht - kalAnsichtNachOben (kalender.js) haelt die
    Seite auf 0, overscroll-behavior oben nimmt das Federn. Dieselbe Weiche wie
-   bei --oben: nur Homescreen-App, nur iOS-WebKit. */
+   bei --oben: nur Homescreen-App, nur iOS-WebKit.
+   10.12.2026: dasselbe Bild in "Heute" (Hendriks Screenshots, iPhone) - Leiste rund
+   60 pt zu hoch, in "ToDos" daneben richtig. Auch hier ist die Seite kurz (wenig
+   faellig), in den ToDos lang. Darum gilt die Mindesthoehe jetzt fuer jede Ansicht
+   (nur kurze Seiten spueren sie), und kalAnsichtNachOben haelt auch kurze Heute-/
+   ToDo-Seiten auf 0 (html.seite-kurz). */
 @media (max-width: 560px) and (display-mode: standalone) {
   @supports (-webkit-touch-callout: none) {
-    html.kal-ansicht body { min-height: calc(100vh + env(safe-area-inset-top, 0px) + 1px); }
+    body { min-height: calc(100vh + env(safe-area-inset-top, 0px) + 1px); }
   }
 }
+/* Seite kurz (alles passt auf den Bildschirm): kein Nachfedern, gescrollt wird nicht. */
+html.seite-kurz { overscroll-behavior: none; }
 
 /* ---------- Anlegen-Fenster (seit 15.11.2026) ---------- */
 /* Ein Popup fuer neue ToDos und Termine (Umschalter), dazu "Neuer Bereich"

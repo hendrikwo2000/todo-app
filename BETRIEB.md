@@ -4514,3 +4514,21 @@ Zeit, sieht optisch noch nicht so gut aus". Drei Entwuerfe (A Ring, B Karte, C T
   Fenster 400x850 bei x=1040, Schleier-Klick/Fertig/Statistik, Pause ("Weiter", Uhr grau, Zusatz erscheint), Handy 390x844 mit
   und ohne Liste, Dunkel (Text weiss, Zusatz grau). **Ungeprueft:** echtes iPhone/iPad, Safari, die Einfahrt des Fensters
   im Zusammenspiel mit dem Fokus-Bildschirm am iPad hochkant.
+
+### Handy-Leiste sass in "Heute" ~60 pt zu hoch (10.12.2026, iPhone-Homescreen-App)
+
+Hendriks Screenshots: in "Heute" Leiste rund 60 pt ueber dem unteren Rand, darunter leere Flaeche; in "ToDos" derselbe
+Bildschirm richtig. Gleiches Bild wie am 15.11.2026 im Kalender (siehe dort): iOS rechnet den Bildschirm um die Statusleiste
+kuerzer, wenn die Seite NICHT laenger als der Bildschirm ist - alles mit `bottom` (Leiste) sitzt dann zu hoch. "Heute" ist
+kurz (wenig faellig), "ToDos" lang. Gemessen im Pane: Leiste liegt in allen Ansichten bei `bottom = innerHeight`, der Fehler
+ist also iOS-spezifisch und im Pane nicht nachzustellen.
+- **Fix = dieselbe Mindesthoehe, jetzt fuer jede Ansicht:** `body { min-height: calc(100vh + safe-top + 1px) }` (style.css bei
+  "iPhone als Homescreen-App", nur <= 560 px, `display-mode: standalone`, iOS-WebKit); lange Seiten merken nichts davon.
+- **Festhalten auf 0 auch auf kurzen Seiten:** `kalSeiteIstKurz()` (kalender.js) = Kalender, oder Handy (`d-klein`) mit
+  `.app.offsetHeight <= innerHeight`; dann setzt `kalAnsichtNachOben()` `html.seite-kurz` (kein Nachfedern) und scrollt auf 0.
+  Neu: `ResizeObserver` an `.app` (Wechsel Heute/ToDos, Abhaken, Loeschen aendern die Seitenhoehe ohne Scroll-Ereignis).
+- Getestet im Pane (393x1100, Mindesthoehe von Hand eingehaengt): Heute kurz -> `seite-kurz`, `scrollTo(0,30)` + scroll-Ereignis
+  -> 0; ToDos lang -> kein `seite-kurz`, Scrollen bleibt (200); zurueck nach Heute -> wieder 0.
+  **Ungeprueft: echtes iPhone** - es bleibt eine Vermutung, am 15.11. im Kalender auch nie bestaetigt. Greift es nicht, ist der
+  naechste Versuch: Leiste nicht ueber `bottom`, sondern `top: calc(<gemessene Hoehe> - Leistenhoehe)` setzen (JS, `visualViewport`).
+- sw.js v118.
