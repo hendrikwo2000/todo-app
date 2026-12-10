@@ -145,26 +145,41 @@ html.d-handy .fusszeile.unten:not([hidden]) {
   right: 0 !important;
   bottom: 0 !important;
   height: auto !important;
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+  /* Unten: 4 px plus der Sicherheitsrand fuers Home-Strich-Feld (am iPhone ~34 px),
+     ohne Rand (Browser, kleine Fenster) mindestens 8 px. */
+  padding: 8px 10px calc(4px + max(env(safe-area-inset-bottom), 4px)) !important;
   border: 0 !important;
-  border-top: .5px solid var(--line) !important;
+  /* Nur eine blasse Haarlinie, keine harte Kante (Entwurf A, 10.12.2026). */
+  border-top: .5px solid color-mix(in srgb, var(--line) 55%, transparent) !important;
   border-radius: 0 !important;
-  background: var(--bg) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  background: color-mix(in srgb, var(--bg) 82%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+  backdrop-filter: blur(22px) !important;
   box-shadow: none !important;
 }
 html.d-handy.leiste-klein .fuss-text { display: block; }
-html.d-handy .fuss-knopf { color: var(--muted); border-radius: 12px; font-size: 11px; }
-html.d-handy .fuss-knopf[aria-pressed="true"] { color: var(--accent); font-weight: 600; }
-/* Neu als farbige Pille (Entwurf D) */
-html.d-handy #fussPlus { color: var(--accent); font-weight: 600; }
+/* Entwurf A "Ruhig" (10.12.2026, nach Hendriks "nicht clean, etwas kantig"):
+   wie die Standard-Leiste von iOS - keine Kachel hinter dem aktiven Reiter, der
+   ist nur blau (Symbol dazu etwas kraeftiger, siehe style.css). */
+html.d-handy .fuss-knopf { color: var(--muted); border-radius: 12px; font-size: 11px; font-weight: 500; gap: 3px; padding: 2px 0 !important; }
+html.d-handy .fuss-knopf[aria-pressed="true"] { color: var(--accent); font-weight: 500; }
+html.d-handy .fuss-knopf[aria-pressed="true"] .fuss-symbol svg { stroke-width: 2.2; }
+/* Dunkel: ToDos und Kalender nehmen das hellere Blau (style.css, --akzent-auf-glas),
+   "Heute" hing noch am normalen - beim Umschalten sprang die Farbe. */
+html.d-handy[data-theme="dark"] .fuss-heute[aria-pressed="true"] { color: var(--akzent-auf-glas); }
+/* Neu: einfacher blauer Kreis, ohne Beschriftung (der Name steht weiter als
+   title und fuer Screenreader am Knopf). */
+html.d-handy #fussPlus { color: var(--accent); }
+html.d-handy #fussPlus .fuss-text {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
 html.d-handy #fussPlus .fuss-symbol {
-  width: 50px; height: 30px; border-radius: 15px;
+  width: 36px; height: 36px; border-radius: 50%;
   background: var(--accent) !important; color: #fff !important;
   display: grid; place-items: center;
 }
-html.d-handy #fussPlus .fuss-symbol svg { width: 21px; height: 21px; stroke-width: 2.4; }
+html.d-handy #fussPlus .fuss-symbol svg { width: 22px; height: 22px; stroke-width: 2.4; }
 
 /* Linse und Druck passen zur flachen Leiste (10.12.2026). Die Linse hing mit
    top/bottom 5 px an der GANZEN Leiste - am iPhone samt Sicherheitsrand fuer den
@@ -179,6 +194,17 @@ html.d-klein .fusszeile.hat-linse::before {
   border-radius: 12px;
 }
 html.d-klein .fusszeile .fuss-knopf { --druck: 1; }
+/* Seit Entwurf A (10.12.2026) gibt es am Handy keine Linse mehr: der aktive
+   Reiter ist nur blau. schalter.js setzt die Masse weiter, sie sieht nur keiner.
+   Gedrueckt wird iOS-artig: der Reiter wird blasser, Neu schrumpft einen Hauch -
+   kein graues Rechteck mehr. */
+html.d-klein .fusszeile.hat-linse::before { display: none; }
+html.d-klein .fusszeile.hat-linse .fuss-knopf:is(:active, [data-druck]):not([aria-pressed="true"]):not(#fussPlus) {
+  background-color: transparent !important; opacity: .55;
+}
+html.d-klein .fusszeile.hat-linse #fussPlus:is(:active, [data-druck]) { background-color: transparent !important; }
+html.d-klein #fussPlus .fuss-symbol { transition: scale .16s cubic-bezier(.2, .9, .3, 1); }
+html.d-klein #fussPlus:is(:active, [data-druck]) .fuss-symbol { scale: .9; }
 
 /* Chip "Gewohnheiten": dort sind sie der ganze Inhalt - immer aufgeklappt. */
 #dGew .fok-oben.zu .fok-oben-koerper { display: block; }

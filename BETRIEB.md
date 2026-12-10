@@ -4532,3 +4532,20 @@ ist also iOS-spezifisch und im Pane nicht nachzustellen.
   **Ungeprueft: echtes iPhone** - es bleibt eine Vermutung, am 15.11. im Kalender auch nie bestaetigt. Greift es nicht, ist der
   naechste Versuch: Leiste nicht ueber `bottom`, sondern `top: calc(<gemessene Hoehe> - Leistenhoehe)` setzen (JS, `visualViewport`).
 - sw.js v118.
+
+### Handy-Leiste "Ruhig" - Entwurf A (10.12.2026)
+
+Hendrik (iPhone): die Leiste sehe "nicht so clean aus und etwas kantig". Drei Entwuerfe (`Claude-Code/ToDo-Entwurf-Leiste/uebersicht.html`),
+gewaehlt: **A · Ruhig** - wie die Standard-Tab-Leiste von iOS. Alles in `design-d.css` (Block "Leiste: Heute | ToDos | Kalender | Neu"):
+- **Keine Kachel/Linse mehr:** der aktive Reiter ist nur blau, sein Symbol etwas kraeftiger (Strichstaerke 2,2). `html.d-klein .fusszeile.hat-linse::before
+  { display: none }` - schalter.js setzt die Masse weiter, sie sieht nur keiner. Schriftgewicht 500 fuer alle.
+- **Neu = einfacher blauer Kreis** 36 px, ohne Beschriftung (`.fuss-text` nur noch fuer Screenreader: 1-px-Ausschnitt; `title` bleibt).
+- **Leiste:** Hintergrund `color-mix(--bg 82 %)` + `backdrop-filter: blur(22px)`, Haarlinie oben nur noch zu 55 % deckend; Polster 8 px / 10 px seitlich,
+  unten `4px + max(safe-area, 4px)` (am iPhone 38 px, ohne Rand 8 px). Hoehe ohne Rand 64-65 px (vorher 67), mit iPhone-Rand ~95 px.
+- **Druck:** nicht mehr graues Rechteck, sondern iOS-artig - Reiter wird blasser (opacity .55), Neu schrumpft auf .9.
+- Dunkel: "Heute" nimmt jetzt dasselbe hellere Blau wie ToDos/Kalender (`--akzent-auf-glas`), vorher sprang die Farbe beim Umschalten.
+- Unveraendert: Position `fixed; bottom: 0`, Hoehenregel fuer iOS (siehe Abschnitt davor), Reihenfolge, `--fuss-hoehe` (60 px) fuer Polster/Kalender.
+- Getestet im Pane (393x852, iPhone-Rand per Test-Style nachgebaut): Hell/Dunkel, Heute/ToDos/Kalender, Druckzustand per `data-druck`,
+  Runterscrollen (`leiste-klein` aendert nichts), Neu oeffnet das Anlegen-Fenster. **Ungeprueft: echtes iPhone** (Weichzeichner, Haarlinie
+  bei 3-fachem Raster, Home-Strich-Abstand). Wirkt die Leiste zu flach/hoch: Polster `padding` in `html.d-handy .fusszeile.unten` anpassen.
+- sw.js v119.
