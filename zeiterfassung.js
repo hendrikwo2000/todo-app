@@ -1557,6 +1557,7 @@ const zfEl = document.getElementById("zeitFokus");
 const zfOrtEl = document.getElementById("zfOrt");
 const zfTitelEl = document.getElementById("zfTitel");
 const zfUhrEl = document.getElementById("zfUhr");
+const zfZusatzEl = document.getElementById("zfZusatz");
 const zfGruppeEl = document.getElementById("zfGruppe");
 const zfNotizEl = document.getElementById("zfNotiz");
 const zfUpEl = document.getElementById("zfUnterpunkte");
@@ -1647,7 +1648,14 @@ function zfZeichne() {
   zfOrtEl.textContent = ort || (quelle.todoId || pausiert ? "" : "Über „Zeiterfassung“ lässt sich ein ToDo zuordnen");
   zfOrtEl.style.setProperty("--zt-farbe", ztFarbwert(fund?.farbe));
   zfOrtEl.classList.toggle("mit-farbe", !!fund?.farbe);
+  // Der Hinweis statt eines Ortes ist ein Satz und soll nicht in Grossbuchstaben stehen.
+  zfOrtEl.classList.toggle("hinweis", !ort && !quelle.todoId && !pausiert);
   zfUhrEl.textContent = ztUhrText(zfSekunden());
+  // Wie die Zeile "Gebucht" im Fenster: nur was schon fertig gebucht ist (die laufende
+  // Uhr noch nicht); eine Pause bucht den Abschnitt, dann steigt die Zahl.
+  const heuteSek = ztHeute.reduce((s, e) => s + e.sek, 0);
+  zfZusatzEl.textContent = heuteSek > 0 ? `Heute gebucht ${ztDauer(heuteSek)}` : "";
+  zfZusatzEl.hidden = heuteSek <= 0;
   zfEl.classList.toggle("pausiert", pausiert);
   zfPauseEl.innerHTML = pausiert
     ? '<svg class="zf-zeichen" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Weiter'

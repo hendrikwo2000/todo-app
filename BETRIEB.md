@@ -4461,7 +4461,7 @@ das iPad hoch):**
 - **Weitere Formulare rechts statt mittig:** Fenster "Bereich" (`.bereich-fenster`), "Gewohnheit"
   (`#gewDialog`), "Zeit-Eintrag" (`#ztDialog`) - wie das Neu-Fenster angedockt, Knopfreihe unten
   (design-d.css, ein gemeinsamer Block). Bewusst mittig geblieben: Rueckfragen und Namens-Eingaben
-  (wie ein Hinweis) sowie die grossen Ansichten Einstellungen, Statistik, Hilfe, Timer.
+  (wie ein Hinweis) sowie die grossen Ansichten Einstellungen, Statistik, Hilfe (der Timer kam am Nachmittag doch nach rechts, siehe unten).
 - **Handy-Leiste: Linse und Druck an die flache Leiste angepasst (iPhone, Homescreen-App).** Hendriks Bilder:
   die graue Linse war ~90 px hoch und reichte hinter den Home-Strich, der gedrueckte Knopf nur ~54 px mit
   12 px Rundung. Ursache: `.fusszeile.hat-linse::before` (style.css, noch aus der schwebenden Glas-Leiste)
@@ -4485,3 +4485,32 @@ das iPad hoch):**
   `:root{--oben:48px !important}` setzen - dann stehen alle Abstaende auf 48 px. Das Verschwimmen selbst laesst
   sich nur am echten iPad sehen. Ungeprueft: echtes iPad (Hoehe des Streifens, `--oben` dort ist
   Sicherheitsrand + 24 px).
+
+### Zeit-Fenster rechts + Fokus-Bildschirm "Typo" (10.12.2026, Nachmittag)
+
+Hendrik: "Die Zeiterfassung auch nach rechts an die Seite" und "ein Redesign bei der Zeiterfassung mit der laufenden
+Zeit, sieht optisch noch nicht so gut aus". Drei Entwuerfe (A Ring, B Karte, C Typo) liegen als klickbare Seite in
+`ToDo-Entwurf-Zeit/uebersicht.html` (ausserhalb des Repos); gewaehlt: **C · Typo**.
+
+- **Zeit-Fenster (`#timerPopup`) am PC/iPad rechts** (`html.d-gross`, ab 700 px): gleicher Block wie Neu/Bereich/Gewohnheit
+  am Ende von design-d.css (400 px, Schleier `rgba(0,0,0,.22)`, Einfahrt `dDetailRein`), Hintergrund `var(--bg)` (grauer Grund
+  mit weissen Gruppen wie bisher). Klick auf den Schleier und "Fertig" schliessen wie vorher; die Statistik daraus
+  (`#zeitFenster`) bleibt mittig. Am Handy unveraendert. Der Fokus-Bildschirm (z-index 115) bleibt darunter sichtbar, die Uhr
+  steht links neben dem Fenster; die rechte Liste (Notiz/Unterpunkte) liegt dann teils dahinter.
+- **Fokus-Bildschirm nach Entwurf C** (`.zeit-fokus`, Block "Fokus-Bildschirm nach Entwurf C" in design-d.css, ueberschreibt
+  style.css; die zwei Spalten ab 1000 px aus F3 bleiben): linksbuendig; Ort in Grossbuchstaben (13 px, 700) in der Bereichsfarbe;
+  Titel `clamp(30px, 9.5vw, 40px)`; Uhr 600 statt 300, `clamp(64px, 21vw, 120px)`; Knoepfe `1fr 1.7fr` (schmal Pause, breit
+  Erledigt); Notiz/Unterpunkte ohne weisse Karte mit Haarlinien (rechts am PC mit Linie links, am Handy unter einer Haarlinie).
+  Handy ohne Liste: Block mittig zwischen Kopf und Knoepfen; mit Liste oben, Titel 30 px, Uhr 52-64 px.
+- **Neue Zeile `#zfZusatz` unter der Uhr:** "Heute gebucht 2 h 15" = Summe von `ztHeute` (wie die Zeile "Gebucht" im
+  Fenster; die laufende Uhr zaehlt noch nicht mit, eine Pause bucht den Abschnitt und die Zahl steigt). Leer = ausgeblendet.
+  Der Entwurf zeigte zusaetzlich "gestartet 14:02" - **bewusst weggelassen**: nach Pause/Weiter waere es der Start des
+  letzten Abschnitts, nicht der Sitzung, und stimmte nicht zur Uhr daneben.
+- `.zf-ort.hinweis` (zfZeichne): der Satz "Ueber Zeiterfassung laesst sich ein ToDo zuordnen" bleibt in normaler Schrift.
+- sw.js v117.
+- **Test:** `todo` (Port 8790) lief; Browser-Pane auf `http://localhost:8790/` ging diesmal (die 127.0.0.1-Falle aus
+  todo-cloud-lokal-login griff nicht, `/api/` antwortete), Test-Cookie `claude-test-1209`. Uhr per Konsole starten:
+  `await ztStarteMit(ztBuchungAus(ztFindeTodo('<id>')), null); zfZeige();`. Gemessen: PC 1400x850 mit/ohne Liste,
+  Fenster 400x850 bei x=1040, Schleier-Klick/Fertig/Statistik, Pause ("Weiter", Uhr grau, Zusatz erscheint), Handy 390x844 mit
+  und ohne Liste, Dunkel (Text weiss, Zusatz grau). **Ungeprueft:** echtes iPhone/iPad, Safari, die Einfahrt des Fensters
+  im Zusammenspiel mit dem Fokus-Bildschirm am iPad hochkant.

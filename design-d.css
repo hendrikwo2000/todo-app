@@ -496,3 +496,62 @@ html.d-gross :is(#gewDialog .gw-dialog-box, #ztDialog .gw-dialog-box, .bereich-f
 }
 html.d-gross #kalTerminPopup:not(.wie-neu) .kal-popup-box { padding-top: max(18px, var(--oben)); }
 html.d-gross #kalTagPopup .kal-popup-box.kal-tagkarte { padding-top: max(22px, var(--oben)); }
+
+/* ====================================================================
+   Fokus-Bildschirm nach Entwurf C "Typo" (10.12.2026, Hendriks Wahl aus
+   ToDo-Entwurf-Zeit): linksbuendig, grosse kraeftige Ziffern, keine Karten.
+   Ort in Grossbuchstaben in der Bereichsfarbe, darunter Titel, Uhr, eine
+   Zeile "Heute gebucht", unten ein breiter "Erledigt" und ein schmaler
+   "Pause". Notiz und Unterpunkte als ruhige Liste mit Haarlinien statt Karte.
+   Gilt fuer alle Geraete; die zwei Spalten ab 1000 px kommen aus style.css (F3).
+   ==================================================================== */
+.zeit-fokus .zf-inhalt { align-items: flex-start; text-align: left; }
+.zeit-fokus .zf-ort { font-size: 13px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.zeit-fokus .zf-ort.hinweis { font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.zeit-fokus .zf-titel { margin: 10px 0 0; font-size: clamp(30px, 9.5vw, 40px); line-height: 1.08; letter-spacing: -.01em; }
+.zeit-fokus .zf-uhr { margin: 28px 0 12px -4px; font-size: clamp(64px, 21vw, 120px); font-weight: 600; letter-spacing: -.035em; }
+.zf-zusatz { font-size: 16px; color: var(--muted); }
+.zf-zusatz[hidden] { display: none; }
+.zeit-fokus .zf-knoepfe { grid-template-columns: 1fr 1.7fr; }
+.zeit-fokus .zf-knoepfe:has(.zf-erledigt[hidden]) { grid-template-columns: 1fr; }
+/* Rechte Spalte: keine weisse Karte, Haarlinien zwischen den Zeilen */
+html .zeit-fokus .zf-gruppe.anlegen-gruppe { background: none !important; border-radius: 0; box-shadow: none; }
+.zeit-fokus .zf-ueber { margin: 0 0 8px; }
+.zeit-fokus .zf-notiz { padding: 0 0 14px; color: var(--muted); }
+.zeit-fokus .zf-up { padding-left: 0; padding-right: 0; }
+.zeit-fokus .zf-up + .zf-up::before { left: 0; }
+@media (min-width: 1000px) {
+  .zeit-fokus .zf-knoepfe { width: 100%; margin: 0; }
+  .zeit-fokus .zf-rechts { border-left: .5px solid var(--line); padding-left: 40px; }
+}
+@media (max-width: 999px) {
+  /* Ohne Liste steht der Block mittig zwischen Kopf und Knoepfen (wie im Entwurf), mit Liste oben */
+  .zeit-fokus:not(.mit-liste) .zf-inhalt { flex: 1 1 auto; justify-content: center; padding-top: 0; }
+  .zeit-fokus.mit-liste .zf-inhalt { padding-top: 2vh; }
+  .zeit-fokus.mit-liste .zf-titel { font-size: 30px; }
+  .zeit-fokus.mit-liste .zf-uhr { font-size: clamp(52px, 16.5vw, 64px); margin: 14px 0 6px -2px; }
+  .zeit-fokus .zf-rechts { border-top: .5px solid var(--line); padding-top: 14px; }
+}
+
+/* Zeiterfassungs-Fenster (#timerPopup) am PC/iPad rechts wie Neu, Bereich, Gewohnheit
+   und Zeit-Eintrag (Hendrik, 10.12.2026; am Vormittag hatte ich es mittig gelassen).
+   Schleier dahinter, Einfahrt von rechts. Die Statistik daraus bleibt mittig. Am Handy
+   unveraendert. Der Fokus-Bildschirm liegt darunter (115 gegen 120) und bleibt zu sehen. */
+html.d-gross #timerPopup {
+  padding: 0 !important;
+  justify-content: flex-end !important; align-items: stretch !important;
+  background: rgba(0, 0, 0, .22) !important;
+}
+html.d-gross #timerPopup .admin-popup-box.timer-box {
+  width: min(400px, 92vw) !important; height: 100% !important; max-height: none !important;
+  margin: 0 !important; border-radius: 0 !important;
+  border: 0 !important; border-left: .5px solid var(--line) !important;
+  box-shadow: none !important;
+  background: var(--bg) !important;
+  padding: max(14px, var(--oben)) 20px 24px !important;
+  overflow-y: auto;
+  animation: dDetailRein .28s cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.d-gross #timerPopup .admin-popup-box.timer-box { animation: none; }
+}
