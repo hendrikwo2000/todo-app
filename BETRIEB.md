@@ -4635,8 +4635,7 @@ Hendriks Wahl nach den Mockups in `ToDo-Entwurf-Listenwahl` (Idee C, "Fassung 2"
   fuer den angemeldeten Nutzer (je Person, gilt auf allen Geraeten; keine Migration noetig, die Spalte gab es schon). Schlaegt das Speichern
   fehl (offline), springt die Anzeige zurueck und es kommt eine Meldung. Die Reihenfolge gilt auch in den Einstellungen (eigene zuerst, dann geteilte).
 - **Entfernt:** Chip-Reihe `#dListenChips` samt `dListenChipsZeichnen` und dem CSS (`.d-listen-chips`, `.d-liste-chip`); Hinweis-Text und Hilfe
-  (Listen & Teilen) angepasst. **Noch da, aber tot:** die alte Titel-Pille `#titel`/`#listenMenue` (app.js: `toggleMenue`, `starteTitelUmbenennen` ...),
-  weil sie in Design D ausgeblendet ist, sowie das alte Karten-CSS (`.listen-zeile`, `.lz-kopf`, `.lz-knoepfe`) in style.css - Aufraeumen waere ein eigener Schritt.
+  (Listen & Teilen) angepasst. Die alte Titel-Pille wurde danach aufgeraeumt (siehe unten).
 - Stil steht am Ende von design-d.css ("Listenwahl am Titel"); z-index Fenster/Blatt 110 (ueber Leiste 58, unter Dialogen 120 und Snackbar 130).
 - sw.js v123.
 - **Getestet im Pane** (todo, Port 8790; Test-Cookie `pruef-fenster-rechts` plus zwei weitere Test-Nutzer in der lokalen D1): PC 1440, iPad 834,
@@ -4646,3 +4645,19 @@ Hendriks Wahl nach den Mockups in `ToDo-Entwurf-Listenwahl` (Idee C, "Fassung 2"
   Teilen am Handy (Dialog "Link teilen" liegt ueber dem Blatt), Zugriff verwalten, Seitenleisten-Knopf bei einzelnem Bereich.
   **Ungeprueft:** echtes iPhone/iPad (Touch-Ziehen am Griff, Tastatur im Blatt), Ziehen mit echter Maus, "Verknuepfung loesen" bis zum Ende, Teilen mit
   funktionierender Zwischenablage (im Pane fiel es auf den Dialog zurueck), Blatt in sehr niedrigen Fenstern (scrollt, `max-height: 88vh`).
+
+### Nachtrag 12.12.2026 (dritte Runde): toter Titel-Code aufgeraeumt
+Die alte Titel-Pille (der Listenname als `<h1 id="titel">` mit Pfeil, Klick-Menue und Doppelklick-Umbenennen) war in Design D seit Wochen
+ausgeblendet und seit der Listenwahl am Titel (listenwahl.js) ohne Funktion. Entfernt:
+- **app.js:** `listenMenue`, `titel`, `aktualisiereMenue`, `toggleMenue`, `schliesseMenue`, `starteTitelUmbenennen`, `zeichneTitel`, die Klick-/Doppelklick-Handler
+  am Titel, der Menue-Teil im Escape-Handler und alle Aufrufe davon. `zeigeAktiveListe` setzt nur noch `state`. `benenneListeMit` zieht Titelknopf und
+  Seitenleiste jetzt ueber `window.dNachTagOben` nach (vorher fehlte das beim Umbenennen aus den Einstellungen).
+- **index.html:** `<h1 id="titel">` und `#listenMenue`. **glas.js:** `.titel-schaltbar` aus der Knopf-Auswahl.
+- **style.css:** `.titel-name/-schaltbar/-pfeil/-edit`, `.menue-eintrag.aktiv`, `.menue-von`, die Glas-Kapsel-Regeln des Titels (`.topbar h1.titel-schaltbar`, "Titel als Glas-Kapsel",
+  "Titel-Kapsel: Breite", `:is(...)`-Listen der Reaktion). **design-d.css:** die `h1`-Regeln. Das alte Karten-CSS (`.listen-zeile`, `.lz-kopf`, `.lz-knoepfe`) bleibt: `zeichneMitglieder`
+  (Zugriff verwalten) benutzt es noch. Ebenso bleiben `.listen-menue` und `.menue-eintrag` (das ···-Menue der Listen-Einstellungen und der Listenwahl nutzt sie)
+  und die allgemeinen `.topbar h1`-Regeln (admin.html hat einen eigenen h1).
+- **Verhaltensaenderung am Handy (bewusst):** "Gespeichert" war bei nur EINER Liste versteckt (die Regel `.topbar:has(> h1:not(.titel-schaltbar)) > #saveStatus` hing an der Pille);
+  mit zwei Listen war es sichtbar. Jetzt ist es immer sichtbar - wie bisher bei mehreren Listen, in der Titelzeile (Design D), ohne dass die Seite springt.
+- sw.js v124. **Getestet im Pane:** PC 1440 und Handy 390 - Titelknopf, Wechsel, Umbenennen aus dem Skript (Titel und Seitenleiste ziehen mit), Einstellungen auf/Escape,
+  keine neuen Konsolenfehler. **Ungeprueft:** admin.html (h1 dort unberuehrt, aber nicht geoeffnet), echtes iPhone.

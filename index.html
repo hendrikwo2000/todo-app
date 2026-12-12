@@ -74,20 +74,16 @@
 
   <div class="app">
     <header class="topbar">
-      <!-- Entwurf D (seit 09.12.2026, ansichten.js): am Handy der grosse Titel
-           der Ansicht ("Heute", "ToDos"); der Listenname bleibt nur als
-           Umschalter, wenn es mehrere Listen gibt. -->
+      <!-- Entwurf D (seit 09.12.2026, ansichten.js): der grosse Titel der Ansicht ("Heute",
+           "Überfällig" ...); in ToDos ist er der Listenname mit Pfeil und öffnet die
+           Listenwahl (listenwahl.js, seit 12.12.2026). -->
       <h2 id="dTitel" class="d-titel" hidden></h2>
-      <h1 id="titel">ToDo-Liste</h1>
       <span id="saveStatus" class="save-status"></span>
       <!-- Rechts neben dem Titel steht seit 15.11.2026 die Leiste (#fusszeile,
            ToDos | Kalender | ＋ Neu | Zeit | Einstellungen) - navigation.js
            haengt sie hierher. Vorher standen hier "＋ ToDo", "＋ Bereich", ⏱,
            ⚙️ und die Pille 📋|📅. -->
 
-      <!-- Umschalter zwischen den Listen. Inhalt kommt per JS, erscheint nur
-           bei mehr als einer Liste. -->
-      <div id="listenMenue" class="listen-menue" hidden></div>
       <!-- Am PC (ab 1000 px) seit 19.11.2026 statt der Leiste: Uhr, ＋ und Zahnrad
            rechts neben dem Titel (Hendriks Wahl "Uhr neben dem ＋", am selben Tag
            "Einstellungen rechts neben dem Plus" - erst stand das Zahnrad oben

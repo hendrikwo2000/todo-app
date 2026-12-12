@@ -31,13 +31,8 @@ html.d-handy .d-titel:not([hidden]) {
   order: 0;
 }
 html.d-handy .d-titel .d-anzahl { font-size: 20px; font-weight: 600; color: var(--muted); }
-/* Der Listenname nur, wenn er der Umschalter ist (mehrere Listen) - dann als
-   kleine Zeile unter dem Titel. */
-html.d-handy .topbar h1:not(.titel-schaltbar) { display: none; }
-html.d-handy .topbar h1.titel-schaltbar { order: 3; flex-basis: 100%; justify-content: flex-start; font-size: 15px; font-weight: 600; margin-top: 2px; }
 html.d-handy .topbar #saveStatus { order: 4; }
-/* Raster statt Flex-Zeile: Titel links, Knoepfe rechts, der Listen-Umschalter
-   in einer eigenen Zeile darunter. */
+/* Raster statt Flex-Zeile: Titel links, Knoepfe rechts. */
 html.d-handy .topbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
 html.d-handy .topbar > * { grid-column: 1 / -1; }
 html.d-handy .topbar > .kopf-knoepfe { grid-column: 3; grid-row: 1; }
@@ -45,7 +40,6 @@ html.d-handy .topbar > .d-titel { grid-column: 1; grid-row: 1; }
 /* "Gespeichert" (gruen) in derselben Zeile direkt neben dem Titel - stand
    bis 09.12.2026 in einer eigenen Zeile darunter (Hendrik: "verbuggt"). */
 html.d-handy .topbar > #saveStatus { grid-column: 2; grid-row: 1; align-self: center; justify-self: start; margin: 0 0 0 4px; }
-html.d-handy .topbar > h1.titel-schaltbar { justify-self: start; }
 
 html.d-handy .kopf-knoepfe { display: flex; align-items: center; gap: 0; margin-left: auto; margin-right: -8px; order: 1; flex: none; }
 html.d-handy .kopf-knopf:not([hidden]) {
@@ -360,9 +354,6 @@ html.d-gross .tag-gruppe .kal-todo-zeile.d-gewaehlt { border-radius: 10px; }
 /* ====================================================================
    Nachbesserung 09.12.2026 (Hendriks Liste nach dem Umbau)
    ==================================================================== */
-/* Der Titel-Umschalter unter dem grossen Titel faellt am PC weg. Den Listenwechsel uebernimmt
-   seit 12.12.2026 (dritte Runde) die Listenwahl am Titel (listenwahl.js, Stil ganz unten). */
-html.d-gross .topbar h1 { display: none !important; }
 
 /* Detailfenster: Speichern oben rechts (speichert und schliesst). Nur im
    Detailfenster - das Vollbild-Fenster am Handy hat Fertig/✓. */

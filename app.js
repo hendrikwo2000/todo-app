@@ -176,9 +176,7 @@ function zeigeEinstellungenKnopf() {
   for (const b of document.querySelectorAll(".kopf-knopf.neu-knopf")) b.hidden = false;
   document.getElementById("fusszeile").hidden = false;
 }
-const listenMenue  = document.getElementById("listenMenue");
 const snackbar     = document.getElementById("snackbar");
-const titel        = document.getElementById("titel");
 const einstellungenPopup = document.getElementById("einstellungenPopup");
 const offlineBanner = document.getElementById("offlineBanner");
 const ohneZone    = document.getElementById("ohneBereichZone");
@@ -979,33 +977,6 @@ function zeigeGesperrt(text) {
 }
 document.getElementById("lockAbmelden").addEventListener("click", logout);
 
-// ---------- Umschalter-Menue ----------
-// Kleines Aufklappmenue am Titel, um zwischen den Listen zu wechseln.
-function aktualisiereMenue() {
-  listenMenue.innerHTML = "";
-  for (const b of listen) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "menue-eintrag" + (b.id === aktiveListe ? " aktiv" : "");
-    const name = document.createElement("span");
-    name.textContent = b.name;
-    btn.appendChild(name);
-    if (!b.istEigen && b.besitzerName) {
-      const von = document.createElement("span");
-      von.className = "menue-von";
-      von.textContent = `von ${b.besitzerName}`;
-      btn.appendChild(von);
-    }
-    btn.addEventListener("click", () => wechsleListe(b.id));
-    listenMenue.appendChild(btn);
-  }
-}
-function toggleMenue() {
-  if (listenMenue.hidden) { aktualisiereMenue(); listenMenue.hidden = false; }
-  else listenMenue.hidden = true;
-}
-function schliesseMenue() { listenMenue.hidden = true; }
-
 // ---------- Einstellungen ----------
 // Ein Dialog mit mehreren Ansichten: Hauptansicht (Listen + Konto),
 // Zugriff-verwalten, Abmelde-, Zugang-aufgeben- und Loesch-Rueckfrage.
@@ -1190,7 +1161,6 @@ function aktualisiereEinSubtexte() {
 }
 
 function oeffneEinstellungen() {
-  schliesseMenue();
   zeichneListen();
   resetAkkordeon();
   zeigeEinReiter("todo");
@@ -1410,7 +1380,7 @@ async function teileListe(b) {
 }
 
 // Kern des Umbenennens: Server rufen, dann den lokalen Zustand nachziehen.
-// Wird sowohl vom Titel (Doppelklick) als auch von den Einstellungen genutzt.
+// Wird von den Einstellungen und von der Listenwahl am Titel (listenwahl.js) genutzt.
 async function benenneListeMit(b, name) {
   name = (name || "").trim();
   if (!name || name === b.name) return;
@@ -1423,9 +1393,8 @@ async function benenneListeMit(b, name) {
     const d = await res.json().catch(() => ({}));
     if (!res.ok) { snackInfo(d.error || "Umbenennen hat nicht geklappt."); return; }
     b.name = name;
-    if (b.id === aktiveListe) zeichneTitel();
+    if (b.id === aktiveListe) window.dNachTagOben?.();   // Titelknopf und Seitenleiste (ansichten.js)
     zeichneListen();
-    aktualisiereMenue();
   } catch (e) { snackInfo("Server nicht erreichbar."); }
 }
 
@@ -1502,7 +1471,6 @@ function entferneListeLokal(id) {
   }
   zeigeAktiveListe();
   zeichneListen();
-  aktualisiereMenue();
   render();
 }
 
@@ -1530,7 +1498,6 @@ async function neueListeAnlegen(vorgabe) {
     editingId = editingCat = addingCat = null;
     zeigeAktiveListe();
     zeichneListen();
-    aktualisiereMenue();
     render();
   } catch (e) { snackInfo("Server nicht erreichbar."); }
 }
@@ -2187,77 +2154,15 @@ document.addEventListener("click", e => {
   if (k) document.getElementById(k.dataset.klickt)?.click();
 });
 
-// Aktive Liste direkt im Titel umbenennen (nur eigene Listen). Der Titel wird
-// kurz zum Eingabefeld: Enter oder Klick daneben uebernimmt, Escape verwirft.
-function starteTitelUmbenennen() {
-  const meta = listen.find(b => b.id === aktiveListe);
-  if (!meta || !meta.istEigen) return;
-  schliesseMenue();
-  const alt = meta.name;
-  titel.innerHTML = "";
-  titel.classList.remove("titel-schaltbar");
-  const input = document.createElement("input");
-  input.type = "text";
-  input.className = "titel-edit";
-  input.value = alt;
-  input.setAttribute("autocomplete", "off");
-  input.setAttribute("aria-label", "Listenname");
-  titel.appendChild(input);
-  input.focus();
-  input.select();
-
-  let fertig = false;
-  const abschluss = (speichern) => {
-    if (fertig) return;
-    fertig = true;
-    const neu = input.value.trim();
-    zeichneTitel();   // Titel-Optik (Name + Pfeil) wiederherstellen
-    if (speichern && neu && neu !== alt) benenneListeMit(meta, neu);
-  };
-  input.addEventListener("keydown", e => {
-    if (e.key === "Enter") { e.preventDefault(); abschluss(true); }
-    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); abschluss(false); }
-  });
-  input.addEventListener("blur", () => abschluss(true));
-  input.addEventListener("click", e => e.stopPropagation());
-}
-
 // ---------- Aktive Liste ----------
-// `state` auf die aktive Liste zeigen lassen und den Kopf anpassen: Titel wird
-// zum Listennamen, der Umschalter erscheint ab zwei Listen, "＋ Bereich" ist
-// nur mit aktiver Liste nutzbar.
+// `state` auf die aktive Liste zeigen lassen. Der Titel (Listenname mit Pfeil) kommt aus
+// ansichten.js (dAktualisieren), die Listenwahl aus listenwahl.js.
 function zeigeAktiveListe() {
   state = (aktiveListe && daten[aktiveListe]) || { categories: [], themen: [], todos: [], unterpunkte: [] };
   if (!Array.isArray(state.categories)) state.categories = [];
   if (!Array.isArray(state.themen)) state.themen = [];
   if (!Array.isArray(state.todos)) state.todos = [];
   if (!Array.isArray(state.unterpunkte)) state.unterpunkte = [];
-  zeichneTitel();
-}
-
-// Titel = Name der aktiven Liste. Ab zwei Listen kommt ein kleiner Pfeil dazu
-// und der Titel wird anklickbar (Klick oeffnet das Umschaltmenue). Bei eigenen
-// Listen benennt ein Doppelklick direkt hier um.
-function zeichneTitel() {
-  const meta = listen.find(b => b.id === aktiveListe);
-  const mehrere = listen.length >= 2;
-  const eigen = !!(meta && meta.istEigen);
-  titel.innerHTML = "";
-  const name = document.createElement("span");
-  name.className = "titel-name";
-  name.textContent = meta ? meta.name : "ToDo-Liste";
-  titel.appendChild(name);
-  if (mehrere) {
-    const pfeil = document.createElement("span");
-    pfeil.className = "titel-pfeil";
-    pfeil.textContent = "▾";
-    titel.appendChild(pfeil);
-  }
-  titel.classList.toggle("titel-schaltbar", mehrere);
-  titel.title = [
-    mehrere ? "Klick: Liste wechseln" : "",
-    eigen ? "Doppelklick: umbenennen" : "",
-  ].filter(Boolean).join(" · ");
 }
 
 // Zwischen den Listen umschalten. Laufende Bearbeitungen der alten Liste
@@ -2267,7 +2172,6 @@ function wechsleListe(id) {
   aktiveListe = id;
   localStorage.setItem(AKTIVE_LISTE_KEY, id);
   editingId = editingCat = addingCat = null;
-  schliesseMenue();
   zeigeAktiveListe();
   render();
 }
@@ -2637,7 +2541,6 @@ async function spaeteStartAntwort(anfrage, zaehlerVorher) {
   if (aktiveListe !== warAktiv) editingId = editingCat = addingCat = null;
   zeigeAktiveListe();
   zeichneListen();
-  aktualisiereMenue();
   render();
   aktualisiereOfflineAnzeige();
   versucheAusstehendeZuSynchronisieren();
@@ -2736,7 +2639,6 @@ async function ladeFrischNach() {
   if (JSON.stringify([listen, daten]) === vorher) return;   // nichts Neues
   if (aktiveListe !== warAktiv) editingId = editingCat = addingCat = null;
   zeichneListen();
-  aktualisiereMenue();
   render();
 }
 
@@ -4398,35 +4300,6 @@ streifenGewohnheitenSwitch.addEventListener("change",
 streifenTimerSwitch.addEventListener("change",
   () => schalteStreifen("timer", streifenTimerSwitch.checked));
 
-// Titel ist Umschalter und Umbenenn-Griff in einem: kurzer Klick oeffnet ab
-// zwei Listen das Menue, Doppelklick benennt die aktive eigene Liste um. Der
-// Timer trennt Einfach- von Doppelklick - sonst klappte jeder Umbenenn-
-// Doppelklick nebenbei auch das Menue auf.
-let titelKlickTimer = null;
-titel.addEventListener("click", () => {
-  if (titel.querySelector(".titel-edit")) return;   // laeuft gerade das Umbenennen
-  clearTimeout(titelKlickTimer);
-  titelKlickTimer = setTimeout(() => {
-    if (listen.length >= 2) toggleMenue();
-  }, 220);
-});
-// Der Listentitel bekommt den Doppeltipp gleich mit: dasselbe Muster, dieselbe
-// Luecke am Handy - dort waeren zwei Tipps sonst nur zweimal "Menue auf, Menue
-// zu" gewesen.
-const listeUmbenennen = () => {
-  clearTimeout(titelKlickTimer);
-  const meta = listen.find(b => b.id === aktiveListe);
-  if (meta && meta.istEigen) starteTitelUmbenennen();
-};
-titel.addEventListener("dblclick", listeUmbenennen);
-doppeltippAuf(titel, "liste", listeUmbenennen);
-// Klick irgendwo sonst schliesst das offene Menue.
-document.addEventListener("click", e => {
-  if (listenMenue.hidden) return;
-  if (titel.contains(e.target) || listenMenue.contains(e.target)) return;
-  schliesseMenue();
-});
-
 // Der ehemalige Abmelden-Knopf oeffnet jetzt die Einstellungen. Beide
 // Zahnraeder (Kopfzeile und Kalender) tun dasselbe.
 for (const b of einKnoepfe) b.addEventListener("click", oeffneEinstellungen);
@@ -4475,7 +4348,6 @@ document.addEventListener("keydown", e => {
   // Ein offenes ···-Menue in den Listen-Einstellungen geht zuerst zu, das Fenster bleibt.
   if (schliesseListenMenue()) { e.stopImmediatePropagation(); return; }
   let verbraucht = false;
-  if (!listenMenue.hidden) { schliesseMenue(); verbraucht = true; }
   if (!einstellungenPopup.hidden) { einstellungenPopup.hidden = true; verbraucht = true; }
   if (farbePickerFuer) { farbePickerFuer = null; render(); verbraucht = true; }
   if (themaWerkzeugeFuer) { themaWerkzeugeFuer = null; farbePickerFuer = null; render(); verbraucht = true; }
@@ -5195,7 +5067,6 @@ function meldeZuvieleKonten() {
   meldeZuvieleKonten();
   if (evtlWeiterleiten()) return;   // ?weiter=<url> aus dem Dashboard
   await evtlBeitreten();   // ?beitreten=<token> aus dem Teilen-Link einloesen
-  aktualisiereMenue();
   render();
   aktualisiereOfflineAnzeige();
   versucheAusstehendeZuSynchronisieren();

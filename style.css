@@ -156,22 +156,6 @@ html.ohne-zoom { touch-action: pan-x pan-y; }
   gap: 5px;
   min-width: 0;   /* darf im Flex-Kopf schrumpfen statt ueberzulaufen */
 }
-.titel-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Ab zwei Listen ist der Titel der Umschalter: kleiner Pfeil, Zeigehand. */
-.titel-schaltbar { cursor: pointer; user-select: none; }
-.titel-pfeil {
-  font-size: 15px; line-height: 1; font-weight: 400;
-  color: var(--muted); transition: color .15s;
-}
-.titel-schaltbar:hover .titel-pfeil { color: var(--accent); }
-/* Titel-Umbenennen: das Feld sitzt an Ort und Stelle des Titels. */
-.titel-edit {
-  font: inherit; font-size: 24px; font-weight: 700; letter-spacing: -.3px;
-  color: var(--text); background: var(--bg);
-  border: 1px solid var(--accent); border-radius: 8px;
-  padding: 1px 7px; width: min(58vw, 300px);
-}
-.titel-edit:focus { outline: none; }
 .save-status {
   font-size: 13.5px;
   color: var(--muted);
@@ -308,7 +292,7 @@ html.ohne-zoom { touch-action: pan-x pan-y; }
      drei Kopfzeilen: umgebrochen wird nach der HYPOTHETISCHEN Breite, und die
      ist bei basis:auto die volle Textbreite des Listennamens. Ein langer Name
      schob damit das Zahnrad aus der Zeile. Mit 0 nimmt der Titel nur, was
-     uebrig bleibt, und kuerzt sich notfalls selbst (.titel-name). */
+     uebrig bleibt, und kuerzt sich notfalls selbst. */
   .topbar h1 { flex: 1 1 0; }
   /* Unsichtbarer Umbruch-Punkt statt flex-basis:100% auf addTodoBtn - der
      haette die beiden Knoepfe wieder auf getrennte Zeilen verteilt. */
@@ -1749,8 +1733,6 @@ button.lz-name:hover { color: var(--accent); }
   text-align: left; cursor: pointer;
 }
 .menue-eintrag:hover { background: var(--hover); }
-.menue-eintrag.aktiv { color: var(--accent); background: var(--accent-soft); }
-.menue-von { font-size: 11.5px; font-weight: 500; color: var(--muted); }
 
 /* "＋ Bereich" ohne aktive Liste ausgrauen. */
 .btn.add-cat:disabled { opacity: .4; cursor: not-allowed; }
@@ -4902,16 +4884,9 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
   #tagOben .kal-leer-todos { display: none; }
   #tagOben .tag-gruppe:not(:has(> :not(.kal-leer-todos))) { display: none; }
 
-  /* Den Listennamen braucht es am Handy nicht (Hendrik) - "Heute" ist der
-     Titel. Ausser es gibt mehrere Listen: dann ist er der Umschalter. */
+  /* Den Listennamen braucht es am Handy nicht (Hendrik) - "Heute" ist der Titel. */
   .topbar h1:not(.titel-schaltbar) { display: none; }
   .topbar { margin-bottom: 0; min-height: 0; }
-  /* Ohne Listennamen ist die Kopfzeile damit 0 px hoch. "Gespeichert ✓" und
-     "Speichere …" bekaemen dort nur Platz, indem die ganze Seite bei jedem
-     Abhaken kurz um eine Zeile nach unten und wieder zurueck springt - am
-     Handy bleiben deshalb nur Fehler sichtbar (Hendrik, 23.11.2026). Mit
-     mehreren Listen steht der Name als Umschalter da, dann gilt das nicht. */
-  .topbar:has(> h1:not(.titel-schaltbar)) > #saveStatus:not(.err) { display: none; }
 }
 
 /* ===================== Heute ===================== */
@@ -7049,8 +7024,7 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
 .kopf-rund:not(.kopf-ok),
 .kopf-korb,
 .kopf-text:not(.kopf-ok),
-.ein-zurueck,
-.topbar h1.titel-schaltbar {
+.ein-zurueck {
   background: var(--glas-fuell);
   -webkit-backdrop-filter: var(--glas-unscharf);
   backdrop-filter: var(--glas-unscharf);
@@ -7196,22 +7170,9 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
   }
   #einstellungenPopup, #gewFenster, #hilfeFenster, #zeitFenster { background: var(--bg); }
 
-  /* Heute (aus Idee B): Listen-Umschalter als Glas-Kapsel, ToDos und Termine
-     als zwei Gruppen mit Ueberschrift statt EIN Block (Hendriks Wahl 23.11.2026;
-     die Reihenfolge ToDos vor Terminen bleibt - "was muss ich heute tun" zuerst). */
-  .topbar h1.titel-schaltbar {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    width: auto;
-    flex: none;
-    max-width: max-content;
-    margin: 4px 0 10px;
-    padding: 10px 16px;
-    border-radius: 999px;
-    font-size: 17px;
-    font-weight: 600;
-  }
+  /* Heute (aus Idee B): ToDos und Termine als zwei Gruppen mit Ueberschrift statt EIN Block
+     (Hendriks Wahl 23.11.2026; die Reihenfolge ToDos vor Terminen bleibt - "was muss ich heute
+     tun" zuerst). */
   #tagOben .kal-gruppe { display: flex; }
   #tagOben .kal-gruppe:has(+ .tag-gruppe:not(:has(> :not(.kal-leer-todos)))) { display: none; }
   #tagOben > .tag-gruppe,
@@ -7478,31 +7439,6 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
   border-radius: 28px;
 }
 
-/* ===================== Titel als Glas-Kapsel (seit 24.11.2026) =====================
-   Hendrik: "Der Titel der ToDo-Liste wie das Einstellungs-Icon" - am PC und iPad
-   (ab 561 px) steht der Listenname in derselben Glas-Kapsel und Hoehe wie die
-   Knopfgruppe daneben, auch bei nur EINER Liste (dann ist sie nur Anzeige, nicht
-   antippbar - sein Wunsch "immer Kapsel", meine Empfehlung). Mit mehreren
-   Listen ist sie wie bisher der Umschalter. Am Handy bleibt es beim bisherigen
-   Aussehen (Kapsel nur beim Umschalter). Bis dahin hatte der Umschalter am PC
-   ein eckiges Glas-Rechteck - die Rundung gab es nur unter 561 px. */
-@media (min-width: 561px) {
-  body:not(.verwaltung) .topbar h1 {
-    box-sizing: border-box;
-    height: 46px;
-    padding: 0 22px;
-    flex: none;
-    border-radius: 999px;
-    background: var(--glas-fuell);
-    -webkit-backdrop-filter: var(--glas-unscharf);
-    backdrop-filter: var(--glas-unscharf);
-    box-shadow: var(--glas-glanz), var(--glas-schatten-klein);
-  }
-  body:not(.verwaltung) .topbar h1:not(.titel-schaltbar) { cursor: default; }
-  /* Beim Umbenennen sitzt das Feld in der Kapsel. */
-  body:not(.verwaltung) .topbar h1 .titel-edit { height: 34px; padding: 0 10px; border-radius: 17px; }
-}
-
 /* ===================== Zeiterfassung: Titel mit Luft (seit 24.11.2026) =====================
    Hendrik: "Der Titel bei der Zeiterfassung hat sehr wenig Platz". Das Fenster
    hatte oben 4 px Polster (Runde 19.11., Einstellungen-Look) - der Titel klebte
@@ -7578,11 +7514,6 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
    Bildlaufleiste. Waagerecht gibt es dort nichts zu scrollen. */
 #gewFenster .gw-blaettern { overflow-x: hidden; }
 
-/* ===================== Titel-Kapsel: Breite (seit 24.11.2026) ===================== */
-/* Am PC teilt sich der Titel die Zeile mit der Knopfgruppe (~150 px samt Abstand);
-   die alten 40 % schnitten "Meine Liste" in der schmalen Spalte neben Heute und
-   Kalender zu "Mein..." ab. */
-@media (min-width: 561px) and (max-width: 999px) { body:not(.verwaltung) .topbar h1 { max-width: 70%; } }
 
 /* ===================== Darkmode: Blaetter wie bei Apple (seit 24.11.2026) =====================
    Hendrik: "Im Darkmode alles noch nicht so schoen". Die Blaetter (Neu, Bearbeiten,
@@ -7723,14 +7654,13 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
 
 /* ---------- Reaktion Stufe 1: Glas-Kapseln und -Kreise ---------- */
 :is(.btn:not(.primary), .kopf-rund:not(.kopf-ok), .kopf-korb, .kopf-text:not(.kopf-ok),
-    .ein-zurueck, .kal-fuss-knopf:not(.primaer), .gw-pfeil, .topbar h1.titel-schaltbar) {
+    .ein-zurueck, .kal-fuss-knopf:not(.primaer), .gw-pfeil) {
   background: var(--glas-fuell) !important;
   transition: scale var(--feder-dauer) var(--feder), box-shadow .25s ease, color .2s ease !important;
 }
 .btn, .kal-fuss-knopf { --druck: 1.04; }
 .kopf-rund, .kopf-korb, .gw-pfeil { --druck: 1.08; }
 .ein-zurueck { --druck: 1.05; }
-.topbar h1.titel-schaltbar { --druck: 1.03; }
 
 /* ---------- Reaktion Stufe 2: gefuellte Hauptknoepfe (Apples Blau, flach) ---------- */
 /* Der Entwurf vom 23.11. hatte hier einen Verlauf, eine harte Lichtkante und einen blauen Schein
@@ -7746,7 +7676,7 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
 
 @media (hover: hover) {
   :is(.btn:not(.primary), .kopf-rund:not(.kopf-ok), .kopf-korb, .kopf-text:not(.kopf-ok),
-      .ein-zurueck, .kal-fuss-knopf:not(.primaer), .gw-pfeil, .topbar h1.titel-schaltbar):hover:not(:disabled):not([data-druck]):not(:active) {
+      .ein-zurueck, .kal-fuss-knopf:not(.primaer), .gw-pfeil):hover:not(:disabled):not([data-druck]):not(:active) {
     box-shadow: var(--glas-glanz), var(--glas-heller), var(--glas-schatten-klein) !important;
     opacity: 1 !important;
     filter: none !important;
@@ -7760,7 +7690,7 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
   }
 }
 :is(.btn:not(.primary), .kopf-rund:not(.kopf-ok), .kopf-korb, .kopf-text:not(.kopf-ok),
-    .ein-zurueck, .kal-fuss-knopf:not(.primaer), .gw-pfeil, .topbar h1.titel-schaltbar):is(:active, [data-druck]):not(:disabled) {
+    .ein-zurueck, .kal-fuss-knopf:not(.primaer), .gw-pfeil):is(:active, [data-druck]):not(:disabled) {
   scale: var(--druck, 1.04);
   box-shadow: var(--glas-glanz), var(--glas-heller-druck), var(--glas-schatten-klein) !important;
   opacity: 1 !important;

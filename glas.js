@@ -30,7 +30,7 @@
   // reagiert - hier wird nur markiert.
   const KNOPF_AUSWAHL = [
     "button", "[role=\"button\"]", "summary", "a[href]", "label.check-tap",
-    ".kal-tag", ".kal-eintrag", ".titel-schaltbar", ".switch", ".kal-form-reihe",
+    ".kal-tag", ".kal-eintrag", ".switch", ".kal-form-reihe",
     ".zf-up", ".fuss-knopf", ".kopf-knopf",
   ].join(", ");
   const DRUCK_MIN = 150; // ms, so lange bleibt der Druck mindestens sichtbar
