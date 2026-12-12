@@ -1011,6 +1011,7 @@ function schliesseMenue() { listenMenue.hidden = true; }
 // Zugriff-verwalten, Abmelde-, Zugang-aufgeben- und Loesch-Rueckfrage.
 const einAnsichten = {
   haupt:          document.getElementById("einstellungenHaupt"),
+  listeDetail:    document.getElementById("listeDetailAnsicht"),
   mitglieder:     document.getElementById("mitgliederAnsicht"),
   abmelden:       document.getElementById("kontoAbmeldenFrage"),
   loeschen:       document.getElementById("kontoLoeschenFrage"),
@@ -1195,6 +1196,7 @@ function aktualisiereEinSubtexte() {
 
 function oeffneEinstellungen() {
   schliesseMenue();
+  listeDetailId = null;
   zeichneListen();
   resetAkkordeon();
   zeigeEinReiter("todo");
@@ -1245,36 +1247,6 @@ function aktiviereListeAusEinstellungen(id) {
   zeichneListen();
 }
 
-/**
- * Namensfeld einer Listen-Zeile. Bei der aktiven Liste ein schlichtes <span>
- * (es gibt nichts zu tun), sonst ein echter Knopf - siehe die Begruendung an
- * .lz-name in style.css.
- */
-function baueListenName(b, istAktiv) {
-  const name = document.createElement(istAktiv ? "span" : "button");
-  name.className = "lz-name" + (istAktiv ? " aktiv" : "");
-  name.textContent = b.name;
-  if (!istAktiv) {
-    name.type = "button";
-    name.title = `Zu „${b.name}“ wechseln`;
-    name.addEventListener("click", () => aktiviereListeAusEinstellungen(b.id));
-  }
-  return name;
-}
-
-/**
- * Die ganze Zeile antippbar machen. Klicks auf die Knoepfe darin gehoeren
- * ihnen - ohne diese Ausnahme loeste jedes "Umbenennen" auch noch einen
- * Listenwechsel aus.
- */
-function macheZeileWaehlbar(row, b) {
-  row.classList.add("waehlbar");
-  row.addEventListener("click", e => {
-    if (e.target.closest("button")) return;
-    aktiviereListeAusEinstellungen(b.id);
-  });
-}
-
 // Kleiner Knopf fuer die Listen-Zeilen.
 function machBtn(text, fn, extra) {
   const b = document.createElement("button");
@@ -1286,16 +1258,19 @@ function machBtn(text, fn, extra) {
 }
 
 // Die beiden Abschnitte "Meine Listen" und "Geteilt mit mir" neu aufbauen.
+// Seit 12.12.2026 (Hendriks Wahl "Gruppenliste wie bei iOS"): eine ruhige Zeile je Liste
+// mit Untertitel und Haken bei der aktiven; ein Tipp oeffnet die Detailseite
+// (zeichneListeDetail) mit dem Schalter fuer Heute/Ueberfaellig, Teilen, Umbenennen, Loeschen.
 function zeichneListen() {
   const eigeneBox = document.getElementById("eigeneListen");
   const geteiltBox = document.getElementById("geteilteListen");
-  eigeneBox.innerHTML = "";
-  geteiltBox.innerHTML = "";
+  eigeneBox.replaceChildren();
+  geteiltBox.replaceChildren();
 
   const eigene = listen.filter(b => b.istEigen);
   const geteilt = listen.filter(b => !b.istEigen);
 
-  for (const b of eigene) eigeneBox.appendChild(baueEigeneZeile(b));
+  for (const b of eigene) eigeneBox.appendChild(baueListenZeile(b));
 
   // "＋ neue Liste" sperren, sobald zwei eigene Listen bestehen.
   const voll = eigene.length >= 2;
@@ -1305,76 +1280,157 @@ function zeichneListen() {
   if (voll) hinweis.textContent = "Mehr als zwei eigene Listen gehen (noch) nicht.";
 
   document.getElementById("geteiltAbschnitt").hidden = geteilt.length === 0;
-  for (const b of geteilt) geteiltBox.appendChild(baueGeteilteZeile(b));
+  for (const b of geteilt) geteiltBox.appendChild(baueListenZeile(b));
 
   aktualisiereEinSubtexte();
+  zeichneListeDetail();   // steht die Detailseite offen, mitziehen
 }
 
-function baueEigeneZeile(b) {
-  const istAktiv = b.id === aktiveListe;
-  const row = document.createElement("div");
-  row.className = "listen-zeile";
-  if (!istAktiv) macheZeileWaehlbar(row, b);
-
-  const kopf = document.createElement("div");
-  kopf.className = "lz-kopf";
-  kopf.appendChild(baueListenName(b, istAktiv));
-  row.appendChild(kopf);
-
-  const knoepfe = document.createElement("div");
-  knoepfe.className = "lz-knoepfe";
-  knoepfe.appendChild(machBtn("Teilen", () => teileListe(b)));
-  knoepfe.appendChild(machBtn("Umbenennen", () => benenneListeUm(b)));
-  // Loeschen bewusst als Symbol statt dritter Text-Knopf - selbe Optik wie
-  // beim Bereich/Thema, faellt dadurch schon von der Form her als eigene,
-  // seltener genutzte Aktion auf statt gleichrangig neben Teilen/Umbenennen.
-  const loeschBtn = document.createElement("button");
-  loeschBtn.type = "button";
-  loeschBtn.className = "act del lz-loeschen";
-  loeschBtn.title = "Liste löschen";
-  loeschBtn.innerHTML = symbolSvg("papierkorb");
-  loeschBtn.addEventListener("click", () => loescheListe(b));
-  knoepfe.appendChild(loeschBtn);
-  row.appendChild(knoepfe);
-
-  // Einstieg in die Zugriff-Ansicht, sobald es etwas zu verwalten gibt - also
-  // auch bei einem Link, dem noch niemand gefolgt ist. Frueher stand dort nur
-  // ein Satz, und den Link wurde man nicht mehr los.
-  if (b.mitglieder > 0 || b.geteilt) {
-    const verwalten = document.createElement("button");
-    verwalten.type = "button";
-    verwalten.className = "lz-geteilt";
-    verwalten.textContent = b.mitglieder > 0
-      ? `Geteilt mit ${b.mitglieder} · Zugriff verwalten`
-      : "Link erstellt, noch niemand beigetreten · verwalten";
-    verwalten.addEventListener("click", () => oeffneMitglieder(b));
-    row.appendChild(verwalten);
+// Untertitel unter dem Listennamen: wer mitliest, und ob die Liste aus Heute/Ueberfaellig raus ist.
+function listenUntertitel(b) {
+  const teile = [];
+  if (b.istEigen) {
+    if (b.mitglieder > 0) teile.push(`geteilt mit ${b.mitglieder}`);
+    else if (b.geteilt) teile.push("Link erstellt");
+  } else {
+    teile.push(b.besitzerName ? `von ${b.besitzerName}` : "geteilt");
   }
-  return row;
+  if (!window.listeInHeute?.(b.id)) teile.push("nicht unter Heute");
+  return teile.join(" · ");
 }
 
-function baueGeteilteZeile(b) {
-  const istAktiv = b.id === aktiveListe;
-  const row = document.createElement("div");
-  row.className = "listen-zeile";
-  // Geteilte Listen genauso: es sind Listen, zwischen denen man wechselt.
-  if (!istAktiv) macheZeileWaehlbar(row, b);
+function baueListenZeile(b) {
+  const zeile = document.createElement("button");
+  zeile.type = "button";
+  zeile.className = "ein-abschnitt ein-zeile ein-zeile-knopf lz-zeile";
+  const text = document.createElement("span");
+  text.className = "lz-text";
+  const name = document.createElement("span");
+  name.className = "ein-kopf-text";
+  name.textContent = b.name;
+  text.appendChild(name);
+  const unter = listenUntertitel(b);
+  if (unter) {
+    const sub = document.createElement("span");
+    sub.className = "lz-sub";
+    sub.textContent = unter;
+    text.appendChild(sub);
+  }
+  zeile.appendChild(text);
+  if (b.id === aktiveListe) {
+    const haken = document.createElement("span");
+    haken.className = "lz-haken";
+    haken.textContent = "✓";
+    haken.title = "Gerade geöffnet";
+    haken.setAttribute("aria-label", "Gerade geöffnet");
+    zeile.appendChild(haken);
+  }
+  const pfeil = document.createElement("span");
+  pfeil.className = "ein-kopf-pfeil ein-kopf-weiter";
+  pfeil.setAttribute("aria-hidden", "true");
+  pfeil.textContent = "›";
+  zeile.appendChild(pfeil);
+  zeile.addEventListener("click", () => oeffneListeDetail(b));
+  return zeile;
+}
 
-  const kopf = document.createElement("div");
-  kopf.className = "lz-kopf";
-  const name = baueListenName(b, istAktiv);
-  const von = document.createElement("span");
-  von.className = "lz-von";
-  von.textContent = b.besitzerName ? `von ${b.besitzerName}` : "geteilt";
-  kopf.appendChild(name);
-  kopf.appendChild(von);
-  row.appendChild(kopf);
+// ---------- Detailseite einer Liste ----------
+let listeDetailId = null;
 
-  const knoepfe = document.createElement("div");
-  knoepfe.className = "lz-knoepfe";
-  knoepfe.appendChild(machBtn("Verknüpfung lösen", () => verlasseListe(b), "gefahr"));
-  row.appendChild(knoepfe);
-  return row;
+function oeffneListeDetail(b) {
+  listeDetailId = b.id;
+  zeigeEinAnsicht("listeDetail");
+  zeichneListeDetail();
+}
+
+function schliesseListeDetail() {
+  listeDetailId = null;
+  zeigeEinAnsicht("haupt");
+  zeichneListen();   // die Untertitel koennen sich geaendert haben
+}
+
+// Eine Zeile mit Pfeil (oder rot ohne Pfeil bei "Loeschen"), optional mit Kurztext rechts.
+function baueDetailZeile(text, fn, sub, gefahr) {
+  const zeile = document.createElement("button");
+  zeile.type = "button";
+  zeile.className = "ein-abschnitt ein-zeile ein-zeile-knopf" + (gefahr ? " lz-gefahr" : "");
+  const t = document.createElement("span");
+  t.className = "ein-kopf-text";
+  t.textContent = text;
+  zeile.appendChild(t);
+  if (sub) {
+    const s = document.createElement("span");
+    s.className = "ein-kopf-sub";
+    s.textContent = sub;
+    zeile.appendChild(s);
+  }
+  if (!gefahr) {
+    const pfeil = document.createElement("span");
+    pfeil.className = "ein-kopf-pfeil ein-kopf-weiter";
+    pfeil.setAttribute("aria-hidden", "true");
+    pfeil.textContent = "›";
+    zeile.appendChild(pfeil);
+  }
+  zeile.addEventListener("click", fn);
+  return zeile;
+}
+
+// Schalter "In Heute und Ueberfaellig zeigen" (kalender.js: listeInHeute / setzeListeInHeute).
+function baueDetailSchalter(b) {
+  const zeile = document.createElement("div");
+  zeile.className = "ein-abschnitt ein-zeile";
+  const t = document.createElement("span");
+  t.className = "ein-kopf-text";
+  t.textContent = "In Heute und Überfällig zeigen";
+  const label = document.createElement("label");
+  label.className = "switch";
+  const eingabe = document.createElement("input");
+  eingabe.type = "checkbox";
+  eingabe.checked = !!window.listeInHeute?.(b.id);
+  const wort = document.createElement("span");
+  wort.className = "switch-label";
+  wort.textContent = eingabe.checked ? "An" : "Aus";
+  const spur = document.createElement("span");
+  spur.className = "switch-track";
+  spur.appendChild(Object.assign(document.createElement("span"), { className: "switch-thumb" }));
+  label.append(eingabe, wort, spur);
+  eingabe.addEventListener("change", () => {
+    wort.textContent = eingabe.checked ? "An" : "Aus";
+    window.setzeListeInHeute?.(b.id, eingabe.checked);
+  });
+  zeile.append(t, label);
+  return zeile;
+}
+
+function zeichneListeDetail() {
+  if (!listeDetailId) return;
+  const b = listen.find(x => x.id === listeDetailId);
+  const ansicht = einAnsichten.listeDetail;
+  if (!b) {   // Liste geloescht oder verlassen
+    listeDetailId = null;
+    if (!ansicht.hidden) zeigeEinAnsicht("haupt");
+    return;
+  }
+  if (ansicht.hidden) return;   // gerade eine andere Ansicht (Zugriff verwalten): dort nichts zeichnen
+  document.getElementById("listeDetailTitel").textContent = b.name;
+  const aktiv = b.id === aktiveListe ? " · gerade geöffnet" : "";
+  document.getElementById("listeDetailSub").textContent =
+    (b.istEigen ? "Eigene Liste" : (b.besitzerName ? `Geteilt von ${b.besitzerName}` : "Mit dir geteilt")) + aktiv;
+
+  const zeilen = [baueDetailSchalter(b)];
+  if (b.id !== aktiveListe) zeilen.push(baueDetailZeile("Diese Liste öffnen", () => aktiviereListeAusEinstellungen(b.id)));
+  if (b.istEigen) {
+    zeilen.push(baueDetailZeile("Teilen", () => teileListe(b), b.geteilt ? "Link kopieren" : ""));
+    if (b.mitglieder > 0 || b.geteilt) {
+      zeilen.push(baueDetailZeile("Zugriff verwalten", () => oeffneMitglieder(b),
+        b.mitglieder > 0 ? `geteilt mit ${b.mitglieder}` : "noch niemand"));
+    }
+    zeilen.push(baueDetailZeile("Umbenennen", () => benenneListeUm(b)));
+    zeilen.push(baueDetailZeile("Liste löschen", () => loescheListe(b), "", true));
+  } else {
+    zeilen.push(baueDetailZeile("Verknüpfung lösen", () => verlasseListe(b), "", true));
+  }
+  document.getElementById("listeDetailGruppe").replaceChildren(...zeilen);
 }
 
 // ---------- Listen-Aktionen ----------
@@ -4441,8 +4497,12 @@ document.getElementById("kontoLoeschenEmail").addEventListener("keydown", e => {
   if (e.key === "Enter") { e.preventDefault(); kontoLoeschen(); }
 });
 
-document.getElementById("mitgliederZurueck")
-  .addEventListener("click", () => zeigeEinAnsicht("haupt"));
+document.getElementById("mitgliederZurueck").addEventListener("click", () => {
+  // Zugriff verwalten liegt unter der Detailseite der Liste - dorthin zurueck, nicht ganz nach oben.
+  if (listeDetailId && listen.some(b => b.id === listeDetailId)) { zeigeEinAnsicht("listeDetail"); zeichneListeDetail(); }
+  else zeigeEinAnsicht("haupt");
+});
+document.getElementById("listeDetailZurueck").addEventListener("click", schliesseListeDetail);
 document.getElementById("alleEntfernen").addEventListener("click", alleEntfernen);
 document.getElementById("linkLoeschen").addEventListener("click", linkLoeschen);
 

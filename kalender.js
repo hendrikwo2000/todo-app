@@ -190,6 +190,23 @@ const KW_QUELLE = "kw";
 
 function quelleAn(schluessel) { return !quellenAus.has(schluessel); }
 
+// Listen, die NICHT unter Heute und Ueberfaellig erscheinen sollen (Hendrik, 12.12.2026:
+// "einstellbar, ob die Liste auch unter Heute und Ueberfaellig angezeigt werden soll").
+// Der Schalter sitzt in Einstellungen > Listen und gilt NUR fuer die Heute-Ansicht (Tag,
+// Wochenstreifen, Zahlen) und die Ansicht Ueberfaellig - das Kalender-Raster und die
+// Tagesspalte im Kalender folgen weiter dem Trichter (quellenAus). Standard: alle Listen an.
+// Je Konto und Geraet im localStorage, wie der Trichter (keine Datenbank-Aenderung); Push
+// und WhatsApp-Morgenliste kommen vom Server und kennen den Schalter nicht.
+const HEUTE_AUS_KEY = kontoSchluessel("listenNichtInHeute");
+let listenNichtInHeute = ladeMenge(HEUTE_AUS_KEY);
+window.listeInHeute = boardId => !listenNichtInHeute.has(boardId);
+window.setzeListeInHeute = function (boardId, an) {
+  if (an) listenNichtInHeute.delete(boardId);
+  else listenNichtInHeute.add(boardId);
+  speichereMenge(HEUTE_AUS_KEY, listenNichtInHeute);
+  render();   // Board, Kalender, Heute und die Zahlen der Seitenleiste neu
+};
+
 // Google gibt fuer den Hauptkalender die E-MAIL-ADRESSE als Bezeichnung
 // heraus; einen Anzeigenamen liefert die Kalender-Schnittstelle nicht mit.
 // Der Name aus dem ToDo-Konto steht naeher an dem, was man erwartet - und
@@ -210,13 +227,16 @@ function schalteQuelle(schluessel) {
 // ---------- Daten ----------
 // Flache Liste aller offenen ToDos mit Termin, quer ueber alle Listen.
 // Erledigte bleiben draussen (der Kalender beantwortet "was kommt noch").
-function kalenderTermine() {
+// `nurHeute`: fuer die Heute- und die Ueberfaellig-Ansicht - Listen, die dort abgeschaltet
+// sind, fehlen (siehe listenNichtInHeute). Ohne: Kalender, Trichter gilt.
+function kalenderTermine(nurHeute) {
   const listenName = {};
   for (const b of listen) listenName[b.id] = b.name;
 
   const termine = [];
   for (const boardId in daten) {
     if (!quelleAn("liste:" + boardId)) continue;   // Liste im Filter abgewaehlt
+    if (nurHeute && listenNichtInHeute.has(boardId)) continue;   // Liste nicht unter Heute/Ueberfaellig
     const d = daten[boardId] || {};
     const bereiche = {};
     for (const c of (d.categories || [])) bereiche[c.id] = c;
@@ -721,7 +741,7 @@ function zeichneTagOben() {
     ladeGoogle();
   }
 
-  const todos = kalenderTermine();
+  const todos = kalenderTermine(true);
   const tage = nachTagen(todos);
   const tageTermine = termineNachTagen();
   const ueberfaellige = todos.filter(t => t.due < heute);
@@ -3187,6 +3207,15 @@ function aktualisiereAuswahl() {
  * daneben, Escape oder der Zurueck-Taste (siehe schliesseObersteEbene).
  */
 let tagKarteOffen = false;
+
+// Am PC und iPad quer (ab 1000 px) ist die Tagesspalte rechts IMMER offen, solange der
+// Kalender offen ist (Hendrik, 12.12.2026: "im Kalender immer rechts ein Fenster, Standard
+// heute, nach Monatswechsel der Erste"). Der Kalender ist dort dadurch 380 px schmaler als
+// das Fenster - vorher fuellte er den ganzen Platz neben der Seitenleiste. Ein ✕ gibt es
+// dann nicht mehr, Escape schliesst den Kalender samt Spalte. Darunter (iPad hochkant, Handy)
+// bleibt alles wie vorher: dort nimmt die offene Spalte die Seitenleiste weg bzw. liegt als Karte.
+const TAGSPALTE_FEST_AB = 1000;
+function tagSpalteFest() { return kalOffen && window.innerWidth >= TAGSPALTE_FEST_AB; }
 const KARTE_WOCHENTAG = new Intl.DateTimeFormat("de-DE", { weekday: "long" });
 
 function oeffneTagKarte() {
@@ -3242,7 +3271,7 @@ function zeichneTagKarte(tage, tageTermine, ueberfaellige, heute) {
     kopf.append(zahl, wochentag, unter);
     // Die Spalte am PC/iPad hat kein Schleier zum Wegklicken: ein ✕ (am Handy
     // per CSS ausgeblendet).
-    if (schritt === 0) {
+    if (schritt === 0 && !tagSpalteFest()) {
       const zu = document.createElement("button");
       zu.type = "button";
       zu.className = "kal-tagkarte-zu";
@@ -3297,8 +3326,11 @@ function zeigeMonat(jahr, monat, tag) {
   // koennte - ein von selbst gewaehlter Erster waere dort nur eine
   // Markierung ohne Grund. Heute bleibt gewaehlt, wenn er im Monat liegt.
   kalAuswahl = imMonat ? heute : null;
+  // Feste Spalte (ab 1000 px): in jedem anderen Monat der Erste.
+  if (!kalAuswahl && tagSpalteFest()) kalAuswahl = `${jahr}-${String(monat + 1).padStart(2, "0")}-01`;
   // Die Tagesspalte am PC/iPad bleibt beim Blaettern stehen - nur ohne gewaehlten Tag nicht.
   if (!kalAuswahl) schliesseTagKarte();
+  if (kalAuswahl && tagSpalteFest() && !tagKarteOffen) { oeffneTagKarte(); return; }   // zeichnet selbst
   zeichneKalender();
 }
 
@@ -3501,6 +3533,7 @@ function stelleAnsichtHer() {
   if (!auf) { setzePanel(false, true); return; }
   frischOeffnen();
   kalOffen = true;
+  if (tagSpalteFest() && kalAuswahl) oeffneTagKarte();
   setzePanel(true, true);
   zeichneHeuteSpalte();
 }
@@ -3517,6 +3550,7 @@ function oeffneKalender() {
   if (!kalOffen) frischOeffnen();
   else zeichneKalender();
   kalOffen = true;
+  if (tagSpalteFest() && !tagKarteOffen && kalAuswahl) oeffneTagKarte();
   setzePanel(true);
   zeichneHeuteSpalte();
 }
@@ -4031,7 +4065,7 @@ function schliesseObersteEbene() {
   }
   if (wahlOffen) { schliesseWahl(); return true; }
   if (filterOffen) { filterOffen = false; zeichneFilter(); return true; }
-  if (tagKarteOffen) { schliesseTagKarte(); return true; }
+  if (tagKarteOffen && !tagSpalteFest()) { schliesseTagKarte(); return true; }
   return false;
 }
 
@@ -4047,7 +4081,10 @@ document.addEventListener("keydown", e => {
 // hoch, und die gemessene Zeilenzahl stimmt nicht mehr. Ein Monatswechsel
 // misst von selbst nach (zeichneKalender), eine Drehung nicht.
 function nachGroessenwechsel() {
-  if (kalOffen) messeVollbild();
+  if (!kalOffen) return;
+  messeVollbild();
+  // Fenster ueber die Grenze von 1000 px gezogen: die Spalte muss jetzt stehen.
+  if (tagSpalteFest() && !tagKarteOffen && kalAuswahl) oeffneTagKarte();
 }
 
 window.addEventListener("resize", nachGroessenwechsel);

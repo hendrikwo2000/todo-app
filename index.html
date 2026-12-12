@@ -128,6 +128,9 @@
     <div id="dKopf" class="d-kopf" hidden>
       <p id="dDatum" class="d-datum"></p>
       <nav id="dWoche" class="d-woche" aria-label="Woche"></nav>
+      <!-- Listenwahl am Handy (seit 12.12.2026): Chips ueber den Bereichen, nur im
+           Reiter ToDos und nur ab zwei Listen. Ersetzt die Pille unter dem Titel. -->
+      <div id="dListenChips" class="d-chips d-listen-chips" role="group" aria-label="Liste"></div>
       <div id="dChips" class="d-chips" role="group" aria-label="Filter"></div>
       <div id="dGew" class="d-gew"></div>
       <!-- Ansicht "Ueberfaellig" (PC/iPad): die Zeilen wie unter Heute. -->
@@ -769,7 +772,7 @@
                 <span class="ein-kopf-pfeil">▾</span>
               </summary>
               <div class="ein-inhalt">
-                <div id="eigeneListen" class="listen-liste"></div>
+                <div id="eigeneListen" class="ein-gruppe lz-gruppe"></div>
                 <div class="ein-reihe">
                   <button type="button" id="neueListe" class="btn klein">＋ neue Liste</button>
                   <p id="neueListeHinweis" class="ein-hinweis" hidden></p>
@@ -785,7 +788,7 @@
                 <span class="ein-kopf-pfeil">▾</span>
               </summary>
               <div class="ein-inhalt">
-                <div id="geteilteListen" class="listen-liste"></div>
+                <div id="geteilteListen" class="ein-gruppe lz-gruppe"></div>
               </div>
             </details>
           </div>
@@ -907,6 +910,16 @@
            Link und Zugriffe sind zwei getrennte Knoepfe: den Link totlegen
            und Leuten den Zugriff nehmen sind zwei verschiedene
            Entscheidungen (siehe functions/api/listen/teilen.js). -->
+      <!-- Detailseite einer Liste (seit 12.12.2026): Zeilen baut app.js (zeichneListeDetail). -->
+      <div id="listeDetailAnsicht" hidden>
+        <h2 id="listeDetailTitel">Liste</h2>
+        <p id="listeDetailSub" class="ein-hinweis"></p>
+        <div id="listeDetailGruppe" class="ein-gruppe lz-detail"></div>
+        <p class="ein-hinweis">Aus: Die ToDos dieser Liste fehlen unter Heute und Überfällig, im Kalender
+           und in der Liste selbst bleiben sie. Der Schalter gilt nur auf diesem Gerät.</p>
+        <button type="button" id="listeDetailZurueck" class="lock-link">Zurück</button>
+      </div>
+
       <div id="mitgliederAnsicht" hidden>
         <div class="admin-popup-icon">👥</div>
         <h2 id="mitgliederTitel">Zugriff verwalten</h2>
@@ -1237,11 +1250,10 @@
           </summary>
           <div class="ein-inhalt hilfe-text">
             <dl class="hilfe-zeilen">
-              <div class="hilfe-zeile"><dt>Wechseln</dt><dd>Titel oben antippen ▾ (ab zwei Listen)</dd></div>
-              <div class="hilfe-zeile"><dt>Umbenennen</dt><dd>Titel 2× antippen</dd></div>
+              <div class="hilfe-zeile"><dt>Wechseln</dt><dd>Handy: Chips oben im Reiter ToDos · PC: Name oben links (ab zwei Listen)</dd></div>
               <div class="hilfe-zeile"><dt>Neue Liste</dt><dd>Einstellungen › ToDo › Meine Listen</dd></div>
-              <div class="hilfe-zeile"><dt>Teilen</dt><dd>Ebenda „Teilen“, das kopiert einen Link</dd></div>
-              <div class="hilfe-zeile"><dt>Löschen</dt><dd>Ebenda bei der Liste</dd></div>
+              <div class="hilfe-zeile"><dt>Umbenennen, Teilen, Löschen</dt><dd>Ebenda die Liste antippen</dd></div>
+              <div class="hilfe-zeile"><dt>Nicht unter Heute</dt><dd>Ebenda die Liste antippen, Schalter „In Heute und Überfällig zeigen“ ausschalten</dd></div>
             </dl>
             <details class="hilfe-mehr">
               <summary>Mehr dazu</summary>

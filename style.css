@@ -5091,7 +5091,8 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
     line-height: 1.15;
     background: none;
   }
-  .kal-monat .kal-monat-j { display: none; }
+  /* Das Jahr steht klein und grau neben dem Monat (Hendrik, 12.12.2026), wie am PC. */
+  .kal-monat .kal-monat-j { font-size: .45em; font-weight: 500; margin-left: 4px; vertical-align: baseline; }
   .kal-monat.offen { background: none; color: var(--accent); }
 }
 

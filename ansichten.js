@@ -31,6 +31,7 @@ const dTitel = document.getElementById("dTitel");
 const dDatum = document.getElementById("dDatum");
 const dWoche = document.getElementById("dWoche");
 const dChips = document.getElementById("dChips");
+const dListenChips = document.getElementById("dListenChips");
 const dGew = document.getElementById("dGew");
 // Fest gehalten: zeichneTagOben leert #tagOben samt "Heute geschafft" - danach
 // faende getElementById den losgeloesten Block nicht mehr.
@@ -160,7 +161,7 @@ function dWocheZeichnen() {
   const mo = dPlus(tag, -dWtNr(tag));
   let tageTodos = {}, tageTermine = {};
   try {
-    tageTodos = nachTagen(kalenderTermine());
+    tageTodos = nachTagen(kalenderTermine(true));
     tageTermine = termineNachTagen();
   } catch (e) { /* noch keine Daten - dann eben ohne Punkte */ }
   const knoepfe = [];
@@ -223,8 +224,39 @@ dWoche.addEventListener("touchend", e => {
   dTagWaehlen(tag === todayStr() ? null : tag);
 });
 
+// ---------- Listenwahl am Handy ----------
+// Seit 12.12.2026 (Hendriks Wahl): Chips ueber den Bereichs-Chips im Reiter ToDos statt der
+// kleinen Pille unter dem Titel. Nur ab zwei Listen. Ein Tipp wechselt die aktive Liste
+// (wechsleListe, app.js); Anlegen, Teilen und Loeschen bleiben in den Einstellungen.
+function dListenChipsZeichnen() {
+  const zeigen = dKlein() && dAnsicht === "todos" && typeof listen !== "undefined" && listen.length > 1;
+  if (!zeigen) { if (dListenChips.childElementCount) dListenChips.replaceChildren(); return; }
+  const links = dListenChips.scrollLeft;
+  dListenChips.replaceChildren(...listen.map(b => {
+    const k = document.createElement("button");
+    k.type = "button";
+    const aktiv = b.id === aktiveListe;
+    k.className = "d-chip d-liste-chip" + (aktiv ? " an" : "");
+    k.setAttribute("aria-pressed", String(aktiv));
+    const n = document.createElement("span");
+    n.textContent = b.name;
+    k.append(n);
+    if (!b.istEigen && b.besitzerName) {
+      const von = document.createElement("span");
+      von.className = "d-von";
+      von.textContent = b.besitzerName;
+      k.append(von);
+      k.title = `von ${b.besitzerName}`;
+    }
+    k.addEventListener("click", () => { if (b.id !== aktiveListe) wechsleListe(b.id); });
+    return k;
+  }));
+  dListenChips.scrollLeft = links;
+}
+
 // ---------- Chips im Reiter ToDos ----------
 function dChipsZeichnen() {
+  dListenChipsZeichnen();
   if (typeof state !== "object" || !state.categories) return;
   // Gewaehlter Bereich geloescht (oder andere Liste): zurueck auf Alle.
   if (dFilter !== "alle" && dFilter !== "gew" && !state.categories.some(c => c.id === dFilter)) dFilter = "alle";
@@ -288,7 +320,7 @@ function dFilterAnwenden() {
 // ---------- Ansicht "Ueberfaellig" (nur PC/iPad) ----------
 function dUeberfaellige() {
   const heute = todayStr();
-  try { return kalenderTermine().filter(t => t.due < heute).sort((a, b) => a.due.localeCompare(b.due)); }
+  try { return kalenderTermine(true).filter(t => t.due < heute).sort((a, b) => a.due.localeCompare(b.due)); }
   catch (e) { return []; }
 }
 function dUeberZeichnen() {
@@ -313,7 +345,7 @@ function dSeiteZeichnen() {
   const offene = state.todos.filter(t => !t.done);
   const setze = (k, n) => { const e = document.querySelector(`#dSeite [data-zahl="${k}"]`); if (e) e.textContent = n || ""; };
   let tagZahl = 0;
-  try { tagZahl = (nachTagen(kalenderTermine())[heute] || []).length; } catch (e) { /* noch keine Daten */ }
+  try { tagZahl = (nachTagen(kalenderTermine(true))[heute] || []).length; } catch (e) { /* noch keine Daten */ }
   const ueber = dUeberfaellige().length;
   setze("heute", tagZahl + ueber);
   setze("ueber", ueber);

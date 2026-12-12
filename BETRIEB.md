@@ -4549,3 +4549,37 @@ gewaehlt: **A · Ruhig** - wie die Standard-Tab-Leiste von iOS. Alles in `design
   Runterscrollen (`leiste-klein` aendert nichts), Neu oeffnet das Anlegen-Fenster. **Ungeprueft: echtes iPhone** (Weichzeichner, Haarlinie
   bei 3-fachem Raster, Home-Strich-Abstand). Wirkt die Leiste zu flach/hoch: Polster `padding` in `html.d-handy .fusszeile.unten` anpassen.
 - sw.js v119.
+
+### Runde am 12.12.2026: Kalender-Spalte, Listenwahl, Listen-Einstellungen (Hendriks Wuensche)
+
+- **Handy-Kalender: Jahr klein neben dem Monat** ("Dezember 2026", Jahr grau, `.kal-monat-j` in style.css; vorher am Handy
+  ausgeblendet, das "<-2026" oben links bleibt).
+- **PC/iPad quer (ab 1000 px): Tagesspalte im Kalender immer offen** (`tagSpalteFest()`, `TAGSPALTE_FEST_AB` in kalender.js).
+  Beim Oeffnen: heute; Monatswechsel (`zeigeMonat`): im aktuellen Monat heute, sonst der Erste. Kein X mehr (`zeichneTagKarte`),
+  Escape schliesst den Kalender samt Spalte (`schliesseObersteEbene`), ueber die 1000-px-Grenze gezogen oeffnet `nachGroessenwechsel`
+  sie. Der Kalender ist damit 380 px schmaler als das Fenster (1440 px: 796 statt 1176 px). **Gemessen, nicht angenommen:** der
+  Kalender fuellt am PC das ganze Fenster neben der Seitenleiste - der "32 % / 560-720 px"-Split aus aelteren Notizen gibt es seit
+  Entwurf D nicht mehr. Auf 1920 px bleibt er ~1280 px breit; ist das noch zu gross, Obergrenze setzen (nicht gemacht, die Spalte
+  haengt `fixed` am Fensterrand, eine Obergrenze liesse eine Luecke dazwischen). Darunter (iPad hochkant, Handy) unveraendert:
+  Spalte erst per Klick, X, Seitenleiste weicht.
+- **Schalter "In Heute und Ueberfaellig zeigen" pro Liste** (Einstellungen > Listen > Liste antippen). `kalenderTermine(nurHeute)`
+  in kalender.js laesst Listen aus `listenNichtInHeute` weg; `nurHeute = true` rufen Heute (`zeichneTagOben`), Wochenstreifen,
+  Ueberfaellig-Ansicht und die Zahlen der Seitenleiste (ansichten.js). Kalender-Raster und Tagesspalte im Kalender bleiben beim
+  Trichter. Standard: alle an. **Pro Geraet und Konto im localStorage** (`kontoSchluessel("listenNichtInHeute")`), wie der Trichter -
+  keine Datenbank-Aenderung; am Handy und am PC einmal je einstellen. **Push und WhatsApp-Morgenliste kennen den Schalter nicht**
+  (kommen vom Server, nicht geprueft ob dort alle Listen zaehlen).
+- **Listenwahl am Handy: Chips im Reiter ToDos** (`#dListenChips`, `dListenChipsZeichnen` in ansichten.js) ueber den Bereichs-Chips,
+  erst ab zwei Listen, aktive Liste satt blau. Die Pille unter dem Titel (`h1.titel-schaltbar`) ist in `d-klein` ausgeblendet.
+  Folge: **Umbenennen per Doppelklick auf den Titel gibt es nirgends mehr** (am PC war der Titel schon weg) - nur noch in den
+  Einstellungen. Am PC bleibt der Wechsel im Kopf der Seitenleiste.
+- **Einstellungen > Listen als Gruppenliste** (Hendriks Wahl "wie iOS"): eine Zeile je Liste (`baueListenZeile`: Name,
+  Untertitel "geteilt mit 1" / "von Anna" / "nicht unter Heute", Haken bei der geoeffneten, Pfeil). Tipp oeffnet die Detailseite
+  `#listeDetailAnsicht` (`zeichneListeDetail`, Ansicht `listeDetail` in `einAnsichten`): Schalter, "Diese Liste oeffnen", Teilen,
+  Zugriff verwalten, Umbenennen, Liste loeschen (rot) bzw. bei geteilten nur "Verknuepfung loesen". "Zugriff verwalten" kehrt mit
+  Zurueck zur Detailseite zurueck. Entfernt: `baueEigeneZeile`, `baueGeteilteZeile`, `baueListenName`, `macheZeileWaehlbar`.
+  Das alte CSS (`.listen-zeile`, `.lz-kopf`, `.lz-knoepfe` ...) in style.css steht noch, wird aber nicht mehr benutzt.
+- Hilfe (Listen & Teilen) angepasst. sw.js v120.
+- **Getestet im Pane** (todo, Port 8790, Test-Cookie `pruef-fenster-rechts`): PC 1440 und 800 px, Handy 375 px; Monatswechsel
+  Jan/Dez/Nov, Escape, Wieder-Oeffnen, Fenster gross ziehen; Schalter aus/an (Zahlen 6/4 -> 0 -> 6/4, Seitenleiste, Kalender bleibt 6);
+  Listenwechsel per Chips; Detailseite samt Zugriff verwalten und Zurueck. **Ungeprueft:** echtes iPhone/iPad, Dunkelmodus der neuen
+  Zeilen, Teilen-Knopf (Zwischenablage), Loeschen/Verknuepfung loesen.

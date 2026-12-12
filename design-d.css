@@ -118,6 +118,15 @@ html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-vari
 .d-ueber-punkt { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 .d-chip.an { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .d-chip.an .d-zahl { color: var(--accent); }
+/* Listenwahl am Handy (12.12.2026): eigene Chip-Reihe ueber den Bereichen. Die aktive Liste
+   ist satt blau - sie ist die Hauptwahl, die Bereichs-Chips darunter nur ein Filter. Die
+   Pille unter dem Titel (h1.titel-schaltbar) entfaellt dort. */
+.d-listen-chips { margin-top: 10px; margin-bottom: 0; }
+.d-listen-chips:empty { display: none; }
+.d-listen-chips:not(:empty) + .d-chips { margin-top: 6px; }
+.d-liste-chip.an { background: var(--accent); color: #fff; font-weight: 600; }
+.d-liste-chip .d-von { font-size: 13px; opacity: .65; }
+html.d-klein .topbar h1.titel-schaltbar { display: none; }
 
 /* Welcher Reiter zeigt was */
 html.d-handy .d-kopf:not([hidden]) { display: block; }
@@ -581,3 +590,20 @@ html.d-gross #timerPopup .admin-popup-box.timer-box {
 @media (prefers-reduced-motion: reduce) {
   html.d-gross #timerPopup .admin-popup-box.timer-box { animation: none; }
 }
+
+/* Einstellungen > Listen (12.12.2026, Hendriks Wahl "Gruppenliste wie bei iOS"): eine ruhige
+   Zeile je Liste, Haken bei der geoeffneten, Tipp oeffnet die Detailseite (app.js,
+   zeichneListeDetail). Die Gruppe in den Akkordeons ist grau auf weiss, die Detailseite weiss. */
+.lz-gruppe { background: var(--fuellung3); }
+.lz-gruppe:empty { display: none; }
+.lz-gruppe > .ein-abschnitt:not([hidden]) ~ .ein-abschnitt::before,
+.lz-detail > .ein-abschnitt:not([hidden]) ~ .ein-abschnitt::before { left: 15px; }
+.lz-zeile { min-height: 54px; }
+.lz-text { display: flex; flex-direction: column; gap: 1px; flex: 1 1 auto; min-width: 0; text-align: left; }
+.lz-text .ein-kopf-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lz-sub { font-size: 13px; color: var(--muted); }
+.lz-haken { color: var(--accent); font-size: 17px; font-weight: 600; flex: none; }
+.lz-gefahr .ein-kopf-text { color: var(--red); }
+@media (hover: hover) { .ein-zeile-knopf.lz-gefahr:hover .ein-kopf-text { color: var(--red); } }
+#listeDetailAnsicht h2 { margin-bottom: 4px; overflow-wrap: anywhere; }
+#listeDetailAnsicht .ein-gruppe { margin: 14px 0 10px; text-align: left; }
