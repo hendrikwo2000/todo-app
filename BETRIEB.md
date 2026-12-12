@@ -4673,3 +4673,25 @@ ausgeblendet und seit der Listenwahl am Titel (listenwahl.js) ohne Funktion. Ent
 - `og-bild.png` (1200x630) neu: Blauverlauf wie im App-Icon, darauf dessen Motiv ohne Kachel (zwei zarte Scheiben, weisser Haken), Titel "ToDo-Liste" und Untertitel wie bisher. Der weisse Inhalt liegt in x 306 bis 892, also innerhalb des mittleren Quadrats (285 bis 915) - quadratische Zuschnitte verlieren nichts.
 - Das alte Pillow-Skript gab es nicht mehr; die neue Quelle ist `ToDo-Entwurf-Icon/og-quelle.html` (ausserhalb des Repos), gerendert mit Chrome headless (`--window-size=1200,630 --screenshot`), Schrift Segoe UI. sw.js unveraendert: das Bild steht nicht in der Vorab-Cache-Liste.
 - **Ungeprueft:** wie WhatsApp, Signal und Slack die Vorschau anzeigen. Diese Dienste merken sich die alte Vorschau je Link oft tagelang; neue Links zeigen das neue Bild nicht sofort.
+
+
+## Darkmode A: Grund und Karten im Grau der Seitenleiste (seit 12.12.2026, sw v126)
+
+Hendrik fand die Mitte der App im Dunkeln "noch nicht so gut", die Seitenleiste dagegen schon. Gemessen: Seitenleiste
+`--col-bg` #2c2c2e, Mitte aber Grund #0d0d0f (Kalender #000) mit getoenten Koepfen - Rand heller als Mitte. Entwuerfe A-D
+liegen als Bilder der ECHTEN App in `Documents/Claude-Code/ToDo-Entwurf-Dunkel/` (ausserhalb des Repos); gewaehlt: **A mit farbigem Titel**.
+
+- Block "Darkmode A" am ENDE von `design-d.css` (laedt nach `style.css`, schlaegt "Darkmode D" und "Kalender D" dort).
+- Grund `--bg` #1c1c1e, Karten/Zeilengruppen/Kalenderzellen `--row` / `--streifen` #2c2c2e. Koepfe der Bereiche OHNE Toenung
+  (`--kopf-ton` #2c2c2e), Titel und ＋ in der Bereichsfarbe (80 % + Weiss). Kein Farbpunkt vor dem Namen (der Titel traegt die Farbe).
+- Falle: `.tag-gruppe`, `.fok-oben`, `.fok-heute .fok-inhalt`, `.hinweis`, `.offline-banner` hatten `#1c1c1e` FEST in `style.css`
+  (nicht `--row`) - sie waeren im neuen Grund untergegangen und stehen deshalb im Block eigens auf #2c2c2e.
+- Falle: die ganzseitigen Handy-Ansichten (Einstellungen, Gewohnheiten, Zeit, Hilfe, Timer, Termin) setzten `--row` auf #1c1c1e
+  zurueck, weil der Grund fast schwarz war. Mit Grund #1c1c1e waeren die Gruppen unsichtbar; der Block setzt sie wieder auf #2c2c2e
+  (`@media (max-width: 560px)`, gleicher Selektor wie in style.css).
+- Spezifitaet: Gegenregeln in style.css sind teils (0,6,0) (`.column:not(.drop-target):not(:has(.col-koerper:empty))`), deshalb
+  `html:root[data-theme="dark"]` davor und der `:has`-Teil wiederholt. "Ohne Bereich" leer bleibt ohne Flaeche.
+- Unveraendert: Hellmodus, PC-Fenster (Einstellungen/Neu/Detail rechts, #1c1c1e bzw. #000 mit Gruppen #1c1c1e/#2c2c2e).
+- Pruefen im Browser-Pane: Service Worker + Cache loeschen, sonst steht das alte Stylesheet (die Pane-Werte stammten erst aus dem Cache).
+  Wechsel hell/dunkel per `setAttribute` zeigt im Pane Zwischenwerte der Uebergaenge - fuer saubere Bilder frisches Chrome-Profil
+  (`ToDo-Entwurf-Dunkel/aufnahme.mjs`).

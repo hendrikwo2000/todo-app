@@ -686,3 +686,53 @@ input.lw-feld { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border: 0;
 .lw-blatt .lw-zk { min-height: 52px; font-size: 17px; }
 .lw-blatt .lw-zeile.bestaet { margin: 4px 6px; border-radius: 12px; background: var(--bg); border-top: 0; }
 .lw-blatt .lw-neu { min-height: 52px; font-size: 17px; }
+
+
+/* ===================== Darkmode A (seit 12.12.2026) =====================
+   Hendriks Wahl aus ToDo-Entwurf-Dunkel: "A, aber mit farbigem Titel". Die Mitte der App hat jetzt
+   denselben Grauton wie die Seitenleiste (#2c2c2e). Vorher war die Mitte fast schwarz (Grund #0d0d0f,
+   im Kalender #000) und Seitenleiste und Tagesspalte heller - die Ebenenfolge lief verkehrt.
+   Jetzt: Grund #1c1c1e, Karten, Zeilengruppen und Kalenderzellen #2c2c2e, Koepfe OHNE Toenung,
+   Titel und ＋ in der Bereichsfarbe. Steht am Dateiende, damit es "Darkmode D" und "Kalender D"
+   in style.css schlaegt (design-d.css laedt nach style.css). */
+:root[data-theme="dark"] {
+  --bg: #1c1c1e; --row: #2c2c2e;
+  --streifen: #2c2c2e; --streifen-wochenende: #333336;
+  --line: rgba(84, 84, 88, .5);
+  --leiste: rgba(28, 28, 30, .9);
+}
+html:root[data-theme="dark"] #kalenderPanel.kalender { background: var(--bg); }
+html:root[data-theme="dark"] .column:not(.drop-target),
+html:root[data-theme="dark"] .column.ohne-bereich:not(.drop-target) { background: #2c2c2e; }
+html:root[data-theme="dark"] .column.ohne-bereich:not(.drop-target):has(.col-koerper:empty) { background: none; }
+html:root[data-theme="dark"] .column:not(.drop-target):not(:has(.col-koerper:empty)) { outline: 0; }
+html:root[data-theme="dark"] .column[data-farbe] { --kopf-ton: #2c2c2e; }
+html:root[data-theme="dark"] .column[data-farbe] .col-head { box-shadow: inset 0 -.5px 0 rgba(255, 255, 255, .08); }
+html:root[data-theme="dark"] .column[data-farbe] .col-title { color: color-mix(in srgb, var(--col-farbe) 80%, #fff); }
+html:root[data-theme="dark"] .column[data-farbe] .col-head .kopf-plus {
+  background-color: color-mix(in srgb, var(--col-farbe) 20%, transparent) !important;
+  color: color-mix(in srgb, var(--col-farbe) 80%, #fff) !important;
+}
+html:root[data-theme="dark"] .kal-popup-box.kal-tagkarte { background: #2c2c2e !important; }
+/* Karten der Heute-Ansicht und der Gewohnheiten-Streifen, Hinweise: stand fest auf #1c1c1e (= jetzt der Grund). */
+html:root[data-theme="dark"] .tag-gruppe,
+html:root[data-theme="dark"] .fok-oben,
+html:root[data-theme="dark"] .fok-heute .fok-inhalt,
+html:root[data-theme="dark"] .hinweis,
+html:root[data-theme="dark"] .offline-banner { background: #2c2c2e; }
+/* Die ganzseitigen Handy-Ansichten (Einstellungen, Gewohnheiten, Zeit, Hilfe ...) setzten ihre Gruppen
+   auf #1c1c1e zurueck, weil der Grund fast schwarz war. Der Grund ist jetzt #1c1c1e, also wieder
+   die naechste Stufe (#2c2c2e) wie in allen Fenstern und Karten. */
+@media (max-width: 560px) {
+  :root[data-theme="dark"] :is(
+    #einstellungenPopup .admin-popup-box,
+    #gewFenster .admin-popup-box,
+    #zeitFenster .admin-popup-box,
+    #hilfeFenster .admin-popup-box,
+    #timerPopup .admin-popup-box,
+    #kalTerminPopup:not(.wie-neu) .kal-popup-box
+  ) {
+    --row: #2c2c2e;
+    --glas-gruppe: #2c2c2e;
+  }
+}
