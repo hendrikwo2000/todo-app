@@ -61,9 +61,11 @@
     </nav>
     <h2 id="dBereicheTitel" class="d-gruppe">Bereiche</h2>
     <nav id="dSeiteBereiche" class="d-seite-nav"></nav>
-    <h2 class="d-gruppe">Tag</h2>
-    <nav class="d-seite-nav">
-      <button type="button" class="d-nav" data-d="gew" id="dNavGew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c-3.7 0-6.2-2.5-6.2-5.8 0-3.6 2.7-5.4 3.7-8.7.4 1.9 1.7 2.9 2.7 3.3.5-2.6 1.5-5.3 1.1-7.6 3.5 2.3 5 6.2 5 10.2 0 5.9-2.6 8.6-6.3 8.6z"/></svg><span>Gewohnheiten</span></button>
+    <!-- Ohne Ueberschrift "Tag" und ohne Eintrag "Gewohnheiten" (Hendrik, 12.12.2026:
+         "sehe da keinen Sinn"): die Gewohnheiten stehen unter "Heute" und oeffnen ueber
+         "Gewohnheiten ›" ihr Fenster. "Zeit" bleibt - am PC/iPad ist es die einzige
+         Stelle der Zeiterfassung. -->
+    <nav class="d-seite-nav d-seite-zeit">
       <button type="button" class="d-nav timer-knopf" title="Zeiterfassung" hidden><span class="fuss-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.8 3h4.4M12 3v3"/></svg></span><span>Zeit</span><span class="d-uhr timer-zeit"></span></button>
     </nav>
     <div class="d-fuss">
@@ -130,10 +132,6 @@
       Offline – Änderungen werden lokal gespeichert und synchronisiert,
       sobald wieder Internet da ist.
     </div>
-
-    <!-- Einmalige Tipps (Home-Bildschirm auf dem Handy, Einstellungsmenue) -
-         JS befuellt und blendet dauerhaft aus, sobald "✕" geklickt wurde. -->
-    <div id="hinweisleiste" class="hinweisleiste"></div>
 
     <!-- Tagesansicht ueber den ToDos (seit 09.10.2026): ueberall, wo es keine
          eigene Heute-Spalte gibt - Handy, iPad, Fenster unter 1380 px. Zeigt
@@ -685,6 +683,21 @@
               <span class="switch-track"><span class="switch-thumb"></span></span>
             </label>
           </div>
+
+          <!-- Der frueher ausblendbare Streifen oben "Zum Home-Bildschirm hinzufuegen"
+               (Hendrik, 12.12.2026: "an einem anderen Platz"). Steht jetzt dauerhaft hier,
+               nur am Touchscreen und nur im Browser (nicht, wenn die App schon vom
+               Home-Bildschirm laeuft) - JS blendet ein (zeigeAppAbschnitt in app.js). -->
+          <details class="ein-abschnitt" id="appAbschnitt" data-abschnitt="app" hidden>
+            <summary class="ein-kopf">
+              <span class="ein-kopf-icon kachel kachel-blau" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>
+              <span class="ein-kopf-text">Als App installieren</span>
+              <span class="ein-kopf-pfeil">▾</span>
+            </summary>
+            <div class="ein-inhalt">
+              <p class="ein-hinweis">iPhone und iPad (Safari): Teilen-Symbol antippen, dann „Zum Home-Bildschirm“. Android (Chrome): Menü ⋮, dann „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. Danach startet ToDo wie eine eigene App. Auf dem iPhone ist das auch die Voraussetzung für Benachrichtigungen.</p>
+            </div>
+          </details>
 
 
           <!-- Hilfe (seit 19.10.2026): oeffnet das Fenster #hilfeFenster

@@ -122,9 +122,8 @@ html.ohne-zoom { touch-action: pan-x pan-y; }
   padding-bottom: max(56px, env(safe-area-inset-bottom));
 }
 
-/* Einmalige Tipps unter dem Kopf (Home-Bildschirm, Einstellungsmenue). */
-.hinweisleiste { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-.hinweisleiste:empty { display: none; margin-bottom: 0; }
+/* .hinweis: nur noch die Zeile "Ueber Zeiterfassung ..." im Fokus-Bildschirm (.zf-ort.hinweis)
+   - die einmaligen Tipps unter dem Kopf (#hinweisleiste) gibt es seit 12.12.2026 nicht mehr. */
 .hinweis {
   display: flex; align-items: center; gap: 10px;
   font-size: 13px; color: var(--text);

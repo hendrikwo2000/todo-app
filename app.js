@@ -126,6 +126,7 @@ const pushSwitchLabel  = document.getElementById("pushSwitchLabel");
 const pushSwitchWrap   = document.getElementById("pushSwitchWrap");
 const pushHinweis      = document.getElementById("pushHinweis");
 const zoomZeile        = document.getElementById("zoomZeile");
+const appAbschnitt     = document.getElementById("appAbschnitt");
 const zoomSwitch       = document.getElementById("zoomSwitch");
 const zoomSwitchLabel  = document.getElementById("zoomSwitchLabel");
 const streifenGewohnheitenSwitch = document.getElementById("streifenGewohnheitenSwitch");
@@ -2504,7 +2505,7 @@ async function loadState() {
     // Erst jetzt anzeigen: vorher stuenden die Knoepfe auch auf dem
     // Sperrbildschirm.
     zeigeEinstellungenKnopf();
-    zeigeHinweise();
+    zeigeAppAbschnitt();
     uebernimmServerAntwort(antwort);
     zeigeAktiveListe();
     return;
@@ -2529,7 +2530,7 @@ async function spaeteStartAntwort(anfrage, zaehlerVorher) {
 
   serverErreichbar = true;
   if (saveStatusEl.textContent === "Server nicht erreichbar") setStatus("", "");
-  zeigeHinweise();
+  zeigeAppAbschnitt();
   if (aenderungen !== zaehlerVorher || saving || synchronisiereLaeuft || tipptGerade()) {
     aktualisiereOfflineAnzeige();
     versucheAusstehendeZuSynchronisieren();
@@ -3298,37 +3299,11 @@ function istStandalone() {
   return matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 }
 
-function baueHinweis(schluessel, text) {
-  const p = document.createElement("p");
-  p.className = "hinweis";
-  const span = document.createElement("span");
-  span.textContent = text;
-  const zu = document.createElement("button");
-  zu.type = "button";
-  zu.title = "Hinweis ausblenden";
-  zu.setAttribute("aria-label", "Hinweis ausblenden");
-  zu.innerHTML = symbolSvg("kreuz");
-  zu.addEventListener("click", () => {
-    localStorage.setItem(schluessel, "1");
-    p.remove();
-  });
-  p.appendChild(span);
-  p.appendChild(zu);
-  return p;
-}
-
-// Einmal nach dem Anmelden aufgerufen. Jeder Tipp hat sein eigenes
-// "gesehen"-Flag in localStorage - unabhaengig voneinander ausblendbar.
-function zeigeHinweise() {
-  const leiste = document.getElementById("hinweisleiste");
-  if (istMobil() && !istStandalone() && !localStorage.getItem("hinweisHomeGesehen")) {
-    leiste.appendChild(baueHinweis("hinweisHomeGesehen",
-      "Zum Home-Bildschirm hinzufügen (Teilen- bzw. Menü-Symbol des Browsers) — startet dann wie eine eigene App."));
-  }
-  if (!localStorage.getItem("hinweisEinstellungenGesehen")) {
-    leiste.appendChild(baueHinweis("hinweisEinstellungenGesehen",
-      "Tipp auf den Listennamen oben: Listen wechseln, anlegen, umbenennen, teilen oder löschen."));
-  }
+// Die Anleitung "Als App installieren" steht dauerhaft in den Einstellungen (vorher
+// ein ausblendbarer Streifen oben, seit 12.12.2026 hier). Nur am Touchscreen im
+// Browser; der Tipp zu den Listen ist ganz weg (veraltet).
+function zeigeAppAbschnitt() {
+  appAbschnitt.hidden = !(istMobil() && !istStandalone());
 }
 
 // ---------- Rendern ----------

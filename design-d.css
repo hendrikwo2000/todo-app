@@ -231,7 +231,7 @@ body:has(#fusszeile[hidden]) .d-seite { display: none !important; }
 }
 .d-nav[hidden] { display: none; }
 .d-nav svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.d-nav#dNavGew svg { fill: var(--orange); stroke: none; }
+.d-seite-zeit { margin-top: 10px; }   /* "Zeit" steht seit 12.12.2026 ohne Ueberschrift direkt unter den Bereichen */
 .d-nav .fuss-symbol { display: flex; width: auto; height: auto; background: none; border-radius: 0; }
 .d-nav > span:nth-last-child(1):not(.d-nzahl):not(.d-uhr) { flex: 1; }
 .d-nav > span:not(.d-nzahl):not(.d-uhr):not(.fuss-symbol):not(.d-nav-punkt) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

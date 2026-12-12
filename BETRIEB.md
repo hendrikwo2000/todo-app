@@ -4695,3 +4695,16 @@ liegen als Bilder der ECHTEN App in `Documents/Claude-Code/ToDo-Entwurf-Dunkel/`
 - Pruefen im Browser-Pane: Service Worker + Cache loeschen, sonst steht das alte Stylesheet (die Pane-Werte stammten erst aus dem Cache).
   Wechsel hell/dunkel per `setAttribute` zeigt im Pane Zwischenwerte der Uebergaenge - fuer saubere Bilder frisches Chrome-Profil
   (`ToDo-Entwurf-Dunkel/aufnahme.mjs`).
+
+
+## Tipps raus, Seitenleiste ohne "Tag" (seit 12.12.2026, sw v127)
+
+Hendrik: die beiden einmaligen Tipps oben (Listen, Home-Bildschirm) gefielen ihm nicht, und links unter "Tag" in der Seitenleiste sah er keinen Sinn.
+
+- **Tipp "Listen" ist weg** (veraltet: seit 12.12. ist der Titel der Listenwechsler, das erklaert sich selbst).
+- **Tipp "Home-Bildschirm" wohnt jetzt in den Einstellungen**: Zeile "Als App installieren" (`#appAbschnitt`, ein `<details>` in der globalen Gruppe direkt unter Benachrichtigungen). Nur am Touchscreen (`pointer: coarse`) und nur im Browser, nicht in der installierten App (`zeigeAppAbschnitt()` in `app.js`). Kein Wegklicken, kein localStorage-Merker mehr.
+- `#hinweisleiste`, `baueHinweis()`, `zeigeHinweise()` und die `.hinweisleiste`-CSS sind raus. **`.hinweis` in der CSS bleibt**: die Zeile im Fokus-Bildschirm (`.zf-ort.hinweis`) haengt daran.
+- **Seitenleiste:** Ueberschrift "Tag" und Eintrag "Gewohnheiten" entfernt. **"Zeit" bleibt** (`.d-seite-zeit`) - am PC/iPad ist es die einzige sichtbare Stelle der Zeiterfassung (`.kopf-knoepfe` ist dort aus). Gewohnheiten stehen weiter unter "Heute" (Tagesansicht bzw. Heute-Spalte) und ueber "Gewohnheiten ›" im Fenster mit Verlauf; am Handy bleibt der Chip "Gewohnheiten" im Reiter ToDos.
+- Der Filter `"gew"` (ganzseitige Gewohnheiten-Ansicht) ist ab 700 px nicht mehr erreichbar; ein alter Merker in `localStorage.dFilter` wird in `ansichten.js` beim Laden und in `dChipsZeichnen` auf "alle" gesetzt.
+- Alte localStorage-Schluessel `hinweisHomeGesehen` / `hinweisEinstellungenGesehen` bleiben in den Browsern liegen, tun aber nichts.
+- **Ungeprueft:** echtes iPhone/Android (getestet im Browser-Pane mit Mobil-Voreinstellung, die `pointer: coarse` meldet).

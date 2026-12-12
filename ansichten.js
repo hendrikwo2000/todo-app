@@ -65,7 +65,9 @@ try {
   const a = localStorage.getItem(D_ANSICHT_KEY);
   if (a === "ueber" && !dKlein()) dAnsicht = "ueber";
   const f = localStorage.getItem("dFilter");
-  if (f) dFilter = f;
+  // "gew" gibt es am PC/iPad nicht mehr als Ansicht (Eintrag in der Seitenleiste entfernt, 12.12.2026) -
+  // ein alter Merker dort fuehrt sonst in eine Ansicht ohne Eintrag davor.
+  if (f && !(f === "gew" && !dKlein())) dFilter = f;
 } catch (e) { /* kein Speicher */ }
 
 // ---------- Datum ----------
@@ -138,10 +140,9 @@ function dAktualisieren() {
     }
   } else {
     const offen = (typeof state === "object" && state.todos) ? state.todos.filter(t => !t.done).length : 0;
-    // Der Titel ist der Listenname mit Pfeil und oeffnet die Listenwahl (listenwahl.js); nur bei
-    // "Gewohnheiten" am PC steht der Name des Eintrags. Ohne Liste (noch nicht geladen): wie frueher.
+    // Der Titel ist der Listenname mit Pfeil und oeffnet die Listenwahl (listenwahl.js).
+    // Ohne Liste (noch nicht geladen): wie frueher.
     const aktive = typeof listen !== "undefined" && window.lwKnopf ? listen.find(b => b.id === aktiveListe) : null;
-    if (dFilter === "gew" && !dKlein()) { dTitel.replaceChildren("Gewohnheiten"); return; }
     dTitel.replaceChildren(aktive ? window.lwKnopf(aktive.name, "lw-titelknopf") : dKlein() ? "ToDos" : "Alle ToDos");
     const zahl = document.createElement("span");
     zahl.className = "d-anzahl";
@@ -230,6 +231,7 @@ function dChipsZeichnen() {
   if (typeof state !== "object" || !state.categories) return;
   // Gewaehlter Bereich geloescht (oder andere Liste): zurueck auf Alle.
   if (dFilter !== "alle" && dFilter !== "gew" && !state.categories.some(c => c.id === dFilter)) dFilter = "alle";
+  if (dFilter === "gew" && !dKlein()) dFilter = "alle";   // Fenster aufgezogen: ohne Chips gibt es "gew" nicht mehr
   if (!dKlein() || dAnsicht !== "todos") return;
   const heute = todayStr();
   const offene = state.todos.filter(t => !t.done);
@@ -321,8 +323,6 @@ function dSeiteZeichnen() {
   setze("ueber", ueber);
   setze("alle", offene.length);
   document.querySelector('#dSeite [data-d="ueber"]')?.classList.toggle("rot", ueber > 0);
-  const gewKnopf = document.getElementById("dNavGew");
-  if (gewKnopf) gewKnopf.hidden = !(typeof fokErlaubt === "function" && fokErlaubt());
 
   const reihe = (typeof bereichsReihenfolge !== "undefined" && bereichsReihenfolge.length)
     ? bereichsReihenfolge.map(id => state.categories.find(c => c.id === id)).filter(Boolean)
