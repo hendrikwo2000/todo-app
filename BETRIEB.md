@@ -4667,3 +4667,9 @@ ausgeblendet und seit der Listenwahl am Titel (listenwahl.js) ohne Funktion. Ent
 - Neues Icon nach Apples App-Icon-Regeln (Entwurf G, Vorlage `ToDo-Entwurf-Icon/g-hell.svg`): Blauverlauf, zwei zarte weisse Scheiben (10 % und 12 %), weisser Haken davor; randloses Quadrat ohne eingebauten Schatten oder Glanz. `icon-192.png` und `icon-512.png` stammen aus dem 1024-px-Export (Chrome-Rendering der SVG, Pillow LANCZOS, RGB ohne Alpha) - damit entfaellt die Transparenz-Falle der alten KI-Quellbilder.
 - sw.js v125 (die Icons stehen in der Vorab-Cache-Liste). **Getestet lokal:** frisch installierter Worker legt die neuen Dateien (9375 und 28806 Byte) ab, Ecken und Kantenmitten voll deckend, Manifest und `link rel` zeigen auf die beiden Dateien. **Ungeprueft:** echtes iPhone. Ein schon auf dem Homescreen liegendes Icon aendert sich nach meiner Kenntnis erst, wenn man die App entfernt und neu hinzufuegt.
 - Nicht angefasst: `og-bild.png` (Link-Vorschau) zeigt noch das alte weisse Haken-Quadrat auf Indigo.
+
+### Nachtrag 12.12.2026: Link-Vorschau (og-bild.png) zum neuen Icon
+
+- `og-bild.png` (1200x630) neu: Blauverlauf wie im App-Icon, darauf dessen Motiv ohne Kachel (zwei zarte Scheiben, weisser Haken), Titel "ToDo-Liste" und Untertitel wie bisher. Der weisse Inhalt liegt in x 306 bis 892, also innerhalb des mittleren Quadrats (285 bis 915) - quadratische Zuschnitte verlieren nichts.
+- Das alte Pillow-Skript gab es nicht mehr; die neue Quelle ist `ToDo-Entwurf-Icon/og-quelle.html` (ausserhalb des Repos), gerendert mit Chrome headless (`--window-size=1200,630 --screenshot`), Schrift Segoe UI. sw.js unveraendert: das Bild steht nicht in der Vorab-Cache-Liste.
+- **Ungeprueft:** wie WhatsApp, Signal und Slack die Vorschau anzeigen. Diese Dienste merken sich die alte Vorschau je Link oft tagelang; neue Links zeigen das neue Bild nicht sofort.
