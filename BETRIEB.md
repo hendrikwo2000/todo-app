@@ -4661,3 +4661,9 @@ ausgeblendet und seit der Listenwahl am Titel (listenwahl.js) ohne Funktion. Ent
   mit zwei Listen war es sichtbar. Jetzt ist es immer sichtbar - wie bisher bei mehreren Listen, in der Titelzeile (Design D), ohne dass die Seite springt.
 - sw.js v124. **Getestet im Pane:** PC 1440 und Handy 390 - Titelknopf, Wechsel, Umbenennen aus dem Skript (Titel und Seitenleiste ziehen mit), Einstellungen auf/Escape,
   keine neuen Konsolenfehler. **Ungeprueft:** admin.html (h1 dort unberuehrt, aber nicht geoeffnet), echtes iPhone.
+
+### Nachtrag 12.12.2026: neues App-Icon (weisser Haken auf zwei Scheiben)
+
+- Neues Icon nach Apples App-Icon-Regeln (Entwurf G, Vorlage `ToDo-Entwurf-Icon/g-hell.svg`): Blauverlauf, zwei zarte weisse Scheiben (10 % und 12 %), weisser Haken davor; randloses Quadrat ohne eingebauten Schatten oder Glanz. `icon-192.png` und `icon-512.png` stammen aus dem 1024-px-Export (Chrome-Rendering der SVG, Pillow LANCZOS, RGB ohne Alpha) - damit entfaellt die Transparenz-Falle der alten KI-Quellbilder.
+- sw.js v125 (die Icons stehen in der Vorab-Cache-Liste). **Getestet lokal:** frisch installierter Worker legt die neuen Dateien (9375 und 28806 Byte) ab, Ecken und Kantenmitten voll deckend, Manifest und `link rel` zeigen auf die beiden Dateien. **Ungeprueft:** echtes iPhone. Ein schon auf dem Homescreen liegendes Icon aendert sich nach meiner Kenntnis erst, wenn man die App entfernt und neu hinzufuegt.
+- Nicht angefasst: `og-bild.png` (Link-Vorschau) zeigt noch das alte weisse Haken-Quadrat auf Indigo.
