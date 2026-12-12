@@ -122,9 +122,6 @@
     <div id="dKopf" class="d-kopf" hidden>
       <p id="dDatum" class="d-datum"></p>
       <nav id="dWoche" class="d-woche" aria-label="Woche"></nav>
-      <!-- Listenwahl am Handy (seit 12.12.2026): Chips ueber den Bereichen, nur im
-           Reiter ToDos und nur ab zwei Listen. Ersetzt die Pille unter dem Titel. -->
-      <div id="dListenChips" class="d-chips d-listen-chips" role="group" aria-label="Liste"></div>
       <div id="dChips" class="d-chips" role="group" aria-label="Filter"></div>
       <div id="dGew" class="d-gew"></div>
       <!-- Ansicht "Ueberfaellig" (PC/iPad): die Zeilen wie unter Heute. -->
@@ -1225,10 +1222,11 @@
           </summary>
           <div class="ein-inhalt hilfe-text">
             <dl class="hilfe-zeilen">
-              <div class="hilfe-zeile"><dt>Wechseln</dt><dd>Chips oben im Bereich ToDos, am Handy wie am PC (ab zwei Listen)</dd></div>
-              <div class="hilfe-zeile"><dt>Neue Liste</dt><dd>Einstellungen › ToDo › Listen › ＋ neue Liste</dd></div>
-              <div class="hilfe-zeile"><dt>Umbenennen, Teilen, Löschen</dt><dd>Ebenda bei der Liste auf ··· tippen</dd></div>
-              <div class="hilfe-zeile"><dt>Nicht unter Heute</dt><dd>Ebenda bei der Liste den Schalter „In Heute zeigen“ ausschalten</dd></div>
+              <div class="hilfe-zeile"><dt>Wechseln</dt><dd>Auf den Listennamen oben tippen (im Bereich ToDos); am PC auch auf „Bereiche · Liste“ links</dd></div>
+              <div class="hilfe-zeile"><dt>Neue Liste</dt><dd>Dort unten „Neue Liste …“</dd></div>
+              <div class="hilfe-zeile"><dt>Umbenennen, Teilen, Löschen</dt><dd>Dort oben „Bearbeiten“, dann bei der Liste auf ··· tippen (geht auch in Einstellungen › ToDo › Listen)</dd></div>
+              <div class="hilfe-zeile"><dt>Reihenfolge</dt><dd>Dort „Bearbeiten“, dann die Liste am Griff ziehen</dd></div>
+              <div class="hilfe-zeile"><dt>Nicht unter Heute</dt><dd>Dort „Bearbeiten“, dann den Schalter „In Heute“ ausschalten</dd></div>
             </dl>
             <details class="hilfe-mehr">
               <summary>Mehr dazu</summary>
@@ -1645,6 +1643,7 @@
   <!-- Entwurf D (seit 09.12.2026): Ansichten Heute | ToDos am Handy. Braucht
        app.js (state), kalender.js (zeichneTagOben, Kalender) und geschafft.js. -->
   <script src="ansichten.js"></script>
+  <script src="listenwahl.js"></script>
   <script src="schalter.js"></script>
   <script src="glas.js"></script>
 </body>

@@ -4613,3 +4613,36 @@ Hendriks Wahl nach dem Test der ersten Runde: "Chips oben, ueberall gleich" und 
   Zugriff verwalten und Zurueck, Umbenennen oeffnet den Dialog; Handy 375 px - Chips, Karten, Menue im Bild; Dunkelmodus; Menue einer
   geteilten Liste ("Verknuepfung loesen") per Aufruf. **Ungeprueft:** echtes iPhone/iPad, Teilen (Zwischenablage), tatsaechliches Loeschen
   und Verknuepfung loesen, Listen-Menue in einem sehr kleinen Fenster (Menue ragt nach unten, das Fenster scrollt dann).
+
+### Nachtrag 12.12.2026 (dritte Runde): Listenwahl am Titel, Listen im Dropdown/Blatt verwalten
+Hendriks Wahl nach den Mockups in `ToDo-Entwurf-Listenwahl` (Idee C, "Fassung 2" mit Bearbeiten-Modus): Die Chips gefielen nicht.
+- **Titel = Listenname mit Pfeil** (`.lw-anker` / `.lw-titelknopf`, `dAktualisieren` in ansichten.js, Zahl der offenen ToDos dahinter). Tipp oeffnet
+  am PC/iPad (ab 700 px, `dKlein()`) ein Fenster direkt am Titel (`.lw-pop`), am Handy ein Blatt von unten (`.lw-blatt` mit Schleier).
+  Am PC ist bei einem einzelnen Bereich der grosse Titel ausgeblendet (`d-ein-bereich`): dort ist die Seitenleisten-Ueberschrift
+  "Bereiche · <Liste>" derselbe Knopf (`.lw-seitenknopf`, `dSeiteZeichnen`). "Gewohnheiten" am PC behaelt seinen Namen ohne Pfeil.
+- **Neue Datei `listenwahl.js`** (nach ansichten.js, in sw.js und index.html eingetragen): baut Fenster/Blatt, haelt den Zustand
+  (`lwOffen`, `lwBearb`, `lwMenue`, `lwUmb`, `lwLoesch`, `lwNeu`) und zeichnet nur `.lw-inhalt` neu (das Blatt faehrt sonst nicht ein).
+  Die Logik der Aktionen bleibt in app.js: `loescheListe(b, fragen)`, `verlasseListe(b, fragen)` und `neueListeAnlegen(vorgabe)` haben dafuer
+  einen Parameter bekommen (`fragen = false` / Name vorgegeben: kein Fenster, die Rueckfrage steht in der Zeile). Die Einstellungen > Listen
+  (Karten mit ···) rufen sie unveraendert mit Fenster auf.
+- **Normal:** Haken an der offenen Liste, Name, Untertitel ("geteilt mit 1" / "geteilt von Anna"), Zahl; oben "Bearbeiten", unten "Neue Liste ...".
+  **Bearbeiten:** Griff (Ziehen = Reihenfolge), Schalter "In Heute" (`listeInHeute` / `setzeListeInHeute`, kalender.js, je Geraet+Konto),
+  ···-Menue (Teilen/Link kopieren, Zugriff verwalten, Umbenennen, Strich, Liste loeschen rot; fremde Listen nur "Verknuepfung loesen"; klappt am
+  unteren Rand nach oben). Umbenennen, Loeschen und Neue Liste laufen in der Zeile (Namensfeld bzw. Rueckfrage). "Neue Liste ..." ist ab zwei
+  eigenen Listen gesperrt (`LW_MAX_EIGENE`, wie `MAX_EIGENE_LISTEN` auf dem Server). Escape: erst Eingabe/Rueckfrage, dann Menue, dann alles zu.
+  "Zugriff verwalten" schliesst das Fenster und oeffnet Einstellungen > Mitglieder.
+- **Reihenfolge ist neu und liegt in der Datenbank:** `functions/api/listen/reihenfolge.js` (POST `{ ids }`) setzt `board_members.position`
+  fuer den angemeldeten Nutzer (je Person, gilt auf allen Geraeten; keine Migration noetig, die Spalte gab es schon). Schlaegt das Speichern
+  fehl (offline), springt die Anzeige zurueck und es kommt eine Meldung. Die Reihenfolge gilt auch in den Einstellungen (eigene zuerst, dann geteilte).
+- **Entfernt:** Chip-Reihe `#dListenChips` samt `dListenChipsZeichnen` und dem CSS (`.d-listen-chips`, `.d-liste-chip`); Hinweis-Text und Hilfe
+  (Listen & Teilen) angepasst. **Noch da, aber tot:** die alte Titel-Pille `#titel`/`#listenMenue` (app.js: `toggleMenue`, `starteTitelUmbenennen` ...),
+  weil sie in Design D ausgeblendet ist, sowie das alte Karten-CSS (`.listen-zeile`, `.lz-kopf`, `.lz-knoepfe`) in style.css - Aufraeumen waere ein eigener Schritt.
+- Stil steht am Ende von design-d.css ("Listenwahl am Titel"); z-index Fenster/Blatt 110 (ueber Leiste 58, unter Dialogen 120 und Snackbar 130).
+- sw.js v123.
+- **Getestet im Pane** (todo, Port 8790; Test-Cookie `pruef-fenster-rechts` plus zwei weitere Test-Nutzer in der lokalen D1): PC 1440, iPad 834,
+  Handy 390; hell und dunkel. Auf/zu (Anker, Aussenklick, Escape), Wechsel, Bearbeiten, Schalter (Zahlen und localStorage), Menue (offen,
+  Klick daneben), Umbenennen (Enter), Loeschen mit Rueckfrage und Abbrechen **und tatsaechlich** (Testliste), Neue Liste (Name mit `<b>"x"</b>` bleibt Text),
+  Ziehen am Griff (synthetische Pointer-Ereignisse) samt Gegenprobe am Server, fremde Liste ("Verknuepfung loesen" nur bis zur Rueckfrage),
+  Teilen am Handy (Dialog "Link teilen" liegt ueber dem Blatt), Zugriff verwalten, Seitenleisten-Knopf bei einzelnem Bereich.
+  **Ungeprueft:** echtes iPhone/iPad (Touch-Ziehen am Griff, Tastatur im Blatt), Ziehen mit echter Maus, "Verknuepfung loesen" bis zum Ende, Teilen mit
+  funktionierender Zwischenablage (im Pane fiel es auf den Dialog zurueck), Blatt in sehr niedrigen Fenstern (scrollt, `max-height: 88vh`).

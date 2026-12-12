@@ -1440,14 +1440,17 @@ async function benenneListeUm(b) {
   benenneListeMit(b, name);
 }
 
-async function loescheListe(b) {
-  const ok = await bestaetigen({
-    titel: "Liste löschen?",
-    text: `Liste „${b.name}“ mit allen Bereichen und ToDos löschen? `
-      + `Das gilt auch für Personen, mit denen du geteilt hast.`,
-    okText: "Löschen",
-  });
-  if (!ok) return;
+// fragen = false: die Rueckfrage kam schon (die Listenwahl am Titel fragt in der Zeile selbst, listenwahl.js).
+async function loescheListe(b, fragen = true) {
+  if (fragen) {
+    const ok = await bestaetigen({
+      titel: "Liste löschen?",
+      text: `Liste „${b.name}“ mit allen Bereichen und ToDos löschen? `
+        + `Das gilt auch für Personen, mit denen du geteilt hast.`,
+      okText: "Löschen",
+    });
+    if (!ok) return;
+  }
   try {
     const res = await fetch("/api/listen/loeschen", {
       method: "POST",
@@ -1462,15 +1465,17 @@ async function loescheListe(b) {
   } catch (e) { snackInfo("Server nicht erreichbar."); }
 }
 
-async function verlasseListe(b) {
-  const ok = await bestaetigen({
-    titel: "Verknüpfung lösen?",
-    text: `Verknüpfung zu „${b.name}“ lösen? `
-      + `Die Liste selbst bleibt für die anderen bestehen.`,
-    okText: "Lösen",
-    icon: "🔗",
-  });
-  if (!ok) return;
+async function verlasseListe(b, fragen = true) {
+  if (fragen) {
+    const ok = await bestaetigen({
+      titel: "Verknüpfung lösen?",
+      text: `Verknüpfung zu „${b.name}“ lösen? `
+        + `Die Liste selbst bleibt für die anderen bestehen.`,
+      okText: "Lösen",
+      icon: "🔗",
+    });
+    if (!ok) return;
+  }
   try {
     const res = await fetch("/api/listen/verlassen", {
       method: "POST",
@@ -1501,8 +1506,9 @@ function entferneListeLokal(id) {
   render();
 }
 
-async function neueListeAnlegen() {
-  const name = await textEingabe({
+// vorgabe: der Name steht schon fest (Listenwahl am Titel, listenwahl.js) - dann kein Fenster.
+async function neueListeAnlegen(vorgabe) {
+  const name = typeof vorgabe === "string" ? vorgabe.trim() : await textEingabe({
     titel: "Neue Liste",
     platzhalter: "z. B. Meine ToDos",
     okText: "Anlegen",
@@ -3419,7 +3425,7 @@ function zeigeHinweise() {
   }
   if (!localStorage.getItem("hinweisEinstellungenGesehen")) {
     leiste.appendChild(baueHinweis("hinweisEinstellungenGesehen",
-      "Unter Einstellungen kannst du Listen umbenennen, teilen oder eine neue anlegen."));
+      "Tipp auf den Listennamen oben: Listen wechseln, anlegen, umbenennen, teilen oder löschen."));
   }
 }
 

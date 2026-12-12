@@ -31,7 +31,6 @@ const dTitel = document.getElementById("dTitel");
 const dDatum = document.getElementById("dDatum");
 const dWoche = document.getElementById("dWoche");
 const dChips = document.getElementById("dChips");
-const dListenChips = document.getElementById("dListenChips");
 const dGew = document.getElementById("dGew");
 // Fest gehalten: zeichneTagOben leert #tagOben samt "Heute geschafft" - danach
 // faende getElementById den losgeloesten Block nicht mehr.
@@ -139,9 +138,11 @@ function dAktualisieren() {
     }
   } else {
     const offen = (typeof state === "object" && state.todos) ? state.todos.filter(t => !t.done).length : 0;
-    // Am Handy "ToDos" (Filter per Chips), an der Seitenleiste der Eintrag.
-    dTitel.replaceChildren(dKlein() ? "ToDos" : dFilter === "gew" ? "Gewohnheiten" : "Alle ToDos");
-    if (dFilter === "gew" && !dKlein()) return;
+    // Der Titel ist der Listenname mit Pfeil und oeffnet die Listenwahl (listenwahl.js); nur bei
+    // "Gewohnheiten" am PC steht der Name des Eintrags. Ohne Liste (noch nicht geladen): wie frueher.
+    const aktive = typeof listen !== "undefined" && window.lwKnopf ? listen.find(b => b.id === aktiveListe) : null;
+    if (dFilter === "gew" && !dKlein()) { dTitel.replaceChildren("Gewohnheiten"); return; }
+    dTitel.replaceChildren(aktive ? window.lwKnopf(aktive.name, "lw-titelknopf") : dKlein() ? "ToDos" : "Alle ToDos");
     const zahl = document.createElement("span");
     zahl.className = "d-anzahl";
     zahl.textContent = offen;
@@ -224,40 +225,8 @@ dWoche.addEventListener("touchend", e => {
   dTagWaehlen(tag === todayStr() ? null : tag);
 });
 
-// ---------- Listenwahl (Handy und PC) ----------
-// Seit 12.12.2026 (Hendriks Wahl): Chips ueber den ToDos statt der kleinen Pille unter dem Titel,
-// am PC seit der zweiten Runde am selben Tag auch (vorher ein Auswahlmenue oben in der
-// Seitenleiste). Nur ab zwei Listen. Ein Tipp wechselt die aktive Liste (wechsleListe, app.js);
-// Anlegen, Teilen, Umbenennen und Loeschen stehen in den Einstellungen > Listen.
-function dListenChipsZeichnen() {
-  const zeigen = dAnsicht === "todos" && typeof listen !== "undefined" && listen.length > 1;
-  if (!zeigen) { if (dListenChips.childElementCount) dListenChips.replaceChildren(); return; }
-  const links = dListenChips.scrollLeft;
-  dListenChips.replaceChildren(...listen.map(b => {
-    const k = document.createElement("button");
-    k.type = "button";
-    const aktiv = b.id === aktiveListe;
-    k.className = "d-chip d-liste-chip" + (aktiv ? " an" : "");
-    k.setAttribute("aria-pressed", String(aktiv));
-    const n = document.createElement("span");
-    n.textContent = b.name;
-    k.append(n);
-    if (!b.istEigen && b.besitzerName) {
-      const von = document.createElement("span");
-      von.className = "d-von";
-      von.textContent = b.besitzerName;
-      k.append(von);
-      k.title = `von ${b.besitzerName}`;
-    }
-    k.addEventListener("click", () => { if (b.id !== aktiveListe) wechsleListe(b.id); });
-    return k;
-  }));
-  dListenChips.scrollLeft = links;
-}
-
 // ---------- Chips im Reiter ToDos ----------
 function dChipsZeichnen() {
-  dListenChipsZeichnen();
   if (typeof state !== "object" || !state.categories) return;
   // Gewaehlter Bereich geloescht (oder andere Liste): zurueck auf Alle.
   if (dFilter !== "alle" && dFilter !== "gew" && !state.categories.some(c => c.id === dFilter)) dFilter = "alle";
@@ -379,13 +348,19 @@ function dSeiteZeichnen() {
     knoepfe.push(b);
   }
   document.getElementById("dSeiteBereiche").replaceChildren(...knoepfe);
-  // Die Bereiche gehoeren zur aktiven Liste. Seit der Kopf mit dem Listennamen oben in der
-  // Seitenleiste weg ist (12.12.2026), steht der Name bei mehreren Listen an der Ueberschrift.
+  // Die Bereiche gehoeren zur aktiven Liste: ihr Name steht an der Ueberschrift, und die
+  // Ueberschrift ist ein Knopf der Listenwahl (listenwahl.js) - am PC ist bei einem einzelnen
+  // Bereich der grosse Titel weg, hier kommt man trotzdem an die Listen.
   const bereicheTitel = document.getElementById("dBereicheTitel");
   if (bereicheTitel) {
     const meta = typeof listen !== "undefined" ? listen.find(b => b.id === aktiveListe) : null;
-    const text = meta && listen.length > 1 ? `Bereiche · ${meta.name}` : "Bereiche";
-    if (bereicheTitel.textContent !== text) bereicheTitel.textContent = text;
+    const text = meta ? `Bereiche · ${meta.name}` : "Bereiche";
+    const schluessel = (meta && window.lwKnopf ? "k:" : "t:") + text;
+    if (bereicheTitel.dataset.lw !== schluessel) {
+      bereicheTitel.dataset.lw = schluessel;
+      if (meta && window.lwKnopf) bereicheTitel.replaceChildren(window.lwKnopf(text, "lw-seitenknopf"));
+      else bereicheTitel.textContent = text;
+    }
   }
 }
 

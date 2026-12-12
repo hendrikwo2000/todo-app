@@ -118,19 +118,6 @@ html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-vari
 .d-ueber-punkt { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 .d-chip.an { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .d-chip.an .d-zahl { color: var(--accent); }
-/* Listenwahl am Handy (12.12.2026): eigene Chip-Reihe ueber den Bereichen. Die aktive Liste
-   ist satt blau - sie ist die Hauptwahl, die Bereichs-Chips darunter nur ein Filter. Die
-   Pille unter dem Titel (h1.titel-schaltbar) entfaellt dort. */
-.d-listen-chips { margin-top: 10px; margin-bottom: 0; }
-.d-listen-chips:empty { display: none; }
-.d-listen-chips:not(:empty) + .d-chips { margin-top: 6px; }
-.d-liste-chip.an { background: var(--accent); color: #fff; font-weight: 600; }
-.d-liste-chip .d-von { font-size: 13px; opacity: .65; }
-html.d-klein .topbar h1.titel-schaltbar { display: none; }
-/* Am PC (seit der zweiten Runde am 12.12.2026) dieselbe Reihe, aber ueber dem Board und ohne die
-   Randlosigkeit des Handys. Die Bereichs-Chips bleiben am PC aus: dort ist die Seitenleiste zustaendig. */
-html.d-gross.d-todos .d-chips.d-listen-chips:not(:empty) { display: flex !important; margin: 2px 0 4px; padding: 2px 0 4px; flex-wrap: wrap; overflow: visible; }
-
 /* Welcher Reiter zeigt was */
 html.d-handy .d-kopf:not([hidden]) { display: block; }
 html.d-todos .d-datum, html.d-todos .d-woche { display: none; }
@@ -373,9 +360,8 @@ html.d-gross .tag-gruppe .kal-todo-zeile.d-gewaehlt { border-radius: 10px; }
 /* ====================================================================
    Nachbesserung 09.12.2026 (Hendriks Liste nach dem Umbau)
    ==================================================================== */
-/* Der Titel-Umschalter unter dem grossen Titel faellt am PC weg. Den Listenwechsel uebernehmen
-   seit 12.12.2026 (zweite Runde) die Chips ueber den ToDos (.d-listen-chips), am PC wie am
-   Handy - der Kopf mit dem Auswahlmenue oben in der Seitenleiste ist entfallen. */
+/* Der Titel-Umschalter unter dem grossen Titel faellt am PC weg. Den Listenwechsel uebernimmt
+   seit 12.12.2026 (dritte Runde) die Listenwahl am Titel (listenwahl.js, Stil ganz unten). */
 html.d-gross .topbar h1 { display: none !important; }
 
 /* Detailfenster: Speichern oben rechts (speichert und schliesst). Nur im
@@ -603,3 +589,109 @@ html.d-gross #timerPopup .admin-popup-box.timer-box {
 .lz-menue .menue-eintrag { padding: 11px 12px; font-size: 15px; font-weight: 500; }
 .lz-menue .menue-eintrag.lz-gefahr { color: var(--red); }
 .menue-trenner { height: 0; margin: 4px 8px; border-top: .5px solid var(--line); }
+
+/* ====================================================================
+   Listenwahl am Titel (12.12.2026, dritte Runde) - listenwahl.js.
+   Titel/Seitenleisten-Ueberschrift = Knopf mit Pfeil; PC/iPad: Fenster am Titel
+   (.lw-pop), Handy: Blatt von unten (.lw-blatt). Bearbeiten-Modus mit Griff,
+   Schalter "In Heute" und ···-Menue je Zeile.
+   ==================================================================== */
+.lw-anker {
+  display: inline-flex; align-items: center; gap: .3em; max-width: 100%; margin: 0; padding: 0; border: 0;
+  background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lw-anker-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lw-anker .lw-pfeil { flex: none; width: .55em; height: .55em; fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s, stroke .2s; }
+.lw-anker[aria-expanded="true"] .lw-pfeil { transform: rotate(180deg); }
+.lw-seitenknopf { width: 100%; }
+.lw-seitenknopf .lw-pfeil { width: 11px; height: 11px; }
+html.d-klein .d-titel .lw-anker { max-width: 60vw; }
+@media (hover: hover) { .lw-anker:hover .lw-pfeil { stroke: var(--accent); } .lw-seitenknopf:hover { color: var(--text); } }
+
+.lw-pop {
+  position: absolute; z-index: 110; width: 420px; max-width: calc(100vw - 16px); padding: 6px;
+  border-radius: 16px; background: var(--row); box-shadow: var(--schatten-gross);
+  animation: lw-ein .16s ease-out;
+}
+:root[data-theme="dark"] .lw-pop { background: #2c2c2e; }
+@keyframes lw-ein { from { opacity: 0; transform: translateY(-4px) scale(.985); } }
+.lw-pop hr { border: 0; border-top: .5px solid var(--line); margin: 5px 8px; }
+.lw-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; padding: 8px 12px 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.lw-text-knopf { flex: none; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; }
+.lw-text-knopf.fett { font-weight: 600; }
+.lw-spalten { display: flex; justify-content: flex-end; gap: 6px; padding: 2px 4px 2px 0; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.lw-sp-sw { width: 44px; display: flex; justify-content: center; white-space: nowrap; }
+.lw-sp-mehr { width: 30px; }
+
+.lw-liste { position: relative; }
+.lw-zeile { position: relative; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 4px 0 2px; border-radius: 10px; transition: transform .16s; }
+.lw-zeile.zieht { transition: none; z-index: 5; background: var(--row); box-shadow: var(--schatten-gross); }
+:root[data-theme="dark"] .lw-zeile.zieht { background: #3a3a3c; }
+.lw-griff { flex: none; display: grid; place-items: center; width: 26px; height: 38px; color: var(--muted); opacity: .75; touch-action: none; cursor: grab; }
+.lw-griff svg { width: 16px; height: 16px; fill: currentColor; }
+.lw-zk {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px 0 4px;
+  border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 16px; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lw-zk.aus { cursor: default; padding-left: 10px; }
+.lw-zk.an .lw-name { font-weight: 600; }
+.lw-haken { flex: none; display: grid; place-items: center; width: 18px; color: var(--accent); }
+.lw-haken svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.lw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lw-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lw-sub { font-size: 12.5px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lw-zahl { flex: none; color: var(--muted); font-size: 14.5px; }
+@media (hover: hover) { .lw-zk:not(.aus):hover { background: var(--hover); } .lw-mehr:hover { background: var(--chip); } }
+
+.lw-sw { position: relative; flex: none; width: 44px; height: 26px; padding: 0; border: 0; border-radius: 13px; background: rgba(120, 120, 128, .32); cursor: pointer; transition: background .2s; }
+.lw-sw i { position: absolute; left: 2px; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s; }
+.lw-sw.an { background: var(--green); }
+.lw-sw.an i { transform: translateX(18px); }
+.lw-mehr { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.lw-mehr svg { width: 20px; height: 20px; fill: currentColor; }
+.lw-mehr.an { background: var(--chip); color: var(--text); }
+
+.lw-menue { position: absolute; right: 4px; top: calc(100% - 4px); z-index: 70; min-width: 236px; padding: 6px; border-radius: 14px; background: var(--row); box-shadow: var(--schatten-gross); }
+:root[data-theme="dark"] .lw-menue { background: #3a3a3c; }
+.lw-menue.oben { top: auto; bottom: calc(100% - 4px); }
+.lw-menue button { display: flex; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 9px; background: none; color: var(--text); font: inherit; font-size: 15.5px; text-align: left; cursor: pointer; }
+.lw-menue button.rot { color: var(--red); }
+.lw-menue hr { margin: 5px 8px; }
+@media (hover: hover) { .lw-menue button:hover { background: var(--hover); } }
+
+.lw-zeile.bestaet { gap: 8px; margin: 2px 0; padding: 6px 8px; min-height: 52px; background: var(--chip); }
+.lw-zeile.bestaet .lw-name { white-space: normal; font-size: 15px; }
+.lw-zeile.bestaet .lw-text-knopf { padding: 6px 4px; font-size: 15px; }
+.lw-rot { flex: none; padding: 7px 14px; border: 0; border-radius: 99px; background: var(--red); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+input.lw-feld { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border: 0; border-radius: 9px; outline: 0; background: var(--row); color: var(--text); font: inherit; font-size: 16px; box-shadow: 0 0 0 2px var(--accent); }
+:root[data-theme="dark"] input.lw-feld { background: #2c2c2e; }
+
+.lw-neu { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px 0 14px; border: 0; border-radius: 10px; background: none; color: var(--accent); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.lw-neu:disabled { cursor: default; color: var(--muted); }
+.lw-plus { flex: none; display: grid; place-items: center; width: 18px; }
+.lw-plus svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (hover: hover) { .lw-neu:not(:disabled):hover { background: var(--hover); } }
+
+/* Handy: Blatt von unten */
+.lw-schleier { position: fixed; inset: 0; z-index: 109; background: rgba(0, 0, 0, .3); opacity: 0; transition: opacity .3s; }
+.lw-schleier.offen { opacity: 1; }
+.lw-blatt {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 110; max-height: 88vh; overflow-y: auto; padding: 0 12px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-radius: 22px 22px 0 0; background: var(--bg); box-shadow: 0 -8px 40px rgba(0, 0, 0, .2);
+  transform: translateY(105%); transition: transform .34s cubic-bezier(.2, .8, .2, 1);
+}
+.lw-blatt.offen { transform: none; }
+.lw-blatt-griff { width: 38px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--chip); }
+.lw-blatt-kopf { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 8px; font-size: 17px; font-weight: 600; }
+.lw-blatt-kopf .lw-text-knopf { font-size: 17px; justify-self: start; }
+.lw-blatt-kopf .lw-bk-r { justify-self: end; }
+.lw-blatt .lw-spalten { padding-right: 12px; }
+.lw-karte { margin-bottom: 12px; border-radius: 14px; background: var(--row); }
+.lw-karte.lw-liste { padding: 2px 0; }
+.lw-blatt .lw-zeile { min-height: 54px; padding: 0 8px 0 4px; border-radius: 0; }
+.lw-blatt .lw-zeile + .lw-zeile { border-top: .5px solid var(--line); }
+.lw-blatt .lw-zk { min-height: 52px; font-size: 17px; }
+.lw-blatt .lw-zeile.bestaet { margin: 4px 6px; border-radius: 12px; background: var(--bg); border-top: 0; }
+.lw-blatt .lw-neu { min-height: 52px; font-size: 17px; }
