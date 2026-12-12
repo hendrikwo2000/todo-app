@@ -993,6 +993,23 @@ function schalteWahl() {
   zeichneWahl();
 }
 
+// Am Rechner haengt die Wahl direkt unter dem Monatsnamen (Hendrik,
+// 12.12.2026), am Handy fuellt sie wie bisher den Bildschirm mittig. Die
+// Stelle wird bei jedem Oeffnen neu gemessen: der Kalender sitzt je nach
+// Fensterbreite und Seitenleiste woanders.
+function setzeWahlPosition() {
+  if (window.innerWidth <= 560) {
+    kalWahl.style.removeProperty("--wahl-x");
+    kalWahl.style.removeProperty("--wahl-y");
+    return;
+  }
+  const r = kalMonatName.getBoundingClientRect();
+  const breite = Math.min(420, window.innerWidth - 24);
+  const x = Math.max(12, Math.min(r.left, window.innerWidth - breite - 12));
+  kalWahl.style.setProperty("--wahl-x", Math.round(x) + "px");
+  kalWahl.style.setProperty("--wahl-y", Math.round(r.bottom + 6) + "px");
+}
+
 function schliesseWahl() {
   if (!wahlOffen) return;
   wahlOffen = false;
@@ -1093,6 +1110,7 @@ function zeichneWahl() {
     radGebaut = false;
     return;
   }
+  setzeWahlPosition();
   // Steht das Rad schon, gilt: Finger weg. Der Nutzer scrollt gerade darin.
   if (radGebaut) return;
   radGebaut = true;

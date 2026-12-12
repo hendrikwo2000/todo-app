@@ -4583,3 +4583,11 @@ gewaehlt: **A · Ruhig** - wie die Standard-Tab-Leiste von iOS. Alles in `design
   Jan/Dez/Nov, Escape, Wieder-Oeffnen, Fenster gross ziehen; Schalter aus/an (Zahlen 6/4 -> 0 -> 6/4, Seitenleiste, Kalender bleibt 6);
   Listenwechsel per Chips; Detailseite samt Zugriff verwalten und Zurueck. **Ungeprueft:** echtes iPhone/iPad, Dunkelmodus der neuen
   Zeilen, Teilen-Knopf (Zwischenablage), Loeschen/Verknuepfung loesen.
+
+### Nachtrag 12.12.2026: Monatswahl
+- **Handy-Bug:** Bei offener Monatswahl bekommt `#kalMonatName` die Klasse `offen`; die PC-Regel `.kal-monat.offen { flex: 0 1 auto }`
+  schlug dort die Handy-Regel `flex: 1 1 auto` (gleiche Spezifitaet, steht spaeter). Folge: Name schrumpft auf Textbreite, Filter/Heute/Zahnrad
+  rutschen nach links. Fix: im Handy-Block `.kal-monat.offen, .kal-monat:hover { flex: 1 1 auto }` (`:hover` klebt am Touchscreen).
+- **PC:** Die Monatswahl haengt ueber 560 px unter dem Monatsnamen statt mittig: `setzeWahlPosition()` (kalender.js) misst beim Oeffnen und setzt
+  `--wahl-x` / `--wahl-y` am `#kalWahl`, die Box ist dort `position: absolute`. Am Handy unveraendert (mittig). sw.js v121.
+- Getestet im Pane: Handy 375 px (Zeile vorher/offen/zu identisch), PC 1440 und 800 px (Lage), Escape, Aussenklick, Monat uebernehmen.

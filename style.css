@@ -1903,6 +1903,15 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
     align-items: flex-start;
     padding-top: 8vh;
   }
+  /* Die Monatswahl haengt am Rechner direkt unter dem Monatsnamen statt mitten
+     im Bild (Hendrik, 12.12.2026). Wohin, setzt kalender.js beim Oeffnen. */
+  #kalWahl { padding: 0; }
+  #kalWahl .kal-wahl-box {
+    position: absolute;
+    left: var(--wahl-x, 24px);
+    top: var(--wahl-y, 72px);
+    max-height: calc(100vh - var(--wahl-y, 72px) - 16px);
+  }
 }
 .kal-popup-kopf {
   display: flex; align-items: center; gap: 8px;
@@ -5752,6 +5761,12 @@ body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* Auch bei offener Monatswahl breit bleiben: die Regel weiter oben
+     (.kal-monat.offen { flex: 0 1 auto }) galt sonst auch hier, der Name
+     schrumpfte auf Textbreite und Filter, Heute und Zahnrad rutschten nach
+     links (Hendrik, 12.12.2026). :hover klebt am Touchscreen, deshalb auch hier. */
+  .kal-monat.offen,
+  .kal-monat:hover { flex: 1 1 auto; }
 }
 
 /* Monatswahl und Termin-Fenster: Kopf wie ein iOS-Blatt */
