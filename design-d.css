@@ -127,6 +127,9 @@ html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-vari
 .d-liste-chip.an { background: var(--accent); color: #fff; font-weight: 600; }
 .d-liste-chip .d-von { font-size: 13px; opacity: .65; }
 html.d-klein .topbar h1.titel-schaltbar { display: none; }
+/* Am PC (seit der zweiten Runde am 12.12.2026) dieselbe Reihe, aber ueber dem Board und ohne die
+   Randlosigkeit des Handys. Die Bereichs-Chips bleiben am PC aus: dort ist die Seitenleiste zustaendig. */
+html.d-gross.d-todos .d-chips.d-listen-chips:not(:empty) { display: flex !important; margin: 2px 0 4px; padding: 2px 0 4px; flex-wrap: wrap; overflow: visible; }
 
 /* Welcher Reiter zeigt was */
 html.d-handy .d-kopf:not([hidden]) { display: block; }
@@ -260,7 +263,7 @@ body:has(#fusszeile[hidden]) .d-seite { display: none !important; }
 .d-nav.an svg { stroke: var(--accent); }
 .d-nav.laeuft svg { stroke: var(--accent); }
 @media (hover: hover) { .d-nav:not(.an):hover { background: var(--hover); } }
-.d-gruppe { margin: 0; padding: 20px 10px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.d-gruppe { margin: 0; padding: 20px 10px 6px; font-size: 13px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .d-fuss { margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 4px; }
 .d-neu-knopf {
   flex: 1; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px;
@@ -370,21 +373,10 @@ html.d-gross .tag-gruppe .kal-todo-zeile.d-gewaehlt { border-radius: 10px; }
 /* ====================================================================
    Nachbesserung 09.12.2026 (Hendriks Liste nach dem Umbau)
    ==================================================================== */
-/* Listen-Wechsel als Kopf der Seitenleiste (wie Entwurf D). Der Titel-
-   Umschalter unter dem grossen Titel faellt an der Seitenleiste weg. */
+/* Der Titel-Umschalter unter dem grossen Titel faellt am PC weg. Den Listenwechsel uebernehmen
+   seit 12.12.2026 (zweite Runde) die Chips ueber den ToDos (.d-listen-chips), am PC wie am
+   Handy - der Kopf mit dem Auswahlmenue oben in der Seitenleiste ist entfallen. */
 html.d-gross .topbar h1 { display: none !important; }
-.d-listen-wahl { position: relative; margin: 0 0 10px; }
-.d-seite-titel {
-  display: flex; align-items: center; gap: 6px; max-width: 100%;
-  min-height: 36px; padding: 4px 10px; border: 0; border-radius: 9px;
-  background: none; color: var(--text); font: inherit; font-size: 17px; font-weight: 700;
-  cursor: pointer; text-align: left;
-}
-.d-seite-titel span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.d-seite-titel svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-@media (hover: hover) { .d-seite-titel:hover { background: var(--hover); } }
-.d-listen-wahl .listen-menue { left: 4px; right: 4px; max-width: none; min-width: 0; }
-.d-listen-verwalten { font-weight: 400 !important; color: var(--muted) !important; border-top: .5px solid var(--line) !important; border-radius: 0 0 8px 8px !important; margin-top: 4px; }
 
 /* Detailfenster: Speichern oben rechts (speichert und schliesst). Nur im
    Detailfenster - das Vollbild-Fenster am Handy hat Fertig/✓. */
@@ -591,19 +583,23 @@ html.d-gross #timerPopup .admin-popup-box.timer-box {
   html.d-gross #timerPopup .admin-popup-box.timer-box { animation: none; }
 }
 
-/* Einstellungen > Listen (12.12.2026, Hendriks Wahl "Gruppenliste wie bei iOS"): eine ruhige
-   Zeile je Liste, Haken bei der geoeffneten, Tipp oeffnet die Detailseite (app.js,
-   zeichneListeDetail). Die Gruppe in den Akkordeons ist grau auf weiss, die Detailseite weiss. */
-.lz-gruppe { background: var(--fuellung3); }
-.lz-gruppe:empty { display: none; }
-.lz-gruppe > .ein-abschnitt:not([hidden]) ~ .ein-abschnitt::before,
-.lz-detail > .ein-abschnitt:not([hidden]) ~ .ein-abschnitt::before { left: 15px; }
-.lz-zeile { min-height: 54px; }
-.lz-text { display: flex; flex-direction: column; gap: 1px; flex: 1 1 auto; min-width: 0; text-align: left; }
-.lz-text .ein-kopf-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Einstellungen > Listen (12.12.2026, zweite Runde): je Liste eine Karte - Name und Untertitel,
+   rechts der Knopf "···" (Menue: Teilen, Zugriff, Umbenennen, Loeschen), darunter der Schalter
+   "In Heute zeigen". Grau auf dem weissen Abschnitt. app.js: zeichneListen. */
+.lz-karten { display: flex; flex-direction: column; gap: 12px; }
+/* !important: die Glas-Regel fuer alle .ein-gruppe (style.css) schlaegt sonst die graue Karte. */
+.ein-gruppe.lz-karte { background: var(--fuellung3) !important; overflow: visible; }   /* overflow: sonst schnitte es das Menue ab */
+.lz-karte > .ein-abschnitt:not([hidden]) ~ .ein-abschnitt::before { left: 15px; }
+.lz-zeile { min-height: 62px; }
+.lz-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; text-align: left; }
+.lz-text .ein-kopf-text { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lz-sub { font-size: 13px; color: var(--muted); }
-.lz-haken { color: var(--accent); font-size: 17px; font-weight: 600; flex: none; }
-.lz-gefahr .ein-kopf-text { color: var(--red); }
-@media (hover: hover) { .ein-zeile-knopf.lz-gefahr:hover .ein-kopf-text { color: var(--red); } }
-#listeDetailAnsicht h2 { margin-bottom: 4px; overflow-wrap: anywhere; }
-#listeDetailAnsicht .ein-gruppe { margin: 14px 0 10px; text-align: left; }
+.lz-schalter-zeile { cursor: pointer; }
+.lz-mehr-huelle { position: relative; flex: none; }
+.lz-mehr { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--row); color: var(--accent); cursor: pointer; }
+.lz-mehr svg { fill: currentColor; }
+@media (hover: hover) { .lz-mehr:hover { opacity: .75; } }
+.lz-menue { left: auto; right: 0; top: calc(100% + 6px); margin-top: 0; min-width: 220px; max-width: 270px; }
+.lz-menue .menue-eintrag { padding: 11px 12px; font-size: 15px; font-weight: 500; }
+.lz-menue .menue-eintrag.lz-gefahr { color: var(--red); }
+.menue-trenner { height: 0; margin: 4px 8px; border-top: .5px solid var(--line); }

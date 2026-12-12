@@ -4591,3 +4591,25 @@ gewaehlt: **A · Ruhig** - wie die Standard-Tab-Leiste von iOS. Alles in `design
 - **PC:** Die Monatswahl haengt ueber 560 px unter dem Monatsnamen statt mittig: `setzeWahlPosition()` (kalender.js) misst beim Oeffnen und setzt
   `--wahl-x` / `--wahl-y` am `#kalWahl`, die Box ist dort `position: absolute`. Am Handy unveraendert (mittig). sw.js v121.
 - Getestet im Pane: Handy 375 px (Zeile vorher/offen/zu identisch), PC 1440 und 800 px (Lage), Escape, Aussenklick, Monat uebernehmen.
+
+### Nachtrag 12.12.2026 (zweite Runde): Listenwechsel ueberall als Chips, Listen-Einstellungen auf einer Seite
+Hendriks Wahl nach dem Test der ersten Runde: "Chips oben, ueberall gleich" und "Eine Seite, Schalter in der Zeile".
+- **Listenwechsel:** Die Chip-Reihe `#dListenChips` (ansichten.js, `dListenChipsZeichnen`) gilt jetzt auch am PC (`html.d-gross.d-todos`,
+  Regel in design-d.css mit `!important`, weil `html.d-gross .d-chips` alle Chips am PC ausblendet). Nur im Bereich ToDos (auch in
+  einem einzelnen Bereich), nur ab zwei Listen. Der Kopf mit dem Auswahlmenue oben in der Seitenleiste (`.d-listen-wahl`, `dListenKnopf`,
+  `dListenMenue`) ist **entfernt**. Ersatz: Die Ueberschrift "Bereiche" in der Seitenleiste heisst bei mehreren Listen
+  "Bereiche · <Listenname>" (`#dBereicheTitel`), damit man in Heute/Ueberfaellig sieht, zu welcher Liste die Bereiche gehoeren.
+  Folge: Bei NUR EINER Liste gibt es am PC keinen Hinweis mehr auf "Listen verwalten" - der Weg ist Einstellungen > ToDo > Listen.
+- **Listen-Einstellungen:** EIN Abschnitt "Listen" statt "Meine Listen" + "Geteilt mit mir"; je Liste eine Karte (`.lz-karte`, `baueListenKarte`
+  in app.js) mit Name, Untertitel ("Eigene Liste · geteilt mit 1 · geoeffnet" / "Geteilt von Anna"), dem Schalter "In Heute zeigen" und einem
+  ···-Knopf. Dessen Menue (`baueListenMenue`): Teilen/Link kopieren, Zugriff verwalten (nur mit Mitgliedern oder Link), Umbenennen, Strich,
+  Liste loeschen (rot); bei geteilten Listen nur "Verknuepfung loesen". Escape schliesst zuerst nur das Menue. **Entfernt:** Detailseite
+  `#listeDetailAnsicht`, `oeffneListeDetail`, `zeichneListeDetail`, `baueDetailZeile`, `aktiviereListeAusEinstellungen` ("Diese Liste oeffnen"
+  gibt es nicht mehr, dafuer die Chips). "Zugriff verwalten" kehrt mit Zurueck zur Hauptansicht zurueck, der Abschnitt bleibt offen.
+- Karten brauchen `.ein-gruppe.lz-karte { background: ... !important }`: die Glas-Regel fuer `.ein-gruppe` in style.css schlaegt sonst jede Farbe.
+- Hilfe (Listen & Teilen) angepasst. sw.js v122.
+- **Getestet im Pane** (Test-Cookie `pruef-fenster-rechts`): PC 1440 px - Chips, Wechsel, Bereich-Ansicht, Heute/Kalender ohne Chips, Seitenleiste;
+  Einstellungen - Karten, Menue (offen, Escape, Klick daneben, zweites Menue), Schalter ueber Text und Zeile (Zahlen 4 -> leer -> 4),
+  Zugriff verwalten und Zurueck, Umbenennen oeffnet den Dialog; Handy 375 px - Chips, Karten, Menue im Bild; Dunkelmodus; Menue einer
+  geteilten Liste ("Verknuepfung loesen") per Aufruf. **Ungeprueft:** echtes iPhone/iPad, Teilen (Zwischenablage), tatsaechliches Loeschen
+  und Verknuepfung loesen, Listen-Menue in einem sehr kleinen Fenster (Menue ragt nach unten, das Fenster scrollt dann).

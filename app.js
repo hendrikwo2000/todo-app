@@ -1011,7 +1011,6 @@ function schliesseMenue() { listenMenue.hidden = true; }
 // Zugriff-verwalten, Abmelde-, Zugang-aufgeben- und Loesch-Rueckfrage.
 const einAnsichten = {
   haupt:          document.getElementById("einstellungenHaupt"),
-  listeDetail:    document.getElementById("listeDetailAnsicht"),
   mitglieder:     document.getElementById("mitgliederAnsicht"),
   abmelden:       document.getElementById("kontoAbmeldenFrage"),
   loeschen:       document.getElementById("kontoLoeschenFrage"),
@@ -1184,11 +1183,7 @@ wendeZoomAn();
 // finde Dinge nicht wieder": man sieht schon vor dem Aufklappen, was
 // ungefaehr drinsteckt.
 function aktualisiereEinSubtexte() {
-  const eigeneZahl = listen.filter(b => b.istEigen).length;
-  document.getElementById("subListen").textContent = eigeneZahl === 1 ? "1 Liste" : `${eigeneZahl} Listen`;
-
-  const geteiltZahl = listen.filter(b => !b.istEigen).length;
-  document.getElementById("subGeteilt").textContent = geteiltZahl === 1 ? "1 Liste" : `${geteiltZahl} Listen`;
+  document.getElementById("subListen").textContent = listen.length === 1 ? "1 Liste" : `${listen.length} Listen`;
 
   zeigeStreifenSchalter();
   document.getElementById("subKonto").textContent = eigeneEmail;
@@ -1196,7 +1191,6 @@ function aktualisiereEinSubtexte() {
 
 function oeffneEinstellungen() {
   schliesseMenue();
-  listeDetailId = null;
   zeichneListen();
   resetAkkordeon();
   zeigeEinReiter("todo");
@@ -1239,14 +1233,6 @@ function oeffneEinstellungenBei(reiter, abschnitt) {
 }
 window.oeffneEinstellungenBei = oeffneEinstellungenBei;
 
-/** Eine Liste aus den Einstellungen heraus zur aktiven machen. */
-function aktiviereListeAusEinstellungen(id) {
-  wechsleListe(id);
-  // Der Dialog bleibt offen: das AKTIV-Abzeichen wandert nur um, und wer
-  // danach noch etwas anderes einstellen will, muss ihn nicht neu suchen.
-  zeichneListen();
-}
-
 // Kleiner Knopf fuer die Listen-Zeilen.
 function machBtn(text, fn, extra) {
   const b = document.createElement("button");
@@ -1257,20 +1243,15 @@ function machBtn(text, fn, extra) {
   return b;
 }
 
-// Die beiden Abschnitte "Meine Listen" und "Geteilt mit mir" neu aufbauen.
-// Seit 12.12.2026 (Hendriks Wahl "Gruppenliste wie bei iOS"): eine ruhige Zeile je Liste
-// mit Untertitel und Haken bei der aktiven; ein Tipp oeffnet die Detailseite
-// (zeichneListeDetail) mit dem Schalter fuer Heute/Ueberfaellig, Teilen, Umbenennen, Loeschen.
+// Einstellungen > ToDo > Listen. Seit 12.12.2026 (zweite Runde, Hendrik: "extrem unuebersichtlich"):
+// EIN Abschnitt, je Liste eine Karte mit Name, Untertitel, dem Schalter "In Heute zeigen" und
+// einem "···"-Menue fuer Teilen, Zugriff, Umbenennen und Loeschen. Keine zweite Seite mehr.
+// Eigene Listen zuerst, dann die mit mir geteilten.
 function zeichneListen() {
-  const eigeneBox = document.getElementById("eigeneListen");
-  const geteiltBox = document.getElementById("geteilteListen");
-  eigeneBox.replaceChildren();
-  geteiltBox.replaceChildren();
-
+  schliesseListenMenue();
   const eigene = listen.filter(b => b.istEigen);
   const geteilt = listen.filter(b => !b.istEigen);
-
-  for (const b of eigene) eigeneBox.appendChild(baueListenZeile(b));
+  document.getElementById("listenKarten").replaceChildren(...[...eigene, ...geteilt].map(baueListenKarte));
 
   // "＋ neue Liste" sperren, sobald zwei eigene Listen bestehen.
   const voll = eigene.length >= 2;
@@ -1279,159 +1260,131 @@ function zeichneListen() {
   hinweis.hidden = !voll;
   if (voll) hinweis.textContent = "Mehr als zwei eigene Listen gehen (noch) nicht.";
 
-  document.getElementById("geteiltAbschnitt").hidden = geteilt.length === 0;
-  for (const b of geteilt) geteiltBox.appendChild(baueListenZeile(b));
-
   aktualisiereEinSubtexte();
-  zeichneListeDetail();   // steht die Detailseite offen, mitziehen
 }
 
-// Untertitel unter dem Listennamen: wer mitliest, und ob die Liste aus Heute/Ueberfaellig raus ist.
+// Untertitel unter dem Listennamen: wem sie gehoert, mit wem sie geteilt ist, ob sie gerade offen ist.
 function listenUntertitel(b) {
   const teile = [];
   if (b.istEigen) {
+    teile.push("Eigene Liste");
     if (b.mitglieder > 0) teile.push(`geteilt mit ${b.mitglieder}`);
     else if (b.geteilt) teile.push("Link erstellt");
   } else {
-    teile.push(b.besitzerName ? `von ${b.besitzerName}` : "geteilt");
+    teile.push(b.besitzerName ? `Geteilt von ${b.besitzerName}` : "Mit dir geteilt");
   }
-  if (!window.listeInHeute?.(b.id)) teile.push("nicht unter Heute");
+  if (b.id === aktiveListe) teile.push("geöffnet");
   return teile.join(" · ");
 }
 
-function baueListenZeile(b) {
-  const zeile = document.createElement("button");
-  zeile.type = "button";
-  zeile.className = "ein-abschnitt ein-zeile ein-zeile-knopf lz-zeile";
-  const text = document.createElement("span");
+function baueListenKarte(b) {
+  const karte = document.createElement("div");
+  karte.className = "ein-gruppe lz-gruppe lz-karte";
+
+  const kopf = document.createElement("div");
+  kopf.className = "ein-abschnitt ein-zeile lz-zeile";
+  const text = document.createElement("div");
   text.className = "lz-text";
   const name = document.createElement("span");
   name.className = "ein-kopf-text";
   name.textContent = b.name;
-  text.appendChild(name);
-  const unter = listenUntertitel(b);
-  if (unter) {
-    const sub = document.createElement("span");
-    sub.className = "lz-sub";
-    sub.textContent = unter;
-    text.appendChild(sub);
-  }
-  zeile.appendChild(text);
-  if (b.id === aktiveListe) {
-    const haken = document.createElement("span");
-    haken.className = "lz-haken";
-    haken.textContent = "✓";
-    haken.title = "Gerade geöffnet";
-    haken.setAttribute("aria-label", "Gerade geöffnet");
-    zeile.appendChild(haken);
-  }
-  const pfeil = document.createElement("span");
-  pfeil.className = "ein-kopf-pfeil ein-kopf-weiter";
-  pfeil.setAttribute("aria-hidden", "true");
-  pfeil.textContent = "›";
-  zeile.appendChild(pfeil);
-  zeile.addEventListener("click", () => oeffneListeDetail(b));
-  return zeile;
+  const sub = document.createElement("span");
+  sub.className = "lz-sub";
+  sub.textContent = listenUntertitel(b);
+  text.append(name, sub);
+
+  const huelle = document.createElement("div");
+  huelle.className = "lz-mehr-huelle";
+  const mehr = document.createElement("button");
+  mehr.type = "button";
+  mehr.className = "lz-mehr";
+  mehr.title = "Mehr";
+  mehr.setAttribute("aria-haspopup", "menu");
+  mehr.setAttribute("aria-expanded", "false");
+  mehr.setAttribute("aria-label", `Mehr zu ${b.name}`);
+  mehr.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
+  const menue = baueListenMenue(b);
+  mehr.addEventListener("click", () => schalteListenMenue(mehr, menue));
+  huelle.append(mehr, menue);
+  kopf.append(text, huelle);
+
+  karte.append(kopf, baueHeuteSchalter(b));
+  return karte;
 }
 
-// ---------- Detailseite einer Liste ----------
-let listeDetailId = null;
-
-function oeffneListeDetail(b) {
-  listeDetailId = b.id;
-  zeigeEinAnsicht("listeDetail");
-  zeichneListeDetail();
-}
-
-function schliesseListeDetail() {
-  listeDetailId = null;
-  zeigeEinAnsicht("haupt");
-  zeichneListen();   // die Untertitel koennen sich geaendert haben
-}
-
-// Eine Zeile mit Pfeil (oder rot ohne Pfeil bei "Loeschen"), optional mit Kurztext rechts.
-function baueDetailZeile(text, fn, sub, gefahr) {
-  const zeile = document.createElement("button");
-  zeile.type = "button";
-  zeile.className = "ein-abschnitt ein-zeile ein-zeile-knopf" + (gefahr ? " lz-gefahr" : "");
-  const t = document.createElement("span");
-  t.className = "ein-kopf-text";
-  t.textContent = text;
-  zeile.appendChild(t);
-  if (sub) {
-    const s = document.createElement("span");
-    s.className = "ein-kopf-sub";
-    s.textContent = sub;
-    zeile.appendChild(s);
-  }
-  if (!gefahr) {
-    const pfeil = document.createElement("span");
-    pfeil.className = "ein-kopf-pfeil ein-kopf-weiter";
-    pfeil.setAttribute("aria-hidden", "true");
-    pfeil.textContent = "›";
-    zeile.appendChild(pfeil);
-  }
-  zeile.addEventListener("click", fn);
-  return zeile;
-}
-
-// Schalter "In Heute und Ueberfaellig zeigen" (kalender.js: listeInHeute / setzeListeInHeute).
-function baueDetailSchalter(b) {
+// Die Zeile mit dem Schalter (kalender.js: listeInHeute / setzeListeInHeute). Ein Tipp irgendwo in der Zeile schaltet.
+function baueHeuteSchalter(b) {
   const zeile = document.createElement("div");
-  zeile.className = "ein-abschnitt ein-zeile";
+  zeile.className = "ein-abschnitt ein-zeile lz-schalter-zeile";
   const t = document.createElement("span");
   t.className = "ein-kopf-text";
-  t.textContent = "In Heute und Überfällig zeigen";
+  t.textContent = "In Heute zeigen";
   const label = document.createElement("label");
   label.className = "switch";
   const eingabe = document.createElement("input");
   eingabe.type = "checkbox";
   eingabe.checked = !!window.listeInHeute?.(b.id);
-  const wort = document.createElement("span");
-  wort.className = "switch-label";
-  wort.textContent = eingabe.checked ? "An" : "Aus";
+  eingabe.setAttribute("aria-label", `${b.name}: in Heute zeigen`);
   const spur = document.createElement("span");
   spur.className = "switch-track";
   spur.appendChild(Object.assign(document.createElement("span"), { className: "switch-thumb" }));
-  label.append(eingabe, wort, spur);
-  eingabe.addEventListener("change", () => {
-    wort.textContent = eingabe.checked ? "An" : "Aus";
-    window.setzeListeInHeute?.(b.id, eingabe.checked);
-  });
+  label.append(eingabe, spur);
+  eingabe.addEventListener("change", () => window.setzeListeInHeute?.(b.id, eingabe.checked));
+  zeile.addEventListener("click", e => { if (!e.target.closest(".switch")) eingabe.click(); });
   zeile.append(t, label);
   return zeile;
 }
 
-function zeichneListeDetail() {
-  if (!listeDetailId) return;
-  const b = listen.find(x => x.id === listeDetailId);
-  const ansicht = einAnsichten.listeDetail;
-  if (!b) {   // Liste geloescht oder verlassen
-    listeDetailId = null;
-    if (!ansicht.hidden) zeigeEinAnsicht("haupt");
-    return;
-  }
-  if (ansicht.hidden) return;   // gerade eine andere Ansicht (Zugriff verwalten): dort nichts zeichnen
-  document.getElementById("listeDetailTitel").textContent = b.name;
-  const aktiv = b.id === aktiveListe ? " · gerade geöffnet" : "";
-  document.getElementById("listeDetailSub").textContent =
-    (b.istEigen ? "Eigene Liste" : (b.besitzerName ? `Geteilt von ${b.besitzerName}` : "Mit dir geteilt")) + aktiv;
-
-  const zeilen = [baueDetailSchalter(b)];
-  if (b.id !== aktiveListe) zeilen.push(baueDetailZeile("Diese Liste öffnen", () => aktiviereListeAusEinstellungen(b.id)));
+// Das ···-Menue einer Karte. Teilen, Zugriff und Umbenennen gehen nur bei eigenen Listen,
+// bei geteilten bleibt "Verknuepfung loesen". Loeschen steht rot und durch einen Strich abgesetzt.
+function baueListenMenue(b) {
+  const menue = document.createElement("div");
+  menue.className = "listen-menue lz-menue";
+  menue.setAttribute("role", "menu");
+  menue.hidden = true;
+  const punkt = (text, fn, gefahr) => {
+    const k = document.createElement("button");
+    k.type = "button";
+    k.setAttribute("role", "menuitem");
+    k.className = "menue-eintrag" + (gefahr ? " lz-gefahr" : "");
+    k.textContent = text;
+    k.addEventListener("click", () => { schliesseListenMenue(); fn(); });
+    return k;
+  };
+  const trenner = () => Object.assign(document.createElement("div"), { className: "menue-trenner" });
   if (b.istEigen) {
-    zeilen.push(baueDetailZeile("Teilen", () => teileListe(b), b.geteilt ? "Link kopieren" : ""));
-    if (b.mitglieder > 0 || b.geteilt) {
-      zeilen.push(baueDetailZeile("Zugriff verwalten", () => oeffneMitglieder(b),
-        b.mitglieder > 0 ? `geteilt mit ${b.mitglieder}` : "noch niemand"));
-    }
-    zeilen.push(baueDetailZeile("Umbenennen", () => benenneListeUm(b)));
-    zeilen.push(baueDetailZeile("Liste löschen", () => loescheListe(b), "", true));
+    menue.append(punkt(b.geteilt ? "Link kopieren" : "Teilen", () => teileListe(b)));
+    if (b.mitglieder > 0 || b.geteilt) menue.append(punkt("Zugriff verwalten", () => oeffneMitglieder(b)));
+    menue.append(punkt("Umbenennen", () => benenneListeUm(b)), trenner(),
+      punkt("Liste löschen", () => loescheListe(b), true));
   } else {
-    zeilen.push(baueDetailZeile("Verknüpfung lösen", () => verlasseListe(b), "", true));
+    menue.append(punkt("Verknüpfung lösen", () => verlasseListe(b), true));
   }
-  document.getElementById("listeDetailGruppe").replaceChildren(...zeilen);
+  return menue;
 }
+
+// Hoechstens ein ···-Menue ist offen. schliesseListenMenue meldet, ob es eins zugemacht hat
+// (Escape verbraucht den Tastendruck dann, das Fenster bleibt).
+let offenesListenMenue = null;
+function schliesseListenMenue() {
+  if (!offenesListenMenue) return false;
+  offenesListenMenue.menue.hidden = true;
+  offenesListenMenue.knopf.setAttribute("aria-expanded", "false");
+  offenesListenMenue = null;
+  return true;
+}
+function schalteListenMenue(knopf, menue) {
+  const warOffen = offenesListenMenue && offenesListenMenue.menue === menue;
+  schliesseListenMenue();
+  if (warOffen) return;
+  menue.hidden = false;
+  knopf.setAttribute("aria-expanded", "true");
+  offenesListenMenue = { knopf, menue };
+  menue.scrollIntoView({ block: "nearest" });
+}
+document.addEventListener("click", e => {
+  if (offenesListenMenue && !e.target.closest(".lz-mehr-huelle")) schliesseListenMenue();
+});
 
 // ---------- Listen-Aktionen ----------
 async function teileListe(b) {
@@ -4497,12 +4450,7 @@ document.getElementById("kontoLoeschenEmail").addEventListener("keydown", e => {
   if (e.key === "Enter") { e.preventDefault(); kontoLoeschen(); }
 });
 
-document.getElementById("mitgliederZurueck").addEventListener("click", () => {
-  // Zugriff verwalten liegt unter der Detailseite der Liste - dorthin zurueck, nicht ganz nach oben.
-  if (listeDetailId && listen.some(b => b.id === listeDetailId)) { zeigeEinAnsicht("listeDetail"); zeichneListeDetail(); }
-  else zeigeEinAnsicht("haupt");
-});
-document.getElementById("listeDetailZurueck").addEventListener("click", schliesseListeDetail);
+document.getElementById("mitgliederZurueck").addEventListener("click", () => zeigeEinAnsicht("haupt"));
 document.getElementById("alleEntfernen").addEventListener("click", alleEntfernen);
 document.getElementById("linkLoeschen").addEventListener("click", linkLoeschen);
 
@@ -4518,6 +4466,8 @@ einstellungenPopup.addEventListener("click", e => {
 // stoppt die Weitergabe, sonst wuerde "Feld abbrechen" auch den Kalender schliessen.
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
+  // Ein offenes ···-Menue in den Listen-Einstellungen geht zuerst zu, das Fenster bleibt.
+  if (schliesseListenMenue()) { e.stopImmediatePropagation(); return; }
   let verbraucht = false;
   if (!listenMenue.hidden) { schliesseMenue(); verbraucht = true; }
   if (!einstellungenPopup.hidden) { einstellungenPopup.hidden = true; verbraucht = true; }

@@ -224,12 +224,13 @@ dWoche.addEventListener("touchend", e => {
   dTagWaehlen(tag === todayStr() ? null : tag);
 });
 
-// ---------- Listenwahl am Handy ----------
-// Seit 12.12.2026 (Hendriks Wahl): Chips ueber den Bereichs-Chips im Reiter ToDos statt der
-// kleinen Pille unter dem Titel. Nur ab zwei Listen. Ein Tipp wechselt die aktive Liste
-// (wechsleListe, app.js); Anlegen, Teilen und Loeschen bleiben in den Einstellungen.
+// ---------- Listenwahl (Handy und PC) ----------
+// Seit 12.12.2026 (Hendriks Wahl): Chips ueber den ToDos statt der kleinen Pille unter dem Titel,
+// am PC seit der zweiten Runde am selben Tag auch (vorher ein Auswahlmenue oben in der
+// Seitenleiste). Nur ab zwei Listen. Ein Tipp wechselt die aktive Liste (wechsleListe, app.js);
+// Anlegen, Teilen, Umbenennen und Loeschen stehen in den Einstellungen > Listen.
 function dListenChipsZeichnen() {
-  const zeigen = dKlein() && dAnsicht === "todos" && typeof listen !== "undefined" && listen.length > 1;
+  const zeigen = dAnsicht === "todos" && typeof listen !== "undefined" && listen.length > 1;
   if (!zeigen) { if (dListenChips.childElementCount) dListenChips.replaceChildren(); return; }
   const links = dListenChips.scrollLeft;
   dListenChips.replaceChildren(...listen.map(b => {
@@ -378,7 +379,14 @@ function dSeiteZeichnen() {
     knoepfe.push(b);
   }
   document.getElementById("dSeiteBereiche").replaceChildren(...knoepfe);
-  dListenNameSetzen();
+  // Die Bereiche gehoeren zur aktiven Liste. Seit der Kopf mit dem Listennamen oben in der
+  // Seitenleiste weg ist (12.12.2026), steht der Name bei mehreren Listen an der Ueberschrift.
+  const bereicheTitel = document.getElementById("dBereicheTitel");
+  if (bereicheTitel) {
+    const meta = typeof listen !== "undefined" ? listen.find(b => b.id === aktiveListe) : null;
+    const text = meta && listen.length > 1 ? `Bereiche · ${meta.name}` : "Bereiche";
+    if (bereicheTitel.textContent !== text) bereicheTitel.textContent = text;
+  }
 }
 
 // Ein Eintrag der Seitenleiste (oder ein Chip): Ansicht + Filter setzen.
@@ -496,60 +504,6 @@ window.addEventListener("resize", () => {
   dWarKlein = dKlein();
   if (dWarKlein && dAnsicht === "ueber") dAnsicht = "heute";
   zeichneTagOben();
-});
-
-// ---------- Listen-Wechsel im Kopf der Seitenleiste ----------
-// Gleiche Liste wie das Menue am Titel (app.js, aktualisiereMenue), aber immer
-// sichtbar - bei einer einzigen Liste fand Hendrik den Wechsel sonst nicht.
-// Darunter "Listen verwalten" (Einstellungen > ToDo > Listen).
-const dListenKnopf = document.getElementById("dListenKnopf");
-const dListenMenue = document.getElementById("dListenMenue");
-function dListenNameSetzen() {
-  if (typeof listen === "undefined") return;
-  const meta = listen.find(b => b.id === aktiveListe);
-  const name = meta ? meta.name : "ToDo-Liste";
-  const ziel = document.getElementById("dListenName");
-  if (ziel.textContent !== name) ziel.textContent = name;
-}
-function dListenMenueZu() {
-  dListenMenue.hidden = true;
-  dListenKnopf.setAttribute("aria-expanded", "false");
-}
-dListenKnopf.addEventListener("click", () => {
-  if (!dListenMenue.hidden) return dListenMenueZu();
-  const eintraege = listen.map(b => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.setAttribute("role", "menuitem");
-    btn.className = "menue-eintrag" + (b.id === aktiveListe ? " aktiv" : "");
-    const n = document.createElement("span");
-    n.textContent = b.name;
-    btn.append(n);
-    if (!b.istEigen && b.besitzerName) {
-      const von = document.createElement("span");
-      von.className = "menue-von";
-      von.textContent = `von ${b.besitzerName}`;
-      btn.append(von);
-    }
-    btn.addEventListener("click", () => { dListenMenueZu(); if (b.id !== aktiveListe) wechsleListe(b.id); });
-    return btn;
-  });
-  const verwalten = document.createElement("button");
-  verwalten.type = "button";
-  verwalten.setAttribute("role", "menuitem");
-  verwalten.className = "menue-eintrag d-listen-verwalten";
-  verwalten.textContent = "Listen verwalten …";
-  verwalten.addEventListener("click", () => { dListenMenueZu(); oeffneEinstellungenBei("todo", "listen"); });
-  dListenMenue.replaceChildren(...eintraege, verwalten);
-  dListenMenue.hidden = false;
-  dListenKnopf.setAttribute("aria-expanded", "true");
-});
-document.addEventListener("click", e => {
-  if (dListenMenue.hidden || e.target.closest(".d-listen-wahl")) return;
-  dListenMenueZu();
-});
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !dListenMenue.hidden) { dListenMenueZu(); dListenKnopf.focus(); }
 });
 
 // Nach jedem Zeichnen der Liste (app.js, render) Seitenleiste, Chips und
