@@ -4708,3 +4708,19 @@ Hendrik: die beiden einmaligen Tipps oben (Listen, Home-Bildschirm) gefielen ihm
 - Der Filter `"gew"` (ganzseitige Gewohnheiten-Ansicht) ist ab 700 px nicht mehr erreichbar; ein alter Merker in `localStorage.dFilter` wird in `ansichten.js` beim Laden und in `dChipsZeichnen` auf "alle" gesetzt.
 - Alte localStorage-Schluessel `hinweisHomeGesehen` / `hinweisEinstellungenGesehen` bleiben in den Browsern liegen, tun aber nichts.
 - **Ungeprueft:** echtes iPhone/Android (getestet im Browser-Pane mit Mobil-Voreinstellung, die `pointer: coarse` meldet).
+
+## Ruhige ToDos und Heute: Entwurf A "Gruppe" (seit 17.12.2026, sw v128)
+
+Hendriks Auftrag: ToDos und Heute gefielen ihm nicht. Antworten: Bereich als Titel, **weniger Kaesten und Flaechen, nicht so bunt**, nur der Look (Aufbau und Bedienung bleiben), Vorbild Apple Erinnerungen, in Heute stoerte alles (Aufbau, Zeilen, Kopf mit Wochenstreifen). Er bekam drei Entwuerfe (`Documents/Claude-Code/ToDo/entwuerfe/Listen/uebersicht.html`, ausserhalb des Repos) und waehlte **A**. B "Papier" (gar keine Flaechen) und C "Blatt" (eine Flaeche) sind verworfen.
+
+Alles steht als **ein Block am Ende von `design-d.css`** ("Ruhige ToDos und Heute"). Selektoren mit `html:root` davor (style.css hat Gegenregeln bis (0,6,0)), beim Plus dreifach `:root`.
+
+- **Bereich:** `.column` ohne Flaeche; Titel (`.col-title`, 21 px fett, neutrale Textfarbe) frei ueber der Gruppe, Bereichsfarbe nur als 10-px-Punkt (`.col-title::before`, `--col-farbe`), Zaehler grau. Die weisse Gruppe ist jetzt `.col-koerper` (Radius 12, `--row`). Bereich ohne offene ToDos: keine Flaeche, nur Titel + "Erledigt (n)"; der Text "Keine offenen ToDos." ist ausgeblendet (`.empty`), der Zaehler zeigt die 0.
+- **Einzelner Bereich (Klick in der Seitenleiste):** `html.d-gross.d-ein-bereich` macht den Namen 34 px gross (wie "Heute").
+- **Plus im Bereichskopf:** nur das blaue Symbol. Hover/Druck neutral grau (nicht in Bereichsfarbe). Hover nur unter `@media (hover: hover)` (siehe Hover-Tipp-Falle).
+- **Zeile:** Ampel-Balken (`.todo::after`) weg. Dringlichkeit nur im Text der Faelligkeit: `.overdue` rot, `.today` orange, alles andere grau, normales Gewicht.
+- **Heute:** Balken (`.kal-todo-zeile.faellig::after`) und Kapseln (`.kal-faellig`) weg, nur leiser Text rechts (heute orange, sonst grau, auch ueberfaellig und "morgen"). Abschnittstitel (`.tag-oben .kal-gruppe`) 21 px fett statt grauer Grossbuchstaben. Gleiche Regeln wirken in der Tagesspalte des Kalenders, weil dort dieselbe Zeile (`.kal-todo-zeile`) benutzt wird.
+- **Ablageziel beim Ziehen:** `.column.drop-target` behaelt den gestrichelten Rahmen (eigene Regel, sonst frisst `outline: 0` ihn).
+- **Nicht angefasst:** Wochenstreifen (`.d-woche`) bleibt wie er war (blauer Kreis), Termine-Zeilen, Gewohnheiten, Zeitraster, Zeilenabstaende, Spaltenzahl (zwei Spalten am PC wie vorher), Abstand der Spalten (`gap` bleibt 18 px; `BEREICH_ABSTAND` in app.js haengt daran).
+- **Entwurfs-Werkzeug:** `entwuerfe/Listen/aufnehmen.mjs` fotografiert die echte App (lokaler Server, Test-Session `pruef-fenster-rechts`) mit Varianten-CSS aus `varianten/`, `bauen.py` baut die Uebersicht. Es spielt Tagesdaten und Google-Termine von heute nur im Speicher ein.
+- **Ungeprueft:** echtes iPhone/iPad, Hover mit echter Maus, "Ohne Bereich"-Spalte (Testdaten haben keine), Gewohnheiten/Zeitfenster im neuen Look nicht gesondert angesehen.

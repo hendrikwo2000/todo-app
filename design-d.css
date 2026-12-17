@@ -736,3 +736,87 @@ html:root[data-theme="dark"] .offline-banner { background: #2c2c2e; }
     --glas-gruppe: #2c2c2e;
   }
 }
+
+/* ===================== Ruhige ToDos und Heute (seit 17.12.2026) =====================
+   Hendriks Wahl "A - Gruppe" aus ToDo/entwuerfe/Listen (Wuensche: Bereich als Titel, weniger Kaesten und
+   Flaechen, nicht so bunt; Vorbild Apple Erinnerungen). Steht am Dateiende und schlaegt damit "Darkmode A"
+   und die Regeln aus style.css (dort bis (0,6,0), deshalb html:root davor, beim Plus dreifach). */
+
+/* --- Bereich: Titel frei ueber einer ruhigen Gruppe, Farbe nur als Punkt vor dem Namen --- */
+html:root .column:not(.drop-target),
+html:root .column.ohne-bereich:not(.drop-target) {
+  background: none !important; box-shadow: none !important; outline: 0 !important; border-radius: 0 !important;
+}
+/* Ablageziel beim Ziehen: gestrichelter Rahmen bleibt, nur ohne Kartenflaeche */
+html:root .column.drop-target { background: none !important; box-shadow: none !important; border-radius: 12px !important; }
+html:root .column .col-head {
+  background: none !important; box-shadow: none !important; border-radius: 0 !important;
+  height: auto !important; min-height: 0 !important; padding: 4px 2px 8px !important;
+}
+html:root .column .col-title {
+  color: var(--text) !important; font-size: 21px; font-weight: 700; letter-spacing: -.012em;
+  gap: 9px; align-items: center; width: auto; height: auto; flex: 1 1 auto;
+}
+html:root .column .col-title::before {
+  content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--col-farbe, var(--muted)); transform: translateY(1px);
+}
+html:root .column .col-count,
+html:root .column .col-count.urgent {
+  color: var(--muted) !important; background: none !important; padding: 0 !important;
+  font-size: 15px; font-weight: 500; height: auto; width: auto;
+}
+html:root .thema-head [class*="count"] { color: var(--muted) !important; }
+html:root .col-koerper {
+  background: var(--row) !important; border-radius: 12px !important; box-shadow: none !important; overflow: hidden;
+}
+html:root .col-koerper:not(:has(.todo:not(.is-done))) { background: none !important; }
+html:root .col-koerper > .empty { display: none !important; }
+html:root .col-koerper > .empty ~ .done-section::before { display: none !important; }
+
+/* Plus im Bereichskopf: nur das blaue Symbol, kein getoenter Kreis. Hover/Druck neutral (nicht in Bereichsfarbe). */
+html:root:root:root .column .col-head :is(.kopf-plus, .col-add-btn):not(:hover):not(:active):not([data-druck]) {
+  background: none !important; background-color: transparent !important; box-shadow: none !important;
+  color: var(--accent) !important;
+}
+@media (hover: hover) {
+  html:root:root:root .column .col-head :is(.kopf-plus, .col-add-btn):hover:not(:active):not([data-druck]) {
+    background-color: color-mix(in srgb, var(--text) 7%, transparent) !important; color: var(--accent) !important;
+  }
+}
+html:root:root:root .column .col-head :is(.kopf-plus, .col-add-btn):is(:active, [data-druck]) {
+  background-color: color-mix(in srgb, var(--text) 13%, transparent) !important; color: var(--accent) !important;
+}
+
+/* Einzelner Bereich (Klick in der Seitenleiste): der Name ist die grosse Seitenueberschrift wie "Heute". */
+html:root.d-gross.d-ein-bereich .column .col-title { font-size: 34px; letter-spacing: -.02em; gap: 12px; }
+html:root.d-gross.d-ein-bereich .column .col-title::before { width: 14px; height: 14px; transform: translateY(2px); }
+html:root.d-gross.d-ein-bereich .column .col-count { font-size: 22px; }
+html:root.d-gross.d-ein-bereich .column .col-head { padding: 0 2px 14px !important; }
+
+/* --- ToDo-Zeile: kein Balken, Faelligkeit leise (ueberfaellig rot, heute orange, sonst grau) --- */
+html:root .todo::after { display: none !important; }
+html:root .todo .due,
+html:root .todo.dated .due,
+html:root .todo.urgent .due:not(.today) {
+  font-size: 13px; font-weight: 400; color: var(--muted) !important; margin-top: 2px;
+}
+html:root .todo .due.overdue,
+html:root .todo.urgent .due.overdue { color: var(--red) !important; }
+html:root .todo .due.today,
+html:root .todo.urgent .due.today { color: var(--orange) !important; font-weight: 500; }
+
+/* --- Heute: kein Balken, keine Kapseln, grosse fette Abschnittstitel --- */
+html:root .tag-gruppe .kal-todo-zeile.faellig::after { display: none !important; }
+html:root .kal-faellig,
+html:root .kal-faellig.rot,
+html:root .kal-faellig.orange {
+  background: none !important; padding: 0 !important; font-size: 13px; font-weight: 400; color: var(--muted) !important;
+}
+html:root .kal-faellig.orange { color: var(--orange) !important; font-weight: 500; }
+html:root .tag-oben .kal-gruppe {
+  text-transform: none; letter-spacing: -.012em; font-size: 21px; font-weight: 700;
+  color: var(--text); margin: 26px 0 8px; padding: 0 4px;
+}
+html:root .tag-oben .kal-gruppe-anzahl { font-size: 15px; font-weight: 500; color: var(--muted); }
+html:root .tag-gruppe { box-shadow: none !important; border-radius: 12px !important; }
