@@ -2973,6 +2973,9 @@ function baueTerminZeile(t, zeitZeigen) {
   const zeile = document.createElement("button");
   zeile.type = "button";
   zeile.className = "kal-termin-zeile";
+  // Zarte Flaeche in der Terminfarbe (style.css, [style*="--termin-farbe"]);
+  // ohne Farbe bleibt die Zeile flach.
+  if (farbe) zeile.style.setProperty("--termin-farbe", farbe);
   zeile.addEventListener("click", () => oeffneTerminFormular(kalAuswahl, t));
 
   const zeit = document.createElement("span");

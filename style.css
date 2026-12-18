@@ -2595,11 +2595,20 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
    der Terminfarbe, ohne Flaeche und ohne Kante - so fallen Einzeltermine auf,
    die sonst zwischen taeglichen und woechentlichen Serien untergingen. Der
    3-px-Rand bleibt (durchsichtig), damit der Text buendig mit den Chips steht.
-   Die Schriftfarbe bleibt, wie sie war: ihr gemessener Kontrast gilt weiter.
+   Seit 18.12.2026 ist nur die SCHRIFT kraeftiger (Hendriks Wahl nach Mockups,
+   ToDo/entwuerfe/Kontrast): hell 50 % Terminfarbe ueber Schwarz, dunkel 32 %
+   ueber Weiss, Staerke 600 - wie bei den Chips, aber weiter ohne Flaeche.
    Die zweite Zeile ist noetig, weil die Darkmode-Flaeche oben spezifischer ist. */
-.kal-balken.serie:not(.kal-balken-luecke) { background: transparent; border-left-color: transparent; }
-:root[data-theme="dark"] .kal-balken.serie:not(.kal-balken-luecke) { background: transparent; }
-.kal-balken.serie .kal-balken-text { font-weight: 500; }
+.kal-balken.serie:not(.kal-balken-luecke) {
+  background: transparent;
+  border-left-color: transparent;
+  color: color-mix(in srgb, var(--balken-farbe) 50%, #000);
+}
+:root[data-theme="dark"] .kal-balken.serie:not(.kal-balken-luecke) {
+  background: transparent;
+  color: color-mix(in srgb, var(--balken-farbe) 32%, #fff);
+}
+.kal-balken.serie .kal-balken-text { font-weight: 600; }
 /* 3 px statt 4: links steht seit 09.10.2026 die farbige Kante, und der
    gewonnene Pixel je Seite ist bei schmalen Zellen ein Buchstabe mehr. */
 .kal-balken-text {
@@ -2692,6 +2701,22 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
 @media (hover: hover) {
   .kal-termin-zeile:hover { background: var(--hover); }
 }
+/* Seit 18.12.2026 (Hendriks Wahl nach Mockups, ToDo/entwuerfe/Kontrast): die
+   Zeile traegt eine zarte Flaeche in der Terminfarbe - hell 6 %, dunkel 10 %
+   (die Raster-Chips haben mehr, hier soll "Heute" ruhig bleiben). baueTerminZeile
+   setzt --termin-farbe; ohne Farbe bleibt die Zeile flach wie vorher. Kein Rand,
+   kein Verlauf, kein Schatten. */
+.kal-termin-zeile[style*="--termin-farbe"] {
+  --termin-flaeche: color-mix(in srgb, var(--termin-farbe) 6%, transparent);
+  background: var(--termin-flaeche);
+  margin: 2px 0;
+}
+:root[data-theme="dark"] .kal-termin-zeile[style*="--termin-farbe"] {
+  --termin-flaeche: color-mix(in srgb, var(--termin-farbe) 10%, transparent);
+}
+@media (hover: hover) {
+  .kal-termin-zeile[style*="--termin-farbe"]:hover { background: color-mix(in srgb, var(--text) 6%, var(--termin-flaeche)); }
+}
 .kal-termin-zeit {
   flex: none;
   width: 46px;
@@ -2706,13 +2731,14 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
 .kal-termin-zeit .kal-form-symbol { display: flex; justify-content: center; color: var(--text); }
 .kal-termin-balken {
   flex: none;
-  width: 4px;
-  border-radius: 2px;
+  width: 5px;
+  border-radius: 3px;
   background: var(--muted);
 }
 .kal-termin-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .kal-termin-titel { font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.kal-termin-dauer { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kal-termin-dauer { font-size: 13px; color: color-mix(in srgb, var(--text) 72%, var(--bg)); font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .kal-termin-dauer { color: color-mix(in srgb, var(--text) 78%, var(--bg)); }
 
 .kal-google-fehler { font-size: 12.5px; font-style: italic; }
 
@@ -4961,6 +4987,7 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 .tag-gruppe .kal-eintrag-titel { font-size: 16px; }
 .tag-gruppe .kal-eintrag-meta { font-size: 13px; }
 .tag-gruppe .kal-termin-zeile { border-radius: 0; padding: 10px 14px 10px 6px; }
+.tag-gruppe .kal-termin-zeile[style*="--termin-farbe"] { border-radius: 10px; padding: 8px 12px 8px 6px; }
 .tag-gruppe .kal-leer { margin: 0; padding: 11px 15px; font-size: 15px; }
 .tag-gruppe .kal-google-verbinden { margin: 0 14px 12px; border-top: 0; }
 .tag-gruppe .kal-anlegen { margin: 0; padding: 10px 14px; border-top: .5px solid var(--line); }
@@ -7975,14 +8002,24 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
   .kal-raster .kal-tag.w-ende:hover { border-radius: 8px 12px 12px 8px; }
 }
 /* Termin-Chips wie die Bereichskoepfe: getoente Flaeche ohne farbige Kante (die Kante
-   bleibt als 3 px durchsichtig, damit der Text buendig steht). Dunkel: unveraendert
-   "Farbe in der Schrift". */
+   bleibt als 3 px durchsichtig, damit der Text buendig steht).
+   Seit 18.12.2026 kraeftiger (Hendriks Wahl nach Mockups, ToDo/entwuerfe/Kontrast,
+   Zahlen in erzeuge_varianten.py): hell Stufe A "Behutsam", dunkel Stufe B "Kraeftig".
+   Flaeche = Terminfarbe ueber --streifen (hell 25 %, dunkel 38 %); Schrift = Terminfarbe
+   zu 50 % ueber Schwarz (hell) bzw. 32 % ueber Weiss (dunkel). Gemessen mit kontrast.mjs:
+   alle 22 Google-Farben haben Schrift gegen Flaeche >= 4,5:1. Chip-Hoehe bleibt 15 px
+   (die Rasterlogik misst mit), am Handy aendern sich nur Farbe und Staerke. */
 :root:not([data-theme="dark"]) .kal-balken:not(.kal-balken-luecke):not(.serie) {
   border-left-color: transparent;
-  background: color-mix(in srgb, var(--balken-farbe) 15%, var(--streifen));
-  color: color-mix(in srgb, var(--balken-farbe) 62%, #000);
+  background: color-mix(in srgb, var(--balken-farbe) 25%, var(--streifen));
+  color: color-mix(in srgb, var(--balken-farbe) 50%, #000);
 }
 :root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke):not(.serie) {
   border-left-color: transparent;
-  background: color-mix(in srgb, var(--balken-farbe) 20%, var(--streifen));
+  background: color-mix(in srgb, var(--balken-farbe) 38%, var(--streifen));
+  color: color-mix(in srgb, var(--balken-farbe) 32%, #fff);
+}
+:root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke):not(.serie) .kal-balken-text { font-weight: 700; }
+@media (min-width: 561px) {
+  :root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke) .kal-balken-text { font-size: 10.5px; }
 }
