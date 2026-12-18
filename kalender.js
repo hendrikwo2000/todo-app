@@ -748,8 +748,10 @@ function zeichneTagOben() {
   zeichneTagesliste(tage, tageTermine, ueberfaellige, heute, tagObenEl, false, tag, true);
   // Die Gewohnheiten gehoeren ans Ende der Kachel (#fokOben, fokus.js). Das
   // Zeichnen oben hat das Ziel geleert und sie dabei hinausgeworfen - darum werden
-  // sie hier jedes Mal neu hineingereicht.
-  window.fokusOben?.(true, tagObenEl);
+  // sie hier jedes Mal neu hineingereicht. Nur bei "heute": ihre Haken gelten immer
+  // fuer heute, unter einem anderen Tag im Wochenstreifen waere ein Haken
+  // irrefuehrend (Hendrik, 18.12.2026). Mit false raeumt fokus.js den Abschnitt weg.
+  window.fokusOben?.(tag === heute, tagObenEl);
   window.dNachTagOben?.();
 
   // Im Reiter "Heute" (Entwurf D) ist der Tag der ganze Inhalt - zuklappen

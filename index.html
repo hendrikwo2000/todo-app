@@ -74,6 +74,17 @@
     </div>
   </aside>
 
+  <!-- Bereichsfenster am Handy (seit 18.12.2026, ansichten.js): kommt von links, listet
+       "Alle ToDos" und die Bereiche. Geschlossen per visibility (design-d.css), nicht
+       per [hidden], damit es ausgleiten kann. Ab 700 px ist es per CSS ganz weg. -->
+  <div id="dFenster" class="d-fenster" role="dialog" aria-modal="true" aria-labelledby="dFensterTitel">
+    <div class="d-fenster-schleier"></div>
+    <div class="d-fenster-blatt">
+      <h2 id="dFensterTitel" class="d-gruppe">Bereiche</h2>
+      <nav id="dFensterListe" class="d-seite-nav"></nav>
+    </div>
+  </div>
+
   <div class="app">
     <header class="topbar">
       <!-- Entwurf D (seit 09.12.2026, ansichten.js): der grosse Titel der Ansicht ("Heute",
@@ -114,14 +125,12 @@
     </header>
 
     <!-- Entwurf D am Handy (seit 09.12.2026, ansichten.js): unter dem Titel im
-         Reiter "Heute" Datum und Wochenstreifen, im Reiter "ToDos" die Chips
-         zum Filtern (Alle, je Bereich, Gewohnheiten). #dGew nimmt die
-         Gewohnheiten auf, solange der Chip "Gewohnheiten" gewaehlt ist. -->
+         Reiter "Heute" Datum und Wochenstreifen. Im Reiter "ToDos" stand hier bis
+         18.12.2026 eine Chip-Reihe zum Filtern; seitdem waehlt man den Bereich im
+         Bereichsfenster (#dFenster, geoeffnet vom Knopf links neben dem Titel). -->
     <div id="dKopf" class="d-kopf" hidden>
       <p id="dDatum" class="d-datum"></p>
       <nav id="dWoche" class="d-woche" aria-label="Woche"></nav>
-      <div id="dChips" class="d-chips" role="group" aria-label="Filter"></div>
-      <div id="dGew" class="d-gew"></div>
       <!-- Ansicht "Ueberfaellig" (PC/iPad): die Zeilen wie unter Heute. -->
       <div id="dUeber" class="d-ueber-liste"></div>
     </div>

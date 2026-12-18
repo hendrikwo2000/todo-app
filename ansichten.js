@@ -8,8 +8,8 @@
    Die Leiste unten hat vier Felder: Heute | ToDos | Kalender | Neu.
    - Heute: grosser Titel, Datum, Wochenstreifen Mo-So; darunter der Tag
      (#tagOben aus kalender.js), "Heute geschafft" und die Gewohnheiten.
-   - ToDos: nur die Bereiche, oben Chips zum Filtern (Alle, je Bereich,
-     Gewohnheiten).
+   - ToDos: nur die Bereiche. Gewaehlt wird im Bereichsfenster (von links, Knopf
+     neben dem Titel; bis 18.12.2026 stand dort eine Chip-Reihe).
    - Kalender: der bisherige Kalender (kalender.js), unveraendert.
    - Neu: das bisherige Neu-Fenster (anlegen.js, Hendriks Wahl).
    Einstellungen und die laufende Uhr stehen oben rechts (.kopf-knoepfe),
@@ -23,15 +23,26 @@ const D_ANSICHT_KEY = "dAnsicht";
 let dAnsicht = "heute";          // "heute" | "todos" (Kalender = kalOffen)
 try { if (localStorage.getItem(D_ANSICHT_KEY) === "todos") dAnsicht = "todos"; }
 catch (e) { /* kein Speicher - dann eben Heute */ }
-let dFilter = "alle";            // "alle" | Bereichs-ID | "gew"
+let dFilter = "alle";            // "alle" | Bereichs-ID
 let dTag = null;                 // im Wochenstreifen gewaehlter Tag, null = heute
 
 const dKopf = document.getElementById("dKopf");
 const dTitel = document.getElementById("dTitel");
 const dDatum = document.getElementById("dDatum");
 const dWoche = document.getElementById("dWoche");
-const dChips = document.getElementById("dChips");
-const dGew = document.getElementById("dGew");
+// Bereichsfenster (nur Handy): das Fenster steht in index.html, der Knopf dazu
+// wird in dAktualisieren links vor den Titel gesetzt (der Titel wird bei jedem
+// Zeichnen neu befuellt, der Knopf bleibt dabei dieselbe Schaltflaeche).
+const dFenster = document.getElementById("dFenster");
+const dFensterListe = document.getElementById("dFensterListe");
+const dFensterKnopf = document.createElement("button");
+dFensterKnopf.type = "button";
+dFensterKnopf.className = "d-fenster-knopf";
+dFensterKnopf.title = "Bereiche";
+dFensterKnopf.setAttribute("aria-label", "Bereiche");
+dFensterKnopf.setAttribute("aria-haspopup", "dialog");
+dFensterKnopf.setAttribute("aria-expanded", "false");
+dFensterKnopf.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M9.5 4.5v15"/></svg>';
 // Fest gehalten: zeichneTagOben leert #tagOben samt "Heute geschafft" - danach
 // faende getElementById den losgeloesten Block nicht mehr.
 const dGeschafft = document.getElementById("geschafftHeute");
@@ -65,9 +76,9 @@ try {
   const a = localStorage.getItem(D_ANSICHT_KEY);
   if (a === "ueber" && !dKlein()) dAnsicht = "ueber";
   const f = localStorage.getItem("dFilter");
-  // "gew" gibt es am PC/iPad nicht mehr als Ansicht (Eintrag in der Seitenleiste entfernt, 12.12.2026) -
-  // ein alter Merker dort fuehrt sonst in eine Ansicht ohne Eintrag davor.
-  if (f && !(f === "gew" && !dKlein())) dFilter = f;
+  // "gew" (Gewohnheiten als Filter) gibt es nirgends mehr: am PC/iPad seit 12.12.2026, am Handy
+  // (Chip) seit 18.12.2026 - ein alter Merker fuehrt sonst in eine Ansicht ohne Eintrag davor.
+  if (f && f !== "gew") dFilter = f;
 } catch (e) { /* kein Speicher */ }
 
 // ---------- Datum ----------
@@ -98,9 +109,10 @@ function dAktualisieren() {
   wechsel("d-heute", dAnsicht === "heute");
   wechsel("d-todos", dAnsicht === "todos");
   wechsel("d-ueber", dAnsicht === "ueber");
-  wechsel("d-gew-filter", dAnsicht === "todos" && dFilter === "gew");
   // Ein einzelner Bereich: sein Spaltenkopf (Name, ＋ ToDo, Kopieren) ist der Titel.
-  wechsel("d-ein-bereich", dAnsicht === "todos" && dFilter !== "alle" && dFilter !== "gew");
+  wechsel("d-ein-bereich", dAnsicht === "todos" && dFilter !== "alle");
+  // Das Bereichsfenster gibt es nur am Handy im Reiter ToDos - sonst zu.
+  if (dFenster.classList.contains("offen") && (!klein || dAnsicht !== "todos" || kal)) dFensterSchliessen(false);
   if (dHeuteKnopf) {
     const an = String(!kal && dAnsicht === "heute");
     if (dHeuteKnopf.getAttribute("aria-pressed") !== an) dHeuteKnopf.setAttribute("aria-pressed", an);
@@ -111,7 +123,7 @@ function dAktualisieren() {
   }
   // Seitenleiste: der gewaehlte Eintrag
   const schluessel = kal ? "kalender" : dAnsicht !== "todos" ? dAnsicht
-    : dFilter === "alle" ? "alle" : dFilter === "gew" ? "gew" : "b:" + dFilter;
+    : dFilter === "alle" ? "alle" : "b:" + dFilter;
   for (const n of document.querySelectorAll("#dSeite .d-nav[data-d]")) {
     const an = n.dataset.d === schluessel;
     if (n.classList.contains("an") !== an) n.classList.toggle("an", an);
@@ -144,6 +156,8 @@ function dAktualisieren() {
     // Ohne Liste (noch nicht geladen): wie frueher.
     const aktive = typeof listen !== "undefined" && window.lwKnopf ? listen.find(b => b.id === aktiveListe) : null;
     dTitel.replaceChildren(aktive ? window.lwKnopf(aktive.name, "lw-titelknopf") : dKlein() ? "ToDos" : "Alle ToDos");
+    // Am Handy links vom Titel der Knopf zum Bereichsfenster.
+    if (dKlein()) dTitel.prepend(dFensterKnopf);
     const zahl = document.createElement("span");
     zahl.className = "d-anzahl";
     zahl.textContent = offen;
@@ -226,67 +240,21 @@ dWoche.addEventListener("touchend", e => {
   dTagWaehlen(tag === todayStr() ? null : tag);
 });
 
-// ---------- Chips im Reiter ToDos ----------
-function dChipsZeichnen() {
+// ---------- Filter pruefen ----------
+// Seit 18.12.2026 gibt es am Handy keine Chip-Reihe mehr (dafuer das Bereichsfenster
+// weiter unten). Uebrig ist die Pruefung, ob der gemerkte Filter noch gilt.
+function dFilterPruefen() {
   if (typeof state !== "object" || !state.categories) return;
-  // Gewaehlter Bereich geloescht (oder andere Liste): zurueck auf Alle.
-  if (dFilter !== "alle" && dFilter !== "gew" && !state.categories.some(c => c.id === dFilter)) dFilter = "alle";
-  if (dFilter === "gew" && !dKlein()) dFilter = "alle";   // Fenster aufgezogen: ohne Chips gibt es "gew" nicht mehr
-  if (!dKlein() || dAnsicht !== "todos") return;
-  const heute = todayStr();
-  const offene = state.todos.filter(t => !t.done);
-  const chips = [dChip("alle", null, "Alle", offene.length, false)];
-  const reihe = (typeof bereichsReihenfolge !== "undefined" && bereichsReihenfolge.length)
-    ? bereichsReihenfolge.map(id => state.categories.find(c => c.id === id)).filter(Boolean)
-    : state.categories;
-  for (const c of reihe) {
-    const n = offene.filter(t => t.categoryId === c.id);
-    if (!n.length) continue;
-    chips.push(dChip(c.id, istOhneBereich(c.id) ? null : (c.farbe || "grau"), c.name, n.length,
-      n.some(t => t.due && t.due < heute)));
-  }
-  if (typeof fokErlaubt === "function" && fokErlaubt()) chips.push(dChip("gew", "gew", "Gewohnheiten", "", false));
-  dChips.replaceChildren(...chips);
-}
-function dChip(schluessel, farbe, name, zahl, ueber) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "d-chip" + (dFilter === schluessel ? " an" : "");
-  b.setAttribute("aria-pressed", String(dFilter === schluessel));
-  if (farbe === "gew") {
-    b.insertAdjacentHTML("beforeend", '<svg class="d-chip-symbol" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 21.5c-3.7 0-6.2-2.5-6.2-5.8 0-3.6 2.7-5.4 3.7-8.7.4 1.9 1.7 2.9 2.7 3.3.5-2.6 1.5-5.3 1.1-7.6 3.5 2.3 5 6.2 5 10.2 0 5.9-2.6 8.6-6.3 8.6z"/></svg>');
-  } else if (farbe) {
-    const p = document.createElement("span");
-    p.className = "d-chip-punkt";
-    p.style.background = `var(--farbe-${farbe})`;
-    b.append(p);
-  }
-  const n = document.createElement("span");
-  n.textContent = name;
-  b.append(n);
-  if (zahl !== "") {
-    const z = document.createElement("span");
-    z.className = "d-zahl";
-    z.textContent = zahl;
-    b.append(z);
-  }
-  if (ueber) {
-    const u = document.createElement("i");
-    u.className = "d-ueber-punkt";
-    u.title = "Enthält Überfälliges";
-    b.append(u);
-  }
-  b.addEventListener("click", () => dWaehle("todos", schluessel));
-  return b;
+  // Gewaehlter Bereich geloescht (oder andere Liste): zurueck auf Alle. Ein alter
+  // Merker "gew" (Chip Gewohnheiten, bis 18.12.2026) fliegt hier ebenfalls raus.
+  if (dFilter !== "alle" && !state.categories.some(c => c.id === dFilter)) dFilter = "alle";
 }
 
 function dFilterAnwenden() {
-  const bereich = dAnsicht === "todos" && dFilter !== "alle" && dFilter !== "gew" ? dFilter : null;
+  const bereich = dAnsicht === "todos" && dFilter !== "alle" ? dFilter : null;
   dFilterStil.textContent = bereich
     ? `html.d-todos #board .column:not([data-cat="${CSS.escape(bereich)}"]) { display: none; }`
     : "";
-  // Gewohnheiten als Filter: der Abschnitt zieht von der Heute-Kachel nach #dGew.
-  if (dAnsicht === "todos" && dFilter === "gew") window.fokusOben?.(true, dGew);
 }
 
 // ---------- Ansicht "Ueberfaellig" (nur PC/iPad) ----------
@@ -311,6 +279,13 @@ function dUeberZeichnen() {
 }
 
 // ---------- Seitenleiste ----------
+// Die Bereiche der aktiven Liste in der Reihenfolge, die der Nutzer gewaehlt hat
+// (Seitenleiste und Bereichsfenster).
+function dBereicheInReihenfolge() {
+  return (typeof bereichsReihenfolge !== "undefined" && bereichsReihenfolge.length)
+    ? bereichsReihenfolge.map(id => state.categories.find(c => c.id === id)).filter(Boolean)
+    : state.categories;
+}
 function dSeiteZeichnen() {
   if (typeof state !== "object" || !state.categories) return;
   const heute = todayStr();
@@ -324,11 +299,8 @@ function dSeiteZeichnen() {
   setze("alle", offene.length);
   document.querySelector('#dSeite [data-d="ueber"]')?.classList.toggle("rot", ueber > 0);
 
-  const reihe = (typeof bereichsReihenfolge !== "undefined" && bereichsReihenfolge.length)
-    ? bereichsReihenfolge.map(id => state.categories.find(c => c.id === id)).filter(Boolean)
-    : state.categories;
   const knoepfe = [];
-  for (const c of reihe) {
+  for (const c of dBereicheInReihenfolge()) {
     const n = offene.filter(t => t.categoryId === c.id).length;
     // "Ohne Bereich" nur, wenn darin etwas liegt; echte Bereiche immer.
     if (istOhneBereich(c.id) && !n) continue;
@@ -364,7 +336,95 @@ function dSeiteZeichnen() {
   }
 }
 
-// Ein Eintrag der Seitenleiste (oder ein Chip): Ansicht + Filter setzen.
+// ---------- Bereichsfenster (nur Handy) ----------
+// Von links, wie in der Claude-App (Hendrik, 18.12.2026: die scrollbare Chip-Reihe
+// gefiel ihm nicht). Der Knopf sitzt links neben dem Titel im Reiter ToDos.
+// Inhalt: "Alle ToDos" und die Bereiche der aktiven Liste - dieselben Zeilen
+// (.d-nav) wie die Seitenleiste am PC, mit Zahl und rotem Punkt bei Ueberfaelligem.
+// Ein Tipp waehlt den Bereich und schliesst das Fenster.
+function dFensterZeichnen() {
+  if (typeof state !== "object" || !state.categories) return;
+  const heute = todayStr();
+  const offene = state.todos.filter(t => !t.done);
+  const eintraege = [dFensterEintrag("alle", null, "Alle ToDos", offene.length, false)];
+  for (const c of dBereicheInReihenfolge()) {
+    const n = offene.filter(t => t.categoryId === c.id);
+    // "Ohne Bereich" nur, wenn darin etwas liegt; echte Bereiche immer (wie die Seitenleiste).
+    if (istOhneBereich(c.id) && !n.length) continue;
+    eintraege.push(dFensterEintrag(c.id, istOhneBereich(c.id) ? "ohne" : (c.farbe || "grau"), c.name, n.length,
+      n.some(t => t.due && t.due < heute)));
+  }
+  dFensterListe.replaceChildren(...eintraege);
+  const meta = typeof listen !== "undefined" ? listen.find(b => b.id === aktiveListe) : null;
+  document.getElementById("dFensterTitel").textContent = meta ? `Bereiche · ${meta.name}` : "Bereiche";
+}
+function dFensterEintrag(schluessel, farbe, name, zahl, ueber) {
+  const an = dAnsicht === "todos" && dFilter === schluessel;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "d-nav" + (an ? " an" : "");
+  b.dataset.f = schluessel;
+  if (an) b.setAttribute("aria-current", "page");
+  if (farbe === null) {
+    // "Alle ToDos": das Haken-Symbol aus der Seitenleiste
+    b.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.2l2.5 2.5 4.9-5.1"/></svg>');
+  } else {
+    const p = document.createElement("span");
+    p.className = "d-nav-punkt";
+    p.style.background = farbe === "ohne" ? "var(--muted)" : `var(--farbe-${farbe})`;
+    b.append(p);
+  }
+  const text = document.createElement("span");
+  text.textContent = name;
+  b.append(text);
+  if (ueber) {
+    const u = document.createElement("i");
+    u.className = "d-ueber-punkt";
+    u.title = "Enthält Überfälliges";
+    b.append(u);
+  }
+  const z = document.createElement("span");
+  z.className = "d-nzahl";
+  z.textContent = zahl || "";
+  b.append(z);
+  return b;
+}
+function dFensterOeffnen() {
+  dFensterZeichnen();
+  dFenster.classList.add("offen");
+  dFensterKnopf.setAttribute("aria-expanded", "true");
+  // Tastatur und Sprachausgabe: auf den gewaehlten Eintrag
+  (dFensterListe.querySelector(".an") || dFensterListe.firstElementChild)?.focus({ preventScroll: true });
+}
+function dFensterSchliessen(fokus) {
+  if (!dFenster.classList.contains("offen")) return;
+  dFenster.classList.remove("offen");
+  dFensterKnopf.setAttribute("aria-expanded", "false");
+  if (fokus) dFensterKnopf.focus({ preventScroll: true });
+}
+dFensterKnopf.addEventListener("click", dFensterOeffnen);
+dFenster.addEventListener("click", e => {
+  if (e.target.closest(".d-fenster-schleier")) return dFensterSchliessen(true);
+  const b = e.target.closest(".d-nav[data-f]");
+  if (!b) return;
+  dWaehle("todos", b.dataset.f);
+  dFensterSchliessen(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && dFenster.classList.contains("offen")) dFensterSchliessen(true);
+});
+// Wischen nach links schliesst - wie in der Claude-App.
+let dFensterX = null, dFensterY = null;
+dFenster.addEventListener("touchstart", e => { dFensterX = e.touches[0].clientX; dFensterY = e.touches[0].clientY; }, { passive: true });
+dFenster.addEventListener("touchend", e => {
+  if (dFensterX === null) return;
+  const dx = e.changedTouches[0].clientX - dFensterX;
+  const dy = e.changedTouches[0].clientY - dFensterY;
+  dFensterX = null;
+  if (dx < -50 && Math.abs(dx) > Math.abs(dy) * 1.5) dFensterSchliessen(true);
+}, { passive: true });
+
+// Ein Eintrag der Seitenleiste: Ansicht + Filter setzen.
 function dWaehle(ansicht, filter) {
   if (filter) {
     dFilter = filter;
@@ -380,7 +440,7 @@ document.getElementById("dSeite").addEventListener("click", e => {
   const d = n.dataset.d;
   if (d === "kalender") { if (!kalOffen) oeffneKalender(); return; }
   if (d === "heute" || d === "ueber") return dWaehle(d);
-  if (d === "alle" || d === "gew") return dWaehle("todos", d);
+  if (d === "alle") return dWaehle("todos", d);
   if (d.startsWith("b:")) return dWaehle("todos", d.slice(2));
 });
 
@@ -439,12 +499,13 @@ function dGeschafftPlatzieren() {
 // Von kalender.js nach jedem Zeichnen des Tages (auch, wenn er gerade nicht
 // zu sehen ist) und hier nach jedem Wechsel.
 function dNachTagOben() {
-  dChipsZeichnen();      // prueft auch, ob der gewaehlte Bereich noch existiert
+  dFilterPruefen();      // prueft, ob der gewaehlte Bereich noch existiert
   dAktualisieren();
   dWocheZeichnen();
   dFilterAnwenden();
   dUeberZeichnen();
   dSeiteZeichnen();
+  if (dFenster.classList.contains("offen")) dFensterZeichnen();   // Zahlen nachziehen, solange es offen ist
   dAktualisieren();      // die Seitenleiste ist neu - gewaehlten Eintrag markieren
   dGeschafftPlatzieren();
   // Detailfenster (bearbeiten.js): gewaehlte Zeile markieren, Felder nachziehen.
@@ -481,7 +542,7 @@ window.addEventListener("resize", () => {
   zeichneTagOben();
 });
 
-// Nach jedem Zeichnen der Liste (app.js, render) Seitenleiste, Chips und
+// Nach jedem Zeichnen der Liste (app.js, render) Seitenleiste und
 // Zahlen nachziehen - zeichneTagOben laeuft dabei nicht in jedem Fall.
 const dRenderAlt = render;
 render = function () {

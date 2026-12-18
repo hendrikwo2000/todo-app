@@ -95,29 +95,12 @@ html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-vari
 .d-punkt-termin { background: var(--orange); }
 @media (hover: hover) { .d-wtag:hover { background: var(--hover); } }
 
-.d-chips {
-  display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none;
-  margin: 14px -16px 4px; padding: 2px 16px 4px;
-}
-.d-chips::-webkit-scrollbar { display: none; }
-.d-chip {
-  display: inline-flex; align-items: center; gap: 7px; flex: none;
-  min-height: 38px; padding: 0 13px; border: 0; border-radius: 99px;
-  background: var(--chip); color: var(--text); font: inherit; font-size: 15px; white-space: nowrap;
-  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s;
-}
-.d-chip-punkt { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-.d-chip-symbol { fill: currentColor; color: var(--orange); flex: none; }
-.d-zahl { color: var(--muted); font-size: 14.5px; }
-.d-ueber-punkt { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
-.d-chip.an { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.d-chip.an .d-zahl { color: var(--accent); }
+/* Roter Punkt bei Ueberfaelligem (Zeilen im Bereichsfenster). Die Chip-Reihe, die hier
+   stand, ist seit 18.12.2026 durch das Bereichsfenster ersetzt (Ende der Datei). */
+.d-ueber-punkt { width: 6px; height: 6px; border-radius: 50%; background: var(--red); flex: none; }
 /* Welcher Reiter zeigt was */
 html.d-handy .d-kopf:not([hidden]) { display: block; }
 html.d-todos .d-datum, html.d-todos .d-woche { display: none; }
-html.d-heute .d-chips, html.d-handy .d-gew { display: none; }
-html.d-gew-filter .d-gew { display: block; margin-top: 12px; }
-html.d-gew-filter #board { display: none !important; }
 html.d-handy #listenTrenner { display: none !important; }
 html.d-heute #board, html.d-heute #ohneBereichZone { display: none !important; }
 /* Der Tag ist im Reiter Heute der ganze Inhalt: sein eigener Kopf (Datum,
@@ -199,10 +182,6 @@ html.d-klein .fusszeile.hat-linse #fussPlus:is(:active, [data-druck]) { backgrou
 html.d-klein #fussPlus .fuss-symbol { transition: scale .16s cubic-bezier(.2, .9, .3, 1); }
 html.d-klein #fussPlus:is(:active, [data-druck]) .fuss-symbol { scale: .9; }
 
-/* Chip "Gewohnheiten": dort sind sie der ganze Inhalt - immer aufgeklappt. */
-#dGew .fok-oben.zu .fok-oben-koerper { display: block; }
-#dGew .fok-oben-pfeil { display: none; }
-
 /* ====================================================================
    Etappe 2 (09.12.2026): PC und iPad ab 700 px (html.d-gross) mit
    Seitenleiste links (#dSeite) statt der Leiste unten. Kein Split mehr:
@@ -259,8 +238,7 @@ body:has(#fusszeile[hidden]) .d-seite { display: none !important; }
 html.d-gross body { padding-left: var(--d-seite-b) !important; padding-right: 0 !important; }
 html.d-gross .app { max-width: 760px; margin-left: auto !important; margin-right: auto !important; padding-top: 30px !important; padding-bottom: 80px !important; }
 html.d-gross #fusszeile,
-html.d-gross .kopf-knoepfe,
-html.d-gross .d-chips { display: none !important; }
+html.d-gross .kopf-knoepfe { display: none !important; }
 html.d-gross .d-titel:not([hidden]) { font-size: 34px; }
 /* Ein Bereich: sein Spaltenkopf (Name, ＋ ToDo, Kopieren, Fenster Bereich) ist der Titel */
 html.d-gross.d-ein-bereich .d-titel { display: none !important; }
@@ -820,3 +798,39 @@ html:root .tag-oben .kal-gruppe {
 }
 html:root .tag-oben .kal-gruppe-anzahl { font-size: 15px; font-weight: 500; color: var(--muted); }
 html:root .tag-gruppe { box-shadow: none !important; border-radius: 12px !important; }
+
+/* ====================================================================
+   Bereichsfenster am Handy (18.12.2026): statt der Chip-Reihe oben in ToDos ein
+   Fenster von links (wie in der Claude-App), geoeffnet vom Knopf links neben dem
+   Titel. Inhalt: "Alle ToDos" und die Bereiche - dieselben Zeilen (.d-nav) wie die
+   Seitenleiste am PC. ansichten.js: dFensterZeichnen.
+   Sichtbarkeit per visibility statt [hidden]: so kann es ausgleiten, und die
+   hidden-CSS-Falle (eigene display-Regel schlaegt [hidden]) gibt es gar nicht erst.
+   ==================================================================== */
+.d-fenster-knopf {
+  display: inline-grid; place-items: center; align-self: center; flex: none;
+  width: 40px; height: 40px; margin: 0 -2px 0 -8px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: var(--muted);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.d-fenster-knopf svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.d-fenster-knopf[aria-expanded="true"] { color: var(--accent); }
+.d-fenster {
+  position: fixed; inset: 0; z-index: 90;   /* ueber der Leiste (58), unter Sperre (100) und Listenwahl (109/110) */
+  visibility: hidden; transition: visibility 0s linear .3s;
+}
+.d-fenster.offen { visibility: visible; transition-delay: 0s; }
+.d-fenster-schleier { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; transition: opacity .3s; touch-action: none; }
+.d-fenster.offen .d-fenster-schleier { opacity: 1; }
+.d-fenster-blatt {
+  position: absolute; top: 0; bottom: 0; left: 0; width: min(82vw, 320px); overflow-y: auto; overscroll-behavior: contain;
+  padding: max(22px, var(--oben)) 12px calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left));
+  background: var(--bg); box-shadow: 8px 0 40px rgba(0, 0, 0, .2);
+  transform: translateX(-104%); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+.d-fenster.offen .d-fenster-blatt { transform: none; }
+.d-fenster .d-gruppe { padding-top: 6px; }
+.d-fenster .d-nav { min-height: 44px; font-size: 16.5px; }
+/* Ab 700 px gibt es die Seitenleiste - dann weder Knopf noch Fenster. */
+html:not(.d-klein) .d-fenster, html:not(.d-klein) .d-fenster-knopf { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .d-fenster, .d-fenster-schleier, .d-fenster-blatt { transition: none; } }

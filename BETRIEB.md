@@ -4315,9 +4315,10 @@ das iPad hoch):**
   (nicht zuklappbar), "Heute geschafft" (seit D auch am Handy) und die
   Gewohnheiten. kalender.js fragt `window.dTagWahl()` nach dem gewaehlten Tag und
   `dVerbirgtTagOben()`, und ruft nach jedem Zeichnen `window.dNachTagOben()`.
-- ToDos: nur die Bereiche, Chips filtern per eigener `<style id="dFilterStil">`
-  (render() baut die Spalten jedes Mal neu). Chip "Gewohnheiten" holt den
-  Abschnitt per `fokusOben(true, #dGew)` heraus, dort immer aufgeklappt.
+- ToDos: nur die Bereiche, der Filter wirkt per eigener `<style id="dFilterStil">`
+  (render() baut die Spalten jedes Mal neu). Gewaehlt wird am Handy seit
+  18.12.2026 im Bereichsfenster (Abschnitt "Bereichsfenster am Handy" unten),
+  vorher per Chip-Reihe. Den Chip "Gewohnheiten" gibt es nicht mehr.
 - Falle: #geschafftHeute wird von zeichneTagOben mit geleert - ansichten.js haelt
   den Block deshalb in einer Konstante, getElementById faende ihn nicht mehr.
 
@@ -4705,7 +4706,7 @@ Hendrik: die beiden einmaligen Tipps oben (Listen, Home-Bildschirm) gefielen ihm
 - **Tipp "Home-Bildschirm" wohnt jetzt in den Einstellungen**: Zeile "Als App installieren" (`#appAbschnitt`, ein `<details>` in der globalen Gruppe direkt unter Benachrichtigungen). Nur am Touchscreen (`pointer: coarse`) und nur im Browser, nicht in der installierten App (`zeigeAppAbschnitt()` in `app.js`). Kein Wegklicken, kein localStorage-Merker mehr.
 - `#hinweisleiste`, `baueHinweis()`, `zeigeHinweise()` und die `.hinweisleiste`-CSS sind raus. **`.hinweis` in der CSS bleibt**: die Zeile im Fokus-Bildschirm (`.zf-ort.hinweis`) haengt daran.
 - **Seitenleiste:** Ueberschrift "Tag" und Eintrag "Gewohnheiten" entfernt. **"Zeit" bleibt** (`.d-seite-zeit`) - am PC/iPad ist es die einzige sichtbare Stelle der Zeiterfassung (`.kopf-knoepfe` ist dort aus). Gewohnheiten stehen weiter unter "Heute" (Tagesansicht bzw. Heute-Spalte) und ueber "Gewohnheiten ›" im Fenster mit Verlauf; am Handy bleibt der Chip "Gewohnheiten" im Reiter ToDos.
-- Der Filter `"gew"` (ganzseitige Gewohnheiten-Ansicht) ist ab 700 px nicht mehr erreichbar; ein alter Merker in `localStorage.dFilter` wird in `ansichten.js` beim Laden und in `dChipsZeichnen` auf "alle" gesetzt.
+- Der Filter `"gew"` (ganzseitige Gewohnheiten-Ansicht) ist ab 700 px nicht mehr erreichbar; ein alter Merker in `localStorage.dFilter` wird in `ansichten.js` beim Laden und in `dFilterPruefen` (frueher `dChipsZeichnen`) auf "alle" gesetzt. Seit 18.12.2026 gibt es `"gew"` auch am Handy nicht mehr.
 - Alte localStorage-Schluessel `hinweisHomeGesehen` / `hinweisEinstellungenGesehen` bleiben in den Browsern liegen, tun aber nichts.
 - **Ungeprueft:** echtes iPhone/Android (getestet im Browser-Pane mit Mobil-Voreinstellung, die `pointer: coarse` meldet).
 
@@ -4724,3 +4725,15 @@ Alles steht als **ein Block am Ende von `design-d.css`** ("Ruhige ToDos und Heut
 - **Nicht angefasst:** Wochenstreifen (`.d-woche`) bleibt wie er war (blauer Kreis), Termine-Zeilen, Gewohnheiten, Zeitraster, Zeilenabstaende, Spaltenzahl (zwei Spalten am PC wie vorher), Abstand der Spalten (`gap` bleibt 18 px; `BEREICH_ABSTAND` in app.js haengt daran).
 - **Entwurfs-Werkzeug:** `entwuerfe/Listen/aufnehmen.mjs` fotografiert die echte App (lokaler Server, Test-Session `pruef-fenster-rechts`) mit Varianten-CSS aus `varianten/`, `bauen.py` baut die Uebersicht. Es spielt Tagesdaten und Google-Termine von heute nur im Speicher ein.
 - **Ungeprueft:** echtes iPhone/iPad, Hover mit echter Maus, "Ohne Bereich"-Spalte (Testdaten haben keine), Gewohnheiten/Zeitfenster im neuen Look nicht gesondert angesehen.
+
+## Bereichsfenster am Handy, Gewohnheiten nur bei "heute" (seit 18.12.2026, sw v129)
+
+Hendriks Auftrag: (1) Unter Heute sollen die Gewohnheiten bei einem anderen Tag nicht mehr stehen, (2) am Handy sollen Gewohnheiten nicht unter "Alle ToDos" auftauchen, (3) die scrollbare Bereichs-Chip-Reihe gefiel ihm nicht, er wollte ein kleines Fenster von links "wie in der Claude-App".
+
+- **Gewohnheiten nur bei heute** (kalender.js, `zeichneTagOben`): `fokusOben(tag === heute, tagObenEl)`. Bei Gestern/Morgen/jedem anderen Tag raeumt fokus.js den Abschnitt weg (`#fokOben` ist dann gar nicht im DOM). Gilt fuer alle Geraete, weil die Tagesansicht ueberall dieselbe ist. Grund: der Haken schreibt immer auf heute (`setzeTag` nimmt `todayStr()`), unter "Mittwoch" waere er irrefuehrend. Hendriks Wahl "ganz ausblenden" gegen "nur vergangene Tage zeigen": das haette eine neue Server-Abfrage gebraucht, `gewohnheiten/heute` lehnt Daten ausserhalb Serverzeit +-1 Tag ab (`pruefeHeute`). Nachtragen fuer Vergangenes geht weiter ueber "Gewohnheiten ›" (Fenster Verlauf).
+- **Chip-Reihe weg** (`#dChips`, `dChipsZeichnen`, `dChip`, `.d-chips`/`.d-chip*`), samt dem Filter `"gew"` und `#dGew`, `html.d-gew-filter`. Uebrig ist `dFilterPruefen()` (gewaehlter Bereich geloescht oder andere Liste: zurueck auf "alle"; faengt auch einen alten Merker `"gew"` ab). `.d-ueber-punkt` bleibt (roter Punkt im Fenster).
+- **Bereichsfenster:** `#dFenster` in index.html (Body-Ebene, vor `.app`), Logik `dFensterZeichnen` / `dFensterEintrag` / `dFensterOeffnen` / `dFensterSchliessen` in ansichten.js, CSS am Ende von design-d.css. Der Knopf (Symbol "Seitenleiste") wird in `dAktualisieren` links vor den Titel gesetzt (`dTitel.prepend(dFensterKnopf)`, nur Reiter ToDos und nur unter 700 px, sonst `display:none`). Inhalt: "Alle ToDos" und alle Bereiche der aktiven Liste (wie die Seitenleiste: "Ohne Bereich" nur mit Inhalt; anders als die alten Chips auch leere Bereiche) mit Farbpunkt, Zahl und rotem Punkt bei Ueberfaelligem; die Zeilen sind die `.d-nav` der Seitenleiste. Ein Tipp waehlt (`dWaehle`) und schliesst.
+- **Zu geht per:** Tipp auf den Schleier, Wischen nach links ueber dem Fenster (dx < -50 und mehr waagerecht als senkrecht), Escape, Wahl eines Eintrags, Wechsel auf einen anderen Reiter oder eine Breite ab 700 px (Pruefung in `dAktualisieren`). Wischen vom linken Rand zum OEFFNEN gibt es bewusst nicht (Hendriks Wahl "nur Knopf": Kollision mit der Zurueck-Geste von Safari).
+- **Sichtbarkeit per `visibility` + Klasse `.offen`, nicht per `[hidden]`:** so gleitet es aus, und die hidden-CSS-Falle (eigene display-Regel schlaegt `[hidden]`) tritt nicht auf. z-index 90: ueber der Leiste (58), unter Sperre (100) und Listenwahl-Blatt (109/110).
+- **Meine Calls (Hendrik gesagt):** Knopf links vom Titel (wie die Claude-App), Titel bleibt der Listenname mit Wechsler; Ueberschrift im Fenster "Bereiche · Listenname" nur als Text (kein zweiter Listenwechsler); Breite min(82 vw, 320 px).
+- **Getestet im Pane** (375 px, Test-Cookie `pruef-fenster-rechts`): Knopf oeffnet, Fokus auf dem gewaehlten Eintrag, Wahl "Gruen" filtert auf einen Bereich und schliesst, Schleier/Escape/Wischen schliessen, senkrechtes Wischen nicht, Reiter-Wechsel schliesst, alter Merker `"gew"` landet auf "alle"; Heute: Gestern und Morgen ohne Gewohnheiten, Heute mit; 1280 px: Seitenleiste wie vorher, kein Knopf, kein Fenster. Darkmode des Fensters im Bild gesehen (Grund `--bg`, Zeilen wie die Seitenleiste). **Ungeprueft:** echtes iPhone (Touch-Wischen, Safe-Area oben/unten, Verhalten der Zurueck-Geste).
