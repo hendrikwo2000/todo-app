@@ -1555,6 +1555,26 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // Streifen aufmacht, soll sehen, was drueckt, ohne erst zu lesen.
     const faelligHeute = tag === heute;
 
+    const terminePlus = !karte && googleZustand.verbunden && googleZustand.schreiben
+      ? () => oeffneTerminFormular(tag, null) : null;
+
+    // Zeitleiste (seit 18.12.2026, Entwurf C, Hendriks Wahl): HEUTE kennt die
+    // Uhrzeit. Termine stehen als senkrechte Linie ganz oben, Vorbeies blass,
+    // eine rote Jetzt-Linie, beschriftete Luecken ("1½ Std frei"), beim
+    // laufenden Termin Restzeit + Fortschrittsbalken (aus Entwurf B). Darunter
+    // "Als Nächstes": der erste Termin des naechsten Tages mit Terminen.
+    // Hendrik schaut tagsueber immer wieder rein - darum zuerst der Tag, dann
+    // die ToDos. Nur fuer heute und nur mit Google; andere Tage im
+    // Wochenstreifen und die Tages-Karte am Handy bleiben die Liste.
+    const zeitleiste = !karte && tag === heute && googleZustand.verbunden;
+    if (zeitleiste) {
+      ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termineDesTages.length));
+      if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin)));
+      else ziel.appendChild(baueLeerZeile("Keine Termine."));
+      const naechstes = baueAlsNaechstes(tageTermine, heute);
+      if (naechstes) ziel.append(...naechstes);
+    }
+
     // Liegengebliebenes gehoert an den Anfang des heutigen Tages: es ist
     // faellig, nur eben schon laenger. Bis zum 13.08.2026 lag es allein hinter
     // einem ⚠-Chip ueber dem Raster - wer nur auf "heute" schaute, sah es also
@@ -1589,8 +1609,8 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // Die ganztaegigen tragen ein Kalender-Symbol in der Zeitspalte. Bis dahin
     // hatten sie eine eigene Ueberschrift und davor eine leere Spalte - Hendrik:
     // "am Anfang viel Platz".
-    const terminePlus = !karte && googleZustand.verbunden && googleZustand.schreiben
-      ? () => oeffneTerminFormular(tag, null) : null;
+    // Mit Zeitleiste (heute) steht der Termin-Abschnitt schon oben.
+    if (!zeitleiste) {
     const ganztags = termineDesTages.filter(e => e.termin.ganztags);
     const mitZeit  = termineDesTages.filter(e => !e.termin.ganztags);
 
@@ -1614,6 +1634,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       if (!googleZustand.verbunden && googleZustand.moeglich && aktiv) {
         ziel.appendChild(baueGoogleVerbinden());
       }
+    }
     }
   }
 
@@ -3016,6 +3037,192 @@ function baueTerminZeile(t, zeitZeigen) {
   zeile.appendChild(text);
   return zeile;
 }
+
+/* ---------- Zeitleiste fuer heute (seit 18.12.2026) ---------- */
+/*
+ * Entwurf C aus ToDo/entwuerfe/Heute/ (Hendriks Wahl), beim laufenden Termin
+ * mit dem Fortschrittsbalken aus Entwurf B. Die Box (.zl) kennt ihre Termine
+ * (box._termine) und zeichnet sich im Minutentakt selbst neu - nur sie, nicht
+ * der ganze Tag: eine offene Anlege-Zeile oder ein Ziehen darunter bleibt
+ * unberuehrt.
+ */
+const ZL_FREI_AB_MIN = 30; // kuerzere Luecken sind keine "freie Zeit"
+
+function zlDauer(min) {
+  min = Math.max(1, Math.round(min));
+  if (min < 60) return `${min} Min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  if (m === 0) return `${h} Std`;
+  if (m === 30) return `${h}½ Std`;
+  return `${h} Std ${m} Min`;
+}
+
+function baueZeitleiste(termine) {
+  const box = document.createElement("div");
+  box.className = "zl";
+  box._termine = termine;
+  fuelleZeitleiste(box);
+  return box;
+}
+
+function fuelleZeitleiste(box) {
+  const jetzt = new Date();
+  const termine = box._termine || [];
+  const ganz = termine.filter(t => t.ganztags);
+  const mitZeit = termine.filter(t => !t.ganztags)
+    .map(t => ({ t, s: new Date(t.start), e: new Date(t.ende || t.start) }))
+    .filter(x => !isNaN(x.s));
+  const teile = [];
+
+  for (const t of ganz) teile.push(zlZeile(t, "ganztags", null));
+
+  let jetztGesetzt = false;
+  let naechsterGesetzt = false;
+  let spaetestesEnde = null; // ueberlappende Termine: Luecke erst nach dem laengsten
+  mitZeit.forEach((x, i) => {
+    let zustand = "kommt";
+    if (x.e <= jetzt) zustand = "vorbei";
+    else if (x.s <= jetzt) zustand = "laeuft";
+    else if (!naechsterGesetzt) { zustand = "naechster"; naechsterGesetzt = true; }
+    // Die Jetzt-Linie steht vor dem ersten, das noch kommt. Laeuft gerade
+    // etwas, zeigt dessen Balken die Stelle - dann keine Linie.
+    if (zustand === "laeuft") jetztGesetzt = true;
+    if (!jetztGesetzt && x.s > jetzt) { teile.push(zlJetzt(jetzt)); jetztGesetzt = true; }
+    teile.push(zlZeile(x.t, zustand, x, jetzt));
+    spaetestesEnde = spaetestesEnde && spaetestesEnde > x.e ? spaetestesEnde : x.e;
+    const folge = mitZeit[i + 1];
+    if (folge && folge.s > jetzt) {
+      const von = spaetestesEnde > jetzt ? spaetestesEnde : jetzt;
+      const min = (folge.s - von) / 60000;
+      if (min >= ZL_FREI_AB_MIN) teile.push(zlFrei(min));
+    }
+  });
+  if (!jetztGesetzt && mitZeit.length) teile.push(zlJetzt(jetzt));
+  box.replaceChildren(...teile);
+}
+
+function zlZeile(t, zustand, x, jetzt) {
+  const kal = googleZustand.kalender.find(k => k.id === t.kalenderId);
+  const farbe = farbWert(t.farbe) || farbWert(kal && kal.farbe) || "var(--accent)";
+  const zeile = document.createElement("button");
+  zeile.type = "button";
+  zeile.className = "zl-zeile zl-" + zustand;
+  zeile.style.setProperty("--zl-farbe", farbe);
+  zeile.addEventListener("click", () => oeffneTerminFormular(kalAuswahl, t));
+
+  const zeit = document.createElement("span");
+  zeit.className = "zl-zeit";
+  if (t.ganztags) zeit.appendChild(formSymbol("kalender"));
+  else zeit.textContent = startZeit(t);
+  zeile.appendChild(zeit);
+
+  const punkt = document.createElement("span");
+  punkt.className = "zl-punkt";
+  punkt.setAttribute("aria-hidden", "true");
+  zeile.appendChild(punkt);
+
+  const text = document.createElement("span");
+  text.className = "zl-text";
+  const titel = document.createElement("span");
+  titel.className = "zl-titel";
+  titel.textContent = t.titel;
+  text.appendChild(titel);
+
+  const herkunft = (kal && !kal.primaer) ? kalenderName(kal) : "";
+  const unten = [t.ganztags ? "" : zeitLabel(t), herkunft].filter(Boolean).join(" · ");
+  let hinweis = "";
+  if (zustand === "laeuft") hinweis = "noch " + zlDauer((x.e - jetzt) / 60000);
+  if (zustand === "naechster") hinweis = "in " + zlDauer((x.s - jetzt) / 60000);
+  if (unten || hinweis) {
+    const dauer = document.createElement("span");
+    dauer.className = "zl-dauer";
+    dauer.textContent = unten;
+    if (hinweis) {
+      const b = document.createElement("b");
+      b.className = "zl-hinweis";
+      b.textContent = (unten ? " · " : "") + hinweis;
+      dauer.appendChild(b);
+    }
+    text.appendChild(dauer);
+  }
+  if (zustand === "laeuft") {
+    const balken = document.createElement("span");
+    balken.className = "zl-balken";
+    const fuell = document.createElement("i");
+    const anteil = Math.min(1, Math.max(0, (jetzt - x.s) / (x.e - x.s || 1)));
+    fuell.style.width = Math.round(anteil * 100) + "%";
+    balken.appendChild(fuell);
+    text.appendChild(balken);
+  }
+  zeile.appendChild(text);
+  const art = { vorbei: "vorbei", laeuft: "läuft gerade", ganztags: "ganztägig" }[zustand];
+  zeile.setAttribute("aria-label", [t.titel, t.ganztags ? "" : zeitLabel(t), art, hinweis].filter(Boolean).join(", "));
+  return zeile;
+}
+
+function zlJetzt(jetzt) {
+  const el = document.createElement("div");
+  el.className = "zl-jetzt";
+  el.setAttribute("aria-hidden", "true");
+  const zeit = document.createElement("span");
+  zeit.className = "zl-zeit";
+  zeit.textContent = UHR_FORMAT.format(jetzt);
+  const linie = document.createElement("span");
+  linie.className = "zl-jetzt-linie";
+  el.append(zeit, linie);
+  return el;
+}
+
+function zlFrei(min) {
+  const el = document.createElement("div");
+  el.className = "zl-frei";
+  const zeit = document.createElement("span");
+  zeit.className = "zl-zeit";
+  const strich = document.createElement("span");
+  strich.className = "zl-strich";
+  strich.setAttribute("aria-hidden", "true");
+  const text = document.createElement("span");
+  text.className = "zl-frei-text";
+  text.textContent = zlDauer(min) + " frei";
+  el.append(zeit, strich, text);
+  return el;
+}
+
+// "Als Nächstes" unter der Zeitleiste: der erste Termin des naechsten Tages,
+// an dem etwas ansteht - morgen, sonst uebermorgen usw. (Hendrik, 18.12.2026).
+// Sucht hoechstens 14 Tage weit und nur in dem, was von Google geladen ist.
+function baueAlsNaechstes(tageTermine, heute) {
+  const [j, m, d] = heute.split("-").map(Number);
+  for (let n = 1; n <= 14; n++) {
+    const tag = isoVonDate(new Date(j, m - 1, d + n));
+    const liste = (tageTermine[tag] || []).map(e => e.termin);
+    if (!liste.length) continue;
+    const t = liste.find(x => !x.ganztags) || liste[0];
+    const kopf = baueGruppenKopf("Als Nächstes", null, null, false, "");
+    kopf.classList.add("zl-naechstes-kopf");
+    const box = document.createElement("div");
+    box.className = "zl-naechstes";
+    const { gross, klein } = tagesUeberschrift(tag, heute);
+    const tagZeile = document.createElement("div");
+    tagZeile.className = "zl-naechstes-tag";
+    tagZeile.textContent = gross === "Morgen" ? "Morgen" : `${gross}, ${klein}`;
+    const zeile = baueTerminZeile(t, true);
+    // Ein Tipp oeffnet den Termin unter SEINEM Tag, nicht unter heute.
+    const neu = zeile.cloneNode(true);
+    neu.addEventListener("click", () => oeffneTerminFormular(tag, t));
+    box.append(tagZeile, neu);
+    return [kopf, box];
+  }
+  return null;
+}
+
+// Minutentakt: nur die Zeitleisten neu, und nur, wenn man sie sieht.
+function aktualisiereZeitleisten() {
+  if (document.hidden) return;
+  document.querySelectorAll(".zl").forEach(fuelleZeitleiste);
+}
+setInterval(aktualisiereZeitleisten, 30000);
+document.addEventListener("visibilitychange", aktualisiereZeitleisten);
 
 /* ---------- Links in Ort und Notiz ---------- */
 
