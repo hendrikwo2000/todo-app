@@ -1142,47 +1142,67 @@ html.d-gross #gewDialog #gewArchivieren { margin-top: auto; align-self: center; 
 @media (prefers-reduced-motion: reduce) { .gw-zeile:not(.zieht) { transition: none; } }
 
 /* ---------- Startkarte auf Heute (start.js, seit 20.12.2026) ----------
-   Drei grosse Knoepfe, solange ToDo, Kalender oder Gewohnheit noch fehlen. Eine weisse
-   Gruppe wie die Tagesliste: Symbol links, Name und ein Satz, rechts ein Pfeil. */
+   Die Knoepfe sehen aus wie ihre Gegenstuecke in der App (blaue Pille wie unter "Alle ToDos",
+   Google-Knopf wie im Kalender), mittig untereinander, gleich breit. */
 .startkarte {
   display: flex;
   flex-direction: column;
-  background: var(--row);
-  border-radius: 12px;
-  overflow: hidden;
-  margin: 0 0 14px;
-}
-.startkarte-knopf {
-  display: flex;
   align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 72px;
-  padding: 14px 16px;
-  border: 0;
-  background: transparent;
+  gap: 12px;
+  padding: 24px 0 26px;
+  margin: 0 0 6px;
+}
+.startkarte-titel { margin: 0; font-size: 14px; color: var(--muted); }
+.startkarte .btn { min-width: 236px; justify-content: center; }
+
+/* ---------- Sprechblase am Knopf (start.js: zeigeHinweisAm, seit 20.12.2026) ----------
+   Erst-Tipps und "hier findest du es kuenftig": ein Satz mit Pfeil direkt am Knopf statt
+   unten am Rand. Aussehen wie die Snackbar. Faengt keinen Tipp ab. */
+.hinweisblase {
+  position: fixed;
+  z-index: 3000;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(272px, calc(100vw - 20px));
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--row);
   color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: var(--schatten-gross), 0 0 0 .5px var(--line);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(.96);
+  transition: opacity .16s ease, transform .16s ease;
 }
-.startkarte-knopf + .startkarte-knopf { border-top: .5px solid var(--line); }
-.startkarte-symbol {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent);
+/* Dunkel heller als die Seitenleiste (#2c2c2e), sonst verschwindet die Blase, wo sie darueber ragt. */
+:root[data-theme="dark"] .hinweisblase { background: #3a3a3c; }
+.hinweisblase.zeigt { opacity: 1; transform: none; }
+.hinweisblase::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
 }
-.startkarte-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.startkarte-name { font-size: 17px; font-weight: 600; }
-.startkarte-sub { font-size: 14px; color: var(--muted); }
-.startkarte-pfeil { flex: none; font-size: 22px; line-height: 1; color: var(--muted); }
-@media (hover: hover) { .startkarte-knopf:hover { background: var(--hover); } }
-.startkarte-knopf:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hinweisblase[data-platz="rechts"]::after { left: -5px; top: calc(var(--pfeil-y, 20px) - 6px); }
+.hinweisblase[data-platz="oben"]::after { bottom: -5px; left: calc(var(--pfeil-x, 20px) - 6px); }
+.hinweisblase[data-platz="unten"]::after { top: -5px; left: calc(var(--pfeil-x, 20px) - 6px); }
+@media (prefers-reduced-motion: reduce) { .hinweisblase { transition: none; transform: none; } }
+
+/* Das Ziel der Blase leuchtet kurz zweimal auf (ein sanfter Ring in der Akzentfarbe). */
+@keyframes hinweis-leuchten {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  40% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 32%, transparent); }
+}
+html:root .hinweis-leuchtet { animation: hinweis-leuchten 1.2s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) {
+  html:root .hinweis-leuchtet { animation: none; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+}
 
 /* ---------- Neu-Fenster, Reiter "Termin" ohne Google (anlegen.js, seit 20.12.2026) ----------
    Vom Fenster bleiben Kopf, Schalter ToDo | Termin und der Hinweis; Titel, Felder und
