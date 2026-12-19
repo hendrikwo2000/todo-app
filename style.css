@@ -3504,10 +3504,11 @@ button.zt-knoten { cursor: pointer; }
 
 /* ---------- Gewohnheiten in der Kachel "heute" (Tablet, Handy) ---------- */
 /* Letzter Abschnitt IN der Kachel der Tagesansicht (.tag-oben), abgesetzt durch
-   eine Linie wie die anderen Abschnitte darin (ToDos, Termine). Einklappbar und
-   standardmaessig zu - zu zeigt nur der Kopf mit der Bilanz. Zuerst war es ein
-   eigener Kasten darunter; Hendrik wollte es "in die Kachel heute unten"
-   (18.10.2026). Ist die ganze Kachel zugeklappt, geht er mit (.tag-oben.zu). */
+   eine Linie wie die anderen Abschnitte darin (ToDos, Termine). Bis 19.12.2026
+   einklappbar und standardmaessig zu, jetzt immer offen mit eigener Ueberschrift.
+   Zuerst war es ein eigener Kasten darunter; Hendrik wollte es "in die Kachel
+   heute unten" (18.10.2026). Ist die ganze Kachel zugeklappt, geht er mit
+   (.tag-oben.zu). */
 .fok-oben {
   display: flex;
   flex-direction: column;
@@ -3517,42 +3518,10 @@ button.zt-knoten { cursor: pointer; }
   border-top: 1px solid var(--line);
 }
 .fok-oben[hidden] { display: none; }
-/* Der Kopf in der Schrift der anderen Abschnittsueberschriften (.kal-gruppe).
-   Seit 10.11.2026 zwei Knoepfe nebeneinander: "Gewohnheiten ›" (.fok-titel-knopf,
-   fuehrt in die Einstellungen) und der Rest bis zum Pfeil (.fok-oben-kopf, klappt
-   auf und zu) - der bekommt die ganze uebrige Breite, damit der Finger ihn trifft. */
-.fok-oben-kopfzeile {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-.fok-oben-kopf {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 28px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.fok-oben-kopf:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-/* "🔥 Gewohnheiten ›" als Knopf in die Einstellungen - am Handy im Kopf oben,
-   am PC in der Ueberschrift der Heute-Spalte. Sieht aus wie die Ueberschrift,
-   nur mit dem ›. */
+/* "Gewohnheiten ›" als Knopf in die Einstellungen/den Verlauf - am PC in der
+   Ueberschrift der Heute-Spalte (#fokHeuteEinstellungen). Sieht aus wie die
+   Ueberschrift, nur mit dem ›. (Der Kopf der Kachel am Handy ist seit 19.12.2026
+   eine normale Ueberschrift .kal-gruppe, siehe design-d.css.) */
 .fok-titel-knopf {
   display: inline-flex;
   align-items: center;
@@ -3575,16 +3544,7 @@ button.zt-knoten { cursor: pointer; }
 @media (hover: hover) {
   .fok-titel-knopf:hover { color: var(--accent); }
 }
-.fok-oben-kopf .kal-heute-chip { text-transform: none; letter-spacing: 0; }
-.fok-oben-bilanz {
-  margin-left: auto;
-  font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none;
-  color: var(--muted);
-}
-.fok-oben-pfeil { font-size: 13px; letter-spacing: 0; color: var(--muted); transition: transform .15s; }
-.fok-oben.zu .fok-oben-pfeil { transform: rotate(-90deg); }
 .fok-oben-koerper { display: flex; flex-direction: column; gap: 7px; }
-.fok-oben.zu .fok-oben-koerper { display: none; }
 .fok-oben .fok-inhalt { flex: none; overflow: visible; padding-bottom: 0; }
 
 /* "Mit Google verbinden" im Tag, wenn noch kein Kalender verbunden ist (kalender.js,
@@ -5002,17 +4962,6 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
   overflow: hidden;
   gap: 0;
 }
-.fok-oben-kopfzeile {
-  min-height: 46px;
-  padding: 4px 14px;
-  font-size: 16px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.fok-oben-kopfzeile .kal-heute-chip { display: none; }
-.fok-oben-bilanz { font-size: 15px; }
-.fok-oben-pfeil { font-size: 15px; }
 .fok-oben-koerper { padding: 0; }
 /* Die Gewohnheiten selbst: Zeilen in der Gruppe statt Karten in der Karte.
    Der Status-Streifen links (gruen/gelb/rot) bleibt. */
@@ -7200,7 +7149,9 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
      (Hendriks Wahl 23.11.2026; die Reihenfolge ToDos vor Terminen bleibt - "was muss ich heute
      tun" zuerst). */
   #tagOben .kal-gruppe { display: flex; }
-  #tagOben .kal-gruppe:has(+ .tag-gruppe:not(:has(> :not(.kal-leer-todos)))) { display: none; }
+  /* Ueberschrift weg, wenn in der Gruppe darunter nur "Nichts faellig." steht (nur dieses
+     eine Kind; frueher mit :has in :has - das ist ungueltig und tat nichts, 19.12.2026). */
+  #tagOben .kal-gruppe:has(+ .tag-gruppe > .kal-leer-todos:only-child) { display: none; }
   #tagOben > .tag-gruppe,
   #tagOben > .tag-gruppe ~ .tag-gruppe,
   #tagOben > .tag-gruppe:not(.tag-gruppe ~ .tag-gruppe),
