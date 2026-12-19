@@ -1021,28 +1021,40 @@ html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfe
 /* ====================================================================
    Termin-Fenster wie das ToDo-Bearbeiten-Fenster (19.12.2026, Hendriks Wunsch: "die Buttons
    beim ToDo-Bearbeiten und beim Termin sollen gleich aussehen")
-   Ein BESTEHENDER Termin (Ansicht und Bearbeiten, .kal-form-vorhanden) hat am PC/iPad (ab 700 px)
+   Termin-Fenster (alle Zustaende, .kal-form-oben) hat am PC/iPad (ab 700 px)
    denselben Kopf wie #bearbeitenPopup.d-detail: ✕ links (verwirft), rechts Teilen, Papierkorb und
    die blaue Kapsel "Speichern"; unten steht nichts. Am Handy bleibt es beim ✕ und ✓ oben.
    ==================================================================== */
 .kopf-teilen { color: var(--muted) !important; }
 .kopf-teilen .sym { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) { .kopf-teilen:hover { background: var(--hover) !important; } }
-html.d-gross #kalTerminPopup .kal-form-vorhanden .blatt-fuss,
-html.d-gross #kalTerminPopup .kal-form-vorhanden .kopf-ok { display: none !important; }
-html.d-gross #kalTerminPopup .kal-form-vorhanden .kopf-abbrechen {
+html.d-gross #kalTerminPopup .kal-form-oben .blatt-fuss,
+html.d-gross #kalTerminPopup .kal-form-oben .kopf-ok,
+html.d-gross #anlegenPopup .blatt-fuss,
+html.d-gross #anlegenPopup .kopf-ok { display: none !important; }
+html.d-gross #kalTerminPopup .kal-form-oben .kopf-abbrechen,
+html.d-gross #anlegenPopup .kopf-abbrechen {
   display: grid !important; place-items: center;
   width: 36px; height: 36px; border-radius: 50%;
   background: var(--fuellung); color: var(--text);
 }
-html.d-gross #kalTerminPopup .kal-form-vorhanden .kopf-abbrechen svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-html.d-gross #kalTerminPopup .d-speichern {
+html.d-gross #kalTerminPopup .kal-form-oben .kopf-abbrechen svg,
+html.d-gross #anlegenPopup .kopf-abbrechen svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+html.d-gross #kalTerminPopup .d-speichern,
+html.d-gross #anlegenPopup .d-speichern {
   display: inline-flex; align-items: center; height: 34px; margin-left: 6px; padding: 0 15px;
   border: 0; border-radius: 17px; background: var(--accent); color: #fff;
   font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
 }
-html.d-gross #kalTerminPopup .d-speichern:disabled { opacity: .4; cursor: progress; }
-@media (hover: hover) { html.d-gross #kalTerminPopup .d-speichern:hover:not(:disabled) { filter: brightness(1.08); } }
+html.d-gross #kalTerminPopup .d-speichern:disabled,
+html.d-gross #anlegenPopup .d-speichern:disabled { opacity: .4; cursor: progress; }
+@media (hover: hover) {
+  html.d-gross #kalTerminPopup .d-speichern:hover:not(:disabled),
+  html.d-gross #anlegenPopup .d-speichern:hover:not(:disabled) { filter: brightness(1.08); }
+}
+/* Neu-Fenster (ToDo und Termin, 19.12.2026 abends, Hendrik "Beides"): auch hier ✕ oben links, die
+   Kapsel "Anlegen" oben rechts, unten nichts - wie im Bearbeiten-Fenster. Der Titel "Neu" bleibt
+   in der Mitte. Am Handy (< 700 px) unveraendert: ✕ und ✓ oben, mit Maus Kapseln unten. */
 /* Ansicht: ein Tipp wechselt ins Bearbeiten (kalender.js, zumBearbeiten) - die Zeiger-Hand zeigt es an. */
 .kal-form-ansicht .antippbar { cursor: pointer; }
 @media (hover: hover) { .kal-form-ansicht .antippbar:hover { box-shadow: inset 0 0 0 100px rgba(127, 127, 127, .06); } }

@@ -200,8 +200,9 @@ function waehleAnlegenArt(art) {
 function anlegenZumTermin(titel, notiz, wechsel = false) {
   if (wechsel) document.documentElement.classList.add("d-wechsel");
   schliesseAnlegen();
-  oeffneTerminFormular(anlegenStartTag(), null);
-  if (!formularFelder) return;
+  // false: ein Serientermin mit Aenderungen fragt erst nach dem Umfang (kalender.js);
+  // das Formular ist dann noch das alte und darf nicht mit den Neu-Werten befuellt werden.
+  if (oeffneTerminFormular(anlegenStartTag(), null) === false || !formularFelder) return;
   Object.assign(formularFelder, {
     titel: titel.trim(), notiz: notiz || "", ausNeu: true,
     // Fuer den Rueckweg zu "ToDo": Tag und "ohne ＋ am Bereich" bleiben.

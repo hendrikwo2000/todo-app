@@ -1975,6 +1975,14 @@ function oeffneTerminFormular(tag, termin) {
   // Steht gerade ein bestehender Termin mit Aenderungen offen und man tippt auf
   // einen anderen, gilt die Aenderung (wie beim Klick daneben) - sie wird im
   // Hintergrund gespeichert, das neue Fenster geht sofort auf.
+  // Bei einer SERIE kommt erst die Rueckfrage nach dem Umfang, am geaenderten Termin;
+  // erst nach der Antwort geht der angetippte auf. Bricht man ab, bleibt man beim
+  // geaenderten Termin (nichts geht verloren) und tippt noch einmal oder macht ✕.
+  // Rueckgabe false = noch nicht geoeffnet (anlegen.js faehrt dann nicht fort).
+  if (serieAendertSich()) {
+    speichereTermin(formularTermin).then(() => { if (!formularOffen) oeffneTerminFormular(tag, termin); });
+    return false;
+  }
   sichereOffenenTermin();
   formularOffen = true;
   formularTermin = termin || null;
@@ -2011,7 +2019,18 @@ function terminGeaendert(f) {
 function sichereOffenenTermin() {
   const f = formularFelder;
   if (!formularOffen || !f || f.modus !== "bearbeiten" || !formularTermin) return;
+  // Eine Serie fragt beim Speichern nach dem Umfang - das geht nicht still im
+  // Hintergrund, dafuer ist serieAendertSich da (oeffneTerminFormular).
+  if (formularTermin.serieId) return;
   if (terminGeaendert(f) && f.titel.trim()) speichereTermin(formularTermin, f);
+}
+// Steht ein SERIENTERMIN mit Aenderungen (und Titel) offen? Dann fragt das Speichern
+// "Nur diesen / diesen und folgende / alle" - das muss vor dem Wechsel kommen, am
+// geaenderten Termin, nicht erst ueber dem naechsten (19.12.2026, beim Pruefen gefunden).
+function serieAendertSich() {
+  const f = formularFelder;
+  return !!(formularOffen && f && f.modus === "bearbeiten" && formularTermin && formularTermin.serieId
+    && terminGeaendert(f) && f.titel.trim());
 }
 
 // Die Regel einer Serie holen. Google liefert sie bei den aufgeloesten
@@ -2192,25 +2211,27 @@ function baueTerminFormular(tag, termin) {
   // unsichtbar - die Knoepfe stehen dann unten rechts.
   if (f.ausNeu) inhalt.appendChild(baueNeuKopf(f));
   else {
-    // Ein bestehender Termin hat denselben Kopf wie das ToDo-Bearbeiten-Fenster
-    // (seit 19.12.2026, Hendrik: die Knoepfe sollen gleich aussehen): ✕ links,
-    // rechts Teilen, Papierkorb und die Kapsel "Speichern", unten nichts. ✕ verwirft.
+    // Das Termin-Fenster hat denselben Kopf wie das ToDo-Bearbeiten-Fenster (seit
+    // 19.12.2026, Hendrik: die Knoepfe sollen gleich aussehen): ✕ links, rechts - bei
+    // einem bestehenden Termin - Teilen und Papierkorb, dann die Kapsel "Speichern"
+    // (neu: "Anlegen"), unten nichts. ✕ verwirft.
+    const neuTermin = !termin;
     const k = blattKopf({
       zu: schliesseTerminFormular,
       ok: () => speichereTermin(termin),
-      okText: f.modus === "neu" ? "Anlegen" : "Speichern",
+      okText: neuTermin ? "Anlegen" : "Speichern",
+      pille: { text: neuTermin ? "Anlegen" : "Speichern", aktion: () => speichereTermin(termin) },
       ...(termin ? {
         teilen: () => teileTermin(f),
         loeschen: () => loescheTerminBeiGoogle(termin),
         loeschenText: "Termin löschen",
-        pille: { text: "Speichern", aktion: () => speichereTermin(termin) },
       } : {}),
     });
     k.ok.disabled = !!f.speichert;
     if (k.pille) k.pille.disabled = !!f.speichert;
-    if (termin) box.classList.add("kal-form-vorhanden");
     inhalt.appendChild(k.kopf);
   }
+  box.classList.add("kal-form-oben");   // alle Knoepfe oben (am PC/iPad, design-d.css)
 
   const textGruppe = document.createElement("div");
   textGruppe.className = "anlegen-gruppe kal-form-textgruppe";
@@ -2374,8 +2395,10 @@ function baueNeuKopf(f) {
     zu: schliesseTerminFormular,
     ok: () => speichereTermin(formularTermin),
     okText: "Anlegen",
+    pille: { text: "Anlegen", aktion: () => speichereTermin(formularTermin) },
   });
   k.ok.disabled = !!f.speichert;
+  if (k.pille) k.pille.disabled = !!f.speichert;
   teile.appendChild(k.kopf);
   if (!aktiveListe) return teile;   // ohne Liste gibt es kein ToDo zum Umschalten
   const reiter = document.createElement("div");
@@ -2453,7 +2476,7 @@ function baueTerminAnsicht(f, termin) {
     loeschen: schreibt ? () => loescheTerminBeiGoogle(termin) : null,
     loeschenText: "Termin löschen",
   }).kopf);
-  box.classList.add("kal-form-vorhanden");
+  box.classList.add("kal-form-oben");
 
   const titelZeile = document.createElement("div");
   titelZeile.className = "kal-form-titelzeile";

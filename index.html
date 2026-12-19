@@ -270,16 +270,17 @@
   <div id="anlegenPopup" class="admin-popup anlegen-popup" hidden>
     <form id="anlegenForm" class="admin-popup-box anlegen-box" role="dialog" aria-label="Neu anlegen" novalidate>
       <!-- Kopf wie in allen Blaettern (.blatt-kopf, seit 19.11.2026 "Apple je
-           Geraet"): am Finger ✕ links und ✓ rechts, unten nichts; mit Maus nur
-           der Titel, Abbrechen | Anlegen unten rechts. Das ✓ ist der submit-
-           Knopf - auch der, den Enter ausloest (am PC ausgeblendet, Enter
-           speichert trotzdem). -->
+           Geraet"): am Handy ✕ links und ✓ rechts, unten nichts (mit Maus nur der
+           Titel, Abbrechen | Anlegen unten rechts); am PC/iPad ab 700 px (seit
+           19.12.2026) ✕ links und die Kapsel "Anlegen" rechts, unten nichts. Beide
+           Anlegen-Knoepfe sind submit-Knoepfe - wie das, was Enter ausloest. -->
       <div class="blatt-kopf">
         <div class="blatt-links">
           <button type="button" class="kopf-rund kopf-abbrechen" id="anlegenKopfZu" aria-label="Abbrechen" title="Abbrechen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
         </div>
         <span id="anlegenKopfTitel" class="blatt-titel">Neu</span>
         <div class="blatt-rechts">
+          <button type="submit" class="d-speichern" id="anlegenPille">Anlegen</button>
           <button type="submit" class="kopf-rund kopf-ok" aria-label="Anlegen" title="Anlegen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
         </div>
       </div>
