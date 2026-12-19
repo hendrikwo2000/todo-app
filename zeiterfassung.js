@@ -951,6 +951,7 @@ function ztZeichneDialogDauer() {
 function ztOeffneDialog(e) {
   ztDialogEintrag = e;
   ztDialogTitel.textContent = e ? "Eintrag bearbeiten" : "Zeit nachtragen";
+  document.getElementById("ztPille").textContent = e ? "Speichern" : "Anlegen";   // Kapsel oben rechts (PC/iPad)
   ztDialogLoeschen.hidden = !e;
   ztDialogMsg.textContent = "";
   if (e) {
@@ -1050,6 +1051,8 @@ document.getElementById("ztDialogAbbrechen").addEventListener("click", ztSchlies
 document.getElementById("ztDialogSpeichern").addEventListener("click", ztSpeichereDialog);
 ztDialogLoeschen.addEventListener("click", ztLoescheDialog);
 ztDialog.addEventListener("click", e => { if (e.target === ztDialog) ztSchliesseDialog(); });
+// Ohne Schleier (PC/iPad ab 700 px) trifft ein Klick daneben die App: abbrechen, nichts speichern.
+klickDraussenSchliesst(ztDialog, ztSchliesseDialog);
 
 /* ====================================================================
    Fenster: Statistik

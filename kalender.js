@@ -4540,6 +4540,7 @@ document.addEventListener("click", e => {
   if (!begann || !formularOffen || kalTerminPopup.hidden) return;
   if (getComputedStyle(kalTerminPopup).pointerEvents !== "none") return;   // mit Schleier: der Handler oben
   if (!terminKlickDraussen(e.target) || e.target.closest(".kal-termin-zeile")) return;
+  if (document.querySelector(".eingabe-popup")) return;   // ein Fenster darueber (Bereich, Thema) faengt den Klick selbst
   const f0 = formularFelder;
   setTimeout(() => {
     const f = formularFelder;

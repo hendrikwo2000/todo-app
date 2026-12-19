@@ -76,6 +76,8 @@ function gewOeffneDialog(g) {
   gewBearbeitet = g || null;
   gewFeld("gewDialogTitel").textContent = g ? "Gewohnheit bearbeiten" : "Neue Gewohnheit";
   gewFeld("gewDialogIcon").textContent = g ? "✏️" : "✨";
+  // Kapsel oben rechts (PC/iPad): bei Neuem "Anlegen", sonst "Speichern".
+  gewFeld("gewPille").textContent = g ? "Speichern" : "Anlegen";
   gewFeld("gewName").value = g ? g.name : "";
   // != null, nicht truthy: bei einer Obergrenze ist 0 eine gueltige Zielmenge
   // und wuerde sonst beim Bearbeiten kommentarlos auf 30 springen.
@@ -128,6 +130,9 @@ for (const knopf of gewFeld("gewWochentage").querySelectorAll("button")) {
 }
 
 gewFeld("gewAbbrechen").onclick = () => { gewDialog.hidden = true; };
+// Ohne Schleier (PC/iPad ab 700 px) trifft ein Klick daneben die App: das Fenster geht zu, ohne zu
+// speichern - wie ✕ und Abbrechen (app.js, klickDraussenSchliesst).
+klickDraussenSchliesst(gewDialog, () => { gewDialog.hidden = true; });
 
 gewFeld("gewSpeichern").onclick = async () => {
   if (gewRhythmusWahl === "wochentage" && !gewWochentageWahl.size) {

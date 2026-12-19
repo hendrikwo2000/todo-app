@@ -353,7 +353,7 @@ document.addEventListener("click", e => {
   const begann = anlegenDruckAnApp;
   anlegenDruckAnApp = false;
   if (!begann || anlegenPopup.hidden || getComputedStyle(anlegenPopup).pointerEvents !== "none") return;
-  if (!anlegenDraussen(e.target)) return;
+  if (!anlegenDraussen(e.target) || document.querySelector(".eingabe-popup")) return;   // ein Fenster darueber faengt den Klick selbst
   const oeffnungen = anlegenOeffnungen;
   setTimeout(() => {
     if (anlegenPopup.hidden || anlegenOeffnungen !== oeffnungen) return;

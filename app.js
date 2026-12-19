@@ -1828,7 +1828,7 @@ function bereichFenster(cat = null) {
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", cat ? "Bereich bearbeiten" : "Neuer Bereich");
     box.innerHTML = `
-      <h2>${cat ? "Bereich bearbeiten" : "Neuer Bereich"}</h2>
+      <h2 class="bereich-titel-alt">${cat ? "Bereich bearbeiten" : "Neuer Bereich"}</h2>
       <div class="bereich-kopf">
         <input type="text" class="eingabe-feld" autocomplete="off" aria-label="Name"
                placeholder="Name, z. B. Haushalt oder Arbeit">
@@ -1866,6 +1866,16 @@ function bereichFenster(cat = null) {
         <button type="button" class="btn primary bereich-ok">${cat ? "Fertig" : "Anlegen"}</button>
       </div>`;
     overlay.appendChild(box);
+    // Kopf wie im Termin-Fenster (seit 19.12.2026): am PC/iPad (ab 700 px) ✕ links, Titel, blaue
+    // Kapsel rechts, unten nichts. Am Handy bleibt der alte Aufbau (Titel oben, Abbrechen | Anlegen
+    // unten) - dort blendet design-d.css den neuen Kopf aus.
+    box.prepend(blattKopf({
+      titel: cat ? "Bereich bearbeiten" : "Neuer Bereich",
+      zu: () => schliess(null),
+      ok: () => nimm(),
+      okText: cat ? "Fertig" : "Anlegen",
+      pille: { text: cat ? "Speichern" : "Anlegen", aktion: () => nimm() },
+    }).kopf);
     const feld = box.querySelector(".eingabe-feld");
     feld.value = cat ? cat.name : "";
     // Kopier-Rahmen (seit 01.12.2026): aufgeklappt, sobald schon Text drin ist.
@@ -1971,9 +1981,11 @@ function bereichFenster(cat = null) {
     });
 
     let fertig = false;
+    let draussenAb = () => {};
     const schliess = (ergebnis) => {
       if (fertig) return;
       fertig = true;
+      draussenAb();
       document.removeEventListener("keydown", aufTaste, true);
       overlay.remove();
       resolve(ergebnis);
@@ -2028,12 +2040,104 @@ function bereichFenster(cat = null) {
     overlay.addEventListener("click", e => { if (e.target === overlay) schliess(null); });
 
     document.body.appendChild(overlay);
+    draussenAb = klickDraussenSchliesst(overlay, () => schliess(null));
     // Ein neuer Bereich beginnt beim Namen; beim Bearbeiten nicht - sonst ginge
     // am Handy die Tastatur auf, obwohl man meist nur die Farbe aendert.
     if (!cat) feld.focus();
   });
 }
 window.bereichFenster = bereichFenster;
+
+// Seitenfenster ohne Schleier (PC/iPad ab 700 px, design-d.css "Seitenfenster rechts schieben den
+// Inhalt"): die Ueberlagerung nimmt keine Klicks an, ein Klick daneben trifft die App selbst. Fuer
+// Bereich, Ueber-Thema, Gewohnheit und Zeit-Eintrag gilt dann dasselbe wie mit Schleier: abbrechen,
+// nichts speichern (Hendrik, 19.12.2026; ✕ verwirft ebenso). Es zaehlt nur, wenn auch das Druecken
+// draussen begann; Klicks im Fenster und in Fenstern darueber (Rueckfrage, Eingabe) zaehlen nicht.
+// Erst nach dem Klick zu, damit sein Ziel nicht vorher neu gezeichnet wird. Mit Schleier
+// (pointer-events auto) tut der Handler nichts - dort faengt der Schleier selbst den Klick.
+// Gibt eine Funktion zurueck, die den Fang wieder abhaengt.
+function klickDraussenSchliesst(fenster, zu) {
+  let druck = false;
+  const draussen = z => z instanceof Element && z.isConnected && !fenster.contains(z)
+    && !z.closest(".admin-popup, .kal-popup, .eingabe-popup, [role=dialog], [role=alertdialog]");
+  const runter = e => { druck = !fenster.hidden && fenster.isConnected && draussen(e.target); };
+  const klick = e => {
+    const begann = druck;
+    druck = false;
+    if (!begann || fenster.hidden || !fenster.isConnected) return;
+    if (getComputedStyle(fenster).pointerEvents !== "none" || !draussen(e.target)) return;
+    setTimeout(() => { if (!fenster.hidden && fenster.isConnected) zu(); });
+  };
+  document.addEventListener("pointerdown", runter, true);
+  document.addEventListener("click", klick, true);
+  return () => {
+    document.removeEventListener("pointerdown", runter, true);
+    document.removeEventListener("click", klick, true);
+  };
+}
+window.klickDraussenSchliesst = klickDraussenSchliesst;
+
+// Fenster "Neues Über-Thema" (seit 19.12.2026): am PC/iPad ein Fenster rechts wie das Bereich-
+// Fenster (✕ links, Titel, Kapsel "Anlegen"), am Handy wie bisher die mittige Eingabe mit zwei
+// Knoepfen. Die allgemeine textEingabe() bleibt fuer alles andere. Promise: der getrimmte Name,
+// null bei Abbrechen, Escape, ✕ oder Klick daneben.
+function themaNameFenster() {
+  return new Promise(resolve => {
+    const overlay = document.createElement("div");
+    overlay.className = "admin-popup eingabe-popup thema-fenster";
+    const box = document.createElement("div");
+    box.className = "admin-popup-box";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Neues Über-Thema");
+    box.innerHTML = `
+      <div class="admin-popup-icon">＋</div>
+      <h2 class="bereich-titel-alt">Neues Über-Thema</h2>
+      <p class="thema-hinweis">Eine Gruppe innerhalb dieses Bereichs.</p>
+      <input type="text" class="eingabe-feld" autocomplete="off" aria-label="Name" placeholder="z. B. Urlaub">
+      <div class="knopfreihe">
+        <button type="button" class="btn thema-ab">Abbrechen</button>
+        <button type="button" class="btn primary thema-ok">Anlegen</button>
+      </div>`;
+    overlay.appendChild(box);
+    box.prepend(blattKopf({
+      titel: "Neues Über-Thema",
+      zu: () => schliess(null),
+      ok: () => nimm(),
+      okText: "Anlegen",
+      pille: { text: "Anlegen", aktion: () => nimm() },
+    }).kopf);
+    const feld = box.querySelector(".eingabe-feld");
+
+    let fertig = false;
+    let draussenAb = () => {};
+    const schliess = (ergebnis) => {
+      if (fertig) return;
+      fertig = true;
+      draussenAb();
+      document.removeEventListener("keydown", aufTaste, true);
+      overlay.remove();
+      resolve(ergebnis);
+    };
+    const nimm = () => {
+      const name = feld.value.trim();
+      if (!name) { feld.focus(); return; }
+      schliess(name);
+    };
+    // Capture + stoppen, damit Escape/Enter nicht auch das Fenster dahinter schliesst oder abschickt.
+    const aufTaste = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); schliess(null); }
+      else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); nimm(); }
+    };
+    document.addEventListener("keydown", aufTaste, true);
+    box.querySelector(".thema-ok").addEventListener("click", nimm);
+    box.querySelector(".thema-ab").addEventListener("click", () => schliess(null));
+    overlay.addEventListener("click", e => { if (e.target === overlay) schliess(null); });
+
+    document.body.appendChild(overlay);
+    draussenAb = klickDraussenSchliesst(overlay, () => schliess(null));
+    feld.focus();
+  });
+}
 
 // Eigener Rueckfrage-Dialog als Ersatz fuer das nackte confirm() des Browsers.
 // Gibt ein Promise<boolean> zurueck. Selber Kasten wie textEingabe(), nur ohne
@@ -3023,13 +3127,7 @@ function themenIn(catId) {
 }
 
 async function addThema(catId) {
-  const name = await textEingabe({
-    titel: "Neues Über-Thema",
-    text: "Eine Gruppe innerhalb dieses Bereichs.",
-    platzhalter: "z. B. Urlaub",
-    okText: "Anlegen",
-    icon: "＋",
-  });
+  const name = await themaNameFenster();
   if (!name) return null;
   const id = uid();
   state.themen.push({ id, categoryId: catId, name: name });

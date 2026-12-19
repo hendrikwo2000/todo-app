@@ -3964,8 +3964,6 @@ button.zt-knoten { cursor: pointer; }
 }
 .gw-zeile:first-child { border-top: 0; }
 .gw-zeile-name { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
-.gw-pfeil-klein { min-width: 36px; justify-content: center; }
-#gewNeuKnopf { align-self: flex-start; }
 
 /* ---------- Dialoge: anlegen/bearbeiten, Tag nachtragen ---------- */
 .gw-dialog-box {

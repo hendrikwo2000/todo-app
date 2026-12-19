@@ -160,6 +160,8 @@ function schalterZiehen(z) {
     if (beh.scrollWidth > beh.clientWidth + 1) return;   // scrollt selbst (schmale Zeitraum-Pillen)
     const knoepfe = schalterKnoepfe(z);
     if (knoepfe.length < 2) return;
+    // Ein Schieber mit gesperrtem Knopf (Gewohnheit: Art/Ziel-Art, sobald ein Tag erfasst ist) bleibt stehen.
+    if (knoepfe.some(k => k.disabled)) return;
     // In der Leiste zieht nur, wer auf einem der Schalt-Knoepfe anfaengt (nicht auf "Neu").
     if (z.leiste && !knoepfe.some(k => k.contains(e.target))) return;
     const aktiv = schalterAktiv(z, knoepfe);

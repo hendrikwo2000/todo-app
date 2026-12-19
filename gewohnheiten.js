@@ -500,8 +500,14 @@ for (const knopf of document.querySelectorAll("#gewStatZeitraum button")) {
    den Einstellungen (Reiter "Gewohnheiten"). Zwischen Oktober und dem
    18.10.2026 war das ein Reiter im Fenster, weil die Einstellungen "schon voll
    genug" waren - seit sie Reiter haben, wollte Hendrik es direkt dort.
-   Hoch/Runter statt Ziehen: Ziehen braucht am Handy eigene Pointer-Behandlung
-   und kollidiert mit dem Scrollen - zwei Pfeile treffen immer. */
+   Die Reihenfolge war bis 19.12.2026 Hoch/Runter (kleine Pfeile, "Ziehen kollidiert mit dem
+   Scrollen"); seit 19.12.2026 per Ziehen am Griff wie bei den Listen (listenwahl.js, Hendrik):
+   Der Griff faengt den Zug selbst (touch-action: none), der Rest der Zeile scrollt normal.
+   Mit der Tastatur geht es am Griff mit Pfeil hoch/runter. */
+
+let gewGriffFokus = null;       // Gewohnheit, deren Griff nach dem Neuzeichnen den Fokus behalten soll
+let gewGriffFokusUhr = 0;
+const GEW_GRIFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
 
 function gewZeichneVerwalten() {
   const liste = document.getElementById("gewVerwaltenListe");
@@ -517,23 +523,33 @@ function gewZeichneVerwalten() {
   aktive.forEach((g, i) => {
     const zeile = document.createElement("div");
     zeile.className = "gw-zeile";
+    zeile.dataset.id = g.id;
+    // Griff links: ziehen (Maus, Finger) oder mit Pfeil hoch/runter verschieben.
+    const griff = document.createElement("span");
+    griff.className = "gw-griff";
+    griff.tabIndex = 0;
+    griff.setAttribute("role", "button");
+    griff.setAttribute("aria-label", `${g.name}: Reihenfolge ändern (ziehen oder Pfeil hoch/runter)`);
+    griff.innerHTML = GEW_GRIFF;
+    griff.addEventListener("keydown", e => {
+      const richtung = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+      if (!richtung) return;
+      e.preventDefault();
+      if (!gewVerschiebe(i, i + richtung)) return;
+      // Die Liste wird danach noch einmal neu gezeichnet (Abgleich mit dem Streifen): der Fokus
+      // wandert deshalb zwei Sekunden lang mit der Zeile mit.
+      gewGriffFokus = g.id;
+      clearTimeout(gewGriffFokusUhr);
+      gewGriffFokusUhr = setTimeout(() => { gewGriffFokus = null; }, 2000);
+      liste.querySelector(`[data-id="${g.id}"] .gw-griff`)?.focus();
+    });
     const name = document.createElement("span");
     name.className = "gw-zeile-name";
     name.textContent = g.name;
-    zeile.append(name, gewStiftKnopf(g));
-    for (const [richtung, zeichen, titel] of [[-1, "↑", "nach oben"], [1, "↓", "nach unten"]]) {
-      const knopf = document.createElement("button");
-      knopf.type = "button";
-      knopf.className = "btn klein gw-pfeil-klein";
-      knopf.textContent = zeichen;
-      knopf.title = `${g.name} ${titel}`;
-      knopf.setAttribute("aria-label", `${g.name} ${titel}`);
-      knopf.disabled = richtung < 0 ? i === 0 : i === aktive.length - 1;
-      knopf.onclick = () => gewVerschiebe(i, i + richtung);
-      zeile.appendChild(knopf);
-    }
+    zeile.append(griff, name, gewStiftKnopf(g));
     liste.appendChild(zeile);
   });
+  if (gewGriffFokus) liste.querySelector(`[data-id="${gewGriffFokus}"] .gw-griff`)?.focus();
 
   archiv.replaceChildren();
   document.getElementById("gewArchivLeer").hidden = archiviert.length > 0;
@@ -602,15 +618,65 @@ async function gewSendeReihenfolge(ids) {
 
 // Die Liste springt sofort um, ohne auf den Server zu warten. Die archivierten
 // haengen hinten dran, damit die Positionen lueckenlos bleiben, falls eine
-// davon spaeter zurueckgeholt wird.
+// davon spaeter zurueckgeholt wird. Gibt true zurueck, wenn sich etwas bewegt hat.
 function gewVerschiebe(von, nach) {
   const aktive = gewBestand.gewohnheiten.filter(g => !g.archiviert);
-  if (nach < 0 || nach >= aktive.length) return;
-  [aktive[von], aktive[nach]] = [aktive[nach], aktive[von]];
-  gewBestand.gewohnheiten = [...aktive, ...gewBestand.gewohnheiten.filter(g => g.archiviert)];
+  if (von === nach || von < 0 || von >= aktive.length || nach < 0 || nach >= aktive.length) return false;
+  const [g] = aktive.splice(von, 1);
+  aktive.splice(nach, 0, g);
+  gewBestand.gewohnheiten = [...aktive, ...gewBestand.gewohnheiten.filter(x => x.archiviert)];
   gewZeichneVerwalten();
-  gewSendeReihenfolge(gewBestand.gewohnheiten.map(g => g.id));
+  gewSendeReihenfolge(gewBestand.gewohnheiten.map(x => x.id));
+  return true;
 }
+
+// Ziehen am Griff (seit 19.12.2026), derselbe Ablauf wie die Listen in listenwahl.js: die Zeile folgt
+// dem Zeiger, die anderen weichen aus, beim Loslassen gilt die neue Stelle. Eine Zeile ist so hoch
+// wie die andere; gemessen wird beim Anfassen. Maus und Finger laufen ueber dieselben Pointer-Ereignisse.
+let gewZieht = null;
+document.addEventListener("pointerdown", e => {
+  const griff = e.target.closest?.(".gw-griff");
+  if (!griff || gewZieht || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+  const zeilen = [...griff.closest(".gw-liste").querySelectorAll(".gw-zeile")];
+  const zeile = griff.closest(".gw-zeile");
+  const i = zeilen.indexOf(zeile);
+  if (i < 0 || zeilen.length < 2) return;
+  const r = zeilen.map(z => z.getBoundingClientRect());
+  // Schritt von Zeile zu Zeile (Hoehe plus Abstand), damit die weichenden Zeilen genau einen Platz weiterruecken.
+  gewZieht = { id: e.pointerId, zeilen, zeile, i, nach: i, y0: e.clientY, r, schritt: r.length > 1 ? r[1].top - r[0].top : r[0].height };
+  zeile.classList.add("zieht");
+  try { griff.setPointerCapture(e.pointerId); } catch (_) { /* nachgebaute Zeiger kennen keine Erfassung */ }
+  e.preventDefault();
+});
+document.addEventListener("pointermove", e => {
+  if (!gewZieht || e.pointerId !== gewZieht.id) return;
+  const { zeilen, zeile, i, r, schritt: h } = gewZieht;
+  const dy = e.clientY - gewZieht.y0;
+  const mitte = r[i].top + r[i].height / 2 + dy;
+  zeile.style.transform = `translateY(${dy}px)`;
+  let nach = i;
+  zeilen.forEach((z, k) => {
+    const m = r[k].top + r[k].height / 2;
+    if (k < i && mitte < m) nach = Math.min(nach, k);
+    if (k > i && mitte > m) nach = Math.max(nach, k);
+  });
+  zeilen.forEach((z, k) => {
+    if (k === i) return;
+    z.style.transform = (nach < i && k >= nach && k < i) ? `translateY(${h}px)`
+      : (nach > i && k <= nach && k > i) ? `translateY(${-h}px)` : "";
+  });
+  gewZieht.nach = nach;
+});
+function gewZugEnde(e, abbruch) {
+  if (!gewZieht || e.pointerId !== gewZieht.id) return;
+  const { zeilen, zeile, i, nach } = gewZieht;
+  gewZieht = null;
+  zeile.classList.remove("zieht");
+  for (const z of zeilen) z.style.transform = "";
+  if (!abbruch && nach !== i) gewVerschiebe(i, nach);
+}
+document.addEventListener("pointerup", e => gewZugEnde(e, false));
+document.addEventListener("pointercancel", e => gewZugEnde(e, true));
 
 async function gewArchivieren(g, archivieren) {
   const antwort = await gewApi("/api/gewohnheiten", {
@@ -656,7 +722,13 @@ document.getElementById("gewFensterZu").addEventListener("click", gewFensterSchl
 // Klick neben den Kasten schliesst, wie bei den Einstellungen. Am Handy fuellt
 // das Fenster den Bildschirm, dort bleibt das ✕.
 gewFenster.addEventListener("click", e => { if (e.target === gewFenster) gewFensterSchliessen(); });
-document.getElementById("gewNeuKnopf").addEventListener("click", () => gewOeffneDialog(null));
+// "＋ Neu" steht in der Ueberschriftzeile (summary) des Abschnitts: der Klick darf das Aufklappen
+// nicht mitnehmen.
+document.getElementById("gewNeuKnopf").addEventListener("click", e => {
+  e.preventDefault();
+  e.stopPropagation();
+  gewOeffneDialog(null);
+});
 
 /**
  * Schliesst die oberste offene Ebene der Gewohnheiten und sagt, ob es eine

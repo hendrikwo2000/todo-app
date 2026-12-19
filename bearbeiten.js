@@ -450,6 +450,7 @@ document.addEventListener("click", e => {
   if (!(z instanceof Element) || !z.isConnected) return;
   if (bearbeitenPopup.contains(z)) return;
   if (z.closest(".admin-popup, .eingabe-popup, [role=dialog], .todo, .kal-todo-zeile")) return;
+  if (document.querySelector(".eingabe-popup")) return;   // ein Fenster darueber (Bereich, Thema) faengt den Klick selbst
   const t = findTodo(bearbeitenId);
   const geaendert = t && detailGeaendert && uebernimmBearbeiten(t);
   schliesseBearbeiten();
