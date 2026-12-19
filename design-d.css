@@ -315,18 +315,18 @@ html.d-gross .todo.d-gewaehlt,
 html.d-gross .kal-todo-zeile.d-gewaehlt { background: var(--accent-soft) !important; }
 html.d-gross .tag-gruppe .kal-todo-zeile.d-gewaehlt { border-radius: 10px; }
 
-/* Ab 1200 px: feste Spalte, kein Schleier, die Flaeche dahinter bleibt bedienbar.
-   Seit 19.12.2026 400 px wie alle Seitenfenster (vorher 380) - die anderen Fenster
-   schieben ueber den Block am Dateiende ("Seitenfenster rechts schieben den Inhalt"). */
-@media (min-width: 1200px) {
-  #bearbeitenPopup.d-detail { background: none !important; pointer-events: none; z-index: 58; }
-  #bearbeitenPopup.d-detail .admin-popup-box.anlegen-box {
-    width: 400px !important; pointer-events: auto;
-    box-shadow: none !important; animation: none;
-  }
-  html.d-gross.d-detail-offen body { padding-right: 400px !important; }
-  html.d-gross.d-detail-offen .kalender { right: 400px !important; }
+/* Feste Spalte, kein Schleier, die Flaeche dahinter bleibt bedienbar - seit 19.12.2026
+   400 px wie alle Seitenfenster (vorher 380) und seit 19.12.2026 abends auf jeder Breite ab
+   700 px (vorher erst ab 1200: am 11-Zoll-iPad quer, 1194 px, verdeckte das Fenster dann den
+   Inhalt). Die anderen Fenster schieben ueber den Block am Dateiende ("Seitenfenster rechts
+   schieben den Inhalt"); unter 1000 px geht dabei die Seitenleiste weg, wie bei der Tagesspalte. */
+#bearbeitenPopup.d-detail { background: none !important; pointer-events: none; z-index: 58; }
+#bearbeitenPopup.d-detail .admin-popup-box.anlegen-box {
+  width: 400px !important; pointer-events: auto;
+  box-shadow: none !important; animation: none;
 }
+html.d-gross.d-detail-offen body { padding-right: 400px !important; }
+html.d-gross.d-detail-offen .kalender { right: 400px !important; }
 
 /* ToDo auf einen Bereich der Seitenleiste ziehen (ansichten.js) */
 .d-nav.drop-ziel { background: var(--accent-soft) !important; box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -420,7 +420,7 @@ html.d-gross :is(#gewDialog .blatt-fuss, #ztDialog .blatt-fuss, .bereich-fenster
    ueber dem Kalender (56), unter Detail (58/60) und Neu/Termin (120). */
 .kal-tagkarte-zu { display: none; }
 html.d-gross #kalTagPopup {
-  left: auto; width: 380px; padding: 0;
+  left: auto; width: 400px; padding: 0;
   background: none !important; pointer-events: none;
   z-index: 57;
 }
@@ -448,18 +448,19 @@ html.d-gross .kal-tagkarte-zu {
 }
 /* Ab 1000 px (bis 10.12.2026 erst ab 1200): am 11-Zoll-iPad quer (1194 pt) verdeckte
    die Spalte sonst Fr bis So samt gewaehltem Tag. Der Kalender bleibt dabei mindestens
-   380 px breit (1000 - 240 Seitenleiste - 380 Spalte), so schmal ist er am iPhone auch. */
+   360 px breit (1000 - 240 Seitenleiste - 400 Spalte), so schmal ist er am iPhone auch.
+   Seit 19.12.2026 abends 400 px wie alle Seitenfenster (vorher 380). */
 @media (min-width: 1000px) {
-  html.d-gross.d-tag-offen .kalender { right: 380px !important; }
+  html.d-gross.d-tag-offen .kalender { right: 400px !important; }
 }
 /* iPad hochkant (700-999 px): Seitenleiste + Kalender + Spalte passen nicht
    nebeneinander (834 - 240 - 380 = 214 px). Solange die Spalte offen ist, geht die
    Seitenleiste weg und der Kalender nimmt ihren Platz (834 - 380 = 454 px, Mo bis So
-   sichtbar, Tagwechsel im Raster bleibt). Mit ✕ kommt sie zurueck (Hendrik, Variante A,
-   10.12.2026). */
+   sichtbar, Tagwechsel im Raster bleibt - bei 400 statt 380 px Spalte 434 px). Mit ✕ kommt
+   sie zurueck (Hendrik, Variante A, 10.12.2026). */
 @media (max-width: 999px) {
   html.d-gross.d-tag-offen .d-seite { display: none !important; }
-  html.d-gross.d-tag-offen .kalender { left: 0 !important; right: 380px !important; }
+  html.d-gross.d-tag-offen .kalender { left: 0 !important; right: 400px !important; }
 }
 
 /* iPad als Homescreen-App (10.12.2026): oben alles verschwommen. iOS legt unter die
@@ -967,38 +968,82 @@ html:root #tagOben .fok-oben .fok-inhalt > .fok-gew:first-child { border-top: 0;
 
 /* ====================================================================
    Seitenfenster rechts schieben den Inhalt (19.12.2026, Hendriks Wahl nach Mockup)
-   Bearbeiten, Neu, Termin, Bereich, Gewohnheit, Zeit-Eintrag und das Zeit-Fenster: ab 1200 px
-   kein Schleier mehr, der Inhalt rueckt 400 px zur Seite und bleibt bedienbar. Darunter (iPad
-   hochkant, Handy) bleibt es wie bisher (Schleier, Fenster liegt darueber). Breite einheitlich
-   400 px (Bearbeiten hatte 380).
+   Bearbeiten, Neu, Termin, Bereich, Gewohnheit, Zeit-Eintrag und das Zeit-Fenster: kein
+   Schleier mehr, der Inhalt rueckt 400 px zur Seite und bleibt bedienbar. Erst ab 1200 px, seit
+   19.12.2026 abends ab 700 px (Hendrik: "der rechte Teil soll immer gleich gross sein und nichts
+   verdecken" - am iPad quer, 1194 px, lag das Fenster sonst mit Schleier ueber dem Inhalt, die
+   Tagesspalte schob schon ab 1000 px). Breite einheitlich 400 px, auch die Tagesspalte.
+   Unter 1000 px passen Seitenleiste + Inhalt + Fenster nicht nebeneinander (834 - 240 - 400 = 194):
+   solange ein Fenster offen ist, geht die Seitenleiste weg (wie bei der Tagesspalte, Variante A),
+   mit dem Schliessen kommt sie zurueck.
    EIN Mechanismus: das Ueberlagerungs-Element nimmt keine Klicks an (pointer-events: none), die
-   Box schon - so greift auch "Klick daneben" nicht mehr, denn der Klick trifft die App
-   (Folge, die Hendrik kennt: das Neu-Fenster speichert nicht mehr per Klick daneben, X und
-   Speichern bleiben). Verschoben wird per :has() am <html> - die Fenster blenden sich selbst
-   ein und aus ([hidden] bzw. entfernt), so kann nichts auseinanderlaufen.
+   Box schon - so greift auch "Klick daneben" auf dem Schleier nicht mehr, denn der Klick trifft die
+   App. Dafuer gibt es in anlegen.js, bearbeiten.js und kalender.js je einen Klick-daneben-Fang
+   (speichert bzw. legt an, ✕ verwirft). Verschoben wird per :has() am <html> - die Fenster blenden
+   sich selbst ein und aus ([hidden] bzw. entfernt), so kann nichts auseinanderlaufen.
    Ausnahme: liegt darunter ein mittiges Fenster mit eigenem Schleier (Einstellungen, Gewohnheiten,
    Zeit, Hilfe) oder der Fokus-Bildschirm, ist das rechte Fenster nur eine Unterfrage davon -
    dann bleibt alles wie vorher (Schleier, nichts schiebt), sonst schlosse ein Klick auf den
    Schleier das untere Fenster.
-   Bearbeiten bleibt bei html.d-detail-offen (bearbeiten.js), die Kalender-Tagesspalte (ab 1000 px,
-   380 px) fasst das hier nicht an.
+   Bearbeiten steht bei html.d-detail-offen (bearbeiten.js), die Kalender-Tagesspalte bei
+   html.d-tag-offen (kalender.js) - beide weiter oben in dieser Datei.
    ==================================================================== */
-@media (min-width: 1200px) {
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup, .bereich-fenster) {
-    background: none !important; pointer-events: none;
-  }
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(
-    #anlegenPopup .admin-popup-box.anlegen-box,
-    #kalTerminPopup .kal-popup-box,
-    #gewDialog .gw-dialog-box,
-    #ztDialog .gw-dialog-box,
-    #timerPopup .admin-popup-box.timer-box,
-    .bereich-fenster .admin-popup-box
-  ) {
-    pointer-events: auto; width: 400px !important; animation: none !important;
-  }
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup):not([hidden])) body,
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(.bereich-fenster) body { padding-right: 400px !important; }
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup):not([hidden])) .kalender,
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(.bereich-fenster) .kalender { right: 400px !important; }
+html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup, .bereich-fenster) {
+  background: none !important; pointer-events: none;
 }
+html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(
+  #anlegenPopup .admin-popup-box.anlegen-box,
+  #kalTerminPopup .kal-popup-box,
+  #gewDialog .gw-dialog-box,
+  #ztDialog .gw-dialog-box,
+  #timerPopup .admin-popup-box.timer-box,
+  .bereich-fenster .admin-popup-box
+) {
+  pointer-events: auto; width: 400px !important; animation: none !important;
+}
+html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup):not([hidden])) body,
+html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(.bereich-fenster) body { padding-right: 400px !important; }
+html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup):not([hidden])) .kalender,
+html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(.bereich-fenster) .kalender { right: 400px !important; }
+/* Unter 1000 px: Seitenleiste weg, solange ein Fenster offen ist (auch das Bearbeiten-Fenster). */
+@media (max-width: 999px) {
+  html.d-gross.d-detail-offen .d-seite,
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup):not([hidden])) .d-seite,
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(.bereich-fenster) .d-seite { display: none !important; }
+  html.d-gross.d-detail-offen body,
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup):not([hidden])) body,
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(.bereich-fenster) body { padding-left: 0 !important; }
+  html.d-gross.d-detail-offen .kalender,
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup):not([hidden])) .kalender,
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(.bereich-fenster) .kalender { left: 0 !important; }
+}
+
+/* ====================================================================
+   Termin-Fenster wie das ToDo-Bearbeiten-Fenster (19.12.2026, Hendriks Wunsch: "die Buttons
+   beim ToDo-Bearbeiten und beim Termin sollen gleich aussehen")
+   Ein BESTEHENDER Termin (Ansicht und Bearbeiten, .kal-form-vorhanden) hat am PC/iPad (ab 700 px)
+   denselben Kopf wie #bearbeitenPopup.d-detail: ✕ links (verwirft), rechts Teilen, Papierkorb und
+   die blaue Kapsel "Speichern"; unten steht nichts. Am Handy bleibt es beim ✕ und ✓ oben.
+   ==================================================================== */
+.kopf-teilen { color: var(--muted) !important; }
+.kopf-teilen .sym { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .kopf-teilen:hover { background: var(--hover) !important; } }
+html.d-gross #kalTerminPopup .kal-form-vorhanden .blatt-fuss,
+html.d-gross #kalTerminPopup .kal-form-vorhanden .kopf-ok { display: none !important; }
+html.d-gross #kalTerminPopup .kal-form-vorhanden .kopf-abbrechen {
+  display: grid !important; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--fuellung); color: var(--text);
+}
+html.d-gross #kalTerminPopup .kal-form-vorhanden .kopf-abbrechen svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+html.d-gross #kalTerminPopup .d-speichern {
+  display: inline-flex; align-items: center; height: 34px; margin-left: 6px; padding: 0 15px;
+  border: 0; border-radius: 17px; background: var(--accent); color: #fff;
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+html.d-gross #kalTerminPopup .d-speichern:disabled { opacity: .4; cursor: progress; }
+@media (hover: hover) { html.d-gross #kalTerminPopup .d-speichern:hover:not(:disabled) { filter: brightness(1.08); } }
+/* Ansicht: ein Tipp wechselt ins Bearbeiten (kalender.js, zumBearbeiten) - die Zeiger-Hand zeigt es an. */
+.kal-form-ansicht .antippbar { cursor: pointer; }
+@media (hover: hover) { .kal-form-ansicht .antippbar:hover { box-shadow: inset 0 0 0 100px rgba(127, 127, 127, .06); } }
+.kal-form-ansicht .antippbar a { cursor: pointer; }

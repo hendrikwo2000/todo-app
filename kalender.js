@@ -1958,10 +1958,15 @@ function felderAusTermin(tag, t) {
  * weiter zum Anlegen-Knopf. Neu und Bearbeiten teilen sich denselben Dialog.
  */
 function oeffneTerminFormular(tag, termin) {
+  // Steht gerade ein bestehender Termin mit Aenderungen offen und man tippt auf
+  // einen anderen, gilt die Aenderung (wie beim Klick daneben) - sie wird im
+  // Hintergrund gespeichert, das neue Fenster geht sofort auf.
+  sichereOffenenTermin();
   formularOffen = true;
   formularTermin = termin || null;
   formularTag = tag;
   formularFelder = felderAusTermin(tag, termin);
+  formularFelder.ausgang = terminSchnappschuss(formularFelder);
   // Ein bestehender Termin oeffnet als ANSICHT (seit 25.09.2026, statt der
   // frueheren Zwischenmaske) - eine reine Ansicht, geaendert wird ueber
   // "Bearbeiten" (siehe baueTerminAnsicht). Ohne Schreibrecht bei Google gibt
@@ -1978,6 +1983,21 @@ function oeffneTerminFormular(tag, termin) {
   // am Rechner, weil die Tastatur den halben Dialog aus dem Bild schob). Beim
   // blossen Ansehen saehe ein blinkender Cursor nach Bearbeiten aus.
   if (feld && formularFelder.modus === "neu") feld.focus();
+}
+
+// Was sich im Formular aendern kann (ohne die Wiederholung - deren Regel wird erst
+// nachgeladen, sie zaehlt ueber f.wdhAngefasst). Der Stand beim Oeffnen steht in
+// f.ausgang; terminGeaendert sagt, ob seitdem etwas anders ist.
+function terminSchnappschuss(f) {
+  return JSON.stringify([f.titel, f.ganztags, f.startDatum, f.endDatum, f.vonZeit, f.bisZeit, f.farbe, f.notiz, f.ort]);
+}
+function terminGeaendert(f) {
+  return !!f && (f.wdhAngefasst || terminSchnappschuss(f) !== f.ausgang);
+}
+function sichereOffenenTermin() {
+  const f = formularFelder;
+  if (!formularOffen || !f || f.modus !== "bearbeiten" || !formularTermin) return;
+  if (terminGeaendert(f) && f.titel.trim()) speichereTermin(formularTermin, f);
 }
 
 // Die Regel einer Serie holen. Google liefert sie bei den aufgeloesten
@@ -2158,12 +2178,23 @@ function baueTerminFormular(tag, termin) {
   // unsichtbar - die Knoepfe stehen dann unten rechts.
   if (f.ausNeu) inhalt.appendChild(baueNeuKopf(f));
   else {
+    // Ein bestehender Termin hat denselben Kopf wie das ToDo-Bearbeiten-Fenster
+    // (seit 19.12.2026, Hendrik: die Knoepfe sollen gleich aussehen): ✕ links,
+    // rechts Teilen, Papierkorb und die Kapsel "Speichern", unten nichts. ✕ verwirft.
     const k = blattKopf({
       zu: schliesseTerminFormular,
       ok: () => speichereTermin(termin),
       okText: f.modus === "neu" ? "Anlegen" : "Speichern",
+      ...(termin ? {
+        teilen: () => teileTermin(f),
+        loeschen: () => loescheTerminBeiGoogle(termin),
+        loeschenText: "Termin löschen",
+        pille: { text: "Speichern", aktion: () => speichereTermin(termin) },
+      } : {}),
     });
     k.ok.disabled = !!f.speichert;
+    if (k.pille) k.pille.disabled = !!f.speichert;
+    if (termin) box.classList.add("kal-form-vorhanden");
     inhalt.appendChild(k.kopf);
   }
 
@@ -2397,14 +2428,18 @@ function baueTerminAnsicht(f, termin) {
   // Kopf wie alle Blaetter (seit 19.11.2026): Loeschen ist der Papierkorb oben
   // (vorher ein Knopf unten links), am Finger dazu ✕ und "Bearbeiten" wie in
   // Apples Kalender.
+  // Seit 19.12.2026 ohne Knopf "Bearbeiten": ein Tipp auf Titel, Farbe, Zeit usw.
+  // wechselt ins Bearbeiten (siehe zumBearbeiten unten, Hendriks Wunsch). Der Kopf ist
+  // derselbe wie im ToDo-Fenster: ✕, Teilen, Papierkorb.
   const schreibt = f.modus === "ansicht";
   inhalt.appendChild(blattKopf({
     zu: schliesseTerminFormular,
     zuText: "Schließen",
+    teilen: () => teileTermin(f),
     loeschen: schreibt ? () => loescheTerminBeiGoogle(termin) : null,
     loeschenText: "Termin löschen",
-    textKnopf: schreibt ? { text: "Bearbeiten", aktion: () => { f.modus = "bearbeiten"; zeichneTerminPopup(); } } : null,
   }).kopf);
+  box.classList.add("kal-form-vorhanden");
 
   const titelZeile = document.createElement("div");
   titelZeile.className = "kal-form-titelzeile";
@@ -2499,15 +2534,39 @@ function baueTerminAnsicht(f, termin) {
   }
   inhalt.appendChild(gruppe);
 
+  // Ein Tipp auf Titel, Farbe, Zeit, Ort, Notiz ... wechselt ins Bearbeiten (seit
+  // 19.12.2026, Hendriks Wunsch: ohne extra auf "Bearbeiten" zu druecken). Links
+  // (Ort, Notiz) bleiben Links, und wer Text markiert, um ihn zu kopieren, landet
+  // nicht im Bearbeiten. Titel, Notiz und Ort springen dabei gleich ins Feld.
+  if (schreibt) {
+    const zumBearbeiten = e => {
+      if (e.target.closest("a")) return;
+      if (String(window.getSelection && window.getSelection()).trim()) return;
+      const ziel = e.target.closest(".kal-ansicht-titel, .kal-form-farbpunkt") ? ".kal-form-titel"
+        : e.target.closest(".kal-form-notiztext") ? ".kal-form-notiz"
+        : (e.target.closest(".kal-form-anzeige") && !e.target.closest(".kal-form-wdh")) ? ".kal-form-eingabe"
+        : "";
+      f.modus = "bearbeiten";
+      zeichneTerminPopup();
+      const feld = ziel ? kalTerminBox.querySelector(ziel) : null;
+      if (feld) feld.focus();
+    };
+    for (const g of [textGruppe, gruppe]) {
+      g.classList.add("antippbar");
+      g.addEventListener("click", zumBearbeiten);
+    }
+  }
+
   box.appendChild(baueFuss(f, termin));
   return box;
 }
 
 /* ---------- Fuss des Formulars ---------- */
-// Welche Knoepfe unten stehen (Hendriks Wahl, 25.09.2026):
-//   Ansicht             Loeschen | Bearbeiten | Schliessen
-//   ohne Schreibrecht   Schliessen
-//   neu / bearbeiten    Abbrechen | Speichern
+// Welche Knoepfe unten stehen (Hendriks Wahl, 25.09.2026; seit 19.12.2026 ohne
+// "Bearbeiten" - ein Tipp in die Ansicht wechselt, und bei einem bestehenden
+// Termin sitzen die Knoepfe am PC/iPad oben im Kopf wie beim ToDo):
+//   Ansicht / ohne Schreibrecht   Schliessen
+//   neu / bearbeiten              Abbrechen | Speichern
 function baueFuss(f, termin) {
   const fuss = document.createElement("div");
   fuss.className = "kal-form-fuss knopfreihe blatt-fuss";
@@ -2520,11 +2579,8 @@ function baueFuss(f, termin) {
     fuss.appendChild(b);
     return b;
   };
-  if (f.modus === "ansicht") {
+  if (f.modus === "ansicht" || f.modus === "lesen") {
     // Loeschen steht seit 19.11.2026 als Papierkorb im Kopf.
-    knopf("Bearbeiten", "", () => { f.modus = "bearbeiten"; zeichneTerminPopup(); });
-    knopf("Schließen", "primaer", schliesseTerminFormular);
-  } else if (f.modus === "lesen") {
     knopf("Schließen", "primaer", schliesseTerminFormular);
   } else {
     // Abbrechen schliesst - wie Speichern (Hendriks Wunsch, 26.09.2026). Einen
@@ -2724,16 +2780,22 @@ async function terminAnfrage(methode, rumpf) {
   return false;
 }
 
-async function speichereTermin(termin) {
-  const f = formularFelder;
+// `fAuftrag`: die Felder, die gespeichert werden sollen - Standard ist das offene
+// Formular. Mit Angabe laeuft es im Hintergrund (Wechsel auf einen anderen Termin);
+// Fenster und Knoepfe werden dann nur angefasst, wenn dieses Formular noch offen ist.
+async function speichereTermin(termin, fAuftrag) {
+  const f = fAuftrag || formularFelder;
   if (!f || f.speichert) return;
+  const offen = () => formularFelder === f;
   if (!f.titel.trim()) {
     // Vorher passierte hier einfach nichts - man tippte auf Speichern, und
     // der Dialog blieb stumm stehen.
-    const zeile = kalTerminBox.querySelector(".kal-form-titelzeile");
-    if (zeile) zeile.classList.add("fehlt");
-    const feld = kalTerminBox.querySelector(".kal-form-titel");
-    if (feld) feld.focus();
+    if (offen()) {
+      const zeile = kalTerminBox.querySelector(".kal-form-titelzeile");
+      if (zeile) zeile.classList.add("fehlt");
+      const feld = kalTerminBox.querySelector(".kal-form-titel");
+      if (feld) feld.focus();
+    }
     snackInfo("Bitte einen Titel eingeben.");
     return;
   }
@@ -2760,7 +2822,7 @@ async function speichereTermin(termin) {
       // Eine geaenderte Wiederholung gilt fuer die Serie, nie fuer einen
       // einzelnen Tag daraus - "Nur diesen Termin" entfaellt dann.
       const umfang = await frageUmfang("Änderung speichern", !regelGeaendert, false);
-      if (!umfang || formularFelder !== f) return;
+      if (!umfang) return;
       rumpf.serieId = termin.serieId;
       rumpf.umfang = umfang;
     }
@@ -2768,12 +2830,13 @@ async function speichereTermin(termin) {
 
   // Gegen den Doppeltipp: eine zweite Anfrage legte den Termin zweimal an.
   f.speichert = true;
-  const knopf = kalTerminBox.querySelector(".kal-fuss-knopf.primaer");
-  if (knopf) knopf.disabled = true;
+  // Alle Wege zum Speichern sperren: Knopf unten, ✓ und die Kapsel "Speichern" oben.
+  const knoepfe = offen() ? [...kalTerminBox.querySelectorAll(".kal-fuss-knopf.primaer, .kopf-ok, .d-speichern")] : [];
+  for (const b of knoepfe) b.disabled = true;
   const ok = await terminAnfrage(termin ? "PUT" : "POST", rumpf);
   f.speichert = false;
-  if (!ok) { if (knopf) knopf.disabled = false; return; }
-  schliesseTerminFormular();
+  if (!ok) { for (const b of knoepfe) b.disabled = false; return; }
+  if (offen()) schliesseTerminFormular();
   // Frisch holen statt von Hand nachzupflegen: so steht im Panel genau das,
   // was bei Google steht - bei einer Serie auch alle anderen Tage.
   googleGeladen = null;
@@ -2801,6 +2864,94 @@ async function loescheTerminBeiGoogle(termin) {
   googleGeladen = null;
   await ladeGoogle();
   snackInfo("Termin gelöscht.");
+}
+
+/* ---------- Termin teilen als Kalenderdatei (.ics) ---------- */
+// Seit 19.12.2026 (Hendrik: "als richtige Kalenderdatei, damit man das direkt mit
+// WhatsApp teilen kann"). Am iPhone/iPad/Android oeffnet das Teilen-Blatt des
+// Geraets (navigator.share mit Datei) - dort ist WhatsApp dabei; wo der Browser
+// keine Dateien teilen kann (PC), laedt es die Datei herunter.
+// Geteilt wird das, was im Fenster steht, als EIN Termin: bei einer Serie nur dieser
+// Tag, ohne Wiederholungsregel (die gehoert zur ganzen Serie und waere hier geraten).
+
+// Text fuer ein Feld: Backslash, Semikolon, Komma und Zeilenumbrueche escapen (RFC 5545).
+function icsText(t) {
+  return String(t).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/;/g, "\\;").replace(/,/g, "\\,");
+}
+// Zeilen sind hoechstens 75 Oktette lang, Fortsetzung mit einem Leerzeichen davor.
+function icsFalte(zeile) {
+  const kodierer = new TextEncoder();
+  if (kodierer.encode(zeile).length <= 74) return zeile;
+  const teile = [];
+  let aktuell = "", laenge = 0;
+  for (const zeichen of zeile) {
+    const l = kodierer.encode(zeichen).length;
+    if (laenge + l > 74) { teile.push(aktuell); aktuell = ""; laenge = 0; }
+    aktuell += zeichen;
+    laenge += l;
+  }
+  teile.push(aktuell);
+  return teile.join("\r\n ");
+}
+function icsUtc(d) {
+  return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+function baueIcs(f, id) {
+  const jetzt = new Date();
+  const zeilen = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//IT Wolf//ToDo//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    // Gleiche Kennung wie bei Google: wer die Datei zweimal einspielt, bekommt den
+    // Termin nicht doppelt.
+    "UID:" + icsText((id || String(jetzt.getTime())) + "@todo.it-wolf.org"),
+    "DTSTAMP:" + icsUtc(jetzt),
+  ];
+  if (f.ganztags) {
+    // Ganztaegig: DTEND ist der erste Tag NACH dem Termin (im Formular steht der letzte).
+    const ende = datumAusIso(f.endDatum || f.startDatum);
+    ende.setDate(ende.getDate() + 1);
+    zeilen.push("DTSTART;VALUE=DATE:" + f.startDatum.replace(/-/g, ""),
+                "DTEND;VALUE=DATE:" + isoVonDate(ende).replace(/-/g, ""));
+  } else {
+    const start = zeitpunkt(f.startDatum, f.vonZeit);
+    let ende = zeitpunkt(f.endDatum || f.startDatum, f.bisZeit);
+    if (ende <= start) ende = new Date(start.getTime() + STUNDE);
+    zeilen.push("DTSTART:" + icsUtc(start), "DTEND:" + icsUtc(ende));
+  }
+  zeilen.push("SUMMARY:" + icsText(f.titel.trim() || "Termin"));
+  if (f.ort.trim()) zeilen.push("LOCATION:" + icsText(f.ort.trim()));
+  const notiz = f.notiz.trim() ? beschreibungAlsText(f.notiz).trim() : "";
+  if (notiz) zeilen.push("DESCRIPTION:" + icsText(notiz));
+  zeilen.push("END:VEVENT", "END:VCALENDAR");
+  return zeilen.map(icsFalte).join("\r\n") + "\r\n";
+}
+
+function icsDateiname(f) {
+  const roh = (f.titel || "").trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  return (roh || "Termin") + ".ics";
+}
+
+async function teileTermin(f) {
+  const datei = new File([baueIcs(f, formularTermin && formularTermin.id)], icsDateiname(f), { type: "text/calendar" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+      await navigator.share({ files: [datei] });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;   // Teilen-Blatt weggetippt
+    // Sonst (nicht erlaubt, nicht unterstuetzt): wie am PC als Download.
+  }
+  const url = URL.createObjectURL(datei);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = datei.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  snackInfo("Kalenderdatei geladen – zum Teilen an die Nachricht anhängen.");
 }
 
 /* ---------- Rueckfrage ---------- */
@@ -4328,6 +4479,38 @@ kalTerminPopup.addEventListener("click", e => {
   else if (f && f.modus === "neu" && f.titel.trim()) speichereTermin(formularTermin);
   else schliesseTerminFormular();
 });
+// Ohne Schleier (PC/iPad ab 700 px, seit 19.12.2026 abends auch unter 1200 px: das Fenster
+// steht als Spalte daneben, die Ueberlagerung nimmt keine Klicks an) trifft ein Klick
+// daneben die App selbst - das faengt dieser Handler ab und tut dasselbe wie oben:
+// Bearbeiten speichert (nur wenn sich etwas geaendert hat, sonst schliesst es),
+// neu mit Titel legt an, sonst schliesst es. Ausgenommen: Klicks im Fenster, in einem
+// Fenster darueber (Rueckfrage, Eingabe) und auf einen anderen Termin - der oeffnet sich
+// selbst und sichert dabei das alte (oeffneTerminFormular). Erst nach dem Klick, damit
+// das angeklickte Ziel nicht vorher neu gezeichnet wird.
+function terminKlickDraussen(z) {
+  if (!(z instanceof Element) || !z.isConnected) return false;
+  if (kalTerminBox.contains(z)) return false;
+  return !z.closest(".admin-popup, .kal-popup, .eingabe-popup, [role=dialog], [role=alertdialog]");
+}
+let terminDruckAnApp = false;
+document.addEventListener("pointerdown", e => { terminDruckAnApp = formularOffen && terminKlickDraussen(e.target); }, true);
+document.addEventListener("click", e => {
+  const begann = terminDruckAnApp;
+  terminDruckAnApp = false;
+  if (!begann || !formularOffen || kalTerminPopup.hidden) return;
+  if (getComputedStyle(kalTerminPopup).pointerEvents !== "none") return;   // mit Schleier: der Handler oben
+  if (!terminKlickDraussen(e.target) || e.target.closest(".kal-termin-zeile")) return;
+  const f0 = formularFelder;
+  setTimeout(() => {
+    const f = formularFelder;
+    // Hat der Klick selbst ein anderes Formular aufgemacht ("Neu"), bleibt es.
+    if (!formularOffen || !f || f !== f0) return;
+    if (f.modus === "bearbeiten") {
+      if (terminGeaendert(f)) speichereTermin(formularTermin); else schliesseTerminFormular();
+    } else if (f.modus === "neu" && f.titel.trim()) speichereTermin(formularTermin);
+    else schliesseTerminFormular();
+  });
+}, true);
 // Ein Tipp neben das Farbmenue schliesst nur das Menue - in der Einfangphase,
 // damit ein Tipp auf den Hintergrund nicht gleich das ganze Formular zumacht.
 // Anderswo im Formular geht der Tipp danach normal weiter.

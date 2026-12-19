@@ -343,10 +343,10 @@ function uebernimmBearbeiten(t) {
 
 // ---------- Detailfenster (Entwurf D, Etappe 3, seit 09.12.2026) ----------
 // Am PC und iPad (ab 700 px) steht das Bearbeiten-Formular als Fenster rechts
-// (Aussehen: design-d.css). Unter 1200 px faehrt es ueber die Liste mit
-// Schleier, ab 1200 px steht es als Spalte daneben. Bis 09.12.2026 speicherte
-// es sofort; jetzt erst mit Speichern (oben rechts), ✕, Escape oder einem
-// Klick daneben - alle Wege aus dem Fenster speichern (Hendriks Wahl).
+// (Aussehen: design-d.css). Es steht als Spalte daneben und schiebt die Liste
+// zur Seite (bis 19.12.2026 erst ab 1200 px, darunter lag es mit Schleier darueber).
+// Bis 09.12.2026 speicherte es sofort; jetzt mit Speichern (oben rechts) oder
+// einem Klick daneben, ✕ und Escape verwerfen (Hendrik, 19.12.2026).
 // Die gewaehlte Zeile (Liste, Heute, Ueberfaellig) ist hervorgehoben.
 function detailSpeichern() {
   clearTimeout(detailTimer);
@@ -361,6 +361,16 @@ function detailSpeichern() {
 
 function schliesseDetail() {
   detailSpeichern();
+  schliesseBearbeiten();
+  render();
+}
+
+// ✕, Abbrechen, Escape und die Zurueck-Taste VERWERFEN die Aenderungen (seit 19.12.2026,
+// Hendrik: "wenn ich auf das X klicke soll die Aenderung nicht gespeichert werden").
+// Bis dahin speicherten alle Wege (Hendriks Wahl vom 09.12.). Speichern und ein Klick
+// daneben speichern weiter. Unterpunkte gelten ohnehin sofort (eigene Objekte).
+function verwirfDetail() {
+  detailGeaendert = false;
   schliesseBearbeiten();
   render();
 }
@@ -417,8 +427,9 @@ document.addEventListener("pointercancel", bearbeitenZeigerLos, true);
 // Seit 09.12.2026 (Hendrik nach Etappe 3): das Detailfenster speichert NICHT
 // mehr sofort - die Liste soll sich nicht schon beim Tippen aendern. Die
 // Felder merken sich nur, dass etwas offen ist (detailGeaendert); uebernommen
-// wird mit Speichern, Enter im Titel, ✕, Escape, einem Klick daneben oder auf
-// ein anderes ToDo. Unterpunkte gelten weiter sofort (eigene Objekte).
+// wird mit Speichern, Enter im Titel, einem Klick daneben oder auf ein anderes
+// ToDo - NICHT mit ✕, Escape und Abbrechen (die verwerfen, seit 19.12.2026, siehe
+// verwirfDetail). Unterpunkte gelten weiter sofort (eigene Objekte).
 const DETAIL_FELDER = [bearbeitenTitel, bearbeitenNotiz, bearbeitenBereich, bearbeitenThema, bearbeitenBis, bearbeitenVorlauf];
 for (const art of ["input", "change"]) {
   bearbeitenForm.addEventListener(art, e => {
@@ -462,17 +473,17 @@ window.addEventListener("resize", () => {
 });
 
 // ---------- Verdrahtung ----------
-// Im Detailfenster: Enter im Titel speichert nur (bleibt offen), ✕ speichert und schliesst.
+// Im Detailfenster: Enter im Titel speichert nur (bleibt offen), ✕ verwirft und schliesst.
 bearbeitenForm.addEventListener("submit", e => {
   e.preventDefault();
   if (bearbeitenDetail) detailSpeichern(); else speichereBearbeiten();
 });
 document.getElementById("bearbeitenAbbrechen").addEventListener("click", () => {
-  if (bearbeitenDetail) return schliesseDetail();
+  if (bearbeitenDetail) return verwirfDetail();
   schliesseBearbeiten(); render();
 });
 document.getElementById("bearbeitenKopfZu").addEventListener("click", () => {
-  if (bearbeitenDetail) return schliesseDetail();
+  if (bearbeitenDetail) return verwirfDetail();
   schliesseBearbeiten(); render();
 });
 // Der Papierkorb oben (seit 19.11.2026, Hendriks Wahl): erst eine Rueckfrage,
@@ -535,7 +546,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && bearbeitenOffen() && bearbeitenDetail) {
     e.preventDefault();
     e.stopImmediatePropagation();
-    schliesseDetail();
+    verwirfDetail();
     return;
   }
   if (e.key === "Escape" && schliesseBearbeiten()) {
@@ -547,7 +558,7 @@ document.addEventListener("keydown", e => {
 
 // Fuer kalender.js: die Zurueck-Taste am Handy schliesst zuerst dieses Fenster.
 window.bearbeitenSchliesseOberste = () => {
-  if (bearbeitenOffen() && bearbeitenDetail) { schliesseDetail(); return true; }
+  if (bearbeitenOffen() && bearbeitenDetail) { verwirfDetail(); return true; }
   if (!schliesseBearbeiten()) return false;
   render();
   return true;

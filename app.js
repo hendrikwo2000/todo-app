@@ -14,6 +14,7 @@ const SYMBOL_PFADE = {
   uhr: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.8 3h4.4M12 3v3"/>',
   papierkorb: '<path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13M10 10.5v6.5M14 10.5v6.5"/>',
   kopieren: '<rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>',
+  teilen: '<path d="M12 15V3.8M8.2 7.4L12 3.6l3.8 3.8M8 10.5H7.5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2H16"/>',
   kreuz: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   flamme: '<path class="voll" d="M12 21.5c-3.7 0-6.2-2.5-6.2-5.8 0-3.6 2.7-5.4 3.7-8.7.4 1.9 1.7 2.9 2.7 3.3.5-2.6 1.5-5.3 1.1-7.6 3.5 2.3 5 6.2 5 10.2 0 5.9-2.6 8.6-6.3 8.6z"/>',
   zahnrad: '<circle cx="12" cy="12" r="3.2"/><path d="M10.2 4.8l.4-2.3h2.8l.4 2.3 2 .8 1.9-1.4 2 2-1.4 1.9.8 2 2.3.4v2.8l-2.3.4-.8 2 1.4 1.9-2 2-1.9-1.4-2 .8-.4 2.3h-2.8l-.4-2.3-2-.8-1.9 1.4-2-2 1.4-1.9-.8-2-2.3-.4v-2.8l2.3-.4.8-2-1.4-1.9 2-2 1.9 1.4z"/>',
@@ -2113,7 +2114,10 @@ function bestaetigen(optionen) {
 const BLATT_HAKEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const BLATT_KREUZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 
-function blattKopf({ titel = "", zu, zuText = "Abbrechen", ok, okText = "Fertig", loeschen, loeschenText = "Löschen", textKnopf } = {}) {
+// teilen: Teilen-Knopf links vom Papierkorb. pille {text, aktion}: die blaue Kapsel
+// "Speichern" oben rechts - sie zeigt nur das CSS, und nur im Fenster rechts am PC/iPad
+// (design-d.css, wie im ToDo-Bearbeiten-Fenster); am Handy steht dort das ✓.
+function blattKopf({ titel = "", zu, zuText = "Abbrechen", ok, okText = "Fertig", loeschen, loeschenText = "Löschen", textKnopf, teilen, teilenText = "Teilen", pille } = {}) {
   const kopf = document.createElement("div");
   kopf.className = "blatt-kopf";
   const links = document.createElement("div");
@@ -2135,14 +2139,16 @@ function blattKopf({ titel = "", zu, zuText = "Abbrechen", ok, okText = "Fertig"
   };
   const teile = { kopf, titel: mitte };
   if (zu) links.appendChild(teile.zu = knopf("kopf-rund kopf-abbrechen", zuText, BLATT_KREUZ, zu));
+  if (teilen) rechts.appendChild(teile.teilen = knopf("kopf-korb kopf-teilen", teilenText, symbolSvg("teilen"), teilen));
   if (loeschen) rechts.appendChild(teile.loeschen = knopf("kopf-korb", loeschenText, symbolSvg("papierkorb"), loeschen));
   if (textKnopf) {
     teile.text = knopf("kopf-text", textKnopf.text, escapeHtml(textKnopf.text), textKnopf.aktion);
     rechts.appendChild(teile.text);
   }
+  if (pille) rechts.appendChild(teile.pille = knopf("d-speichern", pille.text, escapeHtml(pille.text), pille.aktion));
   if (ok) rechts.appendChild(teile.ok = knopf("kopf-rund kopf-ok", okText, BLATT_HAKEN, ok));
-  // Ohne Titel und Papierkorb hat der Kopf mit Maus nichts zu zeigen.
-  if (!titel && !loeschen) kopf.classList.add("nur-finger");
+  // Ohne Titel, Papierkorb und Teilen hat der Kopf mit Maus nichts zu zeigen.
+  if (!titel && !loeschen && !teilen && !pille) kopf.classList.add("nur-finger");
   kopf.append(links, mitte, rechts);
   return teile;
 }

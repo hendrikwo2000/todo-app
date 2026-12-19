@@ -81,7 +81,9 @@ function anlegenStartTag() {
 // getippt war (Rueckweg aus dem Termin-Formular). vorgabe.art = "termin":
 // gleich der Termin (das runde ＋ der Tageskarte), vorgabe.tag/.ohneBereich
 // siehe anlegenVorgabe.
+let anlegenOeffnungen = 0;   // zaehlt die Oeffnungen - der Klick-daneben-Fang unten merkt damit, ob der Klick selbst es neu aufgemacht hat
 function oeffneAnlegen(vorgabe = {}) {
+  anlegenOeffnungen++;
   const todo = !!aktiveListe;
   const termin = anlegenTerminMoeglich();
   if (!todo && !termin) return;
@@ -336,6 +338,28 @@ anlegenPopup.addEventListener("click", e => {
   if (anlegenTitel.value.trim()) legeAusFensterAn();
   else schliesseAnlegen();
 });
+// Ohne Schleier (PC/iPad ab 700 px, seit 19.12.2026 abends auch unter 1200 px: das Fenster
+// steht als Spalte daneben und die Ueberlagerung nimmt keine Klicks an) trifft der Klick
+// daneben die App selbst - dann gilt dasselbe wie oben (Hendrik: "wenn ich woanders hin
+// klicke, soll er speichern"). Ausgenommen: Klicks im Fenster und in Fenstern darueber
+// (Bereich anlegen, Rueckfrage). Erst nach dem Klick, damit dessen Ziel nicht vorher neu
+// gezeichnet wird; hat der Klick das Fenster selbst neu geoeffnet ("Neu"), bleibt es.
+let anlegenDruckAnApp = false;
+const anlegenDraussen = z => z instanceof Element && z.isConnected && !anlegenPopup.contains(z)
+  && !z.closest(".admin-popup, .kal-popup, .eingabe-popup, [role=dialog], [role=alertdialog]");
+document.addEventListener("pointerdown", e => { anlegenDruckAnApp = !anlegenPopup.hidden && anlegenDraussen(e.target); }, true);
+document.addEventListener("click", e => {
+  const begann = anlegenDruckAnApp;
+  anlegenDruckAnApp = false;
+  if (!begann || anlegenPopup.hidden || getComputedStyle(anlegenPopup).pointerEvents !== "none") return;
+  if (!anlegenDraussen(e.target)) return;
+  const oeffnungen = anlegenOeffnungen;
+  setTimeout(() => {
+    if (anlegenPopup.hidden || anlegenOeffnungen !== oeffnungen) return;
+    if (anlegenTitel.value.trim()) legeAusFensterAn();
+    else schliesseAnlegen();
+  });
+}, true);
 anlegenBereich.addEventListener("change", () => zeigeAnlegenThema());
 anlegenBis.addEventListener("input", zeigeAnlegenBis);
 anlegenBis.addEventListener("change", zeigeAnlegenBis);
