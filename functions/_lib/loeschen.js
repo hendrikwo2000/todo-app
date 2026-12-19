@@ -4,28 +4,18 @@
  */
 
 import { sendeMail, huelle, absatz, fussnote } from "./mail.js";
+import { kontoFuer, widerrufe } from "./google.js";
 
 /**
- * Loescht Nutzer, seine Listen (mit Bereichen und ToDos), seine
- * Mitgliedschaften in fremden Listen, Gewohnheiten samt Verlauf,
- * Timer-Sitzungen, Sitzungen und offene Codes in EINER Transaktion.
- *
- * Zwei Seiten der Listen: EIGENE Listen (owner_id = ich) verschwinden ganz,
- * auch fuer alle, mit denen ich sie geteilt hatte - dafuer erst deren
- * ToDos/Bereiche/Mitgliedschaften, dann die Liste. Listen, in die ich nur
- * EINGELADEN war, bleiben bestehen; von denen loese ich nur meine eigene
- * Mitgliedschaft.
- *
- * Die Kindtabellen werden ausdruecklich zuerst geleert, statt sich auf
- * ON DELETE CASCADE zu verlassen: ob SQLite das ausfuehrt, haengt an
- * PRAGMA foreign_keys, und darauf will ich mich nicht verlassen.
- *
- * Der Wartelisten-Eintrag faellt bewusst mit weg. Bliebe er stehen, waere
- * die Person in der Schwebe: kein Konto, aber "steht schon auf der Liste" -
- * sie koennte sich also nie wieder bewerben.
+ * Die Anweisungen, die ALLES wegraeumen, was ein Nutzer in der App angelegt hat -
+ * gemeinsam fuer "Konto loeschen" (loescheKonto) und "Daten loeschen, Konto
+ * behalten" (loescheDaten, seit 20.12.2026). Was dazugehoert: eigene Listen samt
+ * Bereichen/ToDos und fremden Zugriffen, meine Mitgliedschaften in fremden
+ * Listen, Gewohnheiten samt Verlauf, Timer-Sitzungen, Zeiteintraege und die
+ * Fokus-Einstellungen.
  */
-export async function loescheKonto(env, nutzer) {
-  await env.DB.batch([
+function datenAnweisungen(env, nutzer) {
+  return [
     // Eigene Listen samt Inhalt und fremden Zugriffen.
     env.DB.prepare(
       "DELETE FROM todos WHERE list_id IN (SELECT id FROM lists WHERE board_id IN (SELECT id FROM boards WHERE owner_id = ?))"
@@ -49,6 +39,64 @@ export async function loescheKonto(env, nutzer) {
     env.DB.prepare("DELETE FROM zeiteintraege WHERE user_id = ?").bind(nutzer.id),
     env.DB.prepare("DELETE FROM gewohnheiten WHERE user_id = ?").bind(nutzer.id),
     env.DB.prepare("DELETE FROM fokus_einstellungen WHERE user_id = ?").bind(nutzer.id),
+  ];
+}
+
+/**
+ * Loest die Google-Verbindung: das Token ZUERST bei Google widerrufen (sonst
+ * bliebe die Erlaubnis in den Google-Kontoeinstellungen stehen), die Zeile
+ * loescht der Aufrufer in seiner Transaktion. Ein gescheiterter Widerruf
+ * haelt nichts auf (siehe widerrufe in google.js).
+ */
+async function widerrufeGoogle(env, nutzer) {
+  const konto = await kontoFuer(env, nutzer.id);
+  if (konto) await widerrufe(konto.refresh_token);
+}
+
+/**
+ * Daten loeschen, KONTO BEHALTEN (seit 20.12.2026): Nutzer, Anmeldung (Sitzungen,
+ * Codes), Rolle, ToDo-Zugang, Warteliste und die Push-Abos der Geraete bleiben.
+ * Weg ist alles, was die Person angelegt hat, und die Google-Verbindung. Das
+ * Konto steht danach da wie ein neues: der naechste Abruf (api/todos.js) legt
+ * die Standardliste an und meldet "neuesKonto" - die App zeigt dann wieder die
+ * Startkarte und die Erst-Tipps.
+ *
+ * Der Google-KALENDER selbst bleibt unberuehrt; getrennt wird nur die
+ * Verknuepfung.
+ */
+export async function loescheDaten(env, nutzer) {
+  await widerrufeGoogle(env, nutzer);
+  await env.DB.batch([
+    ...datenAnweisungen(env, nutzer),
+    env.DB.prepare("DELETE FROM google_konten WHERE user_id = ?").bind(nutzer.id),
+  ]);
+}
+
+/**
+ * Loescht Nutzer, seine Listen (mit Bereichen und ToDos), seine
+ * Mitgliedschaften in fremden Listen, Gewohnheiten samt Verlauf,
+ * Timer-Sitzungen, Sitzungen und offene Codes in EINER Transaktion.
+ *
+ * Zwei Seiten der Listen: EIGENE Listen (owner_id = ich) verschwinden ganz,
+ * auch fuer alle, mit denen ich sie geteilt hatte - dafuer erst deren
+ * ToDos/Bereiche/Mitgliedschaften, dann die Liste. Listen, in die ich nur
+ * EINGELADEN war, bleiben bestehen; von denen loese ich nur meine eigene
+ * Mitgliedschaft.
+ *
+ * Die Kindtabellen werden ausdruecklich zuerst geleert, statt sich auf
+ * ON DELETE CASCADE zu verlassen: ob SQLite das ausfuehrt, haengt an
+ * PRAGMA foreign_keys, und darauf will ich mich nicht verlassen.
+ *
+ * Der Wartelisten-Eintrag faellt bewusst mit weg. Bliebe er stehen, waere
+ * die Person in der Schwebe: kein Konto, aber "steht schon auf der Liste" -
+ * sie koennte sich also nie wieder bewerben.
+ */
+export async function loescheKonto(env, nutzer) {
+  // Die Erlaubnis bei Google mit entziehen (bis 20.12.2026 blieb sie in den
+  // Google-Kontoeinstellungen stehen; die Zeile selbst fiel per CASCADE).
+  await widerrufeGoogle(env, nutzer);
+  await env.DB.batch([
+    ...datenAnweisungen(env, nutzer),
     // Der Rest wie gehabt.
     env.DB.prepare("DELETE FROM push_subscriptions WHERE user_id = ?").bind(nutzer.id),
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(nutzer.id),
@@ -69,6 +117,24 @@ export async function istLetzterAdmin(env, nutzer) {
     "SELECT COUNT(*) AS n FROM users WHERE role = 'admin'"
   ).first();
   return row.n <= 1;
+}
+
+// Bescheid nach "Daten loeschen" - nur, wenn die Verwaltung es ausgeloest hat
+// (Hendriks Wahl 20.12.2026): wer es selbst in den Einstellungen macht, weiss es.
+export async function meldeDatenLoeschung(env, nutzer) {
+  const anrede = nutzer.name ? `Hallo ${nutzer.name}, ` : "";
+  return await sendeMail(env, {
+    to: nutzer.email,
+    subject: "Deine Daten wurden zurückgesetzt",
+    html: huelle("Daten zurückgesetzt",
+      absatz(`${anrede}deine Daten in der ToDo-Liste wurden gelöscht: Bereiche, ToDos, Gewohnheiten und
+         Zeiten sind weg, und die Verbindung zu Google Kalender ist getrennt (der Kalender bei Google selbst
+         bleibt, wie er ist). Dein Konto und deine Anmeldung bleiben bestehen.`) +
+      absatz("Wiederherstellen lässt sich das nicht. Beim nächsten Öffnen der App fängst du neu an, mit einer leeren Liste und einer kurzen Einführung.") +
+      fussnote("Fragen? Antworte einfach auf diese Mail."),
+      "#6b7280"),
+    text: `${anrede}deine Daten in der ToDo-Liste wurden geloescht: Bereiche, ToDos, Gewohnheiten und Zeiten sind weg, und die Verbindung zu Google Kalender ist getrennt (der Kalender bei Google selbst bleibt, wie er ist). Dein Konto und deine Anmeldung bleiben bestehen.\n\nWiederherstellen laesst sich das nicht. Beim naechsten Oeffnen der App faengst du neu an, mit einer leeren Liste und einer kurzen Einfuehrung.\n\nFragen? Antworte einfach auf diese Mail.`,
+  });
 }
 
 // Bestaetigung nach dem Loeschen. Auch wenn man es selbst ausgeloest hat:

@@ -11,7 +11,7 @@
 
 import { angemeldeterAdmin } from "../../_lib/session.js";
 import { sendeWillkommen } from "../../_lib/willkommen.js";
-import { loescheKonto, istLetzterAdmin, meldeLoeschung } from "../../_lib/loeschen.js";
+import { loescheKonto, loescheDaten, istLetzterAdmin, meldeLoeschung, meldeDatenLoeschung } from "../../_lib/loeschen.js";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -80,6 +80,29 @@ export async function onRequestPost({ request, env }) {
       }
       await loescheKonto(env, ziel);
       const versand = await meldeLoeschung(env, ziel, true);
+      return json({ ok: true, mailVerschickt: versand.ok });
+    } catch (e) {
+      return json({ error: "Datenbankfehler" }, 500);
+    }
+  }
+
+  // ---- Daten loeschen, Konto behalten (seit 20.12.2026) ----
+  // Das Konto bleibt samt Rolle, Zugang und Anmeldung; alles, was die Person angelegt
+  // hat, und ihre Google-Verbindung sind weg (loescheDaten). Die Person bekommt Bescheid.
+  if (aktion === "datenLoeschen") {
+    if (!Number.isInteger(id)) return json({ error: "Ungueltige Anfrage" }, 400);
+    // Die eigenen Daten loescht man in der App (Einstellungen > Konto): dort wird die
+    // Adresse abgefragt, und der Browser raeumt seinen Zwischenspeicher mit.
+    if (id === admin.id) {
+      return json({ error: "Deine eigenen Daten löschst du in der App unter Einstellungen › Konto." }, 400);
+    }
+    try {
+      const ziel = await env.DB.prepare(
+        "SELECT id, email, name, role FROM users WHERE id = ?"
+      ).bind(id).first();
+      if (!ziel) return json({ error: "Nutzer nicht gefunden" }, 404);
+      await loescheDaten(env, ziel);
+      const versand = await meldeDatenLoeschung(env, ziel);
       return json({ ok: true, mailVerschickt: versand.ok });
     } catch (e) {
       return json({ error: "Datenbankfehler" }, 500);

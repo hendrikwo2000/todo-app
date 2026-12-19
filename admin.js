@@ -222,6 +222,20 @@ async function rueckfrage(aktion, extra, person) {
       okText: "Entziehen", gefahr: true,
     });
   }
+  if (aktion === "datenLoeschen") {
+    // Ebenfalls zwei Rueckfragen - nicht rueckgaengig zu machen, auch wenn das Konto bleibt.
+    const erste = await frage({
+      titel: "Daten löschen?",
+      text: `Alle Bereiche, ToDos, Gewohnheiten und Zeiten von ${wer} werden unwiderruflich gelöscht, auch für Personen, mit denen geteilt wurde. Die Google-Verbindung wird getrennt. Das Konto bleibt, die Person fängt danach wie neu an.`,
+      okText: "Löschen", gefahr: true,
+    });
+    if (!erste) return false;
+    return frage({
+      titel: "Wirklich sicher?",
+      text: "Das lässt sich nicht rückgängig machen. Die Person bekommt per Mail Bescheid, dass ihre Daten gelöscht wurden.",
+      okText: "Daten endgültig löschen", gefahr: true,
+    });
+  }
   if (aktion === "nutzerLoeschen") {
     // Zwei Rueckfragen: der Vorgang nimmt fremde ToDos mit und laesst sich nicht rueckgaengig machen.
     const erste = await frage({
@@ -273,6 +287,10 @@ async function bearbeite(id, aktion, steuerEl, extra = {}, person = {}) {
       melde(extra.rolle === "admin" ? "Adminrechte vergeben." : "Adminrechte entzogen.");
     } else if (aktion === "todo") {
       melde(extra.todoZugang ? "ToDo-Zugang gegeben." : "ToDo-Zugang entzogen.");
+    } else if (aktion === "datenLoeschen") {
+      melde(daten.mailVerschickt === false
+        ? "Daten gelöscht — aber die Benachrichtigung ging nicht raus."
+        : "Daten gelöscht, Benachrichtigung verschickt.");
     } else if (aktion === "nutzerLoeschen") {
       melde(daten.mailVerschickt === false
         ? "Gelöscht — aber die Benachrichtigung ging nicht raus."
@@ -332,6 +350,15 @@ function zeichne(daten) {
     rechte.appendChild(schalter("ToDo", !!n.todo_zugang, !istIch,
       input => bearbeite(n.id, "todo", input, { todoZugang: input.checked }, n)));
     aktionen.push(rechte);
+
+    // Daten loeschen, Konto behalten (seit 20.12.2026). Beim eigenen Konto
+    // deaktiviert: das geht in der App unter Einstellungen > Konto, weil dort
+    // auch der Zwischenspeicher dieses Browsers mitgeraeumt wird.
+    const datenKnopf = knopf("Daten löschen", "gefahr",
+      () => bearbeite(n.id, "datenLoeschen", datenKnopf, {}, n));
+    datenKnopf.disabled = istIch;
+    if (istIch) datenKnopf.title = "Deine eigenen Daten löschst du in der App unter Einstellungen › Konto.";
+    aktionen.push(datenKnopf);
 
     // Loeschen jetzt immer sichtbar, beim eigenen Konto nur deaktiviert -
     // gleiches Muster wie bei den Schaltern oben (der Server verweigert die

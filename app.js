@@ -893,25 +893,31 @@ function login({ wechseln = false } = {}) {
   });
 }
 
-// Abmelden: Sitzung serverseitig loeschen, dann die Seite neu laden. Der
-// Neustart ist Absicht - er wirft den Board-Zustand aus dem Speicher, statt
-// die fremden ToDos bis zum naechsten Login sichtbar zu lassen.
-async function logout() {
-  // Termine des abgemeldeten Kontos duerfen nicht liegen bleiben - der
-  // Neustart unten wirft nur den Speicher im Arbeitsspeicher weg, nicht den
-  // localStorage.
+// Alles, was dieses Geraet von den Daten des Kontos zwischenspeichert. Gerufen
+// beim Abmelden, nach "Konto loeschen" und nach "Daten loeschen" - bei den
+// beiden letzten bis 20.12.2026 NICHT (Konto loeschen liess alles liegen).
+function leereKontoSpeicher() {
+  // Termine duerfen nicht liegen bleiben - der Neustart danach wirft nur den
+  // Speicher im Arbeitsspeicher weg, nicht den localStorage.
   window.kalenderSpeicherLeeren?.();
   // Ebenso Gewohnheiten und offline gemerkte Haken (gewohnheiten-daten.js).
   window.gewVergiss?.();
   // Noch offene Erst-Tipps (start.js) gehoeren nicht dem naechsten Konto.
   window.startVergiss?.();
   // Und der Spiegel der ToDos samt gemerkter Liste: ohne das zeigte die App
-  // offline nach dem Abmelden noch Listen, ToDos und Adresse des alten Kontos
+  // offline noch Listen, ToDos und Adresse des alten Kontos
   // (Testbericht F39, 19.12.2026).
   try {
     localStorage.removeItem(CACHE_KEY);
     localStorage.removeItem(AKTIVE_LISTE_KEY);
   } catch (e) { /* kein Speicher - dann liegt auch nichts */ }
+}
+
+// Abmelden: Sitzung serverseitig loeschen, dann die Seite neu laden. Der
+// Neustart ist Absicht - er wirft den Board-Zustand aus dem Speicher, statt
+// die fremden ToDos bis zum naechsten Login sichtbar zu lassen.
+async function logout() {
+  leereKontoSpeicher();
   try {
     const res = await fetch("/api/auth/logout", { method: "POST" });
     nachKontoWeg(await res.json().catch(() => ({})));
@@ -996,6 +1002,7 @@ const einAnsichten = {
   mitglieder:     document.getElementById("mitgliederAnsicht"),
   abmelden:       document.getElementById("kontoAbmeldenFrage"),
   loeschen:       document.getElementById("kontoLoeschenFrage"),
+  datenLoeschen:  document.getElementById("datenLoeschenFrage"),
   googleTrennen:  document.getElementById("googleTrennenFrage"),
 };
 function zeigeEinAnsicht(name) {
@@ -1182,6 +1189,7 @@ function oeffneEinstellungen() {
   resetAkkordeon();
   zeigeEinReiter("todo");
   document.getElementById("kontoMsg").textContent = "";
+  document.getElementById("datenMsg").textContent = "";
   // Verwaltung nur fuer Admins - der Abschnitt bleibt sonst ausgeblendet.
   document.getElementById("adminAbschnitt").hidden = !istAdmin;
   document.getElementById("kontoAdminBadge").hidden = !istAdmin;
@@ -1714,7 +1722,51 @@ async function kontoLoeschen() {
     const pendingAlle = pendingLesen();
     delete pendingAlle[eigeneEmail];
     pendingSchreiben(pendingAlle);
+    // Zwischenspeicher dieses Kontos weg, BEVOR nachKontoWeg den Tab auf ein
+    // anderes Konto stellt (die Schluessel haengen am Konto).
+    leereKontoSpeicher();
     nachKontoWeg(await res.json().catch(() => ({})));
+    location.reload();
+  } catch (e) {
+    msg.textContent = "Server nicht erreichbar.";
+    knopf.disabled = false;
+  }
+}
+
+// ---------- Daten loeschen, Konto behalten (seit 20.12.2026) ----------
+// Wie "Konto loeschen" mit abgetippter Adresse, aber das Konto bleibt: der Server raeumt
+// alles weg, was man angelegt hat (api/auth/daten.js), dieses Geraet seinen
+// Zwischenspeicher samt noch nicht gesendeter Aenderungen. Nach dem Neuladen legt der
+// Server die Standardliste neu an und meldet "neuesKonto" - Startkarte und Erst-Tipps
+// laufen wieder an (start.js).
+async function datenLoeschen() {
+  const feld = document.getElementById("datenLoeschenEmail");
+  const msg = document.getElementById("datenMsg");
+  const eingabe = feld.value.trim().toLowerCase();
+  if (eingabe !== eigeneEmail.toLowerCase()) {
+    msg.textContent = "Die Adresse stimmt nicht.";
+    feld.focus();
+    return;
+  }
+  const knopf = document.getElementById("datenLoeschenJa");
+  knopf.disabled = true;
+  try {
+    const res = await fetch("/api/auth/daten", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: eingabe }),
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      msg.textContent = d.error || "Löschen hat nicht geklappt.";
+      knopf.disabled = false;
+      return;
+    }
+    // Noch nicht gesendete Offline-Aenderungen gehoeren zu Listen, die es nicht mehr gibt.
+    const pendingAlle = pendingLesen();
+    delete pendingAlle[eigeneEmail];
+    pendingSchreiben(pendingAlle);
+    leereKontoSpeicher();
     location.reload();
   } catch (e) {
     msg.textContent = "Server nicht erreichbar.";
@@ -4420,6 +4472,21 @@ document.getElementById("kontoWechseln").addEventListener("click", () => {
 });
 document.getElementById("kontoAbmeldenZurueck")
   .addEventListener("click", () => zeigeEinAnsicht("haupt"));
+
+document.getElementById("datenLoeschenStart").addEventListener("click", () => {
+  const feld = document.getElementById("datenLoeschenEmail");
+  feld.value = "";
+  document.getElementById("datenMsg").textContent = "";
+  document.getElementById("datenLoeschenJa").disabled = false;
+  zeigeEinAnsicht("datenLoeschen");
+  feld.focus();
+});
+document.getElementById("datenLoeschenJa").addEventListener("click", datenLoeschen);
+document.getElementById("datenLoeschenZurueck")
+  .addEventListener("click", () => zeigeEinAnsicht("haupt"));
+document.getElementById("datenLoeschenEmail").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); datenLoeschen(); }
+});
 
 document.getElementById("kontoLoeschenStart").addEventListener("click", () => {
   const feld = document.getElementById("kontoLoeschenEmail");

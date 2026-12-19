@@ -8022,6 +8022,16 @@ body.verwaltung .app { max-width: 860px; }
 .admin-aktionen { grid-area: aktionen; justify-content: flex-end; flex-wrap: nowrap; flex-shrink: 0; gap: 14px; }
 .admin-rechte { gap: 14px; }
 
+/* Mittlere Breite (iPad hochkant, schmales Fenster): mit den zwei roten Knoepfen
+   (seit 20.12.2026) bliebe der Person nur ein schmaler Streifen. Aktionen in eine
+   zweite Zeile unter Person und Datum. */
+@media (min-width: 641px) and (max-width: 860px) {
+  .admin-zeile {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "person datum" "aktionen aktionen";
+  }
+}
+
 @media (max-width: 640px) {
   .admin-zeile {
     grid-template-columns: 1fr;
@@ -8036,6 +8046,12 @@ body.verwaltung .app { max-width: 860px; }
   .admin-aktionen { justify-content: space-between; }
   .admin-zeile.ist-anfrage .admin-aktionen { gap: 10px; }
   .admin-zeile.ist-anfrage .admin-aktionen .btn { flex: 1; justify-content: center; }
+  /* Nutzer: seit 20.12.2026 zwei rote Knoepfe (Daten loeschen, Loeschen) neben den Schaltern -
+     das passt am Handy nicht mehr in eine Zeile. Die Schalter oben, darunter beide Knoepfe
+     gleich breit. */
+  .admin-zeile:not(.ist-anfrage) .admin-aktionen { flex-wrap: wrap; row-gap: 12px; }
+  .admin-zeile:not(.ist-anfrage) .admin-rechte { flex: 0 0 100%; }
+  .admin-zeile:not(.ist-anfrage) .admin-aktionen > .btn { flex: 1; justify-content: center; }
 }
 
 /* (1) Rueckfrage-Popup der Verwaltung: etwas breiter, und lange Knopftexte ("Adminrechte geben",

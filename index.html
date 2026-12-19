@@ -661,6 +661,7 @@
               <div class="ein-konto-knoepfe">
                 <button type="button" id="kontoWechseln" class="btn" hidden>Konto wechseln</button>
                 <button type="button" id="kontoAbmelden" class="btn">Abmelden</button>
+                <button type="button" id="datenLoeschenStart" class="btn gefahr">Daten löschen</button>
                 <button type="button" id="kontoLoeschenStart" class="btn gefahr">Konto löschen</button>
               </div>
             </div>
@@ -950,6 +951,23 @@
         <p id="kontoAbmeldenText">Du bekommst beim nächsten Mal wieder einen Anmeldelink per Mail.</p>
         <button type="button" id="kontoAbmeldenJa" class="btn primary">Ja, abmelden</button>
         <button type="button" id="kontoAbmeldenZurueck" class="lock-link">Zurück</button>
+      </div>
+
+      <!-- Daten loeschen, Konto behalten (seit 20.12.2026): wie "Konto loeschen", aber die
+           Anmeldung bleibt und die App faengt wie neu an. -->
+      <div id="datenLoeschenFrage" hidden>
+        <div class="admin-popup-icon">⚠️</div>
+        <h2>Daten löschen</h2>
+        <p>Alle deine Listen mit Bereichen und ToDos, deine Gewohnheiten, die
+           gebuchten Zeiten und die Verbindung zu Google Kalender werden
+           unwiderruflich gelöscht — auch für Personen, mit denen du geteilt
+           hast. Dein Konto bleibt, du fängst danach wieder wie neu an. Dein
+           Kalender bei Google bleibt unberührt. Tipp zur Bestätigung deine
+           Adresse ein.</p>
+        <input type="email" id="datenLoeschenEmail" placeholder="E-Mail-Adresse" autocomplete="off">
+        <button type="button" id="datenLoeschenJa" class="btn gefahr">Endgültig löschen</button>
+        <div id="datenMsg" class="lock-msg" aria-live="polite"></div>
+        <button type="button" id="datenLoeschenZurueck" class="lock-link">Zurück</button>
       </div>
 
       <div id="kontoLoeschenFrage" hidden>

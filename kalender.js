@@ -1488,6 +1488,12 @@ function tagesUeberschrift(tag, heute) {
 //
 // `tag` ist der gezeigte Tag (die Nachbarkarten zeigen Vor- und Folgetag),
 // `aktiv` nur beim bedienbaren: die Nachbarn bekommen keine Anlege-Zeile.
+// Steht in irgendeiner Liste (auch einer geteilten) mindestens ein ToDo, erledigt oder
+// nicht? Dieselbe Frage stellt die Startkarte (start.js) fuer "ToDo anlegen".
+function gibtEsIrgendeinToDo() {
+  return Object.values(daten).some(d => d && Array.isArray(d.todos) && d.todos.length);
+}
+
 function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
                            ziel = kalTagesliste, karte = false, tag = kalAuswahl, aktiv = true) {
   ziel.innerHTML = "";
@@ -1646,7 +1652,9 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // brach in der schmalen Spalte dreifach um); Hendrik wollte es ausdruecklich,
     // jetzt kurz in einer Zeile. Andere Tage bleiben im ruhigen Zustand ohne
     // ToDo-Abschnitt.
-    if (ruhig && inHeute && faelligHeute) {
+    // Gibt es noch gar kein ToDo (neues Konto), ist "nichts fällig" selbstverstaendlich
+    // und steht nicht da (Hendrik, 20.12.2026) - dort zeigt die Startkarte den Weg.
+    if (ruhig && inHeute && faelligHeute && gibtEsIrgendeinToDo()) {
       const kopf = baueGruppenKopf("Heute nichts fällig", null, null, false, "");
       kopf.classList.add("leer-kopf");
       ziel.appendChild(kopf);

@@ -1224,3 +1224,9 @@ html.d-gross #gewDialog #gewArchivieren { margin-top: auto; align-self: center; 
 .fok-oben-kopf { display: flex; align-items: center; gap: 2px; margin: 26px 0 8px; }  /* Abstand wie bei den anderen Ueberschriften (.tag-oben .kal-gruppe, oben) */
 html:root #tagOben .fok-oben-kopf .fok-oben-gruppe { width: auto; flex: 1; min-width: 0; margin: 0; }
 .fok-oben-kopf .fok-neu-plus { margin-right: -6px; }
+
+/* Konto-Knoepfe in den Einstellungen (seit 20.12.2026 drei statt zwei): am schmalen Handy
+   etwas kleiner, damit "Daten loeschen" und "Konto loeschen" nicht an den Rand stossen. */
+@media (max-width: 480px) {
+  html:root .ein-konto-knoepfe .btn { font-size: 13px; padding-left: 3px; padding-right: 3px; white-space: nowrap; }
+}

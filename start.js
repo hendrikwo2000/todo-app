@@ -43,7 +43,7 @@ function startFehlt() {
   try {
     // Ohne Liste gibt es kein ToDo anzulegen; sonst fehlt eins, solange in keiner
     // Liste (auch nicht in einer geteilten) irgendein ToDo steht.
-    todo = !!aktiveListe && !Object.values(daten).some(d => d && Array.isArray(d.todos) && d.todos.length);
+    todo = !!aktiveListe && !gibtEsIrgendeinToDo();
   } catch (e) { /* noch keine Daten - dann kein Knopf */ }
   return {
     todo,
