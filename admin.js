@@ -26,35 +26,50 @@ function melde(text) {
   snackTimer = setTimeout(() => snackbar.classList.remove("show"), 3200);
 }
 
-// Datum aus SQLite ("2026-07-20 15:04:11", UTC) lesbar machen.
-function datum(text) {
+// Datum aus SQLite ("2026-07-20 15:04:11", UTC) in Ortszeit. Datum und Uhrzeit getrennt, damit beide gross und gut lesbar stehen koennen.
+function datumTeile(text) {
   const d = new Date(String(text).replace(" ", "T") + "Z");
-  return isNaN(d) ? text : d.toLocaleDateString("de-DE", {
-    day: "2-digit", month: "2-digit", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
-  });
+  if (isNaN(d)) return { tag: String(text || ""), zeit: "" };
+  return {
+    tag: d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }),
+    zeit: d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr",
+  };
 }
 
-// Zeile bauen. Alles per textContent - Name und Adresse stammen aus einem
-// oeffentlichen Formular und duerfen nie als HTML interpretiert werden.
-function zeile(eintrag, knoepfe) {
+function span(klasse, text) {
+  const s = document.createElement("span");
+  s.className = klasse;
+  s.textContent = text;
+  return s;
+}
+
+// Zeile bauen: Person (Name, Adresse) | Datum mit Uhrzeit | Aktionen. Alles per
+// textContent - Name und Adresse stammen aus einem oeffentlichen Formular und
+// duerfen nie als HTML interpretiert werden.
+// etikett: "Angefragt" bei der Warteliste, "Seit" bei Nutzern. marken: kleine Kapseln
+// hinter dem Namen (z. B. "Du"). Das Layout (Spalten am PC, gestapelt am Handy) steht in style.css.
+function zeile(eintrag, knoepfe, etikett, marken = []) {
   const div = document.createElement("div");
   div.className = "admin-zeile";
 
-  const links = document.createElement("div");
-  const name = document.createElement("div");
-  name.className = "admin-name";
-  name.textContent = eintrag.name || "(ohne Namen)";
-  const unten = document.createElement("div");
-  unten.className = "admin-meta";
-  unten.textContent = `${eintrag.email} · ${datum(eintrag.created_at)}`;
-  links.append(name, unten);
+  const person = document.createElement("div");
+  person.className = "admin-person";
+  const kopf = document.createElement("div");
+  kopf.className = "admin-name-zeile";
+  kopf.append(span("admin-name", eintrag.name || "(ohne Namen)"), ...marken);
+  person.append(kopf, span("admin-meta", eintrag.email));
+
+  const wann = datumTeile(eintrag.created_at);
+  const datumEl = document.createElement("div");
+  datumEl.className = "admin-datum";
+  datumEl.append(span("admin-datum-etikett", etikett), span("admin-datum-tag", wann.tag));
+  if (wann.zeit) datumEl.append(span("admin-datum-zeit", wann.zeit));
 
   const rechts = document.createElement("div");
   rechts.className = "admin-aktionen";
   for (const k of knoepfe) rechts.append(k);
 
-  div.append(links, rechts);
+  div.append(person, datumEl, rechts);
   return div;
 }
 
@@ -183,7 +198,7 @@ async function rueckfrage(aktion, extra, person) {
     return frage({
       titel: "Adminrechte geben?",
       text: `${wer} kann dann alle Anfragen und Nutzer verwalten, auch Konten löschen und weitere Adminrechte vergeben.`,
-      okText: "Adminrechte geben", gefahr: true,
+      okText: "Admin machen", gefahr: true,
     });
   }
   if (aktion === "rolle") {
@@ -287,20 +302,21 @@ function zeichne(daten) {
     offenEl.append(leer);
   }
   for (const w of offen) {
-    const frei = knopf("Freischalten", "primaer", () => bearbeite(w.id, "freischalten", frei, {}, w));
+    const frei = knopf("Freischalten", "primary", () => bearbeite(w.id, "freischalten", frei, {}, w));
     const ab = knopf("Ablehnen", "still", () => bearbeite(w.id, "ablehnen", ab, {}, w));
     // Bis Oktober 2026 stand hier "via Fokus", wenn sich jemand ueber die
     // eigene Fokus-App eingetragen hatte. Die ist in dieser App aufgegangen.
-    offenEl.append(zeile(w, [frei, ab]));
+    const z = zeile(w, [frei, ab], "Angefragt");
+    z.classList.add("ist-anfrage");
+    offenEl.append(z);
   }
 
   nutzerEl.replaceChildren();
   for (const n of daten.nutzer) {
     const istIch = n.id === daten.ichSelbst;
     const aktionen = [];
-    // Das eigene Konto klar kennzeichnen - vorher war es nur daran zu
-    // erkennen, dass die Knoepfe fehlen, und das ist kein Hinweis.
-    if (istIch) aktionen.push(marke("Du", "du"));
+    // Das eigene Konto klar kennzeichnen ("Du" hinter dem Namen) - vorher war es nur
+    // daran zu erkennen, dass die Knoepfe fehlen, und das ist kein Hinweis.
 
     // Die Rechte-Schalter als eigene, optisch abgesetzte Gruppe - vorher
     // standen sie lose zwischen Name und Loeschen-Knopf, kaum als
@@ -328,7 +344,7 @@ function zeichne(daten) {
     if (istIch) del.title = "Das eigene Konto lässt sich hier nicht löschen.";
     aktionen.push(del);
 
-    nutzerEl.append(zeile(n, aktionen));
+    nutzerEl.append(zeile(n, aktionen, "Seit", istIch ? [marke("Du", "du")] : []));
   }
 
 }

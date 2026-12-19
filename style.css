@@ -7978,3 +7978,70 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
 @media (min-width: 561px) {
   :root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke) .kal-balken-text { font-size: 10.5px; }
 }
+
+/* ===================== Verwaltung, Runde 2 (19.12.2026) =====================
+   Hendrik: "bei Verwalten noch nicht so gut" - (1) der Knopf "Adminrechte geben" im Popup war
+   abgeschnitten, (2) der Darkmode war zu dunkel, "mach es wie bei der ToDo-Seite", (3) die Formatierung
+   ist teils nicht gut, Datum und Uhrzeit fallen nicht auf. Gilt nur fuer admin.html (body.verwaltung). */
+
+/* (2) Dunkel wie die ToDo-App (Darkmode A in design-d.css): Grund #1c1c1e, Gruppen #2c2c2e - statt
+   Schwarz mit #1c1c1e-Gruppen. admin.html laedt design-d.css nicht, deshalb hier dieselben Werte. */
+:root[data-theme="dark"]:has(body.verwaltung) {
+  --bg: #1c1c1e; --row: #2c2c2e;
+  --line: rgba(84, 84, 88, .5);
+}
+
+/* (3) Zeile: Person | Datum mit Uhrzeit | Aktionen. Am PC drei Spalten, am Handy untereinander. */
+body.verwaltung .app { max-width: 860px; }
+.admin-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "person datum aktionen";
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 10px;
+  padding: 14px 16px;
+}
+.admin-person { grid-area: person; min-width: 0; }
+.admin-name-zeile { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.admin-name { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.admin-meta { margin-top: 2px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; word-break: normal; }
+.admin-name-zeile .admin-marke { flex: none; padding: 2px 9px; }
+
+/* Datum gross und in der Textfarbe, "Seit"/"Angefragt" klein darueber. */
+.admin-datum {
+  grid-area: datum;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 1px;
+  text-align: right; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.admin-datum-etikett { font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.admin-datum-tag { font-size: 15px; font-weight: 600; color: var(--text); }
+.admin-datum-zeit { font-size: 14px; color: color-mix(in srgb, var(--text) 72%, var(--row)); }
+
+.admin-aktionen { grid-area: aktionen; justify-content: flex-end; flex-wrap: nowrap; flex-shrink: 0; gap: 14px; }
+.admin-rechte { gap: 14px; }
+
+@media (max-width: 640px) {
+  .admin-zeile {
+    grid-template-columns: 1fr;
+    grid-template-areas: "person" "datum" "aktionen";
+    row-gap: 8px;
+    padding: 14px 16px 16px;
+  }
+  /* Datum und Uhrzeit in einer Zeile: SEIT  21.07.2026 · 08:15 Uhr */
+  .admin-datum { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 0 8px; text-align: left; }
+  .admin-datum-zeit::before { content: "·"; margin-right: 8px; color: var(--muted); }
+  /* Schalter links, Loeschen rechts; bei Anfragen beide Knoepfe gleich breit. */
+  .admin-aktionen { justify-content: space-between; }
+  .admin-zeile.ist-anfrage .admin-aktionen { gap: 10px; }
+  .admin-zeile.ist-anfrage .admin-aktionen .btn { flex: 1; justify-content: center; }
+}
+
+/* (1) Rueckfrage-Popup der Verwaltung: etwas breiter, und lange Knopftexte ("Adminrechte geben",
+   "Endgueltig loeschen") brechen um statt abgeschnitten zu werden. */
+body.verwaltung .admin-popup-box { width: min(360px, 100%); }
+body.verwaltung .admin-popup-box .knopfreihe { gap: 10px; }
+body.verwaltung .admin-popup-box .knopfreihe .btn {
+  min-width: 0; white-space: normal; text-align: center; line-height: 1.2; padding: 11px 10px;
+}
