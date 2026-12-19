@@ -6,7 +6,18 @@
   <title>Verwaltung · ToDo-Liste</title>
   <link rel="icon" href="icon-192.png">
   <meta name="theme-color" content="#f2f2f7">
+  <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex">
+  <!-- Hell/dunkel wie in der App (app.js, applyTheme): gespeicherte Wahl, sonst das System.
+       Schon hier im Kopf, damit die Seite nicht erst hell aufblitzt. admin.js zieht die Browserleiste nach. -->
+  <script>
+    (function () {
+      var wahl = null;
+      try { wahl = localStorage.getItem("theme"); } catch (e) {}
+      if (!wahl) wahl = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", wahl);
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="verwaltung">

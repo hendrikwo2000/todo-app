@@ -101,22 +101,139 @@ function schalter(text, an, aktiv, beiAenderung) {
   return label;
 }
 
-async function bearbeite(id, aktion, steuerEl, extra = {}) {
+/* ---------- Rueckfragen ----------
+   Eigene Kaesten statt confirm() des Browsers, im selben Look wie bestaetigen()
+   in app.js (gleiche Klassen: .admin-popup.eingabe-popup, .admin-popup-box,
+   .knopfreihe - das Aussehen kommt komplett aus style.css, hell und dunkel).
+   app.js laedt diese Seite bewusst nicht, daher hier die schlanke Fassung.
+   Abbrechen links, die Aktion rechts. Escape und Klick daneben = abbrechen.
+   Bei Eingriffen (gefahr) liegt der Fokus auf "Abbrechen" und Enter loest nichts
+   aus ausser dem fokussierten Knopf - ein Dauerdruck auf Enter loescht so keinen Nutzer. */
+function frage({ titel, text, okText, gefahr = false }) {
+  return new Promise(resolve => {
+    const overlay = document.createElement("div");
+    overlay.className = "admin-popup eingabe-popup";
+    const box = document.createElement("div");
+    box.className = "admin-popup-box";
+    box.setAttribute("role", "alertdialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", titel);
+
+    const h = document.createElement("h2");
+    h.textContent = titel;
+    const p = document.createElement("p");
+    p.textContent = text;
+
+    const reihe = document.createElement("div");
+    reihe.className = "knopfreihe";
+    const ab = document.createElement("button");
+    ab.type = "button";
+    ab.className = "btn";
+    ab.textContent = "Abbrechen";
+    const ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = gefahr ? "btn gefahr" : "btn primary";
+    ok.textContent = okText;
+    reihe.append(ab, ok);
+    box.append(h, p, reihe);
+    overlay.append(box);
+
+    let fertig = false;
+    const schliess = ergebnis => {
+      if (fertig) return;
+      fertig = true;
+      document.removeEventListener("keydown", aufTaste, true);
+      overlay.remove();
+      resolve(ergebnis);
+    };
+    const aufTaste = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); schliess(false); }
+      else if (e.key === "Enter" && !gefahr) { e.preventDefault(); e.stopPropagation(); schliess(true); }
+    };
+    document.addEventListener("keydown", aufTaste, true);
+    ok.addEventListener("click", () => schliess(true));
+    ab.addEventListener("click", () => schliess(false));
+    overlay.addEventListener("click", e => { if (e.target === overlay) schliess(false); });
+
+    document.body.appendChild(overlay);
+    (gefahr ? ab : ok).focus();
+  });
+}
+
+// Jede Aktion hat ihren eigenen Text. wer = "Name (adresse)", damit klar ist, um wen es geht.
+// Rot (gefahr) = ein Eingriff, ueber den man zweimal nachdenken soll; blau = harmlos.
+async function rueckfrage(aktion, extra, person) {
+  const wer = person.name ? `${person.name} (${person.email})` : person.email;
+
+  if (aktion === "freischalten") {
+    return frage({
+      titel: "Freischalten?",
+      text: `${wer} bekommt Zugang zur ToDo-Liste. Eine Willkommensmail mit dem Anmeldelink geht an die Adresse.`,
+      okText: "Freischalten",
+    });
+  }
+  if (aktion === "ablehnen") {
+    return frage({
+      titel: "Anfrage ablehnen?",
+      text: `${wer} bekommt keinen Zugang. Es geht keine Mail raus, die Anfrage verschwindet nur aus der Liste.`,
+      okText: "Ablehnen", gefahr: true,
+    });
+  }
+  if (aktion === "rolle" && extra.rolle === "admin") {
+    return frage({
+      titel: "Adminrechte geben?",
+      text: `${wer} kann dann alle Anfragen und Nutzer verwalten, auch Konten löschen und weitere Adminrechte vergeben.`,
+      okText: "Adminrechte geben", gefahr: true,
+    });
+  }
+  if (aktion === "rolle") {
+    return frage({
+      titel: "Adminrechte entziehen?",
+      text: `${wer} kann danach keine Anfragen und Nutzer mehr verwalten. Die ToDo-Liste bleibt nutzbar.`,
+      okText: "Entziehen", gefahr: true,
+    });
+  }
+  if (aktion === "todo" && extra.todoZugang) {
+    return frage({
+      titel: "ToDo-Zugang geben?",
+      text: `${wer} kann danach die ToDo-Liste mit Gewohnheiten und Zeiterfassung nutzen.`,
+      okText: "Zugang geben",
+    });
+  }
+  if (aktion === "todo") {
+    return frage({
+      titel: "ToDo-Zugang entziehen?",
+      text: `${wer} kommt danach nicht mehr in die ToDo-Liste. Bereiche und ToDos bleiben gespeichert.`,
+      okText: "Entziehen", gefahr: true,
+    });
+  }
+  if (aktion === "nutzerLoeschen") {
+    // Zwei Rueckfragen: der Vorgang nimmt fremde ToDos mit und laesst sich nicht rueckgaengig machen.
+    const erste = await frage({
+      titel: "Nutzer löschen?",
+      text: `${wer} wird gelöscht. Alle Bereiche und ToDos dieser Person werden unwiderruflich entfernt.`,
+      okText: "Löschen", gefahr: true,
+    });
+    if (!erste) return false;
+    return frage({
+      titel: "Wirklich sicher?",
+      text: "Das lässt sich nicht rückgängig machen. Die Person bekommt per Mail Bescheid, dass ihr Konto gelöscht wurde.",
+      okText: "Endgültig löschen", gefahr: true,
+    });
+  }
+  return true;
+}
+
+async function bearbeite(id, aktion, steuerEl, extra = {}, person = {}) {
   // Bei Schaltern (Checkbox) hat der Klick den Haken schon umgestellt, bevor
   // dieser Code laeuft - bei Abbruch/Fehler muss das wieder zurueckgedreht werden.
   const istSchalter = steuerEl instanceof HTMLInputElement;
   const zurueckdrehen = () => { if (istSchalter) steuerEl.checked = !steuerEl.checked; };
 
-  if (aktion === "ablehnen" && !confirm("Diese Anfrage wirklich ablehnen?")) return;
-  if (aktion === "rolle" && extra.rolle === "admin"
-      && !confirm("Diesem Nutzer Adminrechte geben? Er kann dann alle Anfragen und Nutzer verwalten.")) { zurueckdrehen(); return; }
-  // Zwei Rueckfragen beim Loeschen: der Vorgang nimmt fremde ToDos mit und
-  // laesst sich nicht rueckgaengig machen.
-  if (aktion === "nutzerLoeschen") {
-    const wer = `${extra.name || extra.email} (${extra.email})`;
-    if (!confirm(`${wer} löschen?\n\nAlle Bereiche und ToDos dieser Person werden unwiderruflich entfernt.`)) return;
-    if (!confirm("Wirklich sicher? Das lässt sich nicht rückgängig machen.")) return;
-  }
+  if (istSchalter) steuerEl.disabled = true;   // waehrend die Rueckfrage offen ist, nicht noch einmal anfassen
+  const einverstanden = await rueckfrage(aktion, extra, person);
+  if (istSchalter) steuerEl.disabled = false;
+  if (!einverstanden) { zurueckdrehen(); return; }
   steuerEl.disabled = true;
   try {
     const res = await fetch(API, {
@@ -170,8 +287,8 @@ function zeichne(daten) {
     offenEl.append(leer);
   }
   for (const w of offen) {
-    const frei = knopf("Freischalten", "primaer", () => bearbeite(w.id, "freischalten", frei));
-    const ab = knopf("Ablehnen", "still", () => bearbeite(w.id, "ablehnen", ab));
+    const frei = knopf("Freischalten", "primaer", () => bearbeite(w.id, "freischalten", frei, {}, w));
+    const ab = knopf("Ablehnen", "still", () => bearbeite(w.id, "ablehnen", ab, {}, w));
     // Bis Oktober 2026 stand hier "via Fokus", wenn sich jemand ueber die
     // eigene Fokus-App eingetragen hatte. Die ist in dieser App aufgegangen.
     offenEl.append(zeile(w, [frei, ab]));
@@ -195,9 +312,9 @@ function zeichne(daten) {
     const rechte = document.createElement("div");
     rechte.className = "admin-rechte";
     rechte.appendChild(schalter("Admin", n.role === "admin", !istIch,
-      input => bearbeite(n.id, "rolle", input, { rolle: input.checked ? "admin" : "user" })));
+      input => bearbeite(n.id, "rolle", input, { rolle: input.checked ? "admin" : "user" }, n)));
     rechte.appendChild(schalter("ToDo", !!n.todo_zugang, !istIch,
-      input => bearbeite(n.id, "todo", input, { todoZugang: input.checked })));
+      input => bearbeite(n.id, "todo", input, { todoZugang: input.checked }, n)));
     aktionen.push(rechte);
 
     // Loeschen jetzt immer sichtbar, beim eigenen Konto nur deaktiviert -
@@ -206,7 +323,7 @@ function zeichne(daten) {
     // eigenen Konto ganz, das sah neben den nur ausgegrauten Schaltern
     // uneinheitlich aus.
     const del = knopf("Löschen", "gefahr",
-      () => bearbeite(n.id, "nutzerLoeschen", del, { name: n.name, email: n.email }));
+      () => bearbeite(n.id, "nutzerLoeschen", del, {}, n));
     del.disabled = istIch;
     if (istIch) del.title = "Das eigene Konto lässt sich hier nicht löschen.";
     aktionen.push(del);
@@ -235,8 +352,20 @@ async function laden() {
   zeichne(await res.json());
 }
 
-// Design-Einstellung von der Hauptseite uebernehmen.
-const gespeichert = localStorage.getItem("theme");
-if (gespeichert) document.documentElement.dataset.theme = gespeichert;
+// Hell/dunkel wie in der App: gespeicherte Wahl, sonst das System. Das Setzen
+// passiert schon im <head> von admin.html (kein Aufblitzen in Hell); hier nur noch
+// die Browserleiste nachziehen und dem System folgen, solange nichts gespeichert ist.
+function leisteFaerben() {
+  const dunkel = document.documentElement.dataset.theme === "dark";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dunkel ? "#000000" : "#f2f2f7");
+}
+leisteFaerben();
+if (!localStorage.getItem("theme") && window.matchMedia) {
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    if (localStorage.getItem("theme")) return;
+    document.documentElement.dataset.theme = e.matches ? "dark" : "light";
+    leisteFaerben();
+  });
+}
 
 laden();

@@ -294,6 +294,8 @@ gewFeld("gewTagMenge").addEventListener("keydown", e => {
 // Klick neben den Kasten schliesst den Dialog - wie Abbrechen.
 for (const dialog of [gewDialog, gewTagDialog]) {
   dialog.addEventListener("click", e => { if (e.target === dialog) dialog.hidden = true; });
+  // Im Schiebe-Modus (kein Schleier) kommt der Klick daneben nicht am Overlay an.
+  klickDraussenSchliesst(dialog, () => { dialog.hidden = true; });
 }
 
 /* --------------------------------------------------------- Einstellungen */
