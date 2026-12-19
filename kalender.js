@@ -1475,6 +1475,12 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
                            ziel = kalTagesliste, karte = false, tag = kalAuswahl, aktiv = true) {
   ziel.innerHTML = "";
 
+  // Der Tag ueber den ToDos (#tagOben) - NICHT die Tagesspalte im Kalender und
+  // nicht die Tages-Karte. Nur dort gelten die Neuerungen vom 19.12.2026:
+  // Ueberfaelliges rot mit "gestern", "Als Nächstes" und die Termine anderer
+  // Tage ohne weisse Karte, leerer Tag als graue Ueberschrift.
+  const inHeute = ziel === tagObenEl;
+
   let titel;
   let todosDesTages;
   let termineDesTages = [];
@@ -1506,7 +1512,9 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
   // die Termine bleiben dabei, wie sie sind. Einen Tag lang stand dort noch
   // ein leises "· nichts fällig"; in der schmalen Heute-Spalte brach die Zeile
   // damit dreifach um (Hendrik: "sieht richtig schlecht aus") - nicht wieder
-  // einbauen.
+  // einbauen. (Seit 19.12.2026 gilt das nur noch fuer andere Tage als heute:
+  // Hendrik will es unter Heute ausdruecklich, kurz in einer Zeile - siehe
+  // "Heute nichts fällig" weiter unten.)
   // Nicht in der Tages-Karte am Handy (dort ist das ＋ an "ToDos" DER Weg zum
   // Anlegen) und nicht, solange die Anlege-Zeile offen ist: die gehoert in den
   // ToDo-Abschnitt.
@@ -1567,11 +1575,21 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // die ToDos. Nur fuer heute und nur mit Google; andere Tage im
     // Wochenstreifen und die Tages-Karte am Handy bleiben die Liste.
     const zeitleiste = !karte && tag === heute && googleZustand.verbunden;
-    if (zeitleiste) {
+    if (zeitleiste && inHeute && !termineDesTages.length) {
+      // Leerer Tag (seit 19.12.2026, Hendriks Fassung B): die Zeile "Heute keine
+      // Termine" IST die Ueberschrift (grau, keine Karte), darunter der naechste
+      // Termin. Vorher: Ueberschrift "Termine", Karte "Keine Termine." und eine
+      // zweite Ueberschrift "Als Nächstes" - drei Dinge fuer "nichts".
+      const kopf = baueGruppenKopf("Heute keine Termine", null, null, false, "");
+      kopf.classList.add("leer-kopf");
+      ziel.appendChild(kopf);
+      const naechstes = baueAlsNaechstes(tageTermine, heute, true, true);
+      if (naechstes) ziel.append(...naechstes);
+    } else if (zeitleiste) {
       ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termineDesTages.length));
       if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin)));
       else ziel.appendChild(baueLeerZeile("Keine Termine."));
-      const naechstes = baueAlsNaechstes(tageTermine, heute);
+      const naechstes = baueAlsNaechstes(tageTermine, heute, inHeute);
       if (naechstes) ziel.append(...naechstes);
     }
 
@@ -1582,9 +1600,13 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // und die 41 px fehlten dem Tagesbereich. An anderen Tagen hat es nichts
     // zu suchen, dort ist es weder faellig noch entstanden.
     if (faelligHeute && ueberfaellige.length) {
-      ziel.appendChild(baueGruppenKopf(
-        "Überfällig", null, null, false, "", ueberfaellige.length));
-      for (const t of ueberfaellige) ziel.appendChild(baueEintrag(t, true, true));
+      const kopf = baueGruppenKopf(
+        "Überfällig", null, null, false, "", ueberfaellige.length);
+      // Unter Heute (seit 19.12.2026, Hendriks Wahl A): Titel, Zahl und Zeitangabe
+      // rot, sonst nichts - keine Flaeche, kein Balken (der ist seit 17.12. weg).
+      if (inHeute) kopf.classList.add("ueberfaellig");
+      ziel.appendChild(kopf);
+      for (const t of ueberfaellige) ziel.appendChild(baueEintrag(t, true, true, false, inHeute));
     }
 
     if (!ruhig) {
@@ -1598,6 +1620,26 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
         ziel.appendChild(baueEintrag(t, false, faelligHeute && isUrgent(t.due), faelligHeute));
       }
       if (!todosDesTages.length) ziel.appendChild(baueLeerZeile("Nichts fällig.", "kal-leer-todos"));
+    }
+
+    // Nichts fällig (seit 19.12.2026, Hendriks Fassung B): unter Heute steht dann
+    // "Heute nichts fällig" als graue Ueberschrift, darunter in einer Karte das
+    // naechste ToDo mit Datum. Gibt es keins, steht nur die Ueberschrift. Das
+    // hebt die Regel vom 10.10. auf ("nichts fällig" nicht wieder einbauen - es
+    // brach in der schmalen Spalte dreifach um); Hendrik wollte es ausdruecklich,
+    // jetzt kurz in einer Zeile. Andere Tage bleiben im ruhigen Zustand ohne
+    // ToDo-Abschnitt.
+    if (ruhig && inHeute && faelligHeute) {
+      const kopf = baueGruppenKopf("Heute nichts fällig", null, null, false, "");
+      kopf.classList.add("leer-kopf");
+      ziel.appendChild(kopf);
+      const naechst = naechstesToDo(tage, heute);
+      if (naechst) {
+        const etikett = document.createElement("div");
+        etikett.className = "kal-naechstes-etikett";
+        etikett.textContent = "Nächstes ToDo";
+        ziel.append(etikett, baueEintrag(naechst, true, false));
+      }
     }
 
     // Termine stehen unter den ToDos: der Streifen beantwortet zuerst "was
@@ -2983,8 +3025,13 @@ function startZeit(t) {
  * steht die Zeit wie bei Samsung nur einmal. Ganztaegige tragen statt der Zeit
  * ein Kalender-Symbol, ebenfalls nur beim ersten. Ein Tipp oeffnet den Termin im
  * Formular als Ansicht (siehe oeffneTerminFormular).
+ *
+ * `tagText` (seit 19.12.2026, nur "Als Nächstes" unter Heute): der Tag des
+ * Termins ("Morgen", "Di 22.12.") steht klein und grau in der Zeitspalte ueber
+ * der Uhrzeit bzw. dem Kalender-Symbol - statt einer eigenen grauen Zeile
+ * darueber. Die Spalte ist dann breiter (style.css/design-d.css, .mit-tag).
  */
-function baueTerminZeile(t, zeitZeigen) {
+function baueTerminZeile(t, zeitZeigen, tagText = "") {
   const kal = googleZustand.kalender.find(k => k.id === t.kalenderId);
   // Farbe kommt fertig aufgeloest vom Server (eigene Termin-Farbe schlaegt
   // Kalender-Farbe); der Rueckgriff auf den Kalender faengt nur aeltere
@@ -3001,9 +3048,20 @@ function baueTerminZeile(t, zeitZeigen) {
 
   const zeit = document.createElement("span");
   zeit.className = "kal-termin-zeit";
+  if (tagText) {
+    zeit.classList.add("mit-tag");
+    const tag = document.createElement("span");
+    tag.className = "kal-termin-zeit-tag";
+    tag.textContent = tagText;
+    zeit.appendChild(tag);
+  }
   if (!zeitZeigen) { /* dieselbe Zeit wie darueber - bleibt leer */ }
   else if (t.ganztags) zeit.appendChild(formSymbol("kalender"));
-  else zeit.textContent = startZeit(t);
+  else if (tagText) {
+    const uhr = document.createElement("span");
+    uhr.textContent = startZeit(t);
+    zeit.appendChild(uhr);
+  } else zeit.textContent = startZeit(t);
   zeile.appendChild(zeit);
 
   const balken = document.createElement("span");
@@ -3191,10 +3249,17 @@ function zlFrei(min) {
 // "Als Nächstes" unter der Zeitleiste: der erste Termin des naechsten Tages,
 // an dem etwas ansteht - morgen, sonst uebermorgen usw. (Hendrik, 18.12.2026).
 // Sucht hoechstens 14 Tage weit und nur in dem, was von Google geladen ist.
-function baueAlsNaechstes(tageTermine, heute) {
+//
+// `unterHeute` (seit 19.12.2026, nur #tagOben): keine weisse Karte, der Tag steht
+// in der Zeitspalte ueber der Uhrzeit ("Morgen", sonst "Di 22.12."), die graue
+// Zeile darueber entfaellt. `ohneKopf`: leerer Tag - die Ueberschrift "Heute
+// keine Termine" steht schon da, dann heisst die kleine Zeile ueber dem Termin
+// "Nächster Termin" statt eine zweite Ueberschrift "Als Nächstes" zu setzen.
+function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = false) {
   const [j, m, d] = heute.split("-").map(Number);
   for (let n = 1; n <= 14; n++) {
-    const tag = isoVonDate(new Date(j, m - 1, d + n));
+    const datum = new Date(j, m - 1, d + n);
+    const tag = isoVonDate(datum);
     const liste = (tageTermine[tag] || []).map(e => e.termin);
     if (!liste.length) continue;
     const t = liste.find(x => !x.ganztags) || liste[0];
@@ -3202,18 +3267,40 @@ function baueAlsNaechstes(tageTermine, heute) {
     kopf.classList.add("zl-naechstes-kopf");
     const box = document.createElement("div");
     box.className = "zl-naechstes";
-    const { gross, klein } = tagesUeberschrift(tag, heute);
-    const tagZeile = document.createElement("div");
-    tagZeile.className = "zl-naechstes-tag";
-    tagZeile.textContent = gross === "Morgen" ? "Morgen" : `${gross}, ${klein}`;
-    const zeile = baueTerminZeile(t, true);
+    let zeile;
+    if (unterHeute) {
+      const tagText = n === 1 ? "Morgen"
+        : `${WOCHENTAG_KURZ[datum.getDay()]} ${datum.getDate()}.${datum.getMonth() + 1}.`;
+      zeile = baueTerminZeile(t, true, tagText);
+      if (ohneKopf) {
+        const etikett = document.createElement("div");
+        etikett.className = "zl-naechstes-tag";
+        etikett.textContent = "Nächster Termin";
+        box.appendChild(etikett);
+      }
+    } else {
+      const { gross, klein } = tagesUeberschrift(tag, heute);
+      const tagZeile = document.createElement("div");
+      tagZeile.className = "zl-naechstes-tag";
+      tagZeile.textContent = gross === "Morgen" ? "Morgen" : `${gross}, ${klein}`;
+      box.appendChild(tagZeile);
+      zeile = baueTerminZeile(t, true);
+    }
     // Ein Tipp oeffnet den Termin unter SEINEM Tag, nicht unter heute.
     const neu = zeile.cloneNode(true);
     neu.addEventListener("click", () => oeffneTerminFormular(tag, t));
-    box.append(tagZeile, neu);
-    return [kopf, box];
+    box.appendChild(neu);
+    return ohneKopf ? [box] : [kopf, box];
   }
   return null;
+}
+
+// Das naechste offene ToDo mit Datum nach heute (seit 19.12.2026): steht unter
+// "Heute nichts fällig". `tage` ist nachTagen() der ToDos - Listen, die unter
+// Heute abgeschaltet sind, fehlen dort schon (kalenderTermine(true)).
+function naechstesToDo(tage, heute) {
+  const tag = Object.keys(tage).sort().find(d => d > heute);
+  return tag ? tage[tag][0] : null;
 }
 
 // Minutentakt: nur die Zeitleisten neu, und nur, wenn man sie sieht.
@@ -3278,7 +3365,8 @@ function beschreibungAlsText(roh) {
 // nicht mehr dem Eintrag - sonst saehe der Haken aus, als stuende er neben der
 // Karte statt darin.
 // mitBis: in der Heute-Ansicht steht der Termin als "bis …" dahinter (bisText).
-function baueEintrag(t, mitDatum, faellig, mitBis = false) {
+// relativ: Ueberfaelliges unter Heute nennt "gestern" / "vor N Tagen" (faelligKapsel).
+function baueEintrag(t, mitDatum, faellig, mitBis = false, relativ = false) {
   const zeile = document.createElement("div");
   zeile.className = "kal-todo-zeile" + (faellig ? " faellig" : "");
   // Fuer die Uhr, die man auf die Zeile zieht (zeiterfassung.js, ztZielAus).
@@ -3353,18 +3441,28 @@ function baueEintrag(t, mitDatum, faellig, mitBis = false) {
   }
 
   knopf.appendChild(text);
-  if ((mitDatum || mitBis) && t.due) knopf.appendChild(faelligKapsel(t.due));
+  if ((mitDatum || mitBis) && t.due) knopf.appendChild(faelligKapsel(t.due, relativ));
   zeile.appendChild(knopf);
   return zeile;
 }
 
 // Die Kapsel rechts: ueberfaellig und morgen rot, heute orange (wie am Board),
 // spaeter grau mit Datum.
-function faelligKapsel(iso) {
+// `relativ` (seit 19.12.2026, nur unter Heute): Ueberfaelliges sagt "gestern"
+// bzw. "vor 4 Tagen" statt des Datums - ab 7 Tagen steht wieder das Datum da,
+// "vor 12 Tagen" rechnet niemand im Kopf nach. Das volle Datum bleibt im Tooltip.
+function faelligKapsel(iso, relativ = false) {
   const heute = todayStr();
   const k = document.createElement("span");
   k.className = "kal-faellig";
-  if (iso < heute) { k.classList.add("rot"); k.textContent = datumOhneJahr(iso); k.title = terminText(iso, false); }
+  if (iso < heute) {
+    k.classList.add("rot");
+    const tage = Math.round((isoAlsDate(heute) - isoAlsDate(iso)) / 86400000);
+    k.textContent = relativ && tage === 1 ? "gestern"
+      : relativ && tage < 7 ? `vor ${tage} Tagen`
+      : datumOhneJahr(iso);
+    k.title = terminText(iso, false);
+  }
   else if (iso === heute) { k.classList.add("orange"); k.textContent = "heute"; }
   else if (iso === addDaysStr(1)) { k.classList.add("rot"); k.textContent = "morgen"; }
   else { k.textContent = datumOhneJahr(iso); k.title = `bis ${tagKurz(iso)}`; }

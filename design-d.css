@@ -315,15 +315,17 @@ html.d-gross .todo.d-gewaehlt,
 html.d-gross .kal-todo-zeile.d-gewaehlt { background: var(--accent-soft) !important; }
 html.d-gross .tag-gruppe .kal-todo-zeile.d-gewaehlt { border-radius: 10px; }
 
-/* Ab 1200 px: feste Spalte, kein Schleier, die Flaeche dahinter bleibt bedienbar */
+/* Ab 1200 px: feste Spalte, kein Schleier, die Flaeche dahinter bleibt bedienbar.
+   Seit 19.12.2026 400 px wie alle Seitenfenster (vorher 380) - die anderen Fenster
+   schieben ueber den Block am Dateiende ("Seitenfenster rechts schieben den Inhalt"). */
 @media (min-width: 1200px) {
   #bearbeitenPopup.d-detail { background: none !important; pointer-events: none; z-index: 58; }
   #bearbeitenPopup.d-detail .admin-popup-box.anlegen-box {
-    width: 380px !important; pointer-events: auto;
+    width: 400px !important; pointer-events: auto;
     box-shadow: none !important; animation: none;
   }
-  html.d-gross.d-detail-offen body { padding-right: 380px !important; }
-  html.d-gross.d-detail-offen .kalender { right: 380px !important; }
+  html.d-gross.d-detail-offen body { padding-right: 400px !important; }
+  html.d-gross.d-detail-offen .kalender { right: 400px !important; }
 }
 
 /* ToDo auf einen Bereich der Seitenleiste ziehen (ansichten.js) */
@@ -896,3 +898,107 @@ html:root[data-theme="dark"] .zl-frei-text { color: #30d158; }
 .zl-naechstes-tag { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 9px 14px 0; }
 @media (prefers-reduced-motion: reduce) { .zl-balken i { transition: none; } }
 .zl-zeile:last-child .zl-punkt::before { bottom: auto; height: 11px; }
+
+/* ====================================================================
+   Heute, Runde 19.12.2026 (Hendriks Mockups ToDo/entwuerfe/Heute2, Runde 1-3, "Go")
+   Nur #tagOben - die Tagesspalte im Kalender und die Tages-Karte bleiben, wie sie sind
+   (Hendrik: "im Kalender ist das gut"). Steht am Dateiende; html:root davor, weil style.css
+   Gegenregeln bis (0,6,0) hat. Technik in BETRIEB.md "Heute: Runde 19.12.2026".
+   ==================================================================== */
+
+/* --- Ueberfaellig, Variante A: nur Schrift rot (Titel, Zahl, Zeitangabe), Zahl fett, keine Flaeche, kein Balken --- */
+html:root #tagOben .kal-gruppe.ueberfaellig,
+html:root #tagOben .kal-gruppe.ueberfaellig .kal-gruppe-anzahl { color: var(--red); }
+html:root #tagOben .kal-gruppe.ueberfaellig .kal-gruppe-anzahl { font-weight: 700; }
+html:root #tagOben .kal-gruppe.ueberfaellig + .tag-gruppe .kal-faellig { color: var(--red) !important; font-weight: 600; }
+
+/* --- Leerer Tag, Fassung B: die Zeile ist die graue Ueberschrift ("Heute keine Termine", "Heute nichts fällig") --- */
+html:root #tagOben .kal-gruppe.leer-kopf { color: var(--muted); }
+/* Kleine Zeile ueber dem naechsten Termin / ToDo */
+html:root #tagOben .kal-naechstes-etikett { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 10px 14px 0; }
+html:root #tagOben .tag-gruppe > .kal-naechstes-etikett + .kal-todo-zeile { border-top: 0; }
+
+/* --- "Als Nächstes": keine weisse Karte, die Toenung sitzt nur um den Termin (Radius 12). Gemischt ueber --row,
+       nicht ueber dem Grau: das wirkt stumpf. Hell 8 %, dunkel 14 %. Ueber --termin-flaeche, damit der Hover
+       aus style.css (mischt 6 % Textfarbe darueber) weiter greift. --- */
+html:root #tagOben .tag-gruppe:has(> .zl-naechstes) { background: none !important; border-radius: 0 !important; overflow: visible; }
+html:root #tagOben .zl-naechstes-tag { padding: 0 4px 6px; }
+html:root #tagOben .zl-naechstes .kal-termin-zeile {
+  --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 8%, var(--row));
+  background: var(--termin-flaeche); border-radius: 12px; margin: 0; padding: 10px 12px 10px 6px;
+}
+html:root[data-theme="dark"] #tagOben .zl-naechstes .kal-termin-zeile {
+  --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 14%, var(--row));
+}
+/* Der Tag in der Zeitspalte ueber der Uhrzeit, vor dem Strich (11,5 px, grau, 600); Spalte 58 statt 46 px */
+html:root #tagOben .kal-termin-zeit.mit-tag {
+  width: 58px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25;
+}
+html:root #tagOben .kal-termin-zeit-tag { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; letter-spacing: 0; }
+
+/* --- Termine anderer Tage (Wochenstreifen, z. B. Morgen): keine weisse Karte, jeder Termin eine eigene getoente Flaeche
+       auf dem Grund, 6 px Abstand. Dieselbe Mischung wie oben. --- */
+html:root #tagOben .tag-gruppe:has(> .kal-termin-zeile) { background: none !important; border-radius: 0 !important; overflow: visible; }
+html:root #tagOben .tag-gruppe > .kal-termin-zeile {
+  --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 8%, var(--row));
+  background: var(--termin-flaeche); border-top: 0; border-radius: 12px; margin: 0 0 6px; padding: 10px 12px 10px 6px;
+}
+html:root[data-theme="dark"] #tagOben .tag-gruppe > .kal-termin-zeile {
+  --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 14%, var(--row));
+}
+html:root #tagOben .tag-gruppe > .kal-termin-zeile:last-child { margin-bottom: 0; }
+
+/* --- Gewohnheiten: eigene Ueberschrift wie Termine und ToDos (die Optik kommt von .tag-oben .kal-gruppe), rechts
+       "0 von 2", immer aufgeklappt, keine Karte mit Pfeil mehr. Ein Tipp auf die Ueberschrift oeffnet den Verlauf. --- */
+html:root #tagOben .fok-oben,
+html:root[data-theme="dark"] #tagOben .fok-oben {
+  background: none; border-radius: 0; overflow: visible; margin-top: 0; border-top: 0;
+}
+html:root #tagOben .fok-oben-gruppe {
+  width: 100%; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html:root #tagOben .fok-oben-gruppe .fok-titel-pfeil { margin-left: 8px; font-weight: 400; }
+html:root #tagOben .fok-oben-gruppe:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+@media (hover: hover) { html:root #tagOben .fok-oben-gruppe:hover .fok-titel-pfeil { color: var(--accent); } }
+html:root #tagOben .fok-oben-koerper { background: var(--row); border-radius: var(--rund-gruppe, 12px); overflow: hidden; gap: 0; }
+html:root[data-theme="dark"] #tagOben .fok-oben-koerper { background: #2c2c2e; }
+html:root #tagOben .fok-oben .fok-inhalt > .fok-gew:first-child { border-top: 0; }
+
+/* ====================================================================
+   Seitenfenster rechts schieben den Inhalt (19.12.2026, Hendriks Wahl nach Mockup)
+   Bearbeiten, Neu, Termin, Bereich, Gewohnheit, Zeit-Eintrag und das Zeit-Fenster: ab 1200 px
+   kein Schleier mehr, der Inhalt rueckt 400 px zur Seite und bleibt bedienbar. Darunter (iPad
+   hochkant, Handy) bleibt es wie bisher (Schleier, Fenster liegt darueber). Breite einheitlich
+   400 px (Bearbeiten hatte 380).
+   EIN Mechanismus: das Ueberlagerungs-Element nimmt keine Klicks an (pointer-events: none), die
+   Box schon - so greift auch "Klick daneben" nicht mehr, denn der Klick trifft die App
+   (Folge, die Hendrik kennt: das Neu-Fenster speichert nicht mehr per Klick daneben, X und
+   Speichern bleiben). Verschoben wird per :has() am <html> - die Fenster blenden sich selbst
+   ein und aus ([hidden] bzw. entfernt), so kann nichts auseinanderlaufen.
+   Ausnahme: liegt darunter ein mittiges Fenster mit eigenem Schleier (Einstellungen, Gewohnheiten,
+   Zeit, Hilfe) oder der Fokus-Bildschirm, ist das rechte Fenster nur eine Unterfrage davon -
+   dann bleibt alles wie vorher (Schleier, nichts schiebt), sonst schlosse ein Klick auf den
+   Schleier das untere Fenster.
+   Bearbeiten bleibt bei html.d-detail-offen (bearbeiten.js), die Kalender-Tagesspalte (ab 1000 px,
+   380 px) fasst das hier nicht an.
+   ==================================================================== */
+@media (min-width: 1200px) {
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup, .bereich-fenster) {
+    background: none !important; pointer-events: none;
+  }
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(
+    #anlegenPopup .admin-popup-box.anlegen-box,
+    #kalTerminPopup .kal-popup-box,
+    #gewDialog .gw-dialog-box,
+    #ztDialog .gw-dialog-box,
+    #timerPopup .admin-popup-box.timer-box,
+    .bereich-fenster .admin-popup-box
+  ) {
+    pointer-events: auto; width: 400px !important; animation: none !important;
+  }
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup):not([hidden])) body,
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(.bereich-fenster) body { padding-right: 400px !important; }
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #timerPopup):not([hidden])) .kalender,
+  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(.bereich-fenster) .kalender { right: 400px !important; }
+}

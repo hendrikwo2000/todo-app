@@ -12,8 +12,8 @@
    Die GEWOHNHEITEN stehen zum Abhaken dort, wo der Tag steht: am PC (ab 1380 px,
    mit Heute-Spalte) als Abschnitt ganz unten in der Heute-Spalte (#fokHeute),
    am Tablet und Handy als Abschnitt unten in der Kachel "heute" ueber den ToDos
-   (#fokOben in #tagOben), zusaetzlich einklappbar und standardmaessig zu, mit
-   der Bilanz im Kopf. Das Element #fokInhalt zieht je nach Breite zwischen
+   (#fokOben in #tagOben) - seit 19.12.2026 mit eigener Ueberschrift samt Bilanz
+   und immer aufgeklappt (vorher einklappbar, standardmaessig zu). Das Element #fokInhalt zieht je nach Breite zwischen
    beiden um (fokPlatziere); gezeichnet wird immer mit zeichneFokus().
 
    Alles Weitere - Verlauf, Statistik, anlegen, aendern, ordnen, archivieren -
@@ -43,7 +43,6 @@ const fokInhalt       = document.getElementById("fokInhalt");
 const fokHeuteBox     = document.getElementById("fokHeute");
 const fokHeuteBilanz  = document.getElementById("fokHeuteBilanz");
 const fokObenBox      = document.getElementById("fokOben");
-const fokObenKopf     = document.getElementById("fokObenKopf");
 const fokObenKoerper  = document.getElementById("fokObenKoerper");
 const fokObenBilanz   = document.getElementById("fokObenBilanz");
 
@@ -60,12 +59,9 @@ let fokObenAn = false;
 // Zeichnen geleert, dabei fliegt der Abschnitt raus - kalender.js reicht sie bei
 // jedem Zeichnen neu herein (fokusOben), fokPlatziere haengt ihn wieder an.
 let fokObenHost = null;
-// Der Abschnitt in der Kachel ist einklappbar und startet zu; die Wahl bleibt pro
-// Geraet gemerkt.
-const FOK_OBEN_KEY = "fokObenOffen";
-let fokObenOffen = false;
-try { fokObenOffen = localStorage.getItem(FOK_OBEN_KEY) === "1"; }
-catch (e) { /* kein Speicher - dann eben zu */ }
+// Der Abschnitt in der Kachel war bis 19.12.2026 einklappbar (Merker "fokObenOffen"
+// im localStorage, jetzt ungenutzt). Seitdem hat er eine eigene Ueberschrift und
+// ist immer aufgeklappt.
 // Am PC (Heute-Spalte) zuklappbar, Standard offen (seit 01.12.2026 abends).
 const FOK_HEUTE_ZU_KEY = "fokHeuteZu";
 let fokHeuteZu = false;
@@ -101,11 +97,9 @@ function fokPlatziere() {
   // Ans Ende der Kachel "heute" - dort steht er nach dem Zeichnen der Kachel.
   if (fokObenHost && fokObenBox.parentElement !== fokObenHost) fokObenHost.appendChild(fokObenBox);
   fokObenBox.hidden = amTag || !fokObenAn;
-  fokObenBox.classList.toggle("zu", !fokObenOffen);
-  fokObenKopf.setAttribute("aria-expanded", String(fokObenOffen));
-  // Am PC steht die Liste immer da, solange der Abschnitt steht - sonst nur
-  // aufgeklappt.
-  fokInhalt.hidden = amTag ? !(fokHeuteAn && !fokHeuteZu) : !(fokObenAn && fokObenOffen);
+  // Unter der Tagesansicht steht die Liste immer da, solange der Abschnitt steht
+  // (seit 19.12.2026 nicht mehr einklappbar); in der Heute-Spalte nur aufgeklappt.
+  fokInhalt.hidden = amTag ? !(fokHeuteAn && !fokHeuteZu) : !fokObenAn;
   fokHeuteKopf.setAttribute("aria-expanded", String(!fokHeuteZu));
   fokHeuteBox.classList.toggle("zu", fokHeuteZu);
 }
@@ -475,12 +469,6 @@ for (const id of ["fokObenEinstellungen", "fokHeuteEinstellungen"]) {
 fokHeuteKopf.addEventListener("click", () => {
   fokHeuteZu = !fokHeuteZu;
   try { localStorage.setItem(FOK_HEUTE_ZU_KEY, fokHeuteZu ? "1" : "0"); }
-  catch (e) { /* voller Speicher - dann eben ungemerkt */ }
-  fokPlatziere();
-});
-fokObenKopf.addEventListener("click", () => {
-  fokObenOffen = !fokObenOffen;
-  try { localStorage.setItem(FOK_OBEN_KEY, fokObenOffen ? "1" : "0"); }
   catch (e) { /* voller Speicher - dann eben ungemerkt */ }
   fokPlatziere();
 });
