@@ -5005,7 +5005,6 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 .kal-kopf { gap: 2px; flex-wrap: wrap; }
 .kal-monat {
   order: -1;
-  margin-right: auto;
   padding: 2px 4px;
   border-radius: 8px;
   font-size: 24px;
@@ -5693,6 +5692,13 @@ body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }
 }
 .kal-monat.offen .kal-monat-m { color: var(--accent); }
 @media (hover: hover) { .kal-monat:hover { opacity: .75; } }
+/* Am PC/iPad stehen ‹ › Trichter Heute direkt hinter dem Monatsnamen (Hendrik,
+   19.12.2026; vorher am rechten Rand). Damit die Pfeile beim Blaettern nicht mit der
+   Namenslaenge wandern, hat der Name die Breite des laengsten ("September 2026",
+   gemessen 8,03 em). Am Handy (<= 560 px) sind die Pfeile aus, dort fuellt der Name die Zeile. */
+@media (min-width: 561px) {
+  .kal-monat, .kal-monat:hover, .kal-monat.offen { min-width: 8.1em; }
+}
 #kalZurueck, #kalVor { color: var(--accent); }
 @media (hover: hover) {
   #kalZurueck, #kalVor { font-size: 28px; padding: 0 10px 3px; color: var(--accent); }

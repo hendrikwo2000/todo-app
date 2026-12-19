@@ -928,7 +928,21 @@ function zeichneFilter() {
     zeile.appendChild(haken);
     kalFilter.appendChild(zeile);
   }
+  setzeFilterPosition();
 }
+
+// Seit 19.12.2026 stehen ‹ › Trichter Heute am PC direkt hinter dem Monatsnamen
+// (Hendrik) statt am rechten Rand; das Menue haengt weiter rechtsbuendig unter dem
+// Trichter, also muss es mit. Am Handy (<= 560 px) sitzen die Knoepfe weiter rechts,
+// dort reicht die CSS-Regel (right: 0).
+function setzeFilterPosition() {
+  if (kalFilter.hidden) return;
+  if (window.innerWidth <= 560) { kalFilter.style.left = ""; kalFilter.style.right = ""; return; }
+  const rechts = kalFilterKnopf.offsetLeft + kalFilterKnopf.offsetWidth;
+  kalFilter.style.right = "auto";
+  kalFilter.style.left = Math.max(0, rechts - kalFilter.offsetWidth) + "px";
+}
+window.addEventListener("resize", () => { if (filterOffen) setzeFilterPosition(); });
 
 /**
  * Kalenderwoche nach ISO 8601 (in Deutschland die uebliche Zaehlung):
@@ -2900,11 +2914,14 @@ function icsUtc(d) {
 function baueIcs(f, id) {
   const jetzt = new Date();
   const zeilen = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//IT Wolf//ToDo//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    // PRODID muss laut Standard dastehen, der Inhalt ist frei: neutral, ohne Namen
+    // der App (Hendrik, 19.12.2026). Empfaenger sehen es in ihrem Kalender ohnehin nicht.
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kalender//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    // Gleiche Kennung wie bei Google: wer die Datei zweimal einspielt, bekommt den
-    // Termin nicht doppelt.
-    "UID:" + icsText((id || String(jetzt.getTime())) + "@todo.it-wolf.org"),
+    // Gleiche Kennung im selben Format wie Googles eigener Export (<id>@google.com):
+    // wer die Datei zweimal einspielt, bekommt den Termin nicht doppelt. Ohne
+    // Google-Kennung eine zufaellige.
+    "UID:" + icsText(id ? id + "@google.com" : (crypto.randomUUID ? crypto.randomUUID() : String(jetzt.getTime()))),
     "DTSTAMP:" + icsUtc(jetzt),
   ];
   if (f.ganztags) {
