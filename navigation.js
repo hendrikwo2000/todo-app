@@ -57,10 +57,15 @@ function navSchliesseZeit(auchHauptfenster) {
 // In der Einfangphase, also VOR dem eigentlichen Knopf: wer auf "Zeit" tippt,
 // waehrend die Einstellungen offen sind, bekommt erst die Einstellungen zu und
 // dann das Zeit-Fenster - sonst laegen beide uebereinander. Ein Tipp auf das
-// eigene Feld schliesst nur die Unterfenster (Hilfe, Statistik), das
-// Hauptfenster oeffnet der Knopf danach ohnehin neu.
-navLeiste.addEventListener("click", e => {
-  const knopf = e.target.closest(".fuss-knopf");
+// eigene Feld schliesst nur die Unterfenster (Hilfe, Statistik); das Hauptfenster
+// oeffnet bzw. schliesst der Knopf danach selbst (Zeit: zweiter Tipp = zu).
+//
+// Seit 20.12.2026 gilt das fuer ALLE Menuepunkte, nicht nur fuer die Leiste unten:
+// auch die Seitenleiste (PC/iPad) und die Knoepfe der Kopfzeile (PC). Vorher blieb
+// dort das Zeit-Fenster offen, wenn man die Einstellungen oeffnete (Hendrik).
+const NAV_KNOEPFE = ".fuss-knopf, .kopf-knopf, #dSeite .d-nav, #dSeite .d-neu-knopf, #dSeite .d-zahnrad";
+document.addEventListener("click", e => {
+  const knopf = e.target instanceof Element ? e.target.closest(NAV_KNOEPFE) : null;
   if (!knopf) return;
   const einstellungen = knopf.classList.contains("ein-knopf");
   const zeit = knopf.classList.contains("timer-knopf");

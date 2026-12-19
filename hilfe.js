@@ -7,8 +7,8 @@
    Bereiche & Themen, Listen & Teilen, Farben, Kalender, Gewohnheiten & Zeit.
    Der Text steht fest in index.html (#hilfeFenster), hier nur das Oeffnen
    und Schliessen. Hendriks Wahl: Zeile oben in den Einstellungen, eigenes
-   Fenster wie "Verlauf & Statistik", und beim allerersten Start geht es
-   einmal von selbst auf.
+   Fenster wie "Verlauf & Statistik". (Beim allerersten Start geht es seit
+   20.12.2026 NICHT mehr von selbst auf - siehe start.js.)
 
    Wie in den Einstellungen ist immer nur ein Abschnitt offen (ein Akkordeon),
    und aus den Einstellungen heraus startet das Fenster mit allem zu.
@@ -75,13 +75,6 @@ document.addEventListener("keydown", e => {
 // Fuer kalender.js: die Zurueck-Taste am Handy schliesst zuerst die Hilfe.
 window.hilfeSchliesseOberste = hilfeSchliessen;
 
-// Aus app.js nach dem ersten Zeichnen: ein neues Konto ohne jede Liste
-// bekommt die Hilfe einmal von selbst, mit "Erste Schritte" offen. Bestehende
-// Nutzer sehen davon nichts. Gemerkt pro Geraet.
-window.hilfeBeimErstenStart = function () {
-  try {
-    if (localStorage.getItem("hilfeGezeigt")) return;
-    localStorage.setItem("hilfeGezeigt", "1");
-  } catch (e) { /* ohne Speicher eben jedes Mal - besser als nie */ }
-  hilfeOeffnen("start");
-};
+// Bis 20.12.2026 ging die Hilfe beim allerersten Start einmal von selbst auf
+// (hilfeBeimErstenStart). Weg: Hendrik fand sie zu voll fuer den Einstieg - das
+// uebernehmen jetzt die Startkarte auf "Heute" und die Erst-Tipps (start.js).

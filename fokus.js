@@ -86,6 +86,16 @@ function fokAmTag() {
   return false;
 }
 
+// Geladen und noch keine einzige (auch keine archivierte zaehlt - `aktive` sind die
+// nicht archivierten).
+function fokOhneGewohnheit() {
+  return !!fokListe && fokListe.aktive === 0;
+}
+
+// Fuer die Startkarte (start.js): fehlt noch die erste Gewohnheit? Nur, wenn es
+// Gewohnheiten hier ueberhaupt gibt (angemeldet, Schalter in den Einstellungen an).
+window.fokusGewohnheitFehlt = () => fokBereit && fokErlaubt() && fokOhneGewohnheit();
+
 // Die Gewohnheiten-Liste (#fokInhalt) an ihren Platz bringen: am PC in die
 // Heute-Spalte, sonst in den Abschnitt unter der Tagesansicht. Dasselbe Element
 // zieht um, damit alle Verweise darauf (und das Zeichnen) unveraendert bleiben.
@@ -93,10 +103,13 @@ function fokPlatziere() {
   const amTag = fokAmTag();
   const ziel = amTag ? fokHeuteBox : fokObenKoerper;
   if (fokInhalt.parentElement !== ziel) ziel.appendChild(fokInhalt);
-  fokHeuteBox.hidden = !(amTag && fokHeuteAn);
+  // Ohne Gewohnheit steht auch in der Heute-Spalte nichts (siehe unten).
+  fokHeuteBox.hidden = !(amTag && fokHeuteAn) || fokOhneGewohnheit();
   // Ans Ende der Kachel "heute" - dort steht er nach dem Zeichnen der Kachel.
   if (fokObenHost && fokObenBox.parentElement !== fokObenHost) fokObenHost.appendChild(fokObenBox);
-  fokObenBox.hidden = amTag || !fokObenAn;
+  // Solange es noch keine Gewohnheit gibt, steht dort gar nichts: der leere Kasten
+  // sah schlecht aus (Hendrik, 20.12.2026). Die erste legt die Startkarte auf Heute an.
+  fokObenBox.hidden = amTag || !fokObenAn || fokOhneGewohnheit();
   // Unter der Tagesansicht steht die Liste immer da, solange der Abschnitt steht
   // (seit 19.12.2026 nicht mehr einklappbar); in der Heute-Spalte nur aufgeklappt.
   fokInhalt.hidden = amTag ? !(fokHeuteAn && !fokHeuteZu) : !fokObenAn;
@@ -355,6 +368,9 @@ function zeichneFokus() {
     return;
   }
 
+  // Die Startkarte auf Heute (start.js) richtet sich danach, ob es schon eine Gewohnheit gibt.
+  window.startkarteNachziehen?.();
+
   // Selbst gerechnet statt erledigt/gesamt vom Server: nach einem Haken ohne
   // Netz stimmen die Serverzahlen nicht mehr. Ruhende Obergrenzen zaehlen
   // nicht mit - dieselbe Regel wie in heute.js.
@@ -364,16 +380,9 @@ function zeichneFokus() {
     ? (erledigt === zaehlend.length ? "alles erledigt" : `${erledigt} von ${zaehlend.length}`)
     : "");
 
-  // Noch gar keine Gewohnheit - der Fall fuer jedes neue Konto. Statt einer
-  // leeren Flaeche gleich der Weg zur ersten.
-  if (fokListe.aktive === 0) {
-    const p = document.createElement("p");
-    p.className = "fok-hinweis";
-    p.textContent = "Noch keine Gewohnheit. Leg deine erste an – zum Abhaken oder mit Zielmenge.";
-    const neu = fokKnopf("＋ Gewohnheit anlegen", "klein", () => window.gewOeffneNeu?.());
-    fokInhalt.append(p, neu);
-    return;
-  }
+  // Noch gar keine Gewohnheit - der Fall fuer jedes neue Konto. Der Abschnitt ist dann
+  // ganz weg (fokPlatziere), den Weg zur ersten zeigt die Startkarte auf Heute.
+  if (fokListe.aktive === 0) return;
 
   if (!fokListe.gewohnheiten.length) {
     const p = document.createElement("p");
@@ -463,6 +472,10 @@ for (const id of ["fokObenEinstellungen", "fokHeuteEinstellungen"]) {
     window.gewFensterOeffnen?.("verlauf");
   });
 }
+// Das ＋ neben der Ueberschrift unter Heute: gleich die naechste Gewohnheit anlegen.
+// (In der Heute-Spalte am PC gibt es keins - dort steht der Abschnitt neben dem Kalender,
+// angelegt wird unter Heute oder in den Einstellungen.)
+document.getElementById("fokObenNeu").addEventListener("click", () => window.gewOeffneNeu?.());
 
 // Ein Tipp auf den Kopf (ab "heute" bis zum Pfeil) klappt den Abschnitt in der
 // Kachel auf und zu; die Wahl bleibt pro Geraet gemerkt.

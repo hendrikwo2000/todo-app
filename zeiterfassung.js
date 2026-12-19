@@ -888,7 +888,14 @@ function ztSchliesse() {
 
 // Laeuft die Uhr, holt der Knopf den Fokus-Bildschirm zurueck (seit 19.11.2026);
 // sonst oeffnet er das Fenster.
-for (const k of ztKnoepfe) k.addEventListener("click", () => (ztLaeuft ? zfZeige() : ztOeffne()));
+// Der Knopf toggelt (seit 20.12.2026, Hendrik): ein zweiter Tipp schliesst das Fenster.
+// Laeuft die Uhr, zeigt er wie bisher den Fokus-Bildschirm.
+for (const k of ztKnoepfe) {
+  k.addEventListener("click", () => {
+    if (ztOffen) { ztSchliesse(); return; }
+    if (ztLaeuft) zfZeige(); else ztOeffne();
+  });
+}
 document.getElementById("timerZu").addEventListener("click", ztSchliesse);
 ztPopup.addEventListener("click", e => { if (e.target === ztPopup) ztSchliesse(); });
 document.getElementById("ztStarten").addEventListener("click", ztStarte);

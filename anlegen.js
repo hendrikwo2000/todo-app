@@ -116,7 +116,10 @@ function oeffneAnlegen(vorgabe = {}) {
   anlegenPopup.hidden = false;
   passeNotizHoeheAn(anlegenNotiz);
   passeNotizHoeheAn(anlegenUpNeu, true);
-  anlegenTitel.focus();
+  // Termin gewuenscht (Kalender, ＋ der Tageskarte), aber ohne Google geht keiner: dasselbe
+  // Fenster, mit dem Reiter "Termin" und dem Weg zum Verbinden (seit 20.12.2026).
+  if (vorgabe.art === "termin" && !termin && googleZustand.moeglich) waehleAnlegenArt("termin");
+  else anlegenTitel.focus();
 }
 
 // Die vorgemerkten Unterpunkte als Zeilen wie im Bearbeiten-Fenster (Kreis,
@@ -177,16 +180,38 @@ function schliesseAnlegen() {
   return true;
 }
 
+// Termin im Neu-Fenster, aber ohne Google (oder ohne Schreibrecht): der Schalter ToDo |
+// Termin ist trotzdem da (Hendrik, 20.12.2026), und unter "Termin" steht statt des
+// Formulars ein kurzer Satz mit dem Weg zum Verbinden.
+const anlegenGoogleHinweis = document.getElementById("anlegenGoogleHinweis");
+const anlegenGoogleText = document.getElementById("anlegenGoogleText");
+const anlegenGoogleKnopf = document.getElementById("anlegenGoogleKnopf");
+anlegenGoogleKnopf.innerHTML = '<span class="google-g" aria-hidden="true">' + GOOGLE_G_SVG + '</span>Mit Google verbinden';
+anlegenGoogleKnopf.addEventListener("click", () => { location.href = kontoAdresse("/api/google/start"); });
+
 function waehleAnlegenArt(art) {
   // Termin: das volle Formular uebernimmt (kalender.js), mit dem, was schon
   // getippt ist.
-  if (art === "termin") { anlegenZumTermin(anlegenTitel.value, anlegenNotiz.value, true); return; }
-  // Der Umschalter: ToDo | Termin (Termin nur mit Schreibrecht bei Google).
+  if (art === "termin" && anlegenTerminMoeglich()) { anlegenZumTermin(anlegenTitel.value, anlegenNotiz.value, true); return; }
+  // Der Umschalter: ToDo | Termin. Termin gibt es, sobald Google hier moeglich ist -
+  // mit Schreibrecht als Formular, sonst als Hinweis (siehe oben).
+  const hinweis = art === "termin";
+  anlegenForm.classList.toggle("anlegen-ohne-google", hinweis);
+  anlegenGoogleHinweis.hidden = !hinweis;
   for (const k of anlegenReiter.children) {
     k.setAttribute("aria-selected", String(k.dataset.art === art));
-    if (k.dataset.art === "termin") k.hidden = !anlegenTerminMoeglich();
+    if (k.dataset.art === "termin") k.hidden = !(anlegenTerminMoeglich() || googleZustand.moeglich);
   }
   anlegenReiter.hidden = [...anlegenReiter.children].filter(k => !k.hidden).length < 2;
+  if (hinweis) {
+    anlegenKopfTitel.textContent = "Neu";
+    anlegenGoogleText.textContent = googleZustand.verbunden
+      ? "Dein Google-Kalender ist nur zum Ansehen verbunden. Verbinde ihn neu, dann kannst du hier Termine anlegen."
+      : "Termine landen in deinem Google-Kalender. Verbinde ihn einmal, dann kannst du sie hier anlegen.";
+    anlegenGoogleKnopf.hidden = !googleZustand.moeglich;
+    anlegenGoogleKnopf.focus();
+    return;
+  }
   anlegenKopfTitel.textContent = "Neu";
   anlegenTitel.placeholder = "Was ist zu tun?";
   for (const z of anlegenForm.querySelectorAll("[data-fuer]")) z.hidden = z.dataset.fuer !== art;
@@ -290,6 +315,8 @@ anlegenSchnell.addEventListener("click", e => {
 });
 
 async function legeAusFensterAn() {
+  // Der Hinweis "Termin ohne Google" hat nichts zum Anlegen (Enter, Klick daneben).
+  if (anlegenForm.classList.contains("anlegen-ohne-google")) { schliesseAnlegen(); return; }
   const text = anlegenTitel.value.trim();
   if (!text) { anlegenTitel.focus(); return; }
 

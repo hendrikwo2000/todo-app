@@ -14,6 +14,31 @@ import { mitCookies } from "./session.js";
 // mit - sie kommen obendrauf. Eine Zahl, kein Deployment, falls das mal steigt.
 export const MAX_EIGENE_LISTEN = 2;
 
+// Name der Liste, die jede Person von Anfang an hat (seit 20.12.2026): so gibt es
+// nie eine leere Startseite ohne Liste, und "Neu" geht sofort.
+export const STANDARD_LISTE_NAME = "Meine ToDos";
+
+// Legt die Standardliste an, aber nur, wenn die Person GAR keine Liste hat - weder
+// eine eigene noch eine geteilte. Beides in einem Batch (eine Transaktion), die
+// Bedingung steckt im INSERT selbst: starten zwei Geraete zugleich, entsteht trotzdem
+// nur eine. Gibt true zurueck, wenn diese Anfrage sie angelegt hat.
+export async function sorgeFuerListe(env, userId) {
+  const id = crypto.randomUUID();
+  const ergebnis = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO boards (id, owner_id, name)
+       SELECT ?, ?, ?
+        WHERE NOT EXISTS (SELECT 1 FROM board_members WHERE user_id = ?)`
+    ).bind(id, userId, STANDARD_LISTE_NAME, userId),
+    env.DB.prepare(
+      `INSERT INTO board_members (board_id, user_id, role, position)
+       SELECT ?, ?, 'owner', 0
+        WHERE EXISTS (SELECT 1 FROM boards WHERE id = ?)`
+    ).bind(id, userId, id),
+  ]);
+  return (ergebnis[0]?.meta?.changes || 0) > 0;
+}
+
 export function json(body, status = 200, cookies = []) {
   return new Response(JSON.stringify(body), {
     status,

@@ -161,10 +161,16 @@
          Fenster Gewohnheiten im Verlauf (zum Nachtragen), wie vorher das Wort
          "Gewohnheiten ›". -->
     <section id="fokOben" class="fok-oben" aria-label="Gewohnheiten heute" hidden>
-      <button type="button" id="fokObenEinstellungen" class="kal-gruppe fok-oben-gruppe" title="Gewohnheiten: Verlauf und Nachtragen">
-        <span class="kal-gruppe-text">Gewohnheiten<span class="fok-titel-pfeil" aria-hidden="true">›</span></span>
-        <span id="fokObenBilanz" class="kal-gruppe-anzahl"></span>
-      </button>
+      <!-- Der Kopf: die Ueberschrift (Tipp = Verlauf) und rechts daneben das ＋ fuer die
+           naechste Gewohnheit (seit 20.12.2026, Testbericht F14). Der ganze Abschnitt ist
+           ausgeblendet, solange es noch keine gibt - die erste legt die Startkarte an. -->
+      <div class="fok-oben-kopf">
+        <button type="button" id="fokObenEinstellungen" class="kal-gruppe fok-oben-gruppe" title="Gewohnheiten: Verlauf und Nachtragen">
+          <span class="kal-gruppe-text">Gewohnheiten<span class="fok-titel-pfeil" aria-hidden="true">›</span></span>
+          <span id="fokObenBilanz" class="kal-gruppe-anzahl"></span>
+        </button>
+        <button type="button" id="fokObenNeu" class="fok-neu-plus" title="Gewohnheit anlegen" aria-label="Gewohnheit anlegen">＋</button>
+      </div>
       <div id="fokObenKoerper" class="fok-oben-koerper"></div>
     </section>
 
@@ -287,6 +293,12 @@
       <div id="anlegenReiter" class="anlegen-reiter" role="tablist" aria-label="Was anlegen?" data-schalter="anlegen">
         <button type="button" class="anlegen-reiter-knopf" role="tab" data-art="todo">ToDo</button>
         <button type="button" class="anlegen-reiter-knopf" role="tab" data-art="termin">Termin</button>
+      </div>
+      <!-- Termin ohne Google (seit 20.12.2026): statt des Formulars ein Satz und der Weg zum
+           Verbinden. anlegen.js (waehleAnlegenArt) blendet den Rest des Fensters dafuer aus. -->
+      <div id="anlegenGoogleHinweis" class="anlegen-google-hinweis" hidden>
+        <p id="anlegenGoogleText"></p>
+        <button type="button" id="anlegenGoogleKnopf" class="btn google-btn"></button>
       </div>
       <div class="anlegen-gruppe anlegen-textgruppe">
         <input type="text" id="anlegenTitel" class="eingabe-feld anlegen-titel" autocomplete="off"
@@ -1149,7 +1161,7 @@
           </summary>
           <div class="ein-inhalt hilfe-text">
             <dl class="hilfe-zeilen hilfe-nummeriert">
-              <div class="hilfe-zeile"><dt>Liste</dt><dd>„Erste Liste anlegen“ antippen</dd></div>
+              <div class="hilfe-zeile"><dt>Liste</dt><dd>„Meine ToDos“ ist schon für dich angelegt</dd></div>
               <div class="hilfe-zeile"><dt>ToDo</dt><dd><span class="ohne-fuss">＋ oben</span><span class="mit-fuss">„＋ Neu“ unten</span> oder das ＋ rechts am Bereich/Thema, Titel, Enter</dd></div>
               <div class="hilfe-zeile"><dt>Bereich</dt><dd>„＋ Neu“, bei „Bereich“ das kleine ＋ (Name und Farbe)</dd></div>
               <div class="hilfe-zeile"><dt>Abhaken</dt><dd>Kästchen antippen</dd></div>
@@ -1659,6 +1671,7 @@
   <script src="geschafft.js"></script>
   <!-- Hilfe-Fenster (seit 19.10.2026). Braucht einstellungenPopup aus app.js. -->
   <script src="hilfe.js"></script>
+  <script src="start.js"></script>
   <!-- Anlegen-Fenster (seit 15.11.2026), dann die Leiste: welche Stelle sie
        einnimmt und welche Fenster sie offen laesst. Brauchen app.js (state,
        addTodoTo) und kalender.js (Tag, Termin). -->

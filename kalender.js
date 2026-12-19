@@ -746,6 +746,9 @@ function zeichneTagOben() {
   const tageTermine = termineNachTagen();
   const ueberfaellige = todos.filter(t => t.due < heute);
   zeichneTagesliste(tage, tageTermine, ueberfaellige, heute, tagObenEl, false, tag, true);
+  // Startkarte (start.js, seit 20.12.2026): die drei grossen Knoepfe, solange noch
+  // ein ToDo, der Kalender oder eine Gewohnheit fehlt - ganz oben unter Heute.
+  if (tag === heute) window.startkarteEinsetzen?.(tagObenEl);
   // Die Gewohnheiten gehoeren ans Ende der Kachel (#fokOben, fokus.js). Das
   // Zeichnen oben hat das Ziel geleert und sie dabei hinausgeworfen - darum werden
   // sie hier jedes Mal neu hineingereicht. Nur bei "heute": ihre Haken gelten immer
@@ -1666,7 +1669,9 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // hatten sie eine eigene Ueberschrift und davor eine leere Spalte - Hendrik:
     // "am Anfang viel Platz".
     // Mit Zeitleiste (heute) steht der Termin-Abschnitt schon oben.
-    if (!zeitleiste) {
+    // Zeigt die Startkarte schon "Kalender verbinden" (start.js), entfaellt hier unter
+    // Heute die Termin-Gruppe mit ihrem zweiten "Mit Google verbinden".
+    if (!zeitleiste && !(inHeute && faelligHeute && window.startkarteKalender?.())) {
     const ganztags = termineDesTages.filter(e => e.termin.ganztags);
     const mitZeit  = termineDesTages.filter(e => !e.termin.ganztags);
 
@@ -3763,8 +3768,11 @@ function schliesseTagKarte() {
 // im Hintergrund etwas synchronisiert.
 function zeichneTagKarte(tage, tageTermine, ueberfaellige, heute) {
   if (!tagKarteOffen || !kalAuswahl) return;
-  // Ohne Schreibrecht bei Google fuehrte das Plus in einen 403.
-  const plus = googleZustand.verbunden && googleZustand.schreiben;
+  // Das runde ＋ oeffnet das Neu-Fenster. Mit Schreibrecht bei Google geht dort ToDo
+  // UND Termin, ohne nur ToDo (der Termin-Reiter zeigt dann den Weg zum Verbinden,
+  // anlegen.js) - darum gibt es das ＋ auch ohne Google, solange es eine Liste gibt
+  // (Testbericht F25, 19.12.2026). Vorher fuehrte es ohne Schreibrecht in einen 403.
+  const plus = !!aktiveListe || (googleZustand.verbunden && googleZustand.schreiben);
   for (const karte of kalTagKarten) {
     const schritt = Number(karte.dataset.schritt);
     const iso = tagePlus(kalAuswahl, schritt);

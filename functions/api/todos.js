@@ -27,7 +27,7 @@
  */
 
 import { umstiegAufDomainCookie } from "../_lib/session.js";
-import { json, listenFuer, rolleIn } from "../_lib/listen.js";
+import { json, listenFuer, rolleIn, sorgeFuerListe } from "../_lib/listen.js";
 import { nutzerOderFehler } from "../_lib/zugang.js";
 
 // Feste Palette fuer die Bereichsfarbe (siehe FARBEN in app.js, muss dazu
@@ -124,7 +124,15 @@ export async function onRequestGet({ request, env }) {
 
   try {
     // 1) Alle Listen des Nutzers (mit Rolle, Besitzer, Token).
-    const listen = await listenFuer(env, nutzerId);
+    let listen = await listenFuer(env, nutzerId);
+    // Gar keine Liste (neues Konto, oder die letzte verlassen/geloescht): die
+    // Standardliste anlegen. neuesKonto sagt der App, dass sie die kurzen
+    // Erst-Tipps zeigen darf (start.js).
+    let neuesKonto = false;
+    if (!listen.length) {
+      neuesKonto = await sorgeFuerListe(env, nutzerId);
+      listen = await listenFuer(env, nutzerId);
+    }
 
     // 2) Mitgliederzahl je eigener Liste - fuer das "geteilt mit N"-Schild in
     //    den Einstellungen. Nur echte Mitglieder, der owner zaehlt nicht mit.
@@ -206,6 +214,7 @@ export async function onRequestGet({ request, env }) {
       email: nutzer.email,
       name: nutzer.name,
       nutzerId: nutzerId,
+      neuesKonto: neuesKonto || undefined,
       // Reine Metadaten je Liste; der Inhalt steht in daten[id].
       listen: listen.map(b => ({
         id: b.id,

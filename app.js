@@ -903,6 +903,15 @@ async function logout() {
   window.kalenderSpeicherLeeren?.();
   // Ebenso Gewohnheiten und offline gemerkte Haken (gewohnheiten-daten.js).
   window.gewVergiss?.();
+  // Noch offene Erst-Tipps (start.js) gehoeren nicht dem naechsten Konto.
+  window.startVergiss?.();
+  // Und der Spiegel der ToDos samt gemerkter Liste: ohne das zeigte die App
+  // offline nach dem Abmelden noch Listen, ToDos und Adresse des alten Kontos
+  // (Testbericht F39, 19.12.2026).
+  try {
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(AKTIVE_LISTE_KEY);
+  } catch (e) { /* kein Speicher - dann liegt auch nichts */ }
   try {
     const res = await fetch("/api/auth/logout", { method: "POST" });
     nachKontoWeg(await res.json().catch(() => ({})));
@@ -1061,9 +1070,15 @@ async function aktualisiereGoogleAbschnitt() {
 
   document.getElementById("googleVerbinden").hidden = googleVerbunden;
   document.getElementById("googleTrennen").hidden = !googleVerbunden;
+  // Die Texte sagen, was die App wirklich darf: Termine lesen UND anlegen, aendern,
+  // loeschen - letzteres nur auf Klick (Google-Pruefung, Testbericht F28, 19.12.2026).
+  // Eine aeltere Verknuepfung ohne Schreibrecht (schreiben === false) bekommt ihren
+  // eigenen Satz - sonst stuende dort etwas, das mit ihr gar nicht geht.
   document.getElementById("googleText").textContent = googleVerbunden
-    ? `Verbunden${googleAdresse ? " als " + googleAdresse : ""}. Deine Termine erscheinen im Kalender; geändert wird bei Google nichts.`
-    : "Zeigt deine Google-Termine im Kalender an. Nur lesend – die App bekommt keine Schreibrechte.";
+    ? (stand.schreiben === false
+      ? `Verbunden${googleAdresse ? " als " + googleAdresse : ""}. Deine Termine erscheinen im Kalender. Mit dieser älteren Verbindung kannst du noch keine anlegen – trenne sie und verbinde neu.`
+      : `Verbunden${googleAdresse ? " als " + googleAdresse : ""}. Deine Termine erscheinen im Kalender. Anlegen, ändern und löschen kannst du sie hier – bei Google geschieht das nur auf deinen Klick.`)
+    : "Zeigt deine Google-Termine im Kalender an und legt neue für dich an. Bei Google wird nur etwas geändert, wenn du es hier auslöst.";
   document.getElementById("subGoogle").textContent = googleVerbunden ? "verbunden" : "nicht verbunden";
 }
 
@@ -1474,6 +1489,10 @@ function entferneListeLokal(id) {
   zeigeAktiveListe();
   zeichneListen();
   render();
+  // Die letzte Liste ist weg (geloescht oder verlassen): gleich die Standardliste neu
+  // anlegen, damit die Startseite nie leer ohne Liste dasteht - dieselbe Regel wie
+  // beim Start (Server, todos.js). Nicht offline: anlegen braucht den Server.
+  if (!listen.length && canSave && serverErreichbar) neueListeAnlegen("Meine ToDos");
 }
 
 // vorgabe: der Name steht schon fest (Listenwahl am Titel, listenwahl.js) - dann kein Fenster.
@@ -1494,7 +1513,7 @@ async function neueListeAnlegen(vorgabe) {
     const d = await res.json().catch(() => ({}));
     if (!res.ok) { snackInfo(d.error || "Anlegen hat nicht geklappt."); return; }
     listen.push(d);
-    daten[d.id] = { categories: [], themen: [], todos: [] };
+    daten[d.id] = { categories: [], themen: [], todos: [], unterpunkte: [] };
     aktiveListe = d.id;
     localStorage.setItem(AKTIVE_LISTE_KEY, d.id);
     editingId = editingCat = addingCat = null;
@@ -1705,14 +1724,14 @@ async function kontoLoeschen() {
 
 // ---------- Kleine Helfer ----------
 // Kurzhinweis in der Snackbar ohne Rueckgaengig-Knopf.
-function snackInfo(text) {
+function snackInfo(text, dauer = 3500) {
   clearTimeout(undoTimer);
   snackbar.innerHTML = "";
   const s = document.createElement("span");
   s.textContent = text;
   snackbar.appendChild(s);
   snackbar.classList.add("show");
-  undoTimer = setTimeout(hideSnackbar, 3500);
+  undoTimer = setTimeout(hideSnackbar, dauer);
 }
 
 // In die Zwischenablage kopieren. Kann scheitern (unsicherer Kontext, keine
@@ -2697,6 +2716,14 @@ function uebernimmServerAntwort(antwort) {
   aktiveListe = (gemerkt && listen.some(b => b.id === gemerkt))
     ? gemerkt
     : (listen.length ? listen[0].id : null);
+
+  // Der Server hat gerade die Standardliste angelegt: neues Konto. start.js schaltet
+  // dann die einmaligen Erst-Tipps frei (die Datei ist evtl. noch nicht geladen -
+  // darum auch das Merkzeichen, das sie beim Laden selbst nachsieht).
+  if (antwort.neuesKonto) {
+    window.neuesKontoAngelegt = true;
+    window.startNeuesKonto?.();
+  }
 }
 
 // ---------- Frischer Stand beim Zurueckkommen (seit 19.10.2026) ----------
@@ -5149,8 +5176,7 @@ function meldeZuvieleKonten() {
   render();
   aktualisiereOfflineAnzeige();
   versucheAusstehendeZuSynchronisieren();
-  // Neues Konto, noch keine einzige Liste: einmal die Hilfe mit "Erste
-  // Schritte" zeigen (hilfe.js). Nur mit Server-Antwort - offline ohne Cache
-  // ist die Liste auch leer, aber das ist kein erster Start.
-  if (canSave && serverErreichbar && !listen.length) window.hilfeBeimErstenStart?.();
+  // Die Hilfe geht beim ersten Start nicht mehr von selbst auf (20.12.2026, Hendrik:
+  // "da steht zu viel"): neue Konten haben gleich eine Liste, die Startkarte auf
+  // "Heute" und die Erst-Tipps (start.js) fuehren hinein.
 })();
