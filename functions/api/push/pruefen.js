@@ -37,7 +37,7 @@
 import { json } from "../../_lib/listen.js";
 import { sendeWebPush } from "../../_lib/webpush.js";
 import { baueMorgenNachricht, istMorgenlauf, sendeWhatsapp } from "../../_lib/whatsapp.js";
-import { istAbendlauf, offeneGewohnheitenJeNutzer, erinnerungsText } from "../../_lib/erinnerung.js";
+import { istAbendlauf, offeneGewohnheitenJeNutzer, baueErinnerung } from "../../_lib/erinnerung.js";
 
 // "Heute" bewusst in der Zeitzone Europe/Berlin, nicht UTC - sonst faellt der
 // Tageswechsel je nach Sommer-/Winterzeit bis zu zwei Stunden falsch, und ein
@@ -74,19 +74,25 @@ async function pruefeUndSende(env, { erzwingeWhatsapp = false, erzwingeAbend = f
   const heute = heuteBerlin();
   const abend = erzwingeAbend || istAbendlauf();
 
-  const zaehlung = await env.DB.prepare(
-    `SELECT u.id AS user_id, COUNT(DISTINCT t.id) AS n
+  // Seit 20.12.2026 die ToDos selbst statt nur ihrer Zahl: die Meldung nennt die Namen (wie die
+  // WhatsApp-Morgenliste). DISTINCT, weil mehrere Abos oder Wege in dieselbe Liste dasselbe ToDo
+  // mehrfach liefern wuerden. Ueberfaellige zuerst.
+  const faellige = await env.DB.prepare(
+    `SELECT DISTINCT u.id AS user_id, t.id, t.text, t.due, t.position
        FROM users u
        JOIN push_subscriptions ps ON ps.user_id = u.id
        JOIN board_members m ON m.user_id = u.id
        JOIN lists l ON l.board_id = m.board_id
        JOIN todos t ON t.list_id = l.id
       WHERE t.done = 0 AND t.due IS NOT NULL AND t.due <= ?
-      GROUP BY u.id
-     HAVING n > 0`
+      ORDER BY u.id, t.due, t.position, t.id`
   ).bind(heute).all();
 
-  const todosVon = new Map(zaehlung.results.map(z => [z.user_id, z.n]));
+  const todosVon = new Map();
+  for (const z of faellige.results) {
+    if (!todosVon.has(z.user_id)) todosVon.set(z.user_id, []);
+    todosVon.get(z.user_id).push({ text: z.text, due: z.due });
+  }
   // Nur abends - morgens waeren alle Gewohnheiten offen, das waere Rauschen.
   const gewohnheitenVon = abend ? await offeneGewohnheitenJeNutzer(env, heute) : new Map();
   const nutzerIds = new Set([...todosVon.keys(), ...gewohnheitenVon.keys()]);
@@ -95,15 +101,16 @@ async function pruefeUndSende(env, { erzwingeWhatsapp = false, erzwingeAbend = f
   const vorschau = [];
 
   for (const userId of nutzerIds) {
-    const n = todosVon.get(userId) || 0;
-    const g = gewohnheitenVon.get(userId) || 0;
+    const todos = todosVon.get(userId) || [];
+    const gewohnheiten = gewohnheitenVon.get(userId) || [];
 
+    const text = baueErinnerung({ todos, gewohnheiten, heute });
     const payload = {
-      title: "ToDo-Liste",
-      body: erinnerungsText(n, g),
+      title: text.title,
+      body: text.body,
       // Die Zahl am App-Icon zaehlt nur ToDos (Hendriks Entscheidung) - auch
       // dann, wenn die Meldung nur wegen offener Gewohnheiten kommt.
-      badge: n,
+      badge: todos.length,
       url: "/",
     };
     if (trocken) { vorschau.push({ userId, ...payload }); continue; }

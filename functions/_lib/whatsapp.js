@@ -18,14 +18,14 @@ const MAX_EINTRAEGE = 8;
 const MAX_ZEICHEN_PRO_TODO = 80;
 
 // "2026-10-12" -> "12.10."
-function kurzDatum(iso) {
+export function kurzDatum(iso) {
   const [, monat, tag] = iso.split("-");
   return `${tag}.${monat}.`;
 }
 
 // Zeilenumbrueche und Mehrfach-Leerzeichen raus, lange Texte kuerzen: ein
 // ToDo mit mehrzeiliger Notiz darf die Nachricht nicht sprengen.
-function kuerzen(text) {
+export function kuerzen(text) {
   const eins = String(text).replace(/\s+/g, " ").trim();
   return eins.length > MAX_ZEICHEN_PRO_TODO
     ? eins.slice(0, MAX_ZEICHEN_PRO_TODO - 1).trimEnd() + "…"

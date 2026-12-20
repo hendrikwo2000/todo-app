@@ -801,12 +801,41 @@ nur die Zahl, nur ToDos).
 ### Abendlauf: offene Gewohnheiten (seit Oktober 2026)
 
 Im Lauf ab 15 Uhr Berliner Zeit (praktisch der 17-Uhr-Anpinger) nennt die
-Push-Meldung zusaetzlich die heute noch offenen Gewohnheiten - "2 ToDos sind
-fällig oder überfällig, 1 Gewohnheit ist heute noch offen." Wer nur offene
+Push-Meldung zusaetzlich die heute noch offenen Gewohnheiten. Wer nur offene
 Gewohnheiten hat, bekommt die Meldung trotzdem. Rechnung in
 `functions/_lib/erinnerung.js` (`istAbendlauf`, `offeneGewohnheitenJeNutzer`,
-`erinnerungsText`), "offen" wie im Streifen ueber `nochOffen()` aus
+`baueErinnerung`), "offen" wie im Streifen ueber `nochOffen()` aus
 `_lib/heute.js`: eine Obergrenze ohne Eintrag ruht und zaehlt nicht mit.
+
+**Texte seit 20.12.2026 (Hendrik: "zu sanft ... was muss ich genau machen ... mit
+Emojis, mit Flamme"; gewaehlt in der Frage "Antreibend + Serie")** - vorher nur
+"2 ToDos sind faellig oder ueberfaellig, 1 Gewohnheit ist heute noch offen" unter
+dem festen Titel "ToDo-Liste". Jetzt:
+
+- **Titel nach Lage, die Flamme zuerst:** irgendeine offene Gewohnheit mit Serie
+  >= 2 -> "🔥 Jetzt dranbleiben!"; sonst Ueberfaellige -> "⏰ 2 ToDos ueberfaellig -
+  jetzt ran!"; sonst nur Gewohnheiten -> "💪 Heute noch offen - los!"; sonst "📋 3
+  ToDos heute - erledigen!".
+- **Text, je Zeile eins:** zuerst die Gewohnheiten (hoechstens 4, dann "+ N weitere
+  Gewohnheiten"), mit Rest und Serie - "🎯 Wasser trinken: noch 3 von 8 Glaeser · 🔥
+  12 Tage am Stueck", "🎯 Lesen (Woche 2 von 3) · 🔥 2 Wochen am Stueck"; die mit der
+  laengsten Serie oben (wer am meisten zu verlieren hat). Dann die ToDos mit NAMEN
+  wie in der WhatsApp-Morgenliste (hoechstens 5, Ueberfaellige "(seit dd.mm.)",
+  danach "+ N weitere ToDos"; `kuerzen`/`kurzDatum` kommen aus `_lib/whatsapp.js`).
+- **Schlusssatz passend zur Zaehlweise** (Einstellung "Flamme", kontoweit): bei
+  "Reihe" "🔥 Heute nicht abreissen lassen!", bei "absolut" "🔥 Hol dir heute die
+  naechste Flamme!" - dort kostet ein Fehltag nichts, "abreissen" waere gelogen.
+- **Die Serie ist die der App:** `flammeFuer()` aus `_lib/tag.js` ueber die VOLLE
+  Historie (vorher las dieser Lauf nur die laufende Woche), Einheit aus
+  `flammenEinheit()` (x-pro-Woche im Reihen-Modus zaehlt Wochen). Eine Flamme steht
+  erst ab 2 - "1 Tag" ist noch keine Serie. Kostet je Nutzer mit Abo zwei Abfragen
+  mehr pro Abendlauf.
+- **Datenschutz-Nebenwirkung:** die Namen der ToDos und Gewohnheiten stehen jetzt im
+  Push-Text, also auch auf dem gesperrten Bildschirm. Der Push selbst ist
+  Ende-zu-Ende verschluesselt (Web-Push-Standard); sichtbar ist der Text nur dort, wo
+  das Geraet ihn anzeigt.
+- **Badge** weiter = Zahl der faelligen ToDos, `pruefen.js` holt dafuer jetzt die
+  ToDos selbst (statt `COUNT`), nach `due` sortiert.
 
 - **Die Badge-Zahl bleibt die der ToDos** (Hendriks Entscheidung, gefragt).
   Kommt die Meldung nur wegen Gewohnheiten, steht `badge: 0` im Payload - der
@@ -825,6 +854,17 @@ Gewohnheiten hat, bekommt die Meldung trotzdem. Rechnung in
   Gewohnheiten in einer Zeile, Badge = ToDos), 403 ohne Geheimnis, Grenze 7/12
   Uhr nein, 17 Uhr ja (auch Sommerzeit). **Ungeprueft:** die echte Zustellung -
   die zeigt erst der 17-Uhr-Lauf live.
+- **Getestet am 20.12.2026 (neue Texte):** zehn Faelle der Textfunktion in Node
+  (1 ToDo, ueberfaellige, Rest-Zeile bei 8 ToDos, Gewohnheiten ohne/mit Serie,
+  Reihe und absolut, x pro Woche in Wochen, 6 Gewohnheiten, Menge ohne Einheit,
+  200-Zeichen-Name) und ein Trockenlauf von `wrangler pages dev` gegen die lokale
+  D1 mit Test-Abo, 12 Tagen Wasser am Stueck und zwei Lesen-Wochen (Ergebnis wie
+  erwartet: "🔥 12 Tage am Stueck", "2 Wochen am Stueck", Badge 6, ToDos mit
+  Datum). **Ungeprueft:** die echte Zustellung und wie iOS/Android die mehrzeilige
+  Meldung kuerzen (lange Listen zeigt der Sperrbildschirm nur in den ersten Zeilen,
+  aufgeklappt alles) - das zeigt erst der naechste Live-Lauf; ein Morgenlauf-
+  Trockenlauf mit nur ToDos (nur in der Textfunktion getestet, nicht ueber den
+  Endpunkt, weil der Lauf von der Uhrzeit abhaengt).
 
 ## Offline
 
