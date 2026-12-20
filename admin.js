@@ -1,7 +1,10 @@
 "use strict";
 
 /* ====================================================================
-   Verwaltung: Warteliste freischalten oder ablehnen, Nutzer ansehen.
+   Verwaltung: Warteliste freischalten oder ablehnen, Nutzer ansehen und verwalten.
+
+   Seit 20.12.2026 nach Idee A der Entwuerfe (ToDo/entwuerfe/Verwaltung): Suche und
+   Filter ueber der Liste, pro Person eine ruhige Zeile mit Kreis, Marken und "···"-Menue.
 
    Diese Datei versteckt die Oberflaeche nur. Die Rechtepruefung sitzt in
    functions/api/admin/waitlist.js - admin.html ist eine statische Datei,
@@ -17,6 +20,8 @@ const nutzerEl   = document.getElementById("nutzer");
 const offenZahl  = document.getElementById("offenZahl");
 const nutzerZahl = document.getElementById("nutzerZahl");
 const snackbar   = document.getElementById("snackbar");
+const suchEl     = document.getElementById("suche");
+const filterEl   = document.getElementById("filter");
 
 let snackTimer = null;
 function melde(text) {
@@ -36,85 +41,94 @@ function datumTeile(text) {
   };
 }
 
-function span(klasse, text) {
-  const s = document.createElement("span");
-  s.className = klasse;
-  s.textContent = text;
-  return s;
-}
-
-// Zeile bauen: Person (Name, Adresse) | Datum mit Uhrzeit | Aktionen. Alles per
-// textContent - Name und Adresse stammen aus einem oeffentlichen Formular und
-// duerfen nie als HTML interpretiert werden.
-// etikett: "Angefragt" bei der Warteliste, "Seit" bei Nutzern. marken: kleine Kapseln
-// hinter dem Namen (z. B. "Du"). Das Layout (Spalten am PC, gestapelt am Handy) steht in style.css.
-function zeile(eintrag, knoepfe, etikett, marken = []) {
-  const div = document.createElement("div");
-  div.className = "admin-zeile";
-
-  const person = document.createElement("div");
-  person.className = "admin-person";
-  const kopf = document.createElement("div");
-  kopf.className = "admin-name-zeile";
-  kopf.append(span("admin-name", eintrag.name || "(ohne Namen)"), ...marken);
-  person.append(kopf, span("admin-meta", eintrag.email));
-
-  const wann = datumTeile(eintrag.created_at);
-  const datumEl = document.createElement("div");
-  datumEl.className = "admin-datum";
-  datumEl.append(span("admin-datum-etikett", etikett), span("admin-datum-tag", wann.tag));
-  if (wann.zeit) datumEl.append(span("admin-datum-zeit", wann.zeit));
-
-  const rechts = document.createElement("div");
-  rechts.className = "admin-aktionen";
-  for (const k of knoepfe) rechts.append(k);
-
-  div.append(person, datumEl, rechts);
-  return div;
+// Bausteine. Alles per textContent - Name und Adresse stammen aus einem oeffentlichen
+// Formular und duerfen nie als HTML interpretiert werden. Das Aussehen steht in
+// style.css (Abschnitt "Verwaltung, Idee A", Klassen vw-*).
+function el(tag, klasse, text) {
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  if (text != null) e.textContent = text;
+  return e;
 }
 
 function knopf(text, klasse, beiKlick) {
   const b = document.createElement("button");
+  b.type = "button";
   b.className = "btn " + klasse;
   b.textContent = text;
   b.addEventListener("click", beiKlick);
   return b;
 }
 
-function marke(text, klasse) {
-  const s = document.createElement("span");
-  s.className = "admin-marke " + klasse;
-  s.textContent = text;
-  return s;
+// Runder Anfangsbuchstaben-Kreis, die Farbe richtet sich nach der Nummer der Person.
+const AVATAR_FARBEN = ["#5e5ce6", "#ff9f0a", "#30b0c7", "#ff375f", "#34c759", "#af52de", "#007aff", "#ff6482", "#8e8e93"];
+function avatar(eintrag) {
+  const worte = String(eintrag.name || eintrag.email || "?").trim().split(/\s+/).filter(Boolean);
+  const erster = [...worte[0]][0] || "?";
+  const letzter = worte.length > 1 ? [...worte[worte.length - 1]][0] : "";
+  const a = el("span", "vw-avatar", (erster + letzter).toUpperCase());
+  a.style.background = AVATAR_FARBEN[Math.abs(Number(eintrag.id) || 0) % AVATAR_FARBEN.length];
+  a.setAttribute("aria-hidden", "true");
+  return a;
 }
 
-// Toggle-Switch fuer ein Recht: Status (an/aus) und Umschalt-Aktion in einem
-// Element, statt getrenntem Badge + Button. "aktiv=false" zeigt den Stand nur
-// noch (z.B. beim eigenen Konto, wo der Server die Aenderung ohnehin verweigert).
-function schalter(text, an, aktiv, beiAenderung) {
-  const label = document.createElement("label");
-  label.className = "switch" + (aktiv ? "" : " ist-gesperrt");
-  if (!aktiv) label.title = "Beim eigenen Konto nicht änderbar.";
-
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  input.checked = an;
-  input.disabled = !aktiv;
-  if (aktiv) input.addEventListener("change", () => beiAenderung(input));
-
-  const track = document.createElement("span");
-  track.className = "switch-track";
-  const thumb = document.createElement("span");
-  thumb.className = "switch-thumb";
-  track.append(thumb);
-
-  const beschriftung = document.createElement("span");
-  beschriftung.className = "switch-label";
-  beschriftung.textContent = text;
-
-  label.append(input, beschriftung, track);
-  return label;
+function chip(text, art) {
+  return el("span", "vw-chip " + art, text);
 }
+
+function wannText(wort, created) {
+  const wann = datumTeile(created);
+  return `${wort} ${wann.tag}${wann.zeit ? ", " + wann.zeit : ""}`;
+}
+
+// Eine offene Anfrage: Person | Freischalten, Ablehnen (am Handy beide gleich breit darunter).
+function anfrageZeile(w) {
+  const frei = knopf("Freischalten", "primary", () => bearbeite(w.id, "freischalten", frei, {}, w));
+  const ab = knopf("Ablehnen", "", () => bearbeite(w.id, "ablehnen", ab, {}, w));
+  const mitte = el("div", "vw-mitte");
+  mitte.append(
+    el("div", "vw-name", w.name || "(ohne Namen)"),
+    el("div", "vw-mail", w.email),
+    el("div", "vw-mail", wannText("angefragt", w.created_at)),
+  );
+  const z = el("div", "vw-zeile vw-anfrage");
+  const knoepfe = el("div", "vw-knoepfe");
+  knoepfe.append(frei, ab);
+  z.append(mitte, knoepfe);
+  return z;
+}
+
+// Eine Person: Kreis | Name mit Marken, Adresse | seit ... | ···
+function nutzerZeile(n, istIch) {
+  const name = el("div", "vw-name");
+  name.append(el("span", "vw-name-text", n.name || "(ohne Namen)"));
+  if (istIch) name.append(chip("Du", "du"));
+  if (n.role === "admin") name.append(chip("Admin", "admin"));
+  if (!n.todo_zugang) name.append(chip("Gesperrt", "gesperrt"));
+  const wann = datumTeile(n.created_at);
+  const mitte = el("div", "vw-mitte");
+  mitte.append(name, el("div", "vw-mail", n.email),
+    el("div", "vw-datum-klein", wannText("seit", n.created_at)));
+  const datum = el("div", "vw-datum");
+  const tagZeile = el("span", "vw-datum-tag");
+  tagZeile.append(el("span", "vw-datum-seit", "Seit "), document.createTextNode(wann.tag));
+  datum.append(tagZeile, el("span", "vw-datum-zeit", wann.zeit));
+
+  const mehr = el("button", "vw-punkte", "···");
+  mehr.type = "button";
+  mehr.setAttribute("aria-label", `Mehr zu ${n.name || n.email}`);
+  mehr.setAttribute("aria-haspopup", "menu");
+  mehr.setAttribute("aria-expanded", "false");
+  mehr.addEventListener("click", () => {
+    if (menueAusloeser === mehr) schliesseMenue(true);
+    else oeffneMenue(n, istIch, mehr);
+  });
+
+  const z = el("div", "vw-zeile");
+  z.append(avatar(n), mitte, datum, mehr);
+  return z;
+}
+
 
 /* ---------- Rueckfragen ----------
    Eigene Kaesten statt confirm() des Browsers, im selben Look wie bestaetigen()
@@ -254,15 +268,8 @@ async function rueckfrage(aktion, extra, person) {
 }
 
 async function bearbeite(id, aktion, steuerEl, extra = {}, person = {}) {
-  // Bei Schaltern (Checkbox) hat der Klick den Haken schon umgestellt, bevor
-  // dieser Code laeuft - bei Abbruch/Fehler muss das wieder zurueckgedreht werden.
-  const istSchalter = steuerEl instanceof HTMLInputElement;
-  const zurueckdrehen = () => { if (istSchalter) steuerEl.checked = !steuerEl.checked; };
-
-  if (istSchalter) steuerEl.disabled = true;   // waehrend die Rueckfrage offen ist, nicht noch einmal anfassen
   const einverstanden = await rueckfrage(aktion, extra, person);
-  if (istSchalter) steuerEl.disabled = false;
-  if (!einverstanden) { zurueckdrehen(); return; }
+  if (!einverstanden) return;
   steuerEl.disabled = true;
   try {
     const res = await fetch(API, {
@@ -273,7 +280,6 @@ async function bearbeite(id, aktion, steuerEl, extra = {}, person = {}) {
     const daten = await res.json().catch(() => ({}));
     if (!res.ok) {
       melde(daten.error || "Hat nicht geklappt.");
-      zurueckdrehen();
       steuerEl.disabled = false;
       return;
     }
@@ -301,80 +307,174 @@ async function bearbeite(id, aktion, steuerEl, extra = {}, person = {}) {
     laden();
   } catch (e) {
     melde("Server nicht erreichbar.");
-    zurueckdrehen();
     steuerEl.disabled = false;
   }
 }
 
+/* ---------- Menue je Person (···) ----------
+   Alles, was man mit einer Person tun kann, steckt hinter dem Knopf rechts in der Zeile:
+   Administrator und ToDo-Zugang als Haken-Zeilen, darunter abgesetzt die zwei roten
+   Eingriffe. Am PC ein kleines Menue am Knopf, am Handy (bis 640 px) ein Blatt von unten.
+   Jede Aktion geht danach durch dieselbe Rueckfrage wie vorher (rueckfrage()). Beim eigenen
+   Konto ist alles ausgegraut, was der Server ohnehin verweigert (Aussperr-Risiko). */
+let menueZu = null;           // raeumt das offene Menue weg
+let menueAusloeser = null;    // der ···-Knopf, zu dem es gehoert
+
+function schliesseMenue(fokusZurueck) {
+  if (!menueZu) return;
+  const zu = menueZu;
+  menueZu = null;
+  zu(fokusZurueck);
+}
+
+function oeffneMenue(n, istIch, ausloeser) {
+  schliesseMenue(false);
+  const handy = matchMedia("(max-width: 640px)").matches;
+  const menue = el("div", handy ? "vw-blatt" : "vw-menue");
+  menue.setAttribute("role", "menu");
+  menue.setAttribute("aria-label", `Aktionen für ${n.name || n.email}`);
+
+  if (handy) {
+    const kopf = el("div", "vw-blatt-kopf");
+    kopf.append(el("strong", "", n.name || "(ohne Namen)"), el("small", "", n.email), el("small", "", wannText("Seit", n.created_at)));
+    menue.append(kopf);
+  }
+
+  const punkt = (text, opt) => {
+    const b = el("button", "vw-punkt" + (opt.gefahr ? " gefahr" : ""));
+    b.type = "button";
+    b.setAttribute("role", opt.haken === undefined ? "menuitem" : "menuitemcheckbox");
+    b.append(el("span", "", text));
+    if (opt.haken !== undefined) {
+      b.setAttribute("aria-checked", String(opt.haken));
+      b.append(el("span", "vw-haken", opt.haken ? "✓" : ""));
+    }
+    b.disabled = istIch;
+    b.addEventListener("click", () => { schliesseMenue(false); opt.tun(); });
+    menue.append(b);
+  };
+  punkt("Administrator", { haken: n.role === "admin",
+    tun: () => bearbeite(n.id, "rolle", ausloeser, { rolle: n.role === "admin" ? "user" : "admin" }, n) });
+  punkt("ToDo-Zugang", { haken: !!n.todo_zugang,
+    tun: () => bearbeite(n.id, "todo", ausloeser, { todoZugang: !n.todo_zugang }, n) });
+  menue.append(el("hr", "vw-trenner"));
+  punkt("Daten löschen …", { gefahr: true, tun: () => bearbeite(n.id, "datenLoeschen", ausloeser, {}, n) });
+  punkt("Konto löschen …", { gefahr: true, tun: () => bearbeite(n.id, "nutzerLoeschen", ausloeser, {}, n) });
+  if (istIch) {
+    menue.append(el("p", "vw-menue-hinweis",
+      "Beim eigenen Konto ist das gesperrt. Deine eigenen Daten löschst du in der App unter Einstellungen › Konto."));
+  }
+
+  let dunkel = null;
+  if (handy) {
+    dunkel = el("div", "vw-dunkel");
+    dunkel.addEventListener("click", () => schliesseMenue(true));
+    const abbruch = el("button", "vw-abbruch", "Abbrechen");
+    abbruch.type = "button";
+    abbruch.addEventListener("click", () => schliesseMenue(true));
+    menue.append(abbruch);
+  }
+  document.body.append(...(dunkel ? [dunkel, menue] : [menue]));
+
+  if (!handy) {
+    const r = ausloeser.getBoundingClientRect();
+    const breite = document.documentElement.clientWidth;
+    const hoehe = document.documentElement.clientHeight;
+    const links = Math.max(8, Math.min(r.right - menue.offsetWidth, breite - menue.offsetWidth - 8));
+    let oben = r.bottom + 6;
+    if (oben + menue.offsetHeight > hoehe - 8) oben = Math.max(8, r.top - menue.offsetHeight - 6);
+    menue.style.left = links + "px";
+    menue.style.top = oben + "px";
+  }
+
+  const aufTaste = e => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); schliesseMenue(true); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const frei = [...menue.querySelectorAll(".vw-punkt:not(:disabled)")];
+    if (!frei.length) return;
+    e.preventDefault();
+    const i = frei.indexOf(document.activeElement);
+    frei[(i + (e.key === "ArrowDown" ? 1 : frei.length - 1)) % frei.length].focus();
+  };
+  const aufDruck = e => { if (!menue.contains(e.target) && e.target !== ausloeser) schliesseMenue(false); };
+  // Das kleine Menue haengt am Knopf und wuerde beim Scrollen oder Drehen falsch stehen: dann zu.
+  // Das Blatt am Handy steht fest unten, dort darf die Adressleiste ruhig ein- und ausfahren.
+  const aufAenderung = e => { if (!handy && !(e && e.target instanceof Node && menue.contains(e.target))) schliesseMenue(false); };
+  document.addEventListener("keydown", aufTaste, true);
+  document.addEventListener("pointerdown", aufDruck, true);
+  window.addEventListener("resize", aufAenderung);
+  window.addEventListener("scroll", aufAenderung, true);
+
+  menueAusloeser = ausloeser;
+  ausloeser.classList.add("an");
+  ausloeser.setAttribute("aria-expanded", "true");
+  menueZu = fokusZurueck => {
+    document.removeEventListener("keydown", aufTaste, true);
+    document.removeEventListener("pointerdown", aufDruck, true);
+    window.removeEventListener("resize", aufAenderung);
+    window.removeEventListener("scroll", aufAenderung, true);
+    menue.remove();
+    dunkel?.remove();
+    menueAusloeser = null;
+    ausloeser.classList.remove("an");
+    ausloeser.setAttribute("aria-expanded", "false");
+    if (fokusZurueck) ausloeser.focus();
+  };
+  menue.querySelector(".vw-punkt:not(:disabled)")?.focus();
+}
+
+/* ---------- Liste: Suche, Filter, Zeilen ---------- */
+let letzteDaten = null;
+let suchText = "";
+let filter = "alle";
+const FILTER = [["alle", "Alle"], ["admins", "Admins"], ["gesperrt", "Gesperrt"]];
+
 function zeichne(daten) {
+  letzteDaten = daten;
   const offen = daten.warteliste.filter(w => w.status === "offen");
 
   offenZahl.textContent = offen.length;
   nutzerZahl.textContent = daten.nutzer.length;
 
   offenEl.replaceChildren();
-  if (!offen.length) {
-    const leer = document.createElement("p");
-    leer.className = "admin-leer";
-    leer.textContent = "Keine offenen Anfragen.";
-    offenEl.append(leer);
-  }
-  for (const w of offen) {
-    const frei = knopf("Freischalten", "primary", () => bearbeite(w.id, "freischalten", frei, {}, w));
-    const ab = knopf("Ablehnen", "still", () => bearbeite(w.id, "ablehnen", ab, {}, w));
-    // Bis Oktober 2026 stand hier "via Fokus", wenn sich jemand ueber die
-    // eigene Fokus-App eingetragen hatte. Die ist in dieser App aufgegangen.
-    const z = zeile(w, [frei, ab], "Angefragt");
-    z.classList.add("ist-anfrage");
-    offenEl.append(z);
-  }
+  if (!offen.length) offenEl.append(el("p", "admin-leer", "Keine offenen Anfragen."));
+  // Bis Oktober 2026 stand bei Anfragen "via Fokus", wenn sich jemand ueber die
+  // eigene Fokus-App eingetragen hatte. Die ist in dieser App aufgegangen.
+  for (const w of offen) offenEl.append(anfrageZeile(w));
+
+  zeichneNutzer();
+}
+
+function zeichneNutzer() {
+  if (!letzteDaten) return;
+  schliesseMenue(false);
+  const alle = letzteDaten.nutzer;
+  const zahl = {
+    alle: alle.length,
+    admins: alle.filter(n => n.role === "admin").length,
+    gesperrt: alle.filter(n => !n.todo_zugang).length,
+  };
+  filterEl.replaceChildren(...FILTER.map(([schluessel, text]) => {
+    const b = el("button", "vw-seg" + (filter === schluessel ? " an" : ""), `${text} ${zahl[schluessel]}`);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(filter === schluessel));
+    b.addEventListener("click", () => { filter = schluessel; zeichneNutzer(); });
+    return b;
+  }));
+
+  const q = suchText.trim().toLowerCase();
+  const passt = n =>
+    (filter === "alle" || (filter === "admins" && n.role === "admin") || (filter === "gesperrt" && !n.todo_zugang))
+    && (!q || (n.name || "").toLowerCase().includes(q) || String(n.email).toLowerCase().includes(q));
+  const treffer = alle.filter(passt);
 
   nutzerEl.replaceChildren();
-  for (const n of daten.nutzer) {
-    const istIch = n.id === daten.ichSelbst;
-    const aktionen = [];
-    // Das eigene Konto klar kennzeichnen ("Du" hinter dem Namen) - vorher war es nur
-    // daran zu erkennen, dass die Knoepfe fehlen, und das ist kein Hinweis.
-
-    // Die Rechte-Schalter als eigene, optisch abgesetzte Gruppe - vorher
-    // standen sie lose zwischen Name und Loeschen-Knopf, kaum als
-    // zusammengehoerige Einheit erkennbar. Adminrechte und ToDo-Zugang sperren
-    // sich selbst zu entziehen serverseitig (Aussperr-Risiko) - der Schalter
-    // zeigt beim eigenen Konto nur noch den Stand, laesst sich aber nicht
-    // anfassen. Einen dritten Schalter "Fokus" gab es bis Oktober 2026 - seit
-    // der Fusion gehoeren Gewohnheiten und Timer zum ToDo-Zugang.
-    const rechte = document.createElement("div");
-    rechte.className = "admin-rechte";
-    rechte.appendChild(schalter("Admin", n.role === "admin", !istIch,
-      input => bearbeite(n.id, "rolle", input, { rolle: input.checked ? "admin" : "user" }, n)));
-    rechte.appendChild(schalter("ToDo", !!n.todo_zugang, !istIch,
-      input => bearbeite(n.id, "todo", input, { todoZugang: input.checked }, n)));
-    aktionen.push(rechte);
-
-    // Daten loeschen, Konto behalten (seit 20.12.2026). Beim eigenen Konto
-    // deaktiviert: das geht in der App unter Einstellungen > Konto, weil dort
-    // auch der Zwischenspeicher dieses Browsers mitgeraeumt wird.
-    const datenKnopf = knopf("Daten löschen", "gefahr",
-      () => bearbeite(n.id, "datenLoeschen", datenKnopf, {}, n));
-    datenKnopf.disabled = istIch;
-    if (istIch) datenKnopf.title = "Deine eigenen Daten löschst du in der App unter Einstellungen › Konto.";
-    aktionen.push(datenKnopf);
-
-    // Loeschen jetzt immer sichtbar, beim eigenen Konto nur deaktiviert -
-    // gleiches Muster wie bei den Schaltern oben (der Server verweigert die
-    // Aenderung beim eigenen Konto ohnehin). Vorher fehlte der Knopf beim
-    // eigenen Konto ganz, das sah neben den nur ausgegrauten Schaltern
-    // uneinheitlich aus.
-    const del = knopf("Löschen", "gefahr",
-      () => bearbeite(n.id, "nutzerLoeschen", del, {}, n));
-    del.disabled = istIch;
-    if (istIch) del.title = "Das eigene Konto lässt sich hier nicht löschen.";
-    aktionen.push(del);
-
-    nutzerEl.append(zeile(n, aktionen, "Seit", istIch ? [marke("Du", "du")] : []));
-  }
-
+  if (!treffer.length) nutzerEl.append(el("p", "admin-leer", alle.length ? "Niemand gefunden." : "Noch keine Nutzer."));
+  for (const n of treffer) nutzerEl.append(nutzerZeile(n, n.id === letzteDaten.ichSelbst));
 }
+
+suchEl.addEventListener("input", () => { suchText = suchEl.value; zeichneNutzer(); });
+
 
 async function laden() {
   let res;

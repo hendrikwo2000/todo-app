@@ -44,6 +44,11 @@
 
       <section class="admin-block">
         <h2>Nutzer <span id="nutzerZahl" class="zahl">0</span></h2>
+        <!-- Suche und Filter (Idee A, 20.12.2026): wirken nur auf die Liste darunter. -->
+        <div class="vw-werkzeug">
+          <input id="suche" class="vw-suche" type="search" placeholder="Name oder Mail suchen" autocomplete="off" aria-label="Nutzer suchen">
+          <div id="filter" class="vw-segment" role="group" aria-label="Filter"></div>
+        </div>
         <div id="nutzer" class="admin-liste"></div>
       </section>
     </div>
