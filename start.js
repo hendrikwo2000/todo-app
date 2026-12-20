@@ -301,7 +301,13 @@ window.zeigeHinweisAm = zeigeHinweisAm;
 try {
   if (localStorage.getItem(startHinweisSchluessel()) === "kalender") {
     localStorage.removeItem(startHinweisSchluessel());
-    setTimeout(() => zeigeHinweisAm(startSichtbar(".ein-knopf"),
-      "Deinen Google-Kalender findest du künftig in den Einstellungen.", { leuchten: true }), 2600);
+    // Der Text richtet sich danach, ob es geklappt hat: wer bei Google abgebrochen hat, hat noch
+    // keinen Kalender, der "kuenftig in den Einstellungen" stuende (Hendrik, 20.12.2026).
+    setTimeout(() => {
+      const verbunden = typeof googleZustand !== "undefined" && googleZustand.verbunden;
+      zeigeHinweisAm(startSichtbar(".ein-knopf"), verbunden
+        ? "Deinen Google-Kalender findest du künftig in den Einstellungen."
+        : "Verbinden kannst du Google jederzeit in den Einstellungen.", { leuchten: true });
+    }, 2600);
   }
 } catch (e) { /* ohne Speicher eben keine Blase */ }

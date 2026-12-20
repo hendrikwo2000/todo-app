@@ -4473,6 +4473,69 @@ document.getElementById("kontoWechseln").addEventListener("click", () => {
 document.getElementById("kontoAbmeldenZurueck")
   .addEventListener("click", () => zeigeEinAnsicht("haupt"));
 
+// ---------- Eigenen Namen aendern (seit 20.12.2026) ----------
+// "Aendern" neben dem Namen im Konto-Abschnitt: die Zeile wird zum Eingabefeld. Enter, "Fertig"
+// oder Klick daneben speichert, Escape verwirft, ein leerer Name wird verworfen. Der Server
+// (PATCH /api/auth/account) bereinigt und kuerzt den Namen; was er zurueckgibt, gilt. Bei einem
+// Fehler bleibt der alte Name stehen und die Snackbar sagt warum - das Feld bleibt nicht offen,
+// sonst loeste jedes Wegklicken den Fehler erneut aus.
+const kontoNameZeile = document.getElementById("kontoNameZeile");
+const kontoNameForm = document.getElementById("kontoNameForm");
+const kontoNameFeld = document.getElementById("kontoNameFeld");
+let kontoNameLaeuft = false;
+let kontoNameVerwerfen = false;
+
+function kontoNameBearbeiten() {
+  kontoNameVerwerfen = false;
+  kontoNameFeld.value = eigenerName;
+  kontoNameZeile.hidden = true;
+  kontoNameForm.hidden = false;
+  kontoNameFeld.focus();
+  kontoNameFeld.select();
+}
+function kontoNameSchliessen() {
+  kontoNameForm.hidden = true;
+  kontoNameZeile.hidden = false;
+}
+async function kontoNameSpeichern() {
+  if (kontoNameForm.hidden || kontoNameLaeuft || kontoNameVerwerfen) return;
+  const neu = kontoNameFeld.value.replace(/\s+/g, " ").trim();
+  if (!neu || neu === eigenerName) { kontoNameSchliessen(); return; }
+  kontoNameLaeuft = true;
+  try {
+    const res = await fetch("/api/auth/account", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: neu }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      snackInfo(d.error || "Der Name ließ sich nicht speichern.");
+    } else {
+      eigenerName = d.name || neu;
+      document.getElementById("kontoName").textContent = eigenerName;
+      setzeSeitentitel();
+      speichereCacheLokal();
+      snackInfo("Name gespeichert.");
+    }
+  } catch (e) {
+    snackInfo("Server nicht erreichbar.");
+  }
+  kontoNameLaeuft = false;
+  kontoNameSchliessen();
+}
+document.getElementById("kontoNameAendern").addEventListener("click", kontoNameBearbeiten);
+document.getElementById("kontoName").addEventListener("click", kontoNameBearbeiten);
+kontoNameForm.addEventListener("submit", e => { e.preventDefault(); kontoNameSpeichern(); });
+kontoNameFeld.addEventListener("blur", () => setTimeout(kontoNameSpeichern, 0));
+kontoNameFeld.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  // Escape gehoert hier dem Feld, nicht dem Einstellungsfenster dahinter.
+  e.preventDefault(); e.stopPropagation();
+  kontoNameVerwerfen = true;
+  kontoNameSchliessen();
+});
+
 document.getElementById("datenLoeschenStart").addEventListener("click", () => {
   const feld = document.getElementById("datenLoeschenEmail");
   feld.value = "";

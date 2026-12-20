@@ -1245,8 +1245,59 @@ html:root .hinweis-leuchtet { animation: hinweis-leuchten 1.2s ease-in-out 2; }
 html:root #tagOben .fok-oben-kopf .fok-oben-gruppe { width: auto; flex: 1; min-width: 0; margin: 0; }
 .fok-oben-kopf .fok-neu-plus { margin-right: -6px; }
 
-/* Konto-Knoepfe in den Einstellungen (seit 20.12.2026 drei statt zwei): am schmalen Handy
-   etwas kleiner, damit "Daten loeschen" und "Konto loeschen" nicht an den Rand stossen. */
-@media (max-width: 480px) {
-  html:root .ein-konto-knoepfe .btn { font-size: 13px; padding-left: 3px; padding-right: 3px; white-space: nowrap; }
+/* Konto-Knoepfe in den Einstellungen (seit 20.12.2026): zwei mal zwei statt drei in einer Reihe
+   mit dem vierten allein darunter (Hendrik: "Anordnung nicht ganz so schoen"). Oben die harmlosen
+   (Konto wechseln, Abmelden), unten die roten (Daten loeschen, Konto loeschen). Fehlt "Konto
+   wechseln" (nur mit mehreren Konten im Browser), nimmt Abmelden die ganze Breite; fehlt "Konto
+   loeschen" (Admins), nimmt "Daten loeschen" sie. Die kleinere Schrift fuer drei Spalten entfaellt. */
+html:root .ein-konto-knoepfe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html:root .ein-konto-knoepfe #kontoLoeschenStart { grid-column: auto; }
+html:root .ein-konto-knoepfe #kontoWechseln[hidden] + #kontoAbmelden { grid-column: 1 / -1; }
+html:root .ein-konto-knoepfe:has(#kontoLoeschenStart[hidden]) #datenLoeschenStart { grid-column: 1 / -1; }
+
+/* Name im Konto-Abschnitt mit "Aendern" (seit 20.12.2026). */
+.ein-konto-namenzeile { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.ein-konto-namenzeile[hidden] { display: none; }
+.ein-konto-namenzeile .ein-konto-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; cursor: text; }
+.ein-konto-aendern {
+  flex: none; border: 0; background: none; padding: 6px 0 6px 6px; margin: 0;
+  color: var(--accent); font: inherit; font-size: 14px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { .ein-konto-aendern:hover { opacity: .7; } }
+.ein-konto-namenfeld {
+  flex: 1 1 auto; min-width: 0; height: 34px; box-sizing: border-box; border: 0; border-radius: 9px;
+  padding: 0 10px; background: var(--fuellung3); color: var(--text);
+  font: inherit; font-size: 16px; font-weight: 600;   /* 16 px: iOS zoomt Felder darunter beim Antippen heran */
+}
+.ein-konto-namenfeld:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- Kalender-Kopf am Handy wie der Kopf von Heute und ToDos (seit 20.12.2026) ----------
+   Hendrik: "Der Header ist am Handy bei dem Kalender anders ... leicht verrueckt". Heute/ToDos: Titel
+   bei 26 px links, Zeile 44 px hoch (Titel und Zahnrad auf einer Mitte), Zahnrad-Flaeche 44 px
+   mit der Mitte 22 px vom Rand. Der Kalender-Kopf stand bei 14 px, 14 px niedriger und mit einem
+   38 x 30 px grossen Zahnrad weiter rechts. Die Kante des Rasters darunter bleibt bei 14 px.
+   Die Rechnung gilt auch in der Homescreen-App und im Querformat: oben steht dort bei Heute
+   max(24, --oben) + 6 px, im Kalender-Panel max(14, --oben) - der Kopf gleicht die Differenz aus. */
+html.d-klein .kal-kopf {
+  --kopf-oben: calc(max(24px, var(--oben)) + 6px - max(14px, var(--oben)));
+  box-sizing: border-box;
+  padding-top: var(--kopf-oben);
+  padding-left: calc(max(26px, env(safe-area-inset-left)) - max(14px, env(safe-area-inset-left)));
+  min-height: calc(var(--kopf-oben) + 44px);
+}
+html.d-klein .d-kal-zahnrad:not([hidden]) svg { width: 24px; height: 24px; }   /* wie das Zahnrad bei Heute */
+/* Mit dem breiteren Zahnrad und dem Rand bei 26 px wurde der Monat knapp ("Dezember ..." bei 375 px).
+   Das Zahnrad ist 44 px breit, sein Symbol 24: links daneben ist Luft, in die "Heute" und der Filter
+   ruecken duerfen. */
+@media (max-width: 560px) {
+  html.d-klein .d-kal-zahnrad:not([hidden]) { margin-left: -8px; }
+  html.d-klein #kalHeute { padding-left: 5px; padding-right: 5px; }
+  /* Gleiche Buchstabenabstaende wie der Titel bei Heute (-.02em): wirkt gleich und spart rund 10 px,
+     damit auch "September 2026" bei 375 px ohne Auslassungspunkte passt. */
+  html.d-klein .kal-monat { letter-spacing: -.02em; }
+}
+html.d-klein .d-kal-zahnrad:not([hidden]) {
+  width: 44px; height: 44px;
+  margin-right: calc(max(26px, env(safe-area-inset-right)) - 8px - max(14px, env(safe-area-inset-right)));
 }

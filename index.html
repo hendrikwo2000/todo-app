@@ -646,10 +646,22 @@
               <span class="ein-kopf-pfeil">▾</span>
             </summary>
             <div class="ein-inhalt">
-              <p id="kontoName" class="ein-konto-name">Konto</p>
+              <!-- Name mit "Aendern" (seit 20.12.2026): Tippen macht aus der Zeile ein Eingabefeld,
+                   Enter, "Fertig" oder Klick daneben speichert, Escape verwirft (app.js). -->
+              <div id="kontoNameZeile" class="ein-konto-namenzeile">
+                <p id="kontoName" class="ein-konto-name">Konto</p>
+                <button type="button" id="kontoNameAendern" class="ein-konto-aendern" aria-label="Namen ändern">Ändern</button>
+              </div>
+              <form id="kontoNameForm" class="ein-konto-namenzeile" hidden>
+                <input type="text" id="kontoNameFeld" class="ein-konto-namenfeld" maxlength="80" autocomplete="name" enterkeyhint="done" aria-label="Dein Name">
+                <button type="submit" id="kontoNameFertig" class="ein-konto-aendern">Fertig</button>
+              </form>
               <p id="kontoAdresse" class="ein-konto-mail"></p>
-              <!-- Drei Knoepfe in einer Reihe (seit 18.10.2026, vorher je einer
-                   ueber die volle Breite):
+              <!-- Zwei mal zwei (seit 20.12.2026, vorher drei in einer Reihe mit dem vierten
+                   allein darunter): oben die harmlosen (Konto wechseln, Abmelden), unten die
+                   roten (Daten loeschen, Konto loeschen). Fehlt ein Knopf, nimmt der Nachbar
+                   die ganze Breite (design-d.css). Frueher (seit 18.10.2026, vorher je einer
+                   ueber die volle Breite) drei in einer Reihe:
                    - "Konto wechseln" nur, wenn ein Admin im Browser angemeldet
                      ist (konto.js) - die Auswahl steckt in der Anmeldemaske.
                    - "Konto loeschen" immer rechts, rote Schrift statt des

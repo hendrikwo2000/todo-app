@@ -1677,9 +1677,11 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // hatten sie eine eigene Ueberschrift und davor eine leere Spalte - Hendrik:
     // "am Anfang viel Platz".
     // Mit Zeitleiste (heute) steht der Termin-Abschnitt schon oben.
-    // Zeigt die Startkarte schon "Kalender verbinden" (start.js), entfaellt hier unter
-    // Heute die Termin-Gruppe mit ihrem zweiten "Mit Google verbinden".
-    if (!zeitleiste && !(inHeute && faelligHeute && window.startkarteKalender?.())) {
+    // Unter Heute steht die Termin-Gruppe nur, wenn Google verbunden ist (Hendrik, 20.12.2026):
+    // vorher blieb nach dem Antippen von "Mit Google verbinden" auf der Startkarte (und Abbrechen
+    // bei Google) ein zweiter Verbinden-Knopf stehen - der Weg dorthin sind Neu, Kalender und
+    // Einstellungen. In den Tagen des Kalenders bleibt die Gruppe samt Knopf wie sie war.
+    if (!zeitleiste && !(inHeute && !googleZustand.verbunden)) {
     const ganztags = termineDesTages.filter(e => e.termin.ganztags);
     const mitZeit  = termineDesTages.filter(e => !e.termin.ganztags);
 
@@ -3993,7 +3995,45 @@ function kalAnsichtNachOben() {
 }
 document.addEventListener("focusout", () => setTimeout(kalAnsichtNachOben, 60));
 window.visualViewport?.addEventListener("resize", kalAnsichtNachOben);
-window.addEventListener("scroll", kalAnsichtNachOben, { passive: true });
+// Beim Scrollen nicht mehr bei JEDEM Scroll-Ereignis nach oben zurueckspringen (Hendrik, 20.12.2026:
+// "unter Heute spinnt er beim Scrollen, wenn da nicht viel ist, alles wackelt"): auf einer kurzen
+// Seite ist die Homescreen-App ein paar Punkte hoeher als der Bildschirm (Mindesthoehe, style.css);
+// wer dort wischt, schob die Seite, scrollTo(0,0) holte sie im selben Atemzug zurueck, der Finger
+// schob wieder - ein schnelles Zittern. Jetzt wird erst zurueckgesetzt, wenn Ruhe ist.
+let kalScrollRuhe = null;
+function kalNachObenSpaeter() {
+  clearTimeout(kalScrollRuhe);
+  kalScrollRuhe = setTimeout(kalAnsichtNachOben, 160);
+}
+window.addEventListener("scroll", kalNachObenSpaeter, { passive: true });
+
+// Und auf einer kurzen Seite (html.seite-kurz) wird ein senkrechter Zug gar nicht erst zum
+// Scrollen: dort gibt es nichts zu scrollen, die paar Punkte Luft sollen nicht nachgeben.
+// Ausgenommen sind Zuege, die in einer wirklich scrollbaren Flaeche beginnen (Listen in
+// Fenstern, Zeit-Rad ...), und alles mit mehr als einem Finger. Kleine Bewegungen (ein Tipp
+// mit zittrigem Finger) bleiben unberuehrt.
+let kalFinger = null;   // {x, y, sperren} der laufenden Beruehrung, sonst null
+function kalHatScrollbarenVorfahr(el) {
+  for (; el && el !== document.documentElement; el = el.parentElement) {
+    const oy = getComputedStyle(el).overflowY;
+    if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 1) return true;
+  }
+  return false;
+}
+document.addEventListener("touchstart", e => {
+  const t = e.touches[0];
+  kalFinger = e.touches.length === 1 && document.documentElement.classList.contains("seite-kurz")
+    ? { x: t.clientX, y: t.clientY, sperren: !kalHatScrollbarenVorfahr(e.target) }
+    : null;
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  if (!kalFinger || !kalFinger.sperren || e.touches.length !== 1 || !e.cancelable) return;
+  const t = e.touches[0];
+  const dy = Math.abs(t.clientY - kalFinger.y);
+  if (dy > 6 && dy > Math.abs(t.clientX - kalFinger.x)) e.preventDefault();
+}, { passive: false });
+document.addEventListener("touchend", () => { kalFinger = null; kalNachObenSpaeter(); }, { passive: true });
+document.addEventListener("touchcancel", () => { kalFinger = null; kalNachObenSpaeter(); }, { passive: true });
 // Wechsel zwischen Heute und ToDos (oder abhaken, loeschen): die Seite wird kuerzer oder
 // laenger, ohne dass jemand scrollt - dann muss die Scrollposition trotzdem nachgezogen werden.
 if (window.ResizeObserver) {

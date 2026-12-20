@@ -1,4 +1,6 @@
 /**
+ * Eigenes Konto: DELETE loescht es, PATCH aendert den Anzeigenamen (seit 20.12.2026).
+ *
  * Eigenes Konto loeschen.
  *
  * Verlangt die eigene Mailadresse als Bestaetigung im Anfragekoerper. Das ist
@@ -18,6 +20,37 @@ function json(body, status = 200, cookies = []) {
       "Cache-Control": "no-store",
     }, cookies),
   });
+}
+
+// Anzeigename aendern. Er steht in der Verwaltung, in der Kontenauswahl und in geteilten Listen;
+// angemeldet wird nur ueber die Mailadresse, die Aenderung ist also folgenlos fuer den Zugang.
+// Gleiche Grenze wie beim Eintragen (waitlist.js).
+const MAX_NAME = 80;
+
+export async function onRequestPatch({ request, env }) {
+  if (!env.DB) return json({ error: "D1-Bindung DB fehlt im Pages-Projekt" }, 500);
+
+  const { nutzer, fehler } = await nutzerOderFehler(request, env);
+  if (fehler) return fehler;
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return json({ error: "Ungueltiges JSON" }, 400);
+  }
+
+  // Steuerzeichen und mehrfache Leerzeichen raus, dann kuerzen - der Name erscheint in Mails und Listen.
+  const name = String(body?.name ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  if (!name) return json({ error: "Bitte einen Namen angeben." }, 400);
+  if (name.length > MAX_NAME) return json({ error: "Der Name ist zu lang." }, 400);
+
+  try {
+    await env.DB.prepare("UPDATE users SET name = ? WHERE id = ?").bind(name, nutzer.id).run();
+  } catch (e) {
+    return json({ error: "Datenbankfehler" }, 500);
+  }
+  return json({ name });
 }
 
 export async function onRequestDelete({ request, env }) {
