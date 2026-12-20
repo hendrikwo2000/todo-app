@@ -724,6 +724,8 @@ document.getElementById("gewFensterZu").addEventListener("click", gewFensterSchl
 gewFenster.addEventListener("click", e => { if (e.target === gewFenster) gewFensterSchliessen(); });
 // "＋ Neu" steht in der Ueberschriftzeile (summary) des Abschnitts: der Klick darf das Aufklappen
 // nicht mitnehmen.
+// Das ＋ im Kopf des Fensters (Verlauf und Statistik): gleich eine neue Gewohnheit anlegen.
+document.getElementById("gewKopfNeu").addEventListener("click", () => gewOeffneDialog(null));
 document.getElementById("gewNeuKnopf").addEventListener("click", e => {
   e.preventDefault();
   e.stopPropagation();

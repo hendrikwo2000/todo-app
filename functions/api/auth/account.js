@@ -1,5 +1,6 @@
 /**
- * Eigenes Konto: DELETE loescht es, PATCH aendert den Anzeigenamen (seit 20.12.2026).
+ * Eigenes Konto: DELETE loescht es, PATCH aendert den Anzeigenamen und/oder die Farbe des
+ * Initialen-Kreises (seit 20.12.2026).
  *
  * Eigenes Konto loeschen.
  *
@@ -26,6 +27,8 @@ function json(body, status = 200, cookies = []) {
 // angemeldet wird nur ueber die Mailadresse, die Aenderung ist also folgenlos fuer den Zugang.
 // Gleiche Grenze wie beim Eintragen (waitlist.js).
 const MAX_NAME = 80;
+// So viele Farben hat die Palette AVATAR_FARBEN in avatar.js (die Oberflaeche und dieser Server muessen zusammenpassen).
+const AVATAR_FARBEN_ANZAHL = 9;
 
 export async function onRequestPatch({ request, env }) {
   if (!env.DB) return json({ error: "D1-Bindung DB fehlt im Pages-Projekt" }, 500);
@@ -40,6 +43,22 @@ export async function onRequestPatch({ request, env }) {
     return json({ error: "Ungueltiges JSON" }, 400);
   }
 
+  if (!body || typeof body !== "object") return json({ error: "Ungueltiges JSON" }, 400);
+
+  // Farbe des Initialen-Kreises (seit 20.12.2026): Nummer 0 bis 8 aus AVATAR_FARBEN (avatar.js),
+  // null = wieder automatisch (nach der Konto-Nummer). Allein oder zusammen mit dem Namen.
+  if ("farbe" in body) {
+    const f = body.farbe;
+    const gueltig = f === null || (Number.isInteger(f) && f >= 0 && f < AVATAR_FARBEN_ANZAHL);
+    if (!gueltig) return json({ error: "Diese Farbe gibt es nicht." }, 400);
+    try {
+      await env.DB.prepare("UPDATE users SET avatar_farbe = ? WHERE id = ?").bind(f, nutzer.id).run();
+    } catch (e) {
+      return json({ error: "Datenbankfehler" }, 500);
+    }
+    if (!("name" in body)) return json({ farbe: f });
+  }
+
   // Steuerzeichen und mehrfache Leerzeichen raus, dann kuerzen - der Name erscheint in Mails und Listen.
   const name = String(body?.name ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
   if (!name) return json({ error: "Bitte einen Namen angeben." }, 400);
@@ -50,7 +69,7 @@ export async function onRequestPatch({ request, env }) {
   } catch (e) {
     return json({ error: "Datenbankfehler" }, 500);
   }
-  return json({ name });
+  return json({ name, ...("farbe" in body ? { farbe: body.farbe } : {}) });
 }
 
 export async function onRequestDelete({ request, env }) {

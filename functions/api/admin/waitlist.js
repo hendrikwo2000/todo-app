@@ -38,7 +38,7 @@ export async function onRequestGet({ request, env }) {
       "SELECT id, name, email, status, created_at FROM waitlist ORDER BY created_at DESC"
     ).all();
     const nutzer = await env.DB.prepare(
-      "SELECT id, email, name, role, todo_zugang, created_at FROM users ORDER BY created_at"
+      "SELECT id, email, name, role, todo_zugang, avatar_farbe, created_at FROM users ORDER BY created_at"
     ).all();
     // ichSelbst, damit die Oberflaeche den eigenen Rollen-Knopf ausgraut
     // statt in den Fehler oben zu laufen.

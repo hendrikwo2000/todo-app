@@ -472,10 +472,10 @@ for (const id of ["fokObenEinstellungen", "fokHeuteEinstellungen"]) {
     window.gewFensterOeffnen?.("verlauf");
   });
 }
-// Das ＋ neben der Ueberschrift unter Heute: gleich die naechste Gewohnheit anlegen.
+// Das ＋ neben der Ueberschrift unter Heute gab es nur am 20.12.2026 kurz.
 // (In der Heute-Spalte am PC gibt es keins - dort steht der Abschnitt neben dem Kalender,
 // angelegt wird unter Heute oder in den Einstellungen.)
-document.getElementById("fokObenNeu").addEventListener("click", () => window.gewOeffneNeu?.());
+// Seit 20.12.2026 weg (Hendrik): das ＋ sitzt jetzt im Kopf des Fensters Gewohnheiten (gewohnheiten.js, #gewKopfNeu).
 
 // Ein Tipp auf den Kopf (ab "heute" bis zum Pfeil) klappt den Abschnitt in der
 // Kachel auf und zu; die Wahl bleibt pro Geraet gemerkt.

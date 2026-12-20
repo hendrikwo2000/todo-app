@@ -207,12 +207,22 @@ export async function onRequestGet({ request, env }) {
       eimer.unterpunkte.push(unterpunktAus(u));
     }
 
+    // Farbe des Initialen-Kreises im Konto (seit 20.12.2026). Eigene Abfrage statt in der
+    // Sitzungsabfrage: fehlt die Spalte noch (Migration nicht eingespielt), bleibt die Farbe
+    // automatisch, und nichts anderes bricht.
+    let avatarFarbe = null;
+    try {
+      const z = await env.DB.prepare("SELECT avatar_farbe FROM users WHERE id = ?").bind(nutzerId).first();
+      if (z && z.avatar_farbe != null) avatarFarbe = z.avatar_farbe;
+    } catch (e) { /* Spalte fehlt noch */ }
+
     return json({
       // Optik: die App blendet den Verwaltungs-Zugang ein oder aus.
       // /api/admin/* prueft selbst nochmal.
       admin: nutzer.role === "admin",
       email: nutzer.email,
       name: nutzer.name,
+      farbe: avatarFarbe,                    // Nummer in AVATAR_FARBEN (avatar.js) oder null = automatisch
       nutzerId: nutzerId,
       neuesKonto: neuesKonto || undefined,
       // Reine Metadaten je Liste; der Inhalt steht in daten[id].

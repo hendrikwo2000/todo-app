@@ -53,6 +53,7 @@ CREATE TABLE users (
   name         TEXT,
   role         TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
   todo_zugang  INTEGER NOT NULL DEFAULT 1 CHECK (todo_zugang IN (0, 1)),
+  avatar_farbe INTEGER,   -- Nummer 0-8 aus AVATAR_FARBEN (avatar.js); NULL = nach der Konto-Nummer
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

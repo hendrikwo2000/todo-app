@@ -1219,58 +1219,108 @@ html:root .hinweis-leuchtet { animation: hinweis-leuchten 1.2s ease-in-out 2; }
 .anlegen-google-hinweis[hidden] { display: none; }
 .anlegen-google-hinweis p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
 
-/* ---------- Das ＋ neben "Gewohnheiten" (seit 20.12.2026, Testbericht F14) ----------
-   Heute: Kopfzeile aus Ueberschrift + ＋. */
-.fok-neu-plus {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-@media (hover: hover) { .fok-neu-plus:hover { background: var(--hover); } }
-.fok-neu-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* ---------- Kopf von "Gewohnheiten" unter Heute ----------
+   Das ＋ daneben (20.12.2026, Testbericht F14) ist am selben Tag auf Hendriks Wunsch wieder weg: es sitzt
+   jetzt im Fenster Gewohnheiten (siehe .gw-titelzeile unten). */
 .fok-oben-kopf { display: flex; align-items: center; gap: 2px; margin: 26px 0 8px; }  /* Abstand wie bei den anderen Ueberschriften (.tag-oben .kal-gruppe, oben) */
 html:root #tagOben .fok-oben-kopf .fok-oben-gruppe { width: auto; flex: 1; min-width: 0; margin: 0; }
-.fok-oben-kopf .fok-neu-plus { margin-right: -6px; }
 
-/* Konto-Knoepfe in den Einstellungen (seit 20.12.2026): zwei mal zwei statt drei in einer Reihe
-   mit dem vierten allein darunter (Hendrik: "Anordnung nicht ganz so schoen"). Oben die harmlosen
-   (Konto wechseln, Abmelden), unten die roten (Daten loeschen, Konto loeschen). Fehlt "Konto
-   wechseln" (nur mit mehreren Konten im Browser), nimmt Abmelden die ganze Breite; fehlt "Konto
-   loeschen" (Admins), nimmt "Daten loeschen" sie. Die kleinere Schrift fuer drei Spalten entfaellt. */
-html:root .ein-konto-knoepfe { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-html:root .ein-konto-knoepfe #kontoLoeschenStart { grid-column: auto; }
-html:root .ein-konto-knoepfe #kontoWechseln[hidden] + #kontoAbmelden { grid-column: 1 / -1; }
-html:root .ein-konto-knoepfe:has(#kontoLoeschenStart[hidden]) #datenLoeschenStart { grid-column: 1 / -1; }
+/* ---------- Fenster Gewohnheiten: Titel links, rundes ＋ rechts (seit 20.12.2026) ----------
+   Hendrik: "Wenn man unter Heute auf Gewohnheiten klickt (Verlauf, Statistik), da soll ein Plus sein."
+   Die Titelzeile ersetzt den frueheren Titel allein in der Reihe (er fuellte die ganze Zeile, order 2);
+   der Titel behaelt seine Schrift, das ＋ ist das runde aus den Bereichs-Koepfen (.kopf-plus). */
+.gw-box .gw-kopfzeile .gw-titelzeile {
+  flex: 1 0 100%;
+  order: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.gw-box .gw-kopfzeile .gw-titelzeile h2.gw-titel { flex: 1 1 auto; min-width: 0; order: 0; }
 
-/* Name im Konto-Abschnitt mit "Aendern" (seit 20.12.2026). */
-.ein-konto-namenzeile { display: flex; align-items: center; gap: 10px; min-height: 32px; }
-.ein-konto-namenzeile[hidden] { display: none; }
-.ein-konto-namenzeile .ein-konto-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; cursor: text; }
+/* ---------- Konto in den Einstellungen (seit 20.12.2026) ----------
+   Hendrik: statt "Konto" der Name, statt des Personen-Symbols die Initialen im farbigen Kreis (wie in der
+   Verwaltung, Farbe waehlbar), die Mailadresse darunter statt daneben - und die Knoepfe als iOS-Liste
+   ("A: iOS-Liste"). Die 2x2-Knoepfe vom selben Tag und die drei in einer Reihe davor sind weg. */
+
+/* Kopfzeile: Kreis, Name ueber Adresse, Admin-Pille, Pfeil. */
+.ein-kopf-konto { min-height: 62px; }
+.konto-avatar {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 15px; font-weight: 600; color: #fff; letter-spacing: .01em;
+}
+.ein-kopf .konto-kopf-text {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+  font-size: 17px; font-weight: 600; line-height: 1.25;
+}
+.konto-kopf-zeile { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.konto-kopf-name, .konto-kopf-mail { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.konto-kopf-mail { font-size: 13px; font-weight: 400; color: var(--muted); }
+.ein-kopf-konto .pille { margin-left: 0; }   /* die Admin-Pille steht neben dem Namen, die Mailadresse bekommt die ganze Breite darunter */
+
+/* Aufgeklappt: die Listen laufen ueber die ganze Breite (der Einzug fuer die Symbol-Kacheln entfaellt). */
+html:root .ein-konto-inhalt { padding: 4px 15px 15px; gap: 14px; }
+.ein-konto-liste {
+  display: flex; flex-direction: column;
+  background: var(--fuellung3); border-radius: 10px; overflow: hidden;
+}
+.ein-konto-zeile {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  min-height: 46px; padding: 6px 14px; box-sizing: border-box;
+  font: inherit; font-size: 16px; color: var(--text);
+}
+.ein-konto-zeile[hidden] { display: none; }
+/* Haarlinie zwischen zwei sichtbaren Zeilen (fehlt eine, entsteht keine Linie ins Leere). */
+.ein-konto-zeile:not([hidden]) ~ .ein-konto-zeile:not([hidden])::before {
+  content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: .5px solid var(--line);
+}
+
+/* Name und Farbe: links die Beschriftung, daneben der Wert. */
+.ein-konto-label { flex: none; width: 52px; color: var(--muted); font-size: 15px; }
+.ein-konto-namenzeile .ein-konto-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; cursor: text; font-size: 16px; font-weight: 400; }
 .ein-konto-aendern {
-  flex: none; border: 0; background: none; padding: 6px 0 6px 6px; margin: 0;
-  color: var(--accent); font: inherit; font-size: 14px; cursor: pointer;
+  flex: none; border: 0; background: none; padding: 8px 0 8px 6px; margin: 0;
+  color: var(--accent); font: inherit; font-size: 15px; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) { .ein-konto-aendern:hover { opacity: .7; } }
 .ein-konto-namenfeld {
   flex: 1 1 auto; min-width: 0; height: 34px; box-sizing: border-box; border: 0; border-radius: 9px;
-  padding: 0 10px; background: var(--fuellung3); color: var(--text);
-  font: inherit; font-size: 16px; font-weight: 600;   /* 16 px: iOS zoomt Felder darunter beim Antippen heran */
+  padding: 0 10px; background: var(--row); color: var(--text);
+  font: inherit; font-size: 16px; font-weight: 400;   /* 16 px: iOS zoomt Felder darunter beim Antippen heran */
 }
 .ein-konto-namenfeld:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Farbwahl: neun Kreise in einer Reihe, bei sehr schmalen Bildschirmen in zwei. Gewaehlt = weisser
+   Haken im Kreis und ein Ring in der Farbe daneben. */
+.ein-konto-farbzeile { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 10px; padding-bottom: 12px; }
+.ein-konto-farbzeile .ein-konto-label { width: auto; }   /* die Beschriftung steht ueber den Kreisen, damit alle neun in eine Reihe passen */
+.ein-konto-farben { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 4px; padding: 2px 4px; }
+.ein-konto-farbe {
+  position: relative; flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.ein-konto-farbe::after { content: ""; position: absolute; inset: -4px; }   /* grosse Tipp-Flaeche */
+.ein-konto-farbe.gewaehlt { box-shadow: 0 0 0 2px var(--fuellung3), 0 0 0 4px currentColor; }
+.ein-konto-farbe.gewaehlt::before {
+  content: ""; position: absolute; left: 8.5px; top: 5px; width: 5px; height: 10px;
+  border: solid #fff; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg);
+}
+.ein-konto-farbe:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Die Wege (Konto wechseln, Abmelden) und die roten (Daten loeschen, Konto loeschen). */
+.ein-konto-knopf {
+  width: 100%; border: 0; background: none; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ein-konto-knopf > span:first-child { flex: 1 1 auto; }
+.ein-konto-weiter { flex: none; font-size: 22px; line-height: 1; color: var(--text3); }
+.ein-konto-knopf.gefahr { color: var(--red); }
+@media (hover: hover) { .ein-konto-knopf:hover { background: var(--hover); } }
+.ein-konto-knopf:active { background: var(--hover); }
+.ein-konto-knopf:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 /* ---------- Kalender-Kopf am Handy wie der Kopf von Heute und ToDos (seit 20.12.2026) ----------
    Hendrik: "Der Header ist am Handy bei dem Kalender anders ... leicht verrueckt". Heute/ToDos: Titel
@@ -1289,9 +1339,10 @@ html.d-klein .kal-kopf {
 html.d-klein .d-kal-zahnrad:not([hidden]) svg { width: 24px; height: 24px; }   /* wie das Zahnrad bei Heute */
 /* Mit dem breiteren Zahnrad und dem Rand bei 26 px wurde der Monat knapp ("Dezember ..." bei 375 px).
    Das Zahnrad ist 44 px breit, sein Symbol 24: links daneben ist Luft, in die "Heute" und der Filter
-   ruecken duerfen. */
+   ruecken duerfen. Das Zahnrad selbst rueckte am 20.12.2026 abends um 8 px an "Heute" heran (margin-left
+   -8 px) und klebte dann 4 px neben der Kapsel; Hendrik: "zu nah". Der Ruecksprung auf 0 gibt 12 px Luft
+   und kostet den Monat 8 px - "September 2026" braucht bei 375 px rund 196 von dann 200 px. */
 @media (max-width: 560px) {
-  html.d-klein .d-kal-zahnrad:not([hidden]) { margin-left: -8px; }
   html.d-klein #kalHeute { padding-left: 5px; padding-right: 5px; }
   /* Gleiche Buchstabenabstaende wie der Titel bei Heute (-.02em): wirkt gleich und spart rund 10 px,
      damit auch "September 2026" bei 375 px ohne Auslassungspunkte passt. */

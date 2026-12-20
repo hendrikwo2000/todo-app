@@ -61,13 +61,11 @@ function knopf(text, klasse, beiKlick) {
 }
 
 // Runder Anfangsbuchstaben-Kreis, die Farbe richtet sich nach der Nummer der Person.
-const AVATAR_FARBEN = ["#5e5ce6", "#ff9f0a", "#30b0c7", "#ff375f", "#34c759", "#af52de", "#007aff", "#ff6482", "#8e8e93"];
+// Palette, Buchstaben und Farbwahl stehen seit 20.12.2026 in avatar.js (gemeinsam mit der App); die
+// Person kann ihre Farbe selbst waehlen (Einstellungen > Konto), sonst zaehlt die Konto-Nummer.
 function avatar(eintrag) {
-  const worte = String(eintrag.name || eintrag.email || "?").trim().split(/\s+/).filter(Boolean);
-  const erster = [...worte[0]][0] || "?";
-  const letzter = worte.length > 1 ? [...worte[worte.length - 1]][0] : "";
-  const a = el("span", "vw-avatar", (erster + letzter).toUpperCase());
-  a.style.background = AVATAR_FARBEN[Math.abs(Number(eintrag.id) || 0) % AVATAR_FARBEN.length];
+  const a = el("span", "vw-avatar", avatarInitialen(eintrag.name, eintrag.email));
+  a.style.background = avatarFarbe(eintrag.id, eintrag.avatar_farbe);
   a.setAttribute("aria-hidden", "true");
   return a;
 }

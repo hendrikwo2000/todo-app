@@ -199,6 +199,10 @@ const VAPID_PUBLIC_KEY = "BGDQTQDoRHFvbkqBEc5t_-A_Xa-QyUIzzN56qZigMR5jSCU8wF7HNv
 let istAdmin = false;
 let eigeneEmail = "";
 let eigenerName = "";
+// Initialen-Kreis im Konto (seit 20.12.2026): gewaehlte Farbe als Nummer in AVATAR_FARBEN (avatar.js),
+// null = automatisch nach der Konto-Nummer.
+let eigeneFarbe = null;
+let eigeneNutzerId = 0;
 
 // ---------- Hilfsfunktionen ----------
 function uid() {
@@ -1181,7 +1185,74 @@ function aktualisiereEinSubtexte() {
   document.getElementById("subListen").textContent = listen.length === 1 ? "1 Liste" : `${listen.length} Listen`;
 
   zeigeStreifenSchalter();
-  document.getElementById("subKonto").textContent = eigeneEmail;
+  zeichneKontoKopf();
+}
+
+// Kopf des Konto-Abschnitts in den Einstellungen (seit 20.12.2026): Initialen-Kreis in der Farbe des
+// Kontos, darunter Name und Mailadresse; dazu die Farbwahl und der Name in der aufgeklappten Zeile.
+// Ohne Namen steht "Konto" da. Wird nach jedem Laden und jeder Aenderung von Name oder Farbe gerufen.
+function zeichneKontoKopf() {
+  const kreis = document.getElementById("kontoAvatar");
+  kreis.textContent = avatarInitialen(eigenerName, eigeneEmail);
+  kreis.style.background = avatarFarbe(eigeneNutzerId, eigeneFarbe);
+  document.getElementById("kontoKopfName").textContent = eigenerName || "Konto";
+  document.getElementById("kontoKopfMail").textContent = eigeneEmail;
+  document.getElementById("kontoName").textContent = eigenerName || "Konto";
+
+  // Die Auswahl neu aufbauen: einmal, danach nur die Markierung nachziehen.
+  const feld = document.getElementById("kontoFarben");
+  if (!feld.children.length) {
+    AVATAR_FARBEN.forEach((f, nummer) => {
+      const knopf = document.createElement("button");
+      knopf.type = "button";
+      knopf.className = "ein-konto-farbe";
+      knopf.dataset.nummer = String(nummer);
+      knopf.style.background = f.wert;
+      knopf.style.color = f.wert;   // der Ring um die gewaehlte Farbe nimmt currentColor
+      knopf.setAttribute("role", "radio");
+      knopf.setAttribute("aria-label", f.name);
+      knopf.title = f.name;
+      knopf.addEventListener("click", () => kontoFarbeSetzen(nummer));
+      feld.appendChild(knopf);
+    });
+  }
+  // Markiert ist die Farbe, die der Kreis gerade zeigt - auch wenn sie nur automatisch zugeteilt ist.
+  const aktuell = avatarFarbe(eigeneNutzerId, eigeneFarbe);
+  for (const knopf of feld.children) {
+    const an = AVATAR_FARBEN[Number(knopf.dataset.nummer)].wert === aktuell;
+    knopf.classList.toggle("gewaehlt", an);
+    knopf.setAttribute("aria-checked", an ? "true" : "false");
+  }
+}
+
+// Eine Farbe antippen: der Kreis wechselt sofort, gespeichert wird im Konto (gilt auf jedem Geraet und
+// in der Verwaltung). Schlaegt es fehl, springt die alte Farbe zurueck und die Snackbar sagt es.
+let kontoFarbeLaeuft = false;
+async function kontoFarbeSetzen(nummer) {
+  if (kontoFarbeLaeuft || nummer === eigeneFarbe) return;
+  const vorher = eigeneFarbe;
+  eigeneFarbe = nummer;
+  zeichneKontoKopf();
+  kontoFarbeLaeuft = true;
+  try {
+    const res = await fetch("/api/auth/account", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ farbe: nummer }),
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      eigeneFarbe = vorher;
+      snackInfo(d.error || "Die Farbe ließ sich nicht speichern.");
+    } else {
+      speichereCacheLokal();
+    }
+  } catch (e) {
+    eigeneFarbe = vorher;
+    snackInfo("Server nicht erreichbar.");
+  }
+  kontoFarbeLaeuft = false;
+  zeichneKontoKopf();
 }
 
 function oeffneEinstellungen() {
@@ -2384,7 +2455,7 @@ function ladeCacheLokal() {
 function speichereCacheLokal() {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({
-      listen, daten, eigeneEmail, eigenerName, istAdmin,
+      listen, daten, eigeneEmail, eigenerName, eigeneFarbe, eigeneNutzerId, istAdmin,
     }));
   } catch (e) { /* z. B. voller Speicher - der Cache ist nur ein Fallback */ }
 }
@@ -2611,10 +2682,11 @@ function wiederherstellenAusCache() {
   daten = cache.daten;
   eigeneEmail = cache.eigeneEmail || "";
   eigenerName = cache.eigenerName || "";
+  eigeneFarbe = Number.isInteger(cache.eigeneFarbe) ? cache.eigeneFarbe : null;
+  eigeneNutzerId = Number(cache.eigeneNutzerId) || 0;
   istAdmin = !!cache.istAdmin;
   canSave = true;
-  document.getElementById("kontoName").textContent = eigenerName || "Konto";
-  document.getElementById("kontoAdresse").textContent = eigeneEmail;
+  zeichneKontoKopf();
   setzeSeitentitel();
   zeigeEinstellungenKnopf();
   // Der Spiegel ist der letzte gemeinsame Stand mit dem Server - fuer Listen
@@ -2735,9 +2807,10 @@ function uebernimmServerAntwort(antwort) {
   istAdmin = antwort.admin === true;
   eigeneEmail = antwort.email || "";
   eigenerName = antwort.name || "";
-  // Name als Ueberschrift im Konto-Abschnitt, Adresse darunter.
-  document.getElementById("kontoName").textContent = eigenerName || "Konto";
-  document.getElementById("kontoAdresse").textContent = eigeneEmail;
+  eigeneFarbe = Number.isInteger(antwort.farbe) ? antwort.farbe : null;
+  eigeneNutzerId = Number(antwort.nutzerId) || 0;
+  // Kopf des Konto-Abschnitts: Initialen-Kreis, Name, darunter die Adresse.
+  zeichneKontoKopf();
   setzeSeitentitel();
 
   listen = Array.isArray(antwort.listen) ? antwort.listen : [];
@@ -4513,7 +4586,7 @@ async function kontoNameSpeichern() {
       snackInfo(d.error || "Der Name ließ sich nicht speichern.");
     } else {
       eigenerName = d.name || neu;
-      document.getElementById("kontoName").textContent = eigenerName;
+      zeichneKontoKopf();
       setzeSeitentitel();
       speichereCacheLokal();
       snackInfo("Name gespeichert.");

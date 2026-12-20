@@ -161,7 +161,7 @@
          Fenster Gewohnheiten im Verlauf (zum Nachtragen), wie vorher das Wort
          "Gewohnheiten ›". -->
     <section id="fokOben" class="fok-oben" aria-label="Gewohnheiten heute" hidden>
-      <!-- Der Kopf: die Ueberschrift (Tipp = Verlauf) und rechts daneben das ＋ fuer die
+      <!-- Der Kopf: die Ueberschrift (Tipp = Verlauf). Am 20.12.2026 stand kurz rechts daneben das ＋ fuer die
            naechste Gewohnheit (seit 20.12.2026, Testbericht F14). Der ganze Abschnitt ist
            ausgeblendet, solange es noch keine gibt - die erste legt die Startkarte an. -->
       <div class="fok-oben-kopf">
@@ -169,7 +169,7 @@
           <span class="kal-gruppe-text">Gewohnheiten<span class="fok-titel-pfeil" aria-hidden="true">›</span></span>
           <span id="fokObenBilanz" class="kal-gruppe-anzahl"></span>
         </button>
-        <button type="button" id="fokObenNeu" class="fok-neu-plus" title="Gewohnheit anlegen" aria-label="Gewohnheit anlegen">＋</button>
+        <!-- Das ＋ stand hier am 20.12.2026 (Testbericht F14) eingebaut, am selben Tag auf Hendriks Wunsch wieder weg; es sitzt jetzt im Kopf des Fensters Gewohnheiten (#gewKopfNeu). -->
       </div>
       <div id="fokObenKoerper" class="fok-oben-koerper"></div>
     </section>
@@ -638,43 +638,65 @@
              oben, darunter Darstellung bis Verwaltung. -->
         <div class="ein-gruppe">
           <details class="ein-abschnitt" data-abschnitt="konto">
-            <summary class="ein-kopf">
-              <span class="ein-kopf-icon kachel kachel-grau" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg></span>
-              <span class="ein-kopf-text">Konto</span>
-              <span id="kontoAdminBadge" class="pille" hidden>Admin</span>
-              <span class="ein-kopf-sub" id="subKonto"></span>
+            <!-- Kopf seit 20.12.2026 (Hendrik): statt "Konto" und dem Personen-Symbol der Name im
+                 Initialen-Kreis (Farbe waehlbar, siehe unten), die Mailadresse darunter statt daneben.
+                 Gezeichnet von zeichneKontoKopf() in app.js. -->
+            <summary class="ein-kopf ein-kopf-konto">
+              <span id="kontoAvatar" class="konto-avatar" aria-hidden="true">?</span>
+              <span class="ein-kopf-text konto-kopf-text">
+                <span class="konto-kopf-zeile">
+                  <span id="kontoKopfName" class="konto-kopf-name">Konto</span>
+                  <span id="kontoAdminBadge" class="pille" hidden>Admin</span>
+                </span>
+                <span id="kontoKopfMail" class="konto-kopf-mail"></span>
+              </span>
               <span class="ein-kopf-pfeil">▾</span>
             </summary>
-            <div class="ein-inhalt">
-              <!-- Name mit "Aendern" (seit 20.12.2026): Tippen macht aus der Zeile ein Eingabefeld,
-                   Enter, "Fertig" oder Klick daneben speichert, Escape verwirft (app.js). -->
-              <div id="kontoNameZeile" class="ein-konto-namenzeile">
-                <p id="kontoName" class="ein-konto-name">Konto</p>
-                <button type="button" id="kontoNameAendern" class="ein-konto-aendern" aria-label="Namen ändern">Ändern</button>
+            <div class="ein-inhalt ein-konto-inhalt">
+              <!-- Drei Gruppen wie in den iOS-Einstellungen (seit 20.12.2026, Hendrik: "A: iOS-Liste"):
+                   1. Name und Farbe, 2. die harmlosen Wege (Konto wechseln, Abmelden), 3. die roten
+                   (Daten loeschen, Konto loeschen). Fehlt eine Zeile (hidden), rueckt der Rest nach.
+                   Davor (am selben Tag) vier Knoepfe in zwei mal zwei, vorher drei in einer Reihe. -->
+              <div class="ein-konto-liste">
+                <!-- Name mit "Aendern" (seit 20.12.2026): Tippen macht aus der Zeile ein Eingabefeld,
+                     Enter, "Fertig" oder Klick daneben speichert, Escape verwirft (app.js). -->
+                <div id="kontoNameZeile" class="ein-konto-zeile ein-konto-namenzeile">
+                  <span class="ein-konto-label">Name</span>
+                  <p id="kontoName" class="ein-konto-name">Konto</p>
+                  <button type="button" id="kontoNameAendern" class="ein-konto-aendern" aria-label="Namen ändern">Ändern</button>
+                </div>
+                <form id="kontoNameForm" class="ein-konto-zeile ein-konto-namenzeile" hidden>
+                  <span class="ein-konto-label">Name</span>
+                  <input type="text" id="kontoNameFeld" class="ein-konto-namenfeld" maxlength="80" autocomplete="name" enterkeyhint="done" aria-label="Dein Name">
+                  <button type="submit" id="kontoNameFertig" class="ein-konto-aendern">Fertig</button>
+                </form>
+                <!-- Farbe des Initialen-Kreises: neun feste Farben (avatar.js), gespeichert im Konto
+                     (PATCH /api/auth/account), gesetzt von zeichneKontoKopf() in app.js. -->
+                <div class="ein-konto-zeile ein-konto-farbzeile">
+                  <span class="ein-konto-label">Farbe</span>
+                  <div id="kontoFarben" class="ein-konto-farben" role="radiogroup" aria-label="Farbe deines Kreises"></div>
+                </div>
               </div>
-              <form id="kontoNameForm" class="ein-konto-namenzeile" hidden>
-                <input type="text" id="kontoNameFeld" class="ein-konto-namenfeld" maxlength="80" autocomplete="name" enterkeyhint="done" aria-label="Dein Name">
-                <button type="submit" id="kontoNameFertig" class="ein-konto-aendern">Fertig</button>
-              </form>
-              <p id="kontoAdresse" class="ein-konto-mail"></p>
-              <!-- Zwei mal zwei (seit 20.12.2026, vorher drei in einer Reihe mit dem vierten
-                   allein darunter): oben die harmlosen (Konto wechseln, Abmelden), unten die
-                   roten (Daten loeschen, Konto loeschen). Fehlt ein Knopf, nimmt der Nachbar
-                   die ganze Breite (design-d.css). Frueher (seit 18.10.2026, vorher je einer
-                   ueber die volle Breite) drei in einer Reihe:
-                   - "Konto wechseln" nur, wenn ein Admin im Browser angemeldet
-                     ist (konto.js) - die Auswahl steckt in der Anmeldemaske.
-                   - "Konto loeschen" immer rechts, rote Schrift statt des
-                     frueheren roten Kastens "Unwiderruflich": die Rueckfrage
-                     verlangt ohnehin die abgetippte Adresse. Fuer Admins
-                     ausgeblendet (app.js) - der einzige Admin darf sich nicht
-                     loeschen, der Server sperrt das zusaetzlich.
-                   Bis Oktober 2026 stand hier auch "ToDo-Zugang aufgeben". -->
-              <div class="ein-konto-knoepfe">
-                <button type="button" id="kontoWechseln" class="btn" hidden>Konto wechseln</button>
-                <button type="button" id="kontoAbmelden" class="btn">Abmelden</button>
-                <button type="button" id="datenLoeschenStart" class="btn gefahr">Daten löschen</button>
-                <button type="button" id="kontoLoeschenStart" class="btn gefahr">Konto löschen</button>
+              <!-- Die Wege: "Konto wechseln" nur, wenn ein Admin im Browser angemeldet ist (konto.js) - die
+                   Auswahl steckt in der Anmeldemaske. "Konto loeschen" ist fuer Admins ausgeblendet
+                   (app.js): der einzige Admin darf sich nicht loeschen, der Server sperrt das zusaetzlich;
+                   die Rueckfrage verlangt sonst die abgetippte Adresse. Bis Oktober 2026 stand hier auch
+                   "ToDo-Zugang aufgeben". -->
+              <div class="ein-konto-liste">
+                <button type="button" id="kontoWechseln" class="ein-konto-zeile ein-konto-knopf" hidden>
+                  <span>Konto wechseln</span><span class="ein-konto-weiter" aria-hidden="true">›</span>
+                </button>
+                <button type="button" id="kontoAbmelden" class="ein-konto-zeile ein-konto-knopf">
+                  <span>Abmelden</span>
+                </button>
+              </div>
+              <div class="ein-konto-liste">
+                <button type="button" id="datenLoeschenStart" class="ein-konto-zeile ein-konto-knopf gefahr">
+                  <span>Daten löschen</span>
+                </button>
+                <button type="button" id="kontoLoeschenStart" class="ein-konto-zeile ein-konto-knopf gefahr">
+                  <span>Konto löschen</span>
+                </button>
               </div>
             </div>
           </details>
@@ -1068,7 +1090,14 @@
     <div class="admin-popup-box einstellungen gw-box" role="dialog" aria-labelledby="gewFensterTitel">
       <header class="ein-kopfzeile gw-kopfzeile">
         <button type="button" class="ein-zurueck" hidden>‹ Einstellungen</button>
-        <h2 id="gewFensterTitel" class="gw-titel">Gewohnheiten</h2>
+        <!-- Titelzeile mit dem ＋ rechts (seit 20.12.2026, Hendrik: das ＋ gehoert ins Fenster, nicht neben
+             "Gewohnheiten" unter Heute). Gilt fuer Verlauf und Statistik. -->
+        <div class="gw-titelzeile">
+          <h2 id="gewFensterTitel" class="gw-titel">Gewohnheiten</h2>
+          <button type="button" id="gewKopfNeu" class="kopf-plus" title="Gewohnheit anlegen" aria-label="Gewohnheit anlegen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
         <button type="button" id="gewFensterZu" class="ein-schliessen"
                 aria-label="Gewohnheiten schließen" title="Schließen">✕</button>
       </header>
@@ -1682,6 +1711,7 @@
        Speicherschluessel haengt am Konto des Tabs), kalender.js liest den
        Zustand aus app.js (daten, listen, aktiveListe) und muss danach laufen. -->
   <script src="konto.js"></script>
+  <script src="avatar.js"></script>
   <script src="app.js"></script>
   <script src="kalender.js"></script>
   <!-- Gewohnheiten (seit der Fusion mit der Fokus-App, Oktober 2026):
