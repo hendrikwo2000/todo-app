@@ -30,12 +30,16 @@ function avatarInitialen(name, email) {
   return (erster + letzter).toUpperCase();
 }
 
-// Die Farbe als CSS-Wert: die gewaehlte Nummer, sonst nach der Konto-Nummer (wie bis dahin in der
-// Verwaltung). Eine ungueltige Nummer zaehlt als nicht gewaehlt.
-function avatarFarbe(kontoId, gewaehlt) {
+// Die Nummer der Farbe: die gewaehlte, sonst nach der Konto-Nummer (wie bis dahin in der Verwaltung).
+// Eine ungueltige Nummer zaehlt als nicht gewaehlt.
+function avatarFarbNummer(kontoId, gewaehlt) {
   const n = AVATAR_FARBEN.length;
-  const nummer = Number.isInteger(gewaehlt) && gewaehlt >= 0 && gewaehlt < n
+  return Number.isInteger(gewaehlt) && gewaehlt >= 0 && gewaehlt < n
     ? gewaehlt
     : Math.abs(Number(kontoId) || 0) % n;
-  return AVATAR_FARBEN[nummer].wert;
+}
+
+// Dieselbe Farbe als CSS-Wert.
+function avatarFarbe(kontoId, gewaehlt) {
+  return AVATAR_FARBEN[avatarFarbNummer(kontoId, gewaehlt)].wert;
 }

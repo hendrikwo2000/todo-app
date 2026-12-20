@@ -28,6 +28,18 @@ export async function onRequestGet({ request, env }) {
         aktiv: gewaehlt != null ? s.nutzer.id === gewaehlt : s.haupt,
       }));
     }
+    // Farbe des Initialen-Kreises je Konto (seit 20.12.2026). Eigene Abfrage in try/catch wie in
+    // todos.js: fehlt die Spalte noch, bleibt die Farbe automatisch (null) und die Liste kommt trotzdem.
+    if (konten.length) {
+      try {
+        const ids = konten.map(k => k.id);
+        const z = await env.DB.prepare(
+          `SELECT id, avatar_farbe FROM users WHERE id IN (${ids.map(() => "?").join(",")})`
+        ).bind(...ids).all();
+        const farbeVon = new Map(z.results.map(r => [r.id, r.avatar_farbe]));
+        for (const k of konten) k.farbe = farbeVon.get(k.id) ?? null;
+      } catch (e) { /* Spalte fehlt noch */ }
+    }
   } catch (e) {
     // Datenbank kurz weg: dann eben keine Liste - Anmelden geht trotzdem.
   }

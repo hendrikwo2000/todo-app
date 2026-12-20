@@ -653,36 +653,19 @@
               <span class="ein-kopf-pfeil">▾</span>
             </summary>
             <div class="ein-inhalt ein-konto-inhalt">
-              <!-- Drei Gruppen wie in den iOS-Einstellungen (seit 20.12.2026, Hendrik: "A: iOS-Liste"):
-                   1. Name und Farbe, 2. die harmlosen Wege (Konto wechseln, Abmelden), 3. die roten
-                   (Daten loeschen, Konto loeschen). Fehlt eine Zeile (hidden), rueckt der Rest nach.
-                   Davor (am selben Tag) vier Knoepfe in zwei mal zwei, vorher drei in einer Reihe. -->
-              <div class="ein-konto-liste">
-                <!-- Name mit "Aendern" (seit 20.12.2026): Tippen macht aus der Zeile ein Eingabefeld,
-                     Enter, "Fertig" oder Klick daneben speichert, Escape verwirft (app.js). -->
-                <div id="kontoNameZeile" class="ein-konto-zeile ein-konto-namenzeile">
-                  <span class="ein-konto-label">Name</span>
-                  <p id="kontoName" class="ein-konto-name">Konto</p>
-                  <button type="button" id="kontoNameAendern" class="ein-konto-aendern" aria-label="Namen ändern">Ändern</button>
-                </div>
-                <form id="kontoNameForm" class="ein-konto-zeile ein-konto-namenzeile" hidden>
-                  <span class="ein-konto-label">Name</span>
-                  <input type="text" id="kontoNameFeld" class="ein-konto-namenfeld" maxlength="80" autocomplete="name" enterkeyhint="done" aria-label="Dein Name">
-                  <button type="submit" id="kontoNameFertig" class="ein-konto-aendern">Fertig</button>
-                </form>
-                <!-- Farbe des Initialen-Kreises: neun feste Farben (avatar.js), gespeichert im Konto
-                     (PATCH /api/auth/account), gesetzt von zeichneKontoKopf() in app.js. -->
-                <div class="ein-konto-zeile ein-konto-farbzeile">
-                  <span class="ein-konto-label">Farbe</span>
-                  <div id="kontoFarben" class="ein-konto-farben" role="radiogroup" aria-label="Farbe deines Kreises"></div>
-                </div>
-              </div>
+              <!-- Zwei Gruppen wie in den iOS-Einstellungen (Hendrik 20.12.2026: "A: iOS-Liste"): oben die
+                   harmlosen Wege, unten die roten. Seit dem Abend des 20.12. steht Name und Farbe nicht mehr
+                   in der aufgeklappten Zeile, sondern hinter "Bearbeiten" (Fenster wie beim Bereich,
+                   kontoBearbeitenFenster in app.js). Fehlt eine Zeile (hidden), rueckt der Rest nach. -->
               <!-- Die Wege: "Konto wechseln" nur, wenn ein Admin im Browser angemeldet ist (konto.js) - die
                    Auswahl steckt in der Anmeldemaske. "Konto loeschen" ist fuer Admins ausgeblendet
                    (app.js): der einzige Admin darf sich nicht loeschen, der Server sperrt das zusaetzlich;
                    die Rueckfrage verlangt sonst die abgetippte Adresse. Bis Oktober 2026 stand hier auch
                    "ToDo-Zugang aufgeben". -->
               <div class="ein-konto-liste">
+                <button type="button" id="kontoBearbeiten" class="ein-konto-zeile ein-konto-knopf">
+                  <span>Bearbeiten</span><span class="ein-konto-weiter" aria-hidden="true">›</span>
+                </button>
                 <button type="button" id="kontoWechseln" class="ein-konto-zeile ein-konto-knopf" hidden>
                   <span>Konto wechseln</span><span class="ein-konto-weiter" aria-hidden="true">›</span>
                 </button>
@@ -992,12 +975,9 @@
       <div id="datenLoeschenFrage" hidden>
         <div class="admin-popup-icon">⚠️</div>
         <h2>Daten löschen</h2>
-        <p>Alle deine Listen mit Bereichen und ToDos, deine Gewohnheiten, die
-           gebuchten Zeiten und die Verbindung zu Google Kalender werden
-           unwiderruflich gelöscht — auch für Personen, mit denen du geteilt
-           hast. Dein Konto bleibt, du fängst danach wieder wie neu an. Dein
-           Kalender bei Google bleibt unberührt. Tipp zur Bestätigung deine
-           Adresse ein.</p>
+        <p>Deine Listen, ToDos, Gewohnheiten, Zeiten und die Google-Verbindung
+           werden unwiderruflich gelöscht — auch für Personen, mit denen du
+           geteilt hast. Dein Konto bleibt. Tipp zur Bestätigung deine Adresse ein.</p>
         <input type="email" id="datenLoeschenEmail" placeholder="E-Mail-Adresse" autocomplete="off">
         <button type="button" id="datenLoeschenJa" class="btn gefahr">Endgültig löschen</button>
         <div id="datenMsg" class="lock-msg" aria-live="polite"></div>

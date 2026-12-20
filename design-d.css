@@ -1277,40 +1277,27 @@ html:root .ein-konto-inhalt { padding: 4px 15px 15px; gap: 14px; }
   content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: .5px solid var(--line);
 }
 
-/* Name und Farbe: links die Beschriftung, daneben der Wert. */
-.ein-konto-label { flex: none; width: 52px; color: var(--muted); font-size: 15px; }
-.ein-konto-namenzeile .ein-konto-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; cursor: text; font-size: 16px; font-weight: 400; }
-.ein-konto-aendern {
-  flex: none; border: 0; background: none; padding: 8px 0 8px 6px; margin: 0;
-  color: var(--accent); font: inherit; font-size: 15px; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-@media (hover: hover) { .ein-konto-aendern:hover { opacity: .7; } }
-.ein-konto-namenfeld {
-  flex: 1 1 auto; min-width: 0; height: 34px; box-sizing: border-box; border: 0; border-radius: 9px;
-  padding: 0 10px; background: var(--row); color: var(--text);
-  font: inherit; font-size: 16px; font-weight: 400;   /* 16 px: iOS zoomt Felder darunter beim Antippen heran */
-}
-.ein-konto-namenfeld:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Fenster "Konto bearbeiten" (Name und Farbe, wie das Fenster Bereich): grosser Kreis als Vorschau oben. */
+.konto-fenster-vorschau { display: flex; justify-content: center; margin: 2px 0 14px; }
+.konto-avatar-gross { width: 68px; height: 68px; font-size: 26px; }
 
-/* Farbwahl: neun Kreise in einer Reihe, bei sehr schmalen Bildschirmen in zwei. Gewaehlt = weisser
-   Haken im Kreis und ein Ring in der Farbe daneben. */
-.ein-konto-farbzeile { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 10px; padding-bottom: 12px; }
-.ein-konto-farbzeile .ein-konto-label { width: auto; }   /* die Beschriftung steht ueber den Kreisen, damit alle neun in eine Reihe passen */
-.ein-konto-farben { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 4px; padding: 2px 4px; }
-.ein-konto-farbe {
-  position: relative; flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
+/* Kontoauswahl "Konto wechseln" (Anmeldemaske, app.js login): Kreis mit Initialen links, Name und Adresse
+   daneben, ein leichter Hover wie bei den Zeilen der Einstellungen (Hendrik, 20.12.2026). Der Hover nur mit
+   Maus (@media hover): am Touchscreen frisst er sonst den ersten Tipp. */
+html:root .lock-box .lock-konto { flex-direction: row; align-items: center; gap: 12px; padding-top: 10px; padding-bottom: 10px;
+  transition: background .15s, border-color .15s; }
+html:root .lock-box .lock-konto .konto-avatar { width: 38px; height: 38px; font-size: 14px; }
+.lock-konto-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+/* Beim Drueberfahren etwas kraeftigere Fuellung (--fuellung statt --fuellung3: hell wie dunkel eine Stufe mehr);
+   die gestrichelte "Konto hinzufuegen"-Zeile ist sonst leer und bekommt die Grundfuellung. */
+@media (hover: hover) {
+  html:root .lock-box .lock-konto:hover { background: var(--fuellung); }
+  html:root .lock-box .lock-konto-neu:hover { background: var(--fuellung3); }
 }
-.ein-konto-farbe::after { content: ""; position: absolute; inset: -4px; }   /* grosse Tipp-Flaeche */
-.ein-konto-farbe.gewaehlt { box-shadow: 0 0 0 2px var(--fuellung3), 0 0 0 4px currentColor; }
-.ein-konto-farbe.gewaehlt::before {
-  content: ""; position: absolute; left: 8.5px; top: 5px; width: 5px; height: 10px;
-  border: solid #fff; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg);
-}
-.ein-konto-farbe:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+html:root .lock-box .lock-konto:active { background: var(--fuellung); }
+html:root .lock-box .lock-konto-neu:active { background: var(--fuellung3); }
 
-/* Die Wege (Konto wechseln, Abmelden) und die roten (Daten loeschen, Konto loeschen). */
+/* Die Wege (Bearbeiten, Konto wechseln, Abmelden) und die roten (Daten loeschen, Konto loeschen). */
 .ein-konto-knopf {
   width: 100%; border: 0; background: none; text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent;

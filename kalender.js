@@ -2835,7 +2835,10 @@ async function terminAnfrage(methode, rumpf) {
 // `fAuftrag`: die Felder, die gespeichert werden sollen - Standard ist das offene
 // Formular. Mit Angabe laeuft es im Hintergrund (Wechsel auf einen anderen Termin);
 // Fenster und Knoepfe werden dann nur angefasst, wenn dieses Formular noch offen ist.
-async function speichereTermin(termin, fAuftrag) {
+// danachAnsicht (seit 20.12.2026 abends, Hendrik): nach dem Speichern bleibt das Fenster offen und zeigt wieder die
+// Ansicht dieses einen Termins, statt zu schliessen - so beim Tipp auf die freie Flaeche unten im Bearbeiten-Fenster
+// (siehe dort). Bei einer Serie schliesst es wie bisher: "dieser und folgende" kann die Kennung des Termins aendern.
+async function speichereTermin(termin, fAuftrag, danachAnsicht = false) {
   const f = fAuftrag || formularFelder;
   if (!f || f.speichert) return;
   const offen = () => formularFelder === f;
@@ -2888,7 +2891,14 @@ async function speichereTermin(termin, fAuftrag) {
   const ok = await terminAnfrage(termin ? "PUT" : "POST", rumpf);
   f.speichert = false;
   if (!ok) { for (const b of knoepfe) b.disabled = false; return; }
-  if (offen()) schliesseTerminFormular();
+  if (offen()) {
+    if (danachAnsicht && termin && !termin.serieId) {
+      f.modus = "ansicht";
+      f.ausgang = terminSchnappschuss(f);
+      f.wdhAngefasst = false;
+      zeichneTerminPopup();
+    } else schliesseTerminFormular();
+  }
   // Frisch holen statt von Hand nachzupflegen: so steht im Panel genau das,
   // was bei Google steht - bei einer Serie auch alle anderen Tage.
   googleGeladen = null;
@@ -4574,6 +4584,22 @@ kalTerminPopup.addEventListener("click", e => {
   if (f && f.modus === "bearbeiten") speichereTermin(formularTermin);
   else if (f && f.modus === "neu" && f.titel.trim()) speichereTermin(formularTermin);
   else schliesseTerminFormular();
+});
+// Ein Tipp auf die FREIE Flaeche unten im Bearbeiten-Fenster eines bestehenden Termins (seit 20.12.2026 abends,
+// Hendrik: "in eine leere Flaeche klicke, also unten") speichert und zeigt wieder die Ansicht dieses einen
+// Termins - ohne Aenderung gleich die Ansicht, ohne Anfrage. "Frei" heisst: der Grund des Fensters selbst, UNTER
+// der letzten Gruppe; Luecken zwischen den Gruppen und Klicks auf Felder, Zeilen oder Knoepfe zaehlen nicht (ein
+// Tipp neben ein Feld soll nichts speichern). Neue Termine und die Seite "Wiederholung" sind ausgenommen. Das
+// Klicken ausserhalb des Fensters bleibt wie oben beschrieben: speichern und schliessen.
+kalTerminBox.addEventListener("click", e => {
+  const f = formularFelder;
+  if (!formularOffen || !f || f.modus !== "bearbeiten" || f.seite === "wiederholung" || !formularTermin) return;
+  const inhalt = kalTerminBox.querySelector(".kal-form-inhalt");
+  if (!inhalt || (e.target !== inhalt && e.target !== inhalt.parentElement)) return;
+  const letztes = inhalt.lastElementChild;
+  if (letztes && e.clientY <= letztes.getBoundingClientRect().bottom + 4) return;
+  if (!terminGeaendert(f)) { f.modus = "ansicht"; zeichneTerminPopup(); return; }
+  speichereTermin(formularTermin, f, true);
 });
 // Ohne Schleier (PC/iPad ab 700 px, seit 19.12.2026 abends auch unter 1200 px: das Fenster
 // steht als Spalte daneben, die Ueberlagerung nimmt keine Klicks an) trifft ein Klick

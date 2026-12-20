@@ -637,7 +637,16 @@ function login({ wechseln = false } = {}) {
         const m = document.createElement("span");
         m.className = "lock-konto-mail";
         m.textContent = k.email;
-        knopf.append(n, m);
+        // Initialen-Kreis in der Farbe des Kontos (seit 20.12.2026), wie im Konto-Kopf der Einstellungen.
+        const kreis = document.createElement("span");
+        kreis.className = "konto-avatar";
+        kreis.setAttribute("aria-hidden", "true");
+        kreis.textContent = avatarInitialen(k.name, k.email);
+        kreis.style.background = avatarFarbe(k.id, k.farbe);
+        const text = document.createElement("span");
+        text.className = "lock-konto-text";
+        text.append(n, m);
+        knopf.append(kreis, text);
         knopf.addEventListener("click", () => {
           if (!k.aktiv) wechsleKonto(k.id, konten.length);
           else if (wechseln) schliessen();
@@ -1189,70 +1198,14 @@ function aktualisiereEinSubtexte() {
 }
 
 // Kopf des Konto-Abschnitts in den Einstellungen (seit 20.12.2026): Initialen-Kreis in der Farbe des
-// Kontos, darunter Name und Mailadresse; dazu die Farbwahl und der Name in der aufgeklappten Zeile.
-// Ohne Namen steht "Konto" da. Wird nach jedem Laden und jeder Aenderung von Name oder Farbe gerufen.
+// Kontos, darunter Name und Mailadresse. Ohne Namen steht "Konto" da. Wird nach dem Laden und nach jeder
+// Aenderung von Name oder Farbe gerufen (kontoBearbeitenFenster weiter unten).
 function zeichneKontoKopf() {
   const kreis = document.getElementById("kontoAvatar");
   kreis.textContent = avatarInitialen(eigenerName, eigeneEmail);
   kreis.style.background = avatarFarbe(eigeneNutzerId, eigeneFarbe);
   document.getElementById("kontoKopfName").textContent = eigenerName || "Konto";
   document.getElementById("kontoKopfMail").textContent = eigeneEmail;
-  document.getElementById("kontoName").textContent = eigenerName || "Konto";
-
-  // Die Auswahl neu aufbauen: einmal, danach nur die Markierung nachziehen.
-  const feld = document.getElementById("kontoFarben");
-  if (!feld.children.length) {
-    AVATAR_FARBEN.forEach((f, nummer) => {
-      const knopf = document.createElement("button");
-      knopf.type = "button";
-      knopf.className = "ein-konto-farbe";
-      knopf.dataset.nummer = String(nummer);
-      knopf.style.background = f.wert;
-      knopf.style.color = f.wert;   // der Ring um die gewaehlte Farbe nimmt currentColor
-      knopf.setAttribute("role", "radio");
-      knopf.setAttribute("aria-label", f.name);
-      knopf.title = f.name;
-      knopf.addEventListener("click", () => kontoFarbeSetzen(nummer));
-      feld.appendChild(knopf);
-    });
-  }
-  // Markiert ist die Farbe, die der Kreis gerade zeigt - auch wenn sie nur automatisch zugeteilt ist.
-  const aktuell = avatarFarbe(eigeneNutzerId, eigeneFarbe);
-  for (const knopf of feld.children) {
-    const an = AVATAR_FARBEN[Number(knopf.dataset.nummer)].wert === aktuell;
-    knopf.classList.toggle("gewaehlt", an);
-    knopf.setAttribute("aria-checked", an ? "true" : "false");
-  }
-}
-
-// Eine Farbe antippen: der Kreis wechselt sofort, gespeichert wird im Konto (gilt auf jedem Geraet und
-// in der Verwaltung). Schlaegt es fehl, springt die alte Farbe zurueck und die Snackbar sagt es.
-let kontoFarbeLaeuft = false;
-async function kontoFarbeSetzen(nummer) {
-  if (kontoFarbeLaeuft || nummer === eigeneFarbe) return;
-  const vorher = eigeneFarbe;
-  eigeneFarbe = nummer;
-  zeichneKontoKopf();
-  kontoFarbeLaeuft = true;
-  try {
-    const res = await fetch("/api/auth/account", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ farbe: nummer }),
-    });
-    if (!res.ok) {
-      const d = await res.json().catch(() => ({}));
-      eigeneFarbe = vorher;
-      snackInfo(d.error || "Die Farbe ließ sich nicht speichern.");
-    } else {
-      speichereCacheLokal();
-    }
-  } catch (e) {
-    eigeneFarbe = vorher;
-    snackInfo("Server nicht erreichbar.");
-  }
-  kontoFarbeLaeuft = false;
-  zeichneKontoKopf();
 }
 
 function oeffneEinstellungen() {
@@ -4546,68 +4499,155 @@ document.getElementById("kontoWechseln").addEventListener("click", () => {
 document.getElementById("kontoAbmeldenZurueck")
   .addEventListener("click", () => zeigeEinAnsicht("haupt"));
 
-// ---------- Eigenen Namen aendern (seit 20.12.2026) ----------
-// "Aendern" neben dem Namen im Konto-Abschnitt: die Zeile wird zum Eingabefeld. Enter, "Fertig"
-// oder Klick daneben speichert, Escape verwirft, ein leerer Name wird verworfen. Der Server
-// (PATCH /api/auth/account) bereinigt und kuerzt den Namen; was er zurueckgibt, gilt. Bei einem
-// Fehler bleibt der alte Name stehen und die Snackbar sagt warum - das Feld bleibt nicht offen,
-// sonst loeste jedes Wegklicken den Fehler erneut aus.
-const kontoNameZeile = document.getElementById("kontoNameZeile");
-const kontoNameForm = document.getElementById("kontoNameForm");
-const kontoNameFeld = document.getElementById("kontoNameFeld");
-let kontoNameLaeuft = false;
-let kontoNameVerwerfen = false;
+// ---------- Konto bearbeiten: Name und Farbe (seit 20.12.2026 abends) ----------
+// Hendrik: in den Einstellungen sollen unter "Konto" nur die Knoepfe stehen; "Bearbeiten" oeffnet ein
+// Fenster, in dem man Name und Farbe aendert - die Farbe wie im Fenster Bereich (Zeile "Farbe ● Orange ›",
+// die Auswahl als kleines Popup darunter). Aufbau und Schliessen wie bereichFenster: Abbrechen, ✕, Escape
+// und ein Klick daneben verwerfen, Fertig/Speichern/Enter im Namen speichern. Gespeichert wird nur, was
+// sich geaendert hat: eine nie gewaehlte Farbe bleibt "automatisch" (NULL), auch wenn man nur den Namen
+// aendert. Der Server (PATCH /api/auth/account) bereinigt und kuerzt den Namen; was er zurueckgibt, gilt.
+function kontoBearbeitenFenster() {
+  const startFarbe = avatarFarbNummer(eigeneNutzerId, eigeneFarbe);
+  let farbe = startFarbe;
+  const overlay = document.createElement("div");
+  overlay.className = "admin-popup eingabe-popup bereich-fenster konto-fenster";
+  const box = document.createElement("div");
+  box.className = "admin-popup-box";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", "Konto bearbeiten");
+  box.innerHTML = `
+    <h2 class="bereich-titel-alt">Konto bearbeiten</h2>
+    <div class="konto-fenster-vorschau"><span class="konto-avatar konto-avatar-gross" aria-hidden="true"></span></div>
+    <div class="bereich-kopf">
+      <input type="text" class="eingabe-feld" maxlength="80" autocomplete="name" enterkeyhint="done"
+             aria-label="Dein Name" placeholder="Dein Name">
+      <button type="button" class="bereich-farbe-zeile" aria-haspopup="true" aria-expanded="false">
+        <span>Farbe</span>
+        <span class="bereich-farbe-wert"><span class="bereich-farbe-punkt"></span><span class="bereich-farbe-name"></span><span class="bereich-farbe-pfeil" aria-hidden="true">›</span></span>
+      </button>
+      <div class="bereich-farben" role="radiogroup" aria-label="Farbe" hidden>
+        ${AVATAR_FARBEN.map((f, n) => `<button type="button" class="farbe-swatch" data-farbe="${n}" role="radio" title="${f.name}" aria-label="${f.name}" style="background:${f.wert}"></button>`).join("")}
+      </div>
+    </div>
+    <div class="knopfreihe">
+      <button type="button" class="btn bereich-ab">Abbrechen</button>
+      <button type="button" class="btn primary bereich-ok">Fertig</button>
+    </div>`;
+  overlay.appendChild(box);
+  // Kopf wie bei den anderen Fenstern: am PC/iPad ✕ links, Titel, blaue Kapsel; am Handy blendet
+  // design-d.css ihn aus (Titel oben, Abbrechen | Fertig unten).
+  box.prepend(blattKopf({
+    titel: "Konto bearbeiten",
+    zu: () => schliess(),
+    ok: () => nimm(),
+    okText: "Fertig",
+    pille: { text: "Speichern", aktion: () => nimm() },
+  }).kopf);
 
-function kontoNameBearbeiten() {
-  kontoNameVerwerfen = false;
-  kontoNameFeld.value = eigenerName;
-  kontoNameZeile.hidden = true;
-  kontoNameForm.hidden = false;
-  kontoNameFeld.focus();
-  kontoNameFeld.select();
-}
-function kontoNameSchliessen() {
-  kontoNameForm.hidden = true;
-  kontoNameZeile.hidden = false;
-}
-async function kontoNameSpeichern() {
-  if (kontoNameForm.hidden || kontoNameLaeuft || kontoNameVerwerfen) return;
-  const neu = kontoNameFeld.value.replace(/\s+/g, " ").trim();
-  if (!neu || neu === eigenerName) { kontoNameSchliessen(); return; }
-  kontoNameLaeuft = true;
-  try {
-    const res = await fetch("/api/auth/account", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: neu }),
-    });
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      snackInfo(d.error || "Der Name ließ sich nicht speichern.");
-    } else {
-      eigenerName = d.name || neu;
+  const feld = box.querySelector(".eingabe-feld");
+  feld.value = eigenerName;
+  const vorschau = box.querySelector(".konto-avatar");
+  const farbZeile = box.querySelector(".bereich-farbe-zeile");
+  const farbPopup = box.querySelector(".bereich-farben");
+  const farbPopupZu = () => {
+    if (farbPopup.hidden) return false;
+    farbPopup.hidden = true;
+    farbZeile.setAttribute("aria-expanded", "false");
+    return true;
+  };
+  const zeige = () => {
+    vorschau.textContent = avatarInitialen(feld.value.trim() || eigenerName, eigeneEmail);
+    vorschau.style.background = AVATAR_FARBEN[farbe].wert;
+    for (const s of farbPopup.querySelectorAll("[data-farbe]")) {
+      const an = Number(s.dataset.farbe) === farbe;
+      s.classList.toggle("aktiv", an);
+      s.setAttribute("aria-checked", String(an));
+    }
+    box.querySelector(".bereich-farbe-punkt").style.background = AVATAR_FARBEN[farbe].wert;
+    box.querySelector(".bereich-farbe-name").textContent = AVATAR_FARBEN[farbe].name;
+  };
+  zeige();
+  feld.addEventListener("input", zeige);
+  farbZeile.addEventListener("click", () => {
+    if (farbPopupZu()) return;
+    farbPopup.hidden = false;
+    farbZeile.setAttribute("aria-expanded", "true");
+    (farbPopup.querySelector(".aktiv") || farbPopup.querySelector("[data-farbe]")).focus();
+  });
+  farbPopup.addEventListener("click", e => {
+    const s = e.target.closest("[data-farbe]");
+    if (!s) return;
+    farbe = Number(s.dataset.farbe);
+    zeige();
+    farbPopupZu();
+    farbZeile.focus();
+  });
+  box.addEventListener("click", e => {
+    if (!farbPopup.contains(e.target) && !farbZeile.contains(e.target)) farbPopupZu();
+  });
+
+  let fertig = false;
+  let laeuft = false;
+  let draussenAb = () => {};
+  const schliess = () => {
+    if (fertig) return;
+    fertig = true;
+    draussenAb();
+    document.removeEventListener("keydown", aufTaste, true);
+    overlay.remove();
+  };
+  const nimm = async () => {
+    if (laeuft) return;
+    const name = feld.value.replace(/\s+/g, " ").trim();
+    if (!name) { feld.focus(); return; }
+    const aenderung = {};
+    if (name !== eigenerName) aenderung.name = name;
+    if (farbe !== startFarbe) aenderung.farbe = farbe;
+    if (!Object.keys(aenderung).length) { schliess(); return; }
+    laeuft = true;
+    try {
+      const res = await fetch("/api/auth/account", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(aenderung),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        snackInfo(d.error || "Das ließ sich nicht speichern.");
+        laeuft = false;
+        return;
+      }
+      if ("name" in aenderung) eigenerName = d.name || name;
+      if ("farbe" in aenderung) eigeneFarbe = farbe;
       zeichneKontoKopf();
       setzeSeitentitel();
       speichereCacheLokal();
-      snackInfo("Name gespeichert.");
+      snackInfo("Gespeichert.");
+      schliess();
+    } catch (e) {
+      snackInfo("Server nicht erreichbar.");
+      laeuft = false;
     }
-  } catch (e) {
-    snackInfo("Server nicht erreichbar.");
-  }
-  kontoNameLaeuft = false;
-  kontoNameSchliessen();
+  };
+  const aufTaste = e => {
+    if (e.key === "Escape") {
+      e.preventDefault(); e.stopPropagation();
+      // Erst das Farb-Popup, dann das Fenster.
+      if (farbPopupZu()) farbZeile.focus(); else schliess();
+    } else if (e.key === "Enter" && e.target === feld) {
+      e.preventDefault(); e.stopPropagation(); nimm();
+    }
+  };
+  document.addEventListener("keydown", aufTaste, true);
+  box.querySelector(".bereich-ok").addEventListener("click", nimm);
+  box.querySelector(".bereich-ab").addEventListener("click", schliess);
+  overlay.addEventListener("click", e => { if (e.target === overlay) schliess(); });
+
+  document.body.appendChild(overlay);
+  draussenAb = klickDraussenSchliesst(overlay, schliess);
+  // Beim Namen nicht gleich die Tastatur aufklappen: oft will man nur die Farbe aendern.
 }
-document.getElementById("kontoNameAendern").addEventListener("click", kontoNameBearbeiten);
-document.getElementById("kontoName").addEventListener("click", kontoNameBearbeiten);
-kontoNameForm.addEventListener("submit", e => { e.preventDefault(); kontoNameSpeichern(); });
-kontoNameFeld.addEventListener("blur", () => setTimeout(kontoNameSpeichern, 0));
-kontoNameFeld.addEventListener("keydown", e => {
-  if (e.key !== "Escape") return;
-  // Escape gehoert hier dem Feld, nicht dem Einstellungsfenster dahinter.
-  e.preventDefault(); e.stopPropagation();
-  kontoNameVerwerfen = true;
-  kontoNameSchliessen();
-});
+document.getElementById("kontoBearbeiten").addEventListener("click", kontoBearbeitenFenster);
 
 document.getElementById("datenLoeschenStart").addEventListener("click", () => {
   const feld = document.getElementById("datenLoeschenEmail");
