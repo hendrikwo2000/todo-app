@@ -543,9 +543,10 @@ function login({ wechseln = false } = {}) {
     let schritt = "email";
     let aktuelleEmail = "";
     let wartetAufLink = null;
-    // Konten dieses Browsers (Mehrkonten, konto.js) - nur gefuellt, wenn ein
-    // Admin darunter ist. Dann beginnt die Maske mit der Auswahl, und ein
-    // neues Konto kommt dazu, statt die anderen abzumelden.
+    // Konten dieses Browsers (Mehrkonten, konto.js) - gefuellt, sobald im
+    // Browser ueberhaupt ein Konto angemeldet ist (seit 21.12.2026 fuer alle,
+    // vorher nur mit Admin darunter). Dann beginnt die Maske mit der Auswahl,
+    // und ein neues Konto kommt dazu, statt die anderen abzumelden.
     let konten = [];
     let mitAuswahl = false;
 
@@ -783,11 +784,10 @@ function login({ wechseln = false } = {}) {
             const text = await serverMeldung(res, "Code konnte nicht verschickt werden.");
             // Unbekannte Adresse: direkt in den Wartelisten-Modus wechseln,
             // statt es dem Nutzer als Sackgasse zu praesentieren. Die Adresse
-            // bleibt stehen, es fehlt nur noch der Name.
-            if (res.status === 404 && (mitAuswahl || wechseln)) {
-              setzeMeldung(text);
-              email.focus();
-            } else if (res.status === 404) {
+            // bleibt stehen, es fehlt nur noch der Name. Auch beim Konto
+            // hinzufuegen (Konto wechseln): bis 21.12.2026 blieb man dort mit
+            // der Absage im Adressfeld stehen und kam nie zum Namen.
+            if (res.status === 404) {
               zeigeWartelisteSchritt();
               setzeMeldung(text + " Trag dich ein, dann schalte ich dich frei.");
             } else {
@@ -883,7 +883,7 @@ function login({ wechseln = false } = {}) {
       // Maske mit der Auswahl oder mit dem Adressfeld beginnt. Ohne Sitzung
       // im Browser antwortet der Endpunkt sofort, ohne Datenbank.
       const geladen = await ladeBrowserKonten();
-      konten = geladen.mehrkonten ? geladen.konten : [];
+      konten = geladen.konten;
       mitAuswahl = konten.length > 0;
       if (mitAuswahl) zeigeAuswahl();
       else zeigeEmailSchritt();
@@ -962,24 +962,20 @@ async function ladeBrowserKonten() {
   try {
     const res = await fetch("/api/auth/konten", { cache: "no-store" });
     const d = await res.json();
-    return { konten: Array.isArray(d.konten) ? d.konten : [], mehrkonten: !!d.mehrkonten };
+    return { konten: Array.isArray(d.konten) ? d.konten : [] };
   } catch (e) {
-    return { konten: [], mehrkonten: false };
+    return { konten: [] };
   }
 }
 
 // Einstellungen -> Konto: drei Wege - Konto wechseln, Abmelden, Konto
-// loeschen. "Konto wechseln" nur, wenn ein Admin im Browser angemeldet ist
-// (dieselbe Bedingung prueft der Server beim Anmelden); die Auswahl selbst
+// loeschen. "Konto wechseln" steht immer da, wer angemeldet ist (seit 21.12.2026,
+// Hendrik; bis dahin nur mit einem Admin im Browser); die Auswahl selbst
 // steckt in der Anmeldemaske (login({ wechseln: true })). Abmelden trifft mit
 // mehreren Konten nur das dieses Tabs - das sagt die Rueckfrage.
 async function zeigeKontenInEinstellungen() {
-  const wechselKnopf = document.getElementById("kontoWechseln");
-  // Sofort nach der eigenen Rolle, damit der Knopf nicht erst nachrutscht;
-  // die Liste korrigiert gleich danach (z. B. Testkonto-Tab neben Admin).
-  wechselKnopf.hidden = !istAdmin;
-  const { konten, mehrkonten } = await ladeBrowserKonten();
-  wechselKnopf.hidden = !mehrkonten;
+  document.getElementById("kontoWechseln").hidden = false;
+  const { konten } = await ladeBrowserKonten();
   document.getElementById("kontoAbmeldenText").textContent = konten.length > 1
     ? "Nur dieses Konto – die anderen in diesem Browser bleiben angemeldet."
     : "Du bekommst beim nächsten Mal wieder einen Anmeldelink per Mail.";

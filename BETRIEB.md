@@ -153,14 +153,18 @@ später aus dem Nichts von der ToDo-Liste weg.
 
 ### Mehrere Konten im selben Browser (seit 18.10.2026)
 
-Zum Testen: Admin in Tab 1, Testkonto in Tab 2, und keiner meldet den
-anderen ab. **Nur freigeschaltet, wenn im Browser ein Admin angemeldet ist** —
-normale Nutzer sehen nichts davon und melden sich wie immer um (die neue
-Sitzung ersetzt die alte).
+Zum Testen: Konto A in Tab 1, Konto B in Tab 2, und keiner meldet den
+anderen ab. **Seit 21.12.2026 für jeden Angemeldeten** (Hendrik: „Konto
+wechseln soll man immer können, egal ob ein Admin verbunden ist“). Bis
+dahin war es nur freigeschaltet, wenn im Browser ein Admin angemeldet war;
+normale Nutzer meldeten sich um (die neue Sitzung ersetzte die alte). Jetzt
+kommt jedes weitere Konto dazu, sobald im Browser schon eins angemeldet ist.
 
 Bedienung: Im Konto-Abschnitt der Einstellungen gibt es genau drei Wege —
-**Konto wechseln** (nur mit Admin im Browser), **Abmelden**, **Konto
-löschen**. Die Kontoliste steht bewusst NICHT in den Einstellungen (Hendrik
+**Konto wechseln** (immer da), **Abmelden**, **Konto löschen**. Gibt man beim
+„+ Konto hinzufügen“ eine nicht freigeschaltete Adresse ein, springt die
+Maske in die Warteliste (Namensfeld + „Eintragen“) wie bei der ersten
+Anmeldung; bis 21.12.2026 blieb man dort mit der Absage im Adressfeld stehen. Die Kontoliste steht bewusst NICHT in den Einstellungen (Hendrik
 fand das irreführend), sondern in der Anmeldemaske: „Konto wechseln“ öffnet
 sie mit der Kontoauswahl wie bei Google — alle Konten des Browsers (das des
 Tabs als „aktuell“ markiert), darunter „+ Konto hinzufügen“, erst dessen
@@ -180,16 +184,16 @@ wurde. Höchstens `MAX_KONTEN` = 5.
   genau dieses Kontos — ist sie weg, gibt es 401 statt still das erste Konto.
   Ohne Header alles wie vorher.
 - `anmeldungVorbereiten` (in `verify-code.js` und `link.js`, VOR dem
-  Verbrauchen des Codes): Ist ein Admin unter den Sitzungen des Browsers,
-  kommt ein anderes Konto dazu statt zu ersetzen. Der Link leitet dann auf
+  Verbrauchen des Codes): Ist schon irgendeine Sitzung im Browser (bis
+  21.12.2026: ein Admin), kommt ein anderes Konto dazu statt zu ersetzen. Der Link leitet dann auf
   `/?konto=<id>`, der Code antwortet mit `zusaetzlich: true`. Bei vollem
   Browser: `/?login=zuviele` bzw. 409, Code und Link bleiben gültig.
 - Abmelden und Konto löschen treffen nur das Konto des Tabs;
   `cookiesNachAbmelden` stutzt die Cookies auf das, was in `sessions` noch
   gilt. Fällt das erste Konto weg, rückt das nächste in `todo_session` nach.
   Die Antwort sagt `uebrig` und `naechstes`, danach richtet sich der Tab.
-- Neu: `GET /api/auth/konten` (Liste für die Oberfläche, `mehrkonten` = ein
-  Admin ist dabei). `GET /api/auth/status?email=` fragt nach genau der
+- Neu: `GET /api/auth/konten` (Liste für die Oberfläche, `mehrkonten` = es
+  ist ein Konto da; die App liest das Feld seit 21.12.2026 nicht mehr). `GET /api/auth/status?email=` fragt nach genau der
   Adresse, auf deren Mail die Maske wartet — sonst ginge sie mit einem schon
   angemeldeten Admin sofort wieder zu.
 - Google verbinden: `start.js` merkt sich das Konto in `google_konto`
@@ -4966,3 +4970,12 @@ Hendriks Rueckmeldung nach dem Konto-Umbau ("in den Einstellungen gefaellt es mi
 - **Termin: Tipp auf die freie Flaeche im Bearbeiten-Fenster.** Neuer Klick-Handler an `kalTerminBox` (kalender.js, vor "Ohne Schleier"): Ziel muss der Grund selbst sein (`.kal-form-inhalt`/`.kal-form`) UND unterhalb der letzten Gruppe liegen (Luecken zwischen den Gruppen und Tipps auf Felder zaehlen nicht). Ohne Aenderung: sofort Ansicht (keine Anfrage). Mit Aenderung: `speichereTermin(termin, f, true)` - dritter Parameter `danachAnsicht` laesst das Fenster offen und zeichnet die Ansicht dieses einen Termins (`modus = "ansicht"`, Ausgangsstand neu). **Serientermine** und neue Termine sind ausgenommen (Serie fragt nach dem Umfang, "dieser und folgende" kann die Kennung aendern; neu hat keine Ansicht). Der Knopf "Speichern" und der Klick ausserhalb des Fensters schliessen wie bisher.
 - **Getestet (lokal, wrangler pages dev, Admin-Test-Session, 375 px und 1280 px, dunkel):** Fenster Bearbeiten (Namen+Farbe aendern -> PATCH, Kopf, DB-Wert 5; nur Namen -> Farbe bleibt NULL; Abbrechen verwirft; Escape zweistufig; leerer Name bleibt offen), Daten-loeschen-Popup, Kontoauswahl mit Kreis, Hover am PC (24 -> 36 %), Termin mit **echten Mausklicks** auf die freie Flaeche am Handy und am PC (mit Aenderung: ein PUT mit dem neuen Titel + Ansicht, ohne Aenderung: Ansicht ohne Anfrage; Luecke und letzte Gruppe loesen nichts aus). Google wurde dabei im Browser nur vorgetaeuscht (`fetch` auf `/api/google/termin` abgefangen) - der echte Google-Weg lief nicht.
 - **Ungeprueft:** helle Darstellung, echtes iPhone/iPad (dort vor allem: trifft der Tipp unten wirklich die freie Flaeche, wenn die Tastatur offen ist), Kontoauswahl mit zwei echten Konten, Fehlerpfad des Bearbeiten-Fensters (Server-Fehler), Handys unter 375 px.
+
+## Heute: Gewohnheiten verschwinden, "Als Nächstes" leiser (seit 21.12.2026, sw v147)
+
+Hendrik am Handy-Test: Abgehakte Gewohnheiten sollen nicht mehr unter Heute stehen; sind alle weg, steht eine graue Zeile wie bei "Heute keine Termine". Und "Als Nächstes" (Morgen, Saufi) war praesenter als der heutige Termin "Tanzen".
+
+- **fokus.js:** `zeichneFokus` zeigt nur Karten mit `zustand !== "erledigt"` (ruhende Obergrenzen bleiben, sie sind nicht abgehakt). Eine gerade abgehakte Karte bleibt `FOK_BLEIBT_MS` = 900 ms stehen (`fokBleibt`), damit die Liste nicht unter dem Finger springt. Nach dem Haken kommt der Rueckgaengig-Hinweis (`showUndo`), weil die Karte gleich weg ist; zurueck gibt es sonst nur ueber den Verlauf (Tipp auf die Ueberschrift).
+- **Alles erledigt:** `fokSetzeKopf(true)` macht die Ueberschrift grau (`.leer-kopf`) mit dem Text "Heute alle Gewohnheiten erledigt", leert die Bilanz rechts und blendet die Karte aus (nur der Satz "Diese Woche schon geschafft" haelt sie offen). `.fok-oben-koerper[hidden]` braucht eine eigene `display: none`-Zeile, weil die Karte selbst `display: flex` setzt (design-d.css).
+- **"Als Nächstes"** (design-d.css, bei `.zl-naechstes`): Ueberschrift grau (`--muted`), Flaeche neutral (`--row`) statt in Terminfarbe getoent; die Farbe steckt nur noch im Balken. Die Toenung 8 %/14 % vom 19.12. ist damit weg - soll sie wiederkommen, ist es die Zeile mit `--termin-flaeche` darueber.
+- **Ungeprueft:** echtes iPhone, helle Darstellung, Heute-Spalte am PC (die Gewohnheiten wohnen seit Entwurf D nur unter der Tagesansicht).

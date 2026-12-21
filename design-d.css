@@ -931,6 +931,12 @@ html:root #tagOben .zl-naechstes .kal-termin-zeile {
 html:root[data-theme="dark"] #tagOben .zl-naechstes .kal-termin-zeile {
   --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 14%, var(--row));
 }
+/* ... und seit 21.12.2026 doch ohne Toenung (Hendrik: "Als Nächstes" war praesenter als der Termin von heute, "das ist nicht
+   gut"): Ueberschrift grau wie "Heute nichts fällig", die Flaeche neutral wie die Karte "Termine" - die Terminfarbe bleibt im
+   Balken. Steht nach den Toenungs-Regeln darueber, damit sie gewinnt (gleiche Gewichtung). */
+html:root #tagOben .kal-gruppe.zl-naechstes-kopf { color: var(--muted); }
+html:root #tagOben .zl-naechstes .kal-termin-zeile,
+html:root[data-theme="dark"] #tagOben .zl-naechstes .kal-termin-zeile { --termin-flaeche: var(--row); }
 /* Der Tag in der Zeitspalte ueber der Uhrzeit, vor dem Strich (11,5 px, grau, 600); Spalte 58 statt 46 px */
 html:root #tagOben .kal-termin-zeit.mit-tag {
   width: 58px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25;
@@ -965,6 +971,9 @@ html:root #tagOben .fok-oben-gruppe:focus-visible { outline: 2px solid var(--acc
 html:root #tagOben .fok-oben-koerper { background: var(--row); border-radius: var(--rund-gruppe, 12px); overflow: hidden; gap: 0; }
 html:root[data-theme="dark"] #tagOben .fok-oben-koerper { background: #2c2c2e; }
 html:root #tagOben .fok-oben .fok-inhalt > .fok-gew:first-child { border-top: 0; }
+/* Alle Gewohnheiten erledigt (seit 21.12.2026): die Karte entfaellt, es bleibt die graue Zeile (.leer-kopf weiter oben).
+   [hidden] braucht eine eigene Zeile, weil .fok-oben-koerper selbst display: flex setzt. */
+html:root #tagOben .fok-oben-koerper[hidden] { display: none; }
 
 /* ====================================================================
    Seitenfenster rechts schieben den Inhalt (19.12.2026, Hendriks Wahl nach Mockup)

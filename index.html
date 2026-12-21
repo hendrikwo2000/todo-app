@@ -166,7 +166,7 @@
            ausgeblendet, solange es noch keine gibt - die erste legt die Startkarte an. -->
       <div class="fok-oben-kopf">
         <button type="button" id="fokObenEinstellungen" class="kal-gruppe fok-oben-gruppe" title="Gewohnheiten: Verlauf und Nachtragen">
-          <span class="kal-gruppe-text">Gewohnheiten<span class="fok-titel-pfeil" aria-hidden="true">›</span></span>
+          <span class="kal-gruppe-text"><span id="fokObenTitel">Gewohnheiten</span><span class="fok-titel-pfeil" aria-hidden="true">›</span></span>
           <span id="fokObenBilanz" class="kal-gruppe-anzahl"></span>
         </button>
         <!-- Das ＋ stand hier am 20.12.2026 (Testbericht F14) eingebaut, am selben Tag auf Hendriks Wunsch wieder weg; es sitzt jetzt im Kopf des Fensters Gewohnheiten (#gewKopfNeu). -->
@@ -657,8 +657,8 @@
                    harmlosen Wege, unten die roten. Seit dem Abend des 20.12. steht Name und Farbe nicht mehr
                    in der aufgeklappten Zeile, sondern hinter "Bearbeiten" (Fenster wie beim Bereich,
                    kontoBearbeitenFenster in app.js). Fehlt eine Zeile (hidden), rueckt der Rest nach. -->
-              <!-- Die Wege: "Konto wechseln" nur, wenn ein Admin im Browser angemeldet ist (konto.js) - die
-                   Auswahl steckt in der Anmeldemaske. "Konto loeschen" ist fuer Admins ausgeblendet
+              <!-- Die Wege: "Konto wechseln" fuer jeden Angemeldeten (seit 21.12.2026, vorher nur mit Admin im
+                   Browser; konto.js) - die Auswahl steckt in der Anmeldemaske. "Konto loeschen" ist fuer Admins ausgeblendet
                    (app.js): der einzige Admin darf sich nicht loeschen, der Server sperrt das zusaetzlich;
                    die Rueckfrage verlangt sonst die abgetippte Adresse. Bis Oktober 2026 stand hier auch
                    "ToDo-Zugang aufgeben". -->
@@ -666,7 +666,7 @@
                 <button type="button" id="kontoBearbeiten" class="ein-konto-zeile ein-konto-knopf">
                   <span>Bearbeiten</span><span class="ein-konto-weiter" aria-hidden="true">›</span>
                 </button>
-                <button type="button" id="kontoWechseln" class="ein-konto-zeile ein-konto-knopf" hidden>
+                <button type="button" id="kontoWechseln" class="ein-konto-zeile ein-konto-knopf">
                   <span>Konto wechseln</span><span class="ein-konto-weiter" aria-hidden="true">›</span>
                 </button>
                 <button type="button" id="kontoAbmelden" class="ein-konto-zeile ein-konto-knopf">

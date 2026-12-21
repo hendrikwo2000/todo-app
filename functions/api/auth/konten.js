@@ -3,9 +3,9 @@
  *
  * Fuer die Kontenliste in den Einstellungen und auf der Anmeldemaske. Liefert
  * nur, was der Browser ohnehin schon hat - die Sitzungstoken stecken ja in
- * seinen Cookies. `mehrkonten` ist true, sobald eines der Konten Admin ist;
- * nur dann zeigt die App Liste und "Weiteres Konto" (siehe session.js,
- * anmeldungVorbereiten - dieselbe Bedingung gilt dort serverseitig).
+ * seinen Cookies. `mehrkonten` ist true, sobald ueberhaupt ein Konto da ist
+ * (bis 21.12.2026 nur mit einem Admin darunter). Die App liest das Feld nicht
+ * mehr, es bleibt nur fuer alte, noch offene Tabs.
  *
  * Antwortet immer mit 200, auch ohne jede Sitzung: die Anmeldemaske fragt
  * hier bei jedem Oeffnen nach.
@@ -45,7 +45,7 @@ export async function onRequestGet({ request, env }) {
   }
   return new Response(JSON.stringify({
     konten,
-    mehrkonten: konten.some(k => k.admin),
+    mehrkonten: konten.length > 0,
     max: MAX_KONTEN,
   }), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },

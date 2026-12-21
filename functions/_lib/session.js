@@ -228,18 +228,19 @@ export function loescheAlleKontenCookies(request) {
 /**
  * Vor einer frischen Anmeldung klaeren, welche Cookies sie setzt.
  *
- * Normalfall wie immer: die neue Sitzung ersetzt die alte. Ist in diesem
- * Browser aber schon ein Admin angemeldet, kommt ein anderes Konto DAZU, statt
- * die bisherigen abzumelden - das ist die ganze Freischaltung fuer Mehrkonten,
- * normale Nutzer kommen nie in diesen Zweig. Meldet sich ein Konto an, das
- * schon dabei ist, bekommt es nur sein Token erneuert.
+ * Ist in diesem Browser schon ein Konto angemeldet, kommt ein anderes DAZU,
+ * statt die bisherigen abzumelden (Mehrkonten). Bis 21.12.2026 galt das nur,
+ * wenn ein Admin darunter war - seit Hendriks Wunsch "Konto wechseln immer"
+ * gilt es fuer jeden. Ohne Sitzung im Browser (erste Anmeldung) wie immer:
+ * Hauptsitzung setzen. Meldet sich ein Konto an, das schon dabei ist, bekommt
+ * es nur sein Token erneuert.
  *
  * Vor dem Verbrauchen des Codes aufrufen: bei vollem Browser (`zuviele`) soll
  * der Link gueltig bleiben.
  */
 export async function anmeldungVorbereiten(request, env, nutzerId) {
   const sitzungen = await browserSitzungen(request, env);
-  const mehrkonten = sitzungen.some(s => s.nutzer.role === "admin");
+  const mehrkonten = sitzungen.length > 0;
   const schonDa = sitzungen.some(s => s.nutzer.id === nutzerId);
   if (mehrkonten && !schonDa && sitzungen.length >= MAX_KONTEN) return { zuviele: true };
   return {

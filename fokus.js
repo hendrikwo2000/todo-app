@@ -45,6 +45,14 @@ const fokHeuteBilanz  = document.getElementById("fokHeuteBilanz");
 const fokObenBox      = document.getElementById("fokOben");
 const fokObenKoerper  = document.getElementById("fokObenKoerper");
 const fokObenBilanz   = document.getElementById("fokObenBilanz");
+// Die Ueberschrift unter Heute: wird grau und zur Zeile "Heute alle Gewohnheiten erledigt",
+// sobald nichts mehr offen ist (seit 21.12.2026, wie "Heute keine Termine").
+const fokObenGruppe   = document.getElementById("fokObenEinstellungen");
+const fokObenTitel    = document.getElementById("fokObenTitel");
+// Gerade abgehakte Gewohnheiten bleiben noch kurz stehen (Haken sichtbar, kein Springen der
+// Liste unter dem Finger) und verschwinden dann - Abgehaktes steht nicht mehr unter Heute.
+const FOK_BLEIBT_MS = 900;
+const fokBleibt = new Set();
 
 // Ob die App angemeldet und geladen ist. Bis Oktober 2026 hing hier der
 // Fokus-Zugang des Kontos; seit der Fusion bekommt jedes Konto Gewohnheiten.
@@ -325,7 +333,13 @@ function zeichneKarte(g) {
   haken.setAttribute("aria-label", `${g.name}: ${haken.title}`);
   haken.onclick = async () => {
     if (g.zustand !== "erledigt") {
-      setzeTag(g, g.typ !== "menge" ? 1 : (g.obergrenze ? 0 : g.ziel));
+      // Die Karte verschwindet gleich aus Heute - darum der Weg zurueck, falls es ein
+      // Versehen war (seit 21.12.2026). Aus "ruht" (Obergrenze ohne Eintrag) geht es
+      // zurueck durch Loeschen des Eintrags, sonst auf die vorherige Menge.
+      const vorher = g.menge;
+      const warRuht = g.zustand === "ruht";
+      if (!await setzeTag(g, g.typ !== "menge" ? 1 : (g.obergrenze ? 0 : g.ziel))) return;
+      showUndo(`„${g.name}“ erledigt`, () => setzeTag(g, warRuht ? 0 : vorher, warRuht));
       return;
     }
     // Der einzige Tipp hier, der etwas wegnimmt: aus "50 von 60" wird eine 0.
@@ -347,6 +361,7 @@ function zeichneFokus() {
   fokPlatziere();
 
   fokInhalt.replaceChildren();
+  fokSetzeKopf(false);
 
   if (fokFehler) {
     // Die Meldung steht im Inhaltsbereich; mit dem Knopf kommt man zu einem
@@ -376,7 +391,14 @@ function zeichneFokus() {
   // nicht mit - dieselbe Regel wie in heute.js.
   const zaehlend = fokListe.gewohnheiten.filter(g => g.zustand !== "ruht");
   const erledigt = zaehlend.filter(g => g.zustand === "erledigt").length;
-  fokSetzeBilanz(zaehlend.length
+  // Was noch zu sehen ist: alles ausser Abgehaktem (seit 21.12.2026, Hendrik: "wenn man
+  // Gewohnheiten abhakt, sollen die nicht mehr unter Heute stehen"). Ruhende Obergrenzen
+  // bleiben stehen, sie sind nicht abgehakt. Wieder oeffnen: Rueckgaengig nach dem Haken
+  // oder der Verlauf (Tipp auf die Ueberschrift).
+  const sichtbar = fokListe.gewohnheiten.filter(g => g.zustand !== "erledigt" || fokBleibt.has(g.id));
+  // Alles geschafft: die Ueberschrift selbst sagt es, grau, ohne Karte - wie "Heute keine Termine".
+  const alleFertig = zaehlend.length > 0 && !sichtbar.length;
+  fokSetzeBilanz(zaehlend.length && !alleFertig
     ? (erledigt === zaehlend.length ? "alles erledigt" : `${erledigt} von ${zaehlend.length}`)
     : "");
 
@@ -392,7 +414,7 @@ function zeichneFokus() {
       : "Heute ist keine Gewohnheit dran.";
     fokInhalt.appendChild(p);
   } else {
-    for (const g of fokListe.gewohnheiten) fokInhalt.appendChild(zeichneKarte(g));
+    for (const g of sichtbar) fokInhalt.appendChild(zeichneKarte(g));
   }
 
   // Der einzige Grund, aus dem eine Gewohnheit heute lautlos fehlt.
@@ -402,11 +424,28 @@ function zeichneFokus() {
     p.textContent = `Diese Woche schon geschafft: ${fokListe.wochenFertig.join(", ")}`;
     fokInhalt.appendChild(p);
   }
+  fokSetzeKopf(alleFertig);
+}
+
+// Ueberschrift und Karte je nach Stand: normal "Gewohnheiten ›" mit Karte darunter, bei
+// `fertig` die graue Zeile, und die Karte nur noch, wenn sie etwas zu sagen hat (der Satz
+// "Diese Woche schon geschafft").
+function fokSetzeKopf(fertig) {
+  fokObenGruppe.classList.toggle("leer-kopf", fertig);
+  fokObenTitel.textContent = fertig ? "Heute alle Gewohnheiten erledigt" : "Gewohnheiten";
+  fokObenKoerper.hidden = fertig && !fokInhalt.childElementCount;
+}
+
+// Eine gerade abgehakte Karte noch kurz zeigen, dann aus der Liste nehmen.
+function fokBleibtKurz(id) {
+  fokBleibt.add(id);
+  setTimeout(() => { fokBleibt.delete(id); zeichneFokus(); }, FOK_BLEIBT_MS);
 }
 
 // ---------- Schreiben ----------
 // Gibt zurueck, ob es geklappt hat - der Haken braucht das fuer "Rueckgaengig".
 async function setzeTag(g, menge, loeschen) {
+  const war = g.zustand;
   const r = await gewSchreibeTag(g, todayStr(), menge, loeschen === true);
   if (!r.ok) return false;
   // Sofort sichtbar aus der Antwort; die frische Liste holt der Hoerer unten.
@@ -420,6 +459,8 @@ async function setzeTag(g, menge, loeschen) {
     g.zustand = r.status === "offen" && g.obergrenze ? "ruht" : r.status;
     g.straehne = r.straehne;
   }
+  // Neu abgehakt: noch einen Moment stehen lassen, bevor sie verschwindet.
+  if (g.zustand === "erledigt" && war !== "erledigt") fokBleibtKurz(g.id);
   zeichneFokus();
   return true;
 }
