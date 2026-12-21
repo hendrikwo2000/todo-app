@@ -2688,10 +2688,10 @@ Breiten-Griff mit der Maus.
 
 ## Google Kalender
 
-Verknüpftes Google-Konto je Nutzer, **ausschließlich lesend**
-(bis 18.10.2026 `calendar.readonly`, jetzt `calendar.calendarlist.readonly` und `calendar.events`, siehe unten). Die Termine erscheinen im Kalender-Panel neben
-den ToDos; die App schreibt bei Google nichts und fragt auch keine
-Schreibrechte an. Serverteil in `functions/api/google/` plus
+Verknüpftes Google-Konto je Nutzer, liest und schreibt **nur den Hauptkalender**
+(bis 18.10.2026 `calendar.readonly`, bis 21.12.2026 `calendar.calendarlist.readonly` und `calendar.events`, jetzt `calendar.calendarlist.readonly` und `calendar.events.owned`, siehe unten). Die Termine erscheinen im Kalender-Panel neben
+den ToDos; geschrieben wird bei Google nur, was der Nutzer im Kalender der
+App selbst auslöst. Serverteil in `functions/api/google/` plus
 `functions/_lib/google.js`, Anzeige in `kalender.js`.
 
 **Ablauf.** OAuth 2.0 Authorization Code, komplett serverseitig: Der
@@ -2742,7 +2742,7 @@ Zusammenfassung und dem Limited-Use-Satz), der Link dorthin auf der Anmeldemaske
 18.10.2026 stand er stattdessen am Listenende, Hendriks Wunsch), und die
 **schmalere Berechtigung**:
 `calendar.calendarlist.readonly` statt `calendar.readonly` (Kalenderliste und Farbpalette),
-dazu `calendar.events` für Termine. Gegen die Berechtigungslisten der Google-Methoden
+dazu `calendar.events.owned` für Termine (seit 21.12.2026; vorher `calendar.events`, siehe „Scope verengt“). Gegen die Berechtigungslisten der Google-Methoden
 geprüft, **nicht** gegen ein echtes Konto durchgespielt. Die Schritte für Hendrik, die
 englischen Begründungen und das Video-Drehbuch stehen in `ToDo/Google-Verifizierung.md`
 (außerhalb des Repos, weil `web/` komplett öffentlich ausgeliefert wird). Kein Impressum:
@@ -2755,7 +2755,7 @@ ersten Abruf als „getrennt“ gelöscht, ohne Erklärung. Google verlangt dies
 
 **Einrichtung (einmalig, in der Google Cloud Console).** Projekt anlegen →
 Calendar API aktivieren → OAuth-Zustimmungsbildschirm (Extern, Bereiche
-`openid`, `email`, `calendar.calendarlist.readonly`, `calendar.events`) → Status „In Produktion" →
+`openid`, `email`, `calendar.calendarlist.readonly`, `calendar.events.owned`) → Status „In Produktion" →
 Anmeldedaten → OAuth-Client-ID (Webanwendung) mit den Weiterleitungs-URIs
 `https://todo.it-wolf.org/api/google/callback` und
 `http://localhost:8790/api/google/callback`. Client-ID und -Schlüssel dann als
@@ -3168,6 +3168,12 @@ hält fest, was Google tatsächlich erteilt hat (der Nutzer kann im Dialog
 einzelne Häkchen abwählen — angefragt ist nicht gleich erteilt), und
 `darfSchreiben()` entscheidet daran. Der Weg zum Schreibrecht ist einmal
 trennen und neu verbinden.
+
+**Scope verengt (21.12.2026).** Für die Google-Verifizierung `calendar.events` → `calendar.events.owned`:
+die App liest ohnehin nur den Hauptkalender (`termine.js`), und Google fragt nach dem engsten Scope. Alte
+Verknüpfungen mit `calendar.events` (Obermenge) laufen weiter, `darfSchreiben()` und
+`kalenderRechteVollstaendig()` akzeptieren beide (`SCOPE_SCHREIBEN_ALT`), Vergleich auf ganze Wörter, weil
+`calendar.events` als Text auch in `calendar.events.owned.readonly` steckt. Datenschutzseite mit angepasst.
 
 **Trennen fragt nach.** Der Knopf liegt direkt unter dem Verbunden-Text, und
 der Weg zurück führt durch den ganzen Google-Zustimmungsdialog — deshalb eine

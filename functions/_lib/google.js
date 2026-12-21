@@ -1,5 +1,5 @@
 /**
- * Google-Kalender, ausschliesslich LESEND.
+ * Google-Kalender: Termine des Hauptkalenders lesen, anlegen, aendern, loeschen.
  *
  * Kein Routen-Handler (kein onRequest*-Export), nur ein Modul fuer die
  * Endpunkte unter functions/api/google/.
@@ -23,23 +23,29 @@ const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 const API_BASE   = "https://www.googleapis.com/calendar/v3";
 
 // openid+email nur, um die verknuepfte Adresse anzeigen zu koennen ("verbunden
-// als ..."). calendar.events liest und schreibt die Termine (auch das ANLEGEN
-// aus dem Kalender-Panel heraus); calendar.calendarlist.readonly liest die
-// Kalenderliste (calendarList.list) und die Farbpalette (colors.get). Das ist
-// bewusst NICHT calendar.readonly: der gibt Lesezugriff auf alles am Kalender
-// und ist fuer Googles Verifizierung breiter als noetig. Geprueft gegen die
-// Berechtigungslisten der Methoden calendarList.list, colors.get, events.list,
-// events.instances und events.get/patch/delete (18.10.2026); gegen ein echtes
-// Konto NICHT durchgespielt.
+// als ..."). calendar.events.owned liest und schreibt die Termine der EIGENEN
+// Kalender (auch das ANLEGEN aus dem Kalender-Panel heraus) - die App zeigt
+// ohnehin nur den Hauptkalender (siehe termine.js), und der gehoert immer dem
+// Nutzer. calendar.calendarlist.readonly liest die Kalenderliste
+// (calendarList.list: Hauptkalender finden, Name und Farbe) und die
+// Farbpalette (colors.get). Das ist bewusst NICHT calendar.readonly: der gibt
+// Lesezugriff auf alles am Kalender und ist fuer Googles Verifizierung breiter
+// als noetig.
 //
-// Wer vor der Umstellung verknuepft hat, hat calendar.readonly im Token - das
-// ist eine Obermenge und funktioniert weiter.
+// Bis 21.12.2026 stand hier calendar.events (alle Kalender, auch abonnierte).
+// Fuer die Verifizierung auf .owned verengt: Google fragt nach dem engsten
+// Scope, und der deckt genau das, was die App tut. events.instances nennt
+// .owned ausdruecklich (Doku geprueft 21.12.2026).
 //
-// Wer vor der Erweiterung verknuepft hat, hat calendar.events NICHT im Token -
+// Altbestand, der weiter funktioniert, weil es jeweils eine Obermenge ist:
+// - verknuepft vor 21.12.2026: calendar.events im Token (SCOPE_SCHREIBEN_ALT),
+// - verknuepft vor der Umstellung im Oktober: calendar.readonly (nur lesen).
+// Wer vor der Schreib-Erweiterung verknuepft hat, hat gar keinen Schreib-Scope -
 // deshalb merkt sich `google_konten.scopes`, was tatsaechlich erteilt wurde,
 // und die App bietet das Anlegen nur an, wenn es gedeckt ist (siehe
 // darfSchreiben).
-export const SCOPE_SCHREIBEN = "https://www.googleapis.com/auth/calendar.events";
+export const SCOPE_SCHREIBEN = "https://www.googleapis.com/auth/calendar.events.owned";
+export const SCOPE_SCHREIBEN_ALT = "https://www.googleapis.com/auth/calendar.events";
 export const SCOPE_KALENDERLISTE = "https://www.googleapis.com/auth/calendar.calendarlist.readonly";
 export const SCOPES = [
   "openid",
@@ -54,11 +60,17 @@ export const SCOPES = [
 // die Kalenderliste noch Termine lesen - dann gar nicht erst verbinden.
 export function kalenderRechteVollstaendig(scopeText) {
   const erteilt = String(scopeText || "").split(/\s+/);
-  return erteilt.includes(SCOPE_KALENDERLISTE) && erteilt.includes(SCOPE_SCHREIBEN);
+  return erteilt.includes(SCOPE_KALENDERLISTE) && hatSchreibScope(erteilt);
+}
+
+// Ganze Woerter vergleichen, nicht Teilstrings: ".../calendar.events" steckt
+// als Text auch in ".../calendar.events.owned.readonly" (nur lesen).
+function hatSchreibScope(erteilt) {
+  return erteilt.includes(SCOPE_SCHREIBEN) || erteilt.includes(SCOPE_SCHREIBEN_ALT);
 }
 
 export function darfSchreiben(konto) {
-  return !!(konto && typeof konto.scopes === "string" && konto.scopes.includes(SCOPE_SCHREIBEN));
+  return !!(konto && typeof konto.scopes === "string" && hatSchreibScope(konto.scopes.split(/\s+/)));
 }
 
 // Muss ZEICHENGENAU mit einer der in der Google Cloud Console eingetragenen

@@ -59,7 +59,7 @@
 <main>
   <a class="zurueck" href="/">‹ Zur ToDo-Liste</a>
   <h1>Datenschutzerklärung</h1>
-  <p class="stand">ToDo-Liste von IT Wolf · todo.it-wolf.org · Stand: 20. Dezember 2026</p>
+  <p class="stand">ToDo-Liste von IT Wolf · todo.it-wolf.org · Stand: 21. Dezember 2026</p>
 
   <p>
     Die ToDo-Liste ist ein privat betriebenes, kostenloses Angebot ohne Werbung. Hier steht,
@@ -143,11 +143,12 @@
     <ul>
       <li><code>openid</code> und <code>email</code>: um dir „verbunden als …“ mit deiner Google-Adresse zu zeigen.
         Mehr nicht.</li>
-      <li><code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code>: um die Liste deiner Kalender
-        (Name und Farbe) zu lesen, damit du wählen kannst, welche die App anzeigt.</li>
-      <li><code>https://www.googleapis.com/auth/calendar.events</code>: um deine Termine zu lesen und im Kalender der App
-        anzuzeigen, und um Termine anzulegen, zu ändern und zu löschen, aber Letzteres nur, wenn du das im Kalender der App
-        selbst auslöst.</li>
+      <li><code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code>: um in der Liste deiner Kalender
+        deinen Hauptkalender zu finden und seinen Namen und seine Farbe anzuzeigen.</li>
+      <li><code>https://www.googleapis.com/auth/calendar.events.owned</code>: um die Termine deines Hauptkalenders zu lesen
+        und im Kalender der App anzuzeigen, und um dort Termine anzulegen, zu ändern und zu löschen, aber Letzteres nur, wenn
+        du das im Kalender der App selbst auslöst. Die Berechtigung gilt nur für Kalender, die dir gehören; abonnierte oder
+        geteilte Kalender liest die App nicht.</li>
     </ul>
 
     <h3>Was gespeichert wird, und was nicht</h3>
@@ -249,8 +250,9 @@
     </p>
     <p>
       <b>Google user data.</b> Only if a user clicks "Connect with Google", the app requests <code>openid</code>,
-      <code>email</code>, <code>calendar.calendarlist.readonly</code> and <code>calendar.events</code>. The calendar list (names
-      and colors) and the events are read to display them in the app's own calendar view next to the user's to-dos. Events are
+      <code>email</code>, <code>calendar.calendarlist.readonly</code> and <code>calendar.events.owned</code>. The calendar list is
+      read to find the user's primary calendar and show its name and color; the events of the primary calendar are read to
+      display them in the app's own calendar view next to the user's to-dos. Events are
       created, changed or deleted only when the user does so inside the app. The user's e-mail address is shown as "connected as …" and is not used for
       anything else.
     </p>
