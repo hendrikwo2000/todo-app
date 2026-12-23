@@ -59,7 +59,7 @@
 <main>
   <a class="zurueck" href="/">‹ Zur ToDo-Liste</a>
   <h1>Datenschutzerklärung</h1>
-  <p class="stand">ToDo-Liste von IT Wolf · todo.it-wolf.org · Stand: 21. Dezember 2026</p>
+  <p class="stand">ToDo-Liste von IT Wolf · todo.it-wolf.org · Stand: 23. Dezember 2026</p>
 
   <p>
     Die ToDo-Liste ist ein privat betriebenes, kostenloses Angebot ohne Werbung. Hier steht,
@@ -170,6 +170,19 @@
       Die App ruft Termine nur ab, wenn du den Kalender benutzt, nie im Hintergrund und nie für Benachrichtigungen.
     </p>
 
+    <h3 id="schutz">Wie deine Google-Daten geschützt werden</h3>
+    <ul>
+      <li><b>Verschlüsselte Übertragung.</b> Alle Verbindungen zwischen deinem Browser, der App, ihrer Datenbank und Google
+        laufen über HTTPS bzw. TLS.</li>
+      <li><b>Verschlüsselte Speicherung.</b> Die Datenbank (Cloudflare D1) verschlüsselt ihren gesamten Inhalt, also auch die
+        Google-Token, im Ruhezustand mit AES-256.</li>
+      <li><b>Token bleiben auf dem Server.</b> Aktualisierungs- und Zugriffs-Token werden nie an deinen Browser geschickt.</li>
+      <li><b>Beschränkter Zugriff.</b> In der App erreicht jede Person nur ihre eigene Google-Verbindung, und nur angemeldet.
+        Auch die Verwaltung der App zeigt keine Token oder Termine. Direkten Zugang zur Datenbank hat nur der Betreiber.</li>
+      <li><b>So wenig wie möglich.</b> Termine werden nicht auf dem Server gespeichert, und beim Trennen wird das Token bei
+        Google widerrufen und gelöscht.</li>
+    </ul>
+
     <h3>Verbindung trennen und Daten löschen</h3>
     <ul>
       <li>In den Einstellungen unter „Google Kalender“ auf <b>„Verbindung trennen“</b>: die App widerruft den Zugriff
@@ -258,7 +271,17 @@
     </p>
     <p>
       <b>Storage.</b> We store the Google e-mail address, the refresh token, the short-lived access token, the granted scopes and the
-      connection date. Calendar events are not stored; they are fetched from Google on demand and held only in the browser's memory.
+      connection date. Calendar events are not stored on our servers; they are fetched from Google on demand. The user's browser keeps
+      the most recently loaded events in its local storage on the user's own device; they are removed on sign-out and on disconnect.
+    </p>
+    <p>
+      <b>Data protection mechanisms.</b> Google user data is protected as follows. <i>Encryption in transit:</i> all connections
+      between the browser, the app, its database and Google use HTTPS/TLS. <i>Encryption at rest:</i> the database (Cloudflare D1),
+      including the OAuth tokens, is encrypted at rest with AES-256. <i>Token handling:</i> refresh and access tokens stay on the
+      server and are never sent to the browser. <i>Access control:</i> within the app, each user can reach only their own Google
+      connection, and only when signed in; the app's admin area does not show tokens or calendar data; direct database access is
+      limited to the operator. <i>Data minimization:</i> calendar events are not stored on the server, and disconnecting revokes the
+      token at Google and deletes it.
     </p>
     <p>
       <b>Use and sharing.</b> Google user data is used only to provide these user-facing features. It is not sold, not used for
