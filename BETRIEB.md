@@ -4985,3 +4985,16 @@ Hendrik am Handy-Test: Abgehakte Gewohnheiten sollen nicht mehr unter Heute steh
 - **Alles erledigt:** `fokSetzeKopf(true)` macht die Ueberschrift grau (`.leer-kopf`) mit dem Text "Heute alle Gewohnheiten erledigt", leert die Bilanz rechts und blendet die Karte aus (nur der Satz "Diese Woche schon geschafft" haelt sie offen). `.fok-oben-koerper[hidden]` braucht eine eigene `display: none`-Zeile, weil die Karte selbst `display: flex` setzt (design-d.css).
 - **"Als Nächstes"** (design-d.css, bei `.zl-naechstes`): Ueberschrift grau (`--muted`), Flaeche neutral (`--row`) statt in Terminfarbe getoent; die Farbe steckt nur noch im Balken. Die Toenung 8 %/14 % vom 19.12. ist damit weg - soll sie wiederkommen, ist es die Zeile mit `--termin-flaeche` darueber.
 - **Ungeprueft:** echtes iPhone, helle Darstellung, Heute-Spalte am PC (die Gewohnheiten wohnen seit Entwurf D nur unter der Tagesansicht).
+
+## Handy-Kalender: Google-Raster und Tag als Blatt (25.12.2026)
+
+Nur `html.d-klein` (design-d.css, letzter Block); PC und iPad bleiben wie vorher.
+
+* **Raster:** volle Breite, duenne Linien statt Wochenstreifen, Balken fast eckig und
+  hart abgeschnitten. Farben, Serien als Text und die schaltbare KW-Spalte bleiben.
+* **Tag:** Blatt von unten (44vh) statt Karte in der Mitte. Kopf hochziehen = gross,
+  runterziehen = zu; derselbe Tag nochmal getippt = zu; seitlich wischen = Nachbartag.
+  `setzeBlatt()` in kalender.js schiebt das Raster (`translate`, nicht `transform` -
+  das gehoert dem Monatswisch) so weit hoch, dass die gewaehlte Woche darueber bleibt.
+  Termine stehen ueber den ToDos; das ＋ der Leiste legt fuer den gewaehlten Tag an.
+* **Heute:** der Wochenstreifen zeigt 3 Tage davor und 3 danach, Terminkarte unten knapp.

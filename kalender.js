@@ -1709,6 +1709,17 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     }
   }
 
+  // Im Blatt am Handy stehen die Termine oben (Entwurf vom 25.12.2026).
+  if (karte && istKlein()) {
+    const koepfe = [...ziel.querySelectorAll(":scope > .kal-gruppe")];
+    const termine = koepfe.find(el => el.textContent.startsWith("Termine"));
+    if (termine) {
+      const block = [termine];
+      while (block[block.length - 1].nextElementSibling) block.push(block[block.length - 1].nextElementSibling);
+      ziel.prepend(...block);
+    }
+  }
+
   // Eine Zeile statt einer stillen Luecke, wenn Google gerade nicht mag -
   // sonst sieht ein Tag leer aus, obwohl nur die Termine fehlen.
   if (googleFehler && googleZustand.verbunden) {
@@ -3712,6 +3723,7 @@ function waehleTag(iso) {
   // 26.09.2026, Hendriks Wunsch). Zwei Tage lang markierte der erste Tipp
   // nur, und erst der zweite oeffnete; ein leerer Tag sprang dabei gleich in
   // "Neuer Termin". In der Karte steht fuer beides ein ＋.
+  if (tagKarteOffen && istKlein() && iso === kalAuswahl) { schliesseTagKarte(); return; }
   kalAuswahl = iso;
   schliesseEingaben();
   aktualisiereAuswahl();
@@ -3752,6 +3764,34 @@ function aktualisiereAuswahl() {
  */
 let tagKarteOffen = false;
 
+// Am Handy ist die Tages-Karte seit 25.12.2026 ein Blatt von unten: halbhoch
+// ueber dem Raster, hochziehen macht es gross, herunterziehen schliesst es.
+// Das Raster darueber bleibt bedienbar (ein Tipp wechselt den Tag).
+let blattGross = false;
+function istKlein() { return document.documentElement.classList.contains("d-klein"); }
+
+// Unterkante an die Leiste setzen und das Raster so weit hochschieben, dass die
+// Woche des gewaehlten Tages direkt ueber dem Blatt bleibt. `translate` statt
+// `transform`: transform gehoert dem Monatswisch (setzeStreifen).
+function setzeBlatt() {
+  if (!tagKarteOffen || !istKlein()) { kalRasterStreifen.style.translate = ""; return; }
+  const leiste = document.querySelector(".fusszeile.unten:not([hidden])");
+  const unten = leiste ? Math.max(0, window.innerHeight - leiste.getBoundingClientRect().top) : 0;
+  kalTagPopup.style.setProperty("--blatt-unten", unten + "px");
+  kalTagPopup.classList.toggle("blatt-gross", blattGross);
+  const zelle = [...kalRaster.querySelectorAll(".kal-tag")].find(z => z.dataset.tag === kalAuswahl);
+  if (!zelle) { kalRasterStreifen.style.translate = ""; return; }
+  // Lage der Zelle ohne die laufende Verschiebung.
+  const bahn = kalRasterBahn.getBoundingClientRect();
+  const zelleUnten = bahn.top + (zelle.getBoundingClientRect().bottom
+    - kalRasterStreifen.getBoundingClientRect().top);
+  // Endmass des halben Blatts, nicht die gerade sichtbare Lage (es gleitet noch).
+  const hoehe = parseFloat(getComputedStyle(kalTagPopup).getPropertyValue("--blatt-hoehe")) || 44;
+  const blattOben = window.innerHeight - unten - window.innerHeight * hoehe / 100;
+  const weg = Math.max(0, Math.ceil(zelleUnten - blattOben));
+  kalRasterStreifen.style.translate = weg ? `0 ${-weg}px` : "";
+}
+
 // Am PC und iPad quer (ab 1000 px) ist die Tagesspalte rechts IMMER offen, solange der
 // Kalender offen ist (Hendrik, 12.12.2026: "im Kalender immer rechts ein Fenster, Standard
 // heute, nach Monatswechsel der Erste"). Der Kalender ist dort dadurch 380 px schmaler als
@@ -3776,6 +3816,9 @@ function schliesseTagKarte() {
   if (!tagKarteOffen) return;
   tagKarteOffen = false;
   kalTagPopup.hidden = true;
+  blattGross = false;
+  kalTagPopup.classList.remove("blatt-gross");
+  kalRasterStreifen.style.translate = "";
   document.documentElement.classList.remove("d-tag-offen");
   // Eine halb getippte ToDo-Zeile gehoert zu diesem Tag - beim naechsten
   // Oeffnen waere sie Altlast.
@@ -3833,6 +3876,7 @@ function zeichneTagKarte(tage, tageTermine, ueberfaellige, heute) {
                       karte.querySelector(".kal-tagkarte-liste"), true, iso, schritt === 0);
     karte.querySelector(".kal-tagkarte-fuss").hidden = !plus;
   }
+  setzeBlatt();
 }
 
 // Halb ausgefuelltes Formular und offene Eingabe gehoeren zu EINEM Tag - beim
@@ -4670,6 +4714,25 @@ kalTagKarte.querySelector(".kal-tagkarte-plus")
   .addEventListener("click", () => {
     if (kalAuswahl) oeffneAnlegen({ art: "termin", tag: kalAuswahl, ohneBereich: true });
   });
+// Kopf des Blatts (samt Anfasser) senkrecht ziehen: hoch = gross, runter = erst
+// wieder halb, dann zu. Waagerecht bleibt es beim Blaettern.
+const tagBlattKopf = kalTagKarte.querySelector(".kal-tagkarte-kopf");
+let tagBlattZug = null;
+tagBlattKopf.addEventListener("touchstart", e => {
+  tagBlattZug = istKlein() && e.touches.length === 1
+    ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+}, { passive: true });
+tagBlattKopf.addEventListener("touchend", e => {
+  if (!tagBlattZug) return;
+  const dx = e.changedTouches[0].clientX - tagBlattZug.x;
+  const dy = e.changedTouches[0].clientY - tagBlattZug.y;
+  tagBlattZug = null;
+  if (Math.abs(dy) < 40 || Math.abs(dy) <= Math.abs(dx)) return;
+  if (dy < 0) blattGross = true;
+  else if (blattGross) blattGross = false;
+  else { schliesseTagKarte(); return; }
+  setzeBlatt();
+});
 // Ein Tipp auf eine hervorschauende Nachbarkarte blaettert dorthin.
 for (const karte of kalTagKarten) {
   const schritt = Number(karte.dataset.schritt);

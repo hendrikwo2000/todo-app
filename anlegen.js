@@ -410,5 +410,10 @@ document.addEventListener("keydown", e => {
 // und auf Neu klickt, soll man automatisch bei Termin landen"); ohne Schreibrecht
 // bei Google faellt oeffneAnlegen auf ToDo zurueck. Der Tag ist der gewaehlte.
 for (const k of document.querySelectorAll(".neu-knopf")) {
-  k.addEventListener("click", () => oeffneAnlegen(kalOffen ? { art: "termin" } : {}));
+  k.addEventListener("click", () => {
+    // Offenes Tagesblatt am Handy: das ＋ der Leiste legt fuer diesen Tag an.
+    if (kalOffen && tagKarteOffen && istKlein() && kalAuswahl) {
+      oeffneAnlegen({ art: "termin", tag: kalAuswahl, ohneBereich: true });
+    } else oeffneAnlegen(kalOffen ? { art: "termin" } : {});
+  });
 }

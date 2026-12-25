@@ -1348,3 +1348,75 @@ html.d-klein .d-kal-zahnrad:not([hidden]) {
   width: 44px; height: 44px;
   margin-right: calc(max(26px, env(safe-area-inset-right)) - 8px - max(14px, env(safe-area-inset-right)));
 }
+
+/* ====================================================================
+   Handy (25.12.2026): Monatsraster wie im Google Kalender, Tag als Blatt
+   von unten, Terminkarte unter Heute unten knapp. Nur html.d-klein.
+   ==================================================================== */
+html.d-klein { --kal-rand: max(14px, env(safe-area-inset-left)); --kal-linie: color-mix(in srgb, var(--text) 14%, transparent); }
+/* Volle Breite, duenne Linien statt Wochenstreifen; die KW-Spalte bleibt. */
+html.d-klein .kal-wochentage, html.d-klein .kal-raster-bahn {
+  margin-left: calc(-1 * var(--kal-rand));
+  margin-right: calc(-1 * max(14px, env(safe-area-inset-right)));
+}
+html.d-klein .kal-wochentage, html.d-klein .kal-raster { column-gap: 0; row-gap: 0 !important; }
+html.d-klein .kal-raster .kal-tag,
+html.d-klein .kal-raster .kal-tag.heute,
+html.d-klein .kal-raster .kal-tag.gewaehlt,
+html.d-klein .kal-raster .kal-tag.wochenende {
+  background: none; box-shadow: none; border-radius: 0; outline: 0;
+  border: 0; border-top: 1px solid var(--kal-linie); border-left: 1px solid var(--kal-linie);
+  padding-top: 5px;
+}
+html.d-klein .kal-raster.ohne-kw .kal-tag.w-anfang { border-left: 0; }
+html.d-klein .kal-raster .kal-kw { border-top: 1px solid var(--kal-linie); }
+html.d-klein .kal-balken-stapel { padding: 0 1px 2px; }
+/* Fast eckig, linksbuendig, hart abgeschnitten - so passen mehr Buchstaben.
+   Breite: 2px Stapel-Innenabstand + 1px Zelllinie je weiterem Tag. */
+html.d-klein .kal-balken:not(.kal-balken-luecke) {
+  width: calc(var(--spanne, 1) * 100% + (var(--spanne, 1) - 1) * 3px);
+  border-left: 0; border-radius: 3px;
+}
+html.d-klein .kal-balken-text { padding: 0 0 0 3px; text-align: left; text-overflow: clip; }
+
+/* Tag als Blatt von unten. Das Popup selbst faengt nichts ab, damit Raster und
+   Leiste bedienbar bleiben. */
+html.d-klein #kalTagPopup {
+  --blatt-hoehe: 44vh;
+  background: none; pointer-events: none; z-index: 57;
+  bottom: var(--blatt-unten, 0px); overflow: hidden;
+}
+html.d-klein #kalTagPopup .kal-tagkarten { --karte-breite: 100vw; }
+html.d-klein #kalTagPopup .kal-popup-box.kal-tagkarte {
+  pointer-events: auto;
+  left: 0; top: auto; bottom: 0; width: 100vw; height: 44vh;
+  transform: none; border: 0; padding: 20px 16px 8px;
+  border-radius: 14px 14px 0 0 !important;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, .35);
+  transition: height .22s ease;
+  animation: blatt-hoch .24s cubic-bezier(.32, .72, 0, 1);
+}
+html.d-klein #kalTagPopup.blatt-gross .kal-popup-box.kal-tagkarte { height: calc(100% - max(14px, var(--oben)) - 40px); }
+html.d-klein #kalTagPopup .kal-popup-box.kal-tagkarte[data-schritt="-1"] { transform: translateX(calc(-100% - 12px)); }
+html.d-klein #kalTagPopup .kal-popup-box.kal-tagkarte[data-schritt="1"] { transform: translateX(calc(100% + 12px)); }
+html.d-klein #kalTagPopup .kal-tagkarte::after { content: none; }
+html.d-klein #kalTagPopup .kal-tagkarte-kopf { position: relative; touch-action: none; }
+html.d-klein #kalTagPopup .kal-tagkarte-kopf::before {
+  content: ""; position: absolute; top: -12px; left: 50%; margin-left: -18px;
+  width: 36px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .5;
+}
+/* Das untere Plus der Leiste legt fuer den gewaehlten Tag an. */
+html.d-klein #kalTagPopup .kal-tagkarte-fuss { display: none; }
+html.d-klein .kal-raster-streifen { transition: translate .22s ease; }
+@keyframes blatt-hoch { from { translate: 0 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  html.d-klein #kalTagPopup .kal-popup-box.kal-tagkarte { animation: none; transition: none; }
+  html.d-klein .kal-raster-streifen { transition: none; }
+}
+
+/* Heute: die Terminkarte endet unten so knapp, wie sie oben beginnt. */
+html.d-klein #tagOben .zl-zeile:last-child .zl-text { padding-bottom: 0; }
+html.d-klein #tagOben .zl-zeile:last-child .zl-punkt { min-height: 0; }
+/* Das Raster reicht bis an die Leiste. */
+html.d-klein #kalenderPanel .kal-raster { padding-bottom: 0; }
+html.d-klein #kalenderPanel.kalender { padding-bottom: 0; }

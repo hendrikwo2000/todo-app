@@ -174,7 +174,10 @@ function dWocheZeichnen() {
   if (dAnsicht !== "heute") return;
   const heute = todayStr();
   const tag = dTag || heute;
-  const mo = dPlus(tag, -dWtNr(tag));
+  // Am Handy steht heute in der Mitte (3 davor, 3 danach), Pfeile blaettern um
+  // 7 Tage. Sonst wie bisher Montag bis Sonntag.
+  const abstand = Math.round((dAusIso(tag) - dAusIso(heute)) / 864e5);
+  const start = dKlein() ? dPlus(heute, 7 * Math.round(abstand / 7) - 3) : dPlus(tag, -dWtNr(tag));
   let tageTodos = {}, tageTermine = {};
   try {
     tageTodos = nachTagen(kalenderTermine(true));
@@ -182,7 +185,7 @@ function dWocheZeichnen() {
   } catch (e) { /* noch keine Daten - dann eben ohne Punkte */ }
   const knoepfe = [];
   for (let i = 0; i < 7; i++) {
-    const d = dPlus(mo, i);
+    const d = dPlus(start, i);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "d-wtag" + (d === heute ? " heute" : "") + (d === tag ? " gewaehlt" : "");
@@ -190,7 +193,7 @@ function dWocheZeichnen() {
     b.setAttribute("aria-pressed", String(d === tag));
     const wt = document.createElement("span");
     wt.className = "d-wt";
-    wt.textContent = D_WT[i];
+    wt.textContent = D_WT[dWtNr(d)];
     const nr = document.createElement("span");
     nr.className = "d-nr";
     nr.textContent = dAusIso(d).getDate();
