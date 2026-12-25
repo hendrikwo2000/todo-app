@@ -5007,5 +5007,5 @@ Blatt folgt stufenlos dem Finger (Schubs hoch = ganz, Schubs runter = zu). Filte
 unter dem Namen, damit die Zeile nicht ueber den Rand laeuft.
 
 **Heute am Handy (25.12.2026):** "Als Naechstes" sieht aus wie eine Zeile in der Tageskarte
-des Kalenders (`baueTerminZeile`, ganztaegig grosses Symbol + Balken). Die heutigen Termine
+des Kalenders (`baueTerminZeile`). Die heutigen Termine
 behalten die Zeitleiste.

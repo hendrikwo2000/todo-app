@@ -3298,7 +3298,7 @@ function baueTerminZeile(t, zeitZeigen, tagText = "", tag = null) {
     marke.textContent = tagText;
     zeit.appendChild(marke);
   }
-  if (!zeitZeigen && !istKlein()) { /* dieselbe Zeit wie darueber - bleibt leer */ }
+  if (!zeitZeigen) { /* dieselbe Zeit wie darueber - bleibt leer */ }
   else if (t.ganztags) zeit.appendChild(formSymbol("kalender"));
   else if (tagText) {
     const uhr = document.createElement("span");
