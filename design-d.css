@@ -898,16 +898,16 @@ html:root[data-theme="dark"] .zl-frei-text { color: #30d158; }
 
 /* Ganztaegige getrennt vom Tagesplan (25.12.2026). --gz-grund: unter Heute die
    Flaeche der Gruppen, in der Tages-Karte am Handy eine Stufe darueber. */
-.gz { --gz-grund: var(--row); display: flex; flex-direction: column; gap: 5px; margin-top: 12px; }
+.gz { --gz-grund: var(--row); display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
 html:root[data-theme="dark"] .gz { --gz-grund: #2c2c2e; }
 html:root .gz-kopf { margin: 0 4px 1px; font-size: 13px; color: var(--muted); }
 html:root .gz-zeile {
   position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; width: 100%; min-height: 42px; padding: 8px 12px; border: 0; border-radius: 10px;
-  background: var(--gz-grund); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: left;
+  gap: 10px; width: 100%; min-height: 30px; padding: 4px 10px; border: 0; border-radius: 8px;
+  background: var(--gz-grund); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; text-align: left;
 }
 .gz-titel { min-width: 0; overflow-wrap: anywhere; }
-.gz-tag { flex: none; font-size: 13px; font-weight: 400; color: color-mix(in srgb, var(--text) 72%, transparent); }
+.gz-tag { flex: none; font-size: 12px; font-weight: 400; color: color-mix(in srgb, var(--text) 72%, transparent); }
 /* Fortschritt als Fuellung in der Terminfarbe hinter der Schrift. */
 .gz-zeile { isolation: isolate; }
 .gz-balken { position: absolute; left: 0; top: 0; bottom: 0; opacity: .45; z-index: -1; }
