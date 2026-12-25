@@ -1625,6 +1625,11 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       kopf.classList.add("karte-frei");
       ziel.appendChild(kopf);
     }
+    // Am Handy stehen leere Abschnitte gar nicht da (Hendrik, 25.12.2026): ohne
+    // ToDos keine ToDo-Ueberschrift, ohne Termine keine Termin-Ueberschrift.
+    const handy = (karte || inHeute) && istKlein();
+    const ohneToDos = handy && !todosDesTages.length && !(aktiv && todoEingabeOffen);
+    const ohneTermine = handy && googleZustand.verbunden && !termineDesTages.length;
     if (frei && !zeitleiste) {
       const kopf = baueGruppenKopf("Frei", null, null, false, "");
       kopf.classList.add("leer-kopf");
@@ -1635,9 +1640,11 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       // Termine" IST die Ueberschrift (grau, keine Karte), darunter der naechste
       // Termin. Vorher: Ueberschrift "Termine", Karte "Keine Termine." und eine
       // zweite Ueberschrift "Als Nächstes" - drei Dinge fuer "nichts".
-      const kopf = baueGruppenKopf(frei ? "Heute frei" : "Heute keine Termine", null, null, false, "");
-      kopf.classList.add("leer-kopf");
-      ziel.appendChild(kopf);
+      if (frei || !ohneTermine) {
+        const kopf = baueGruppenKopf(frei ? "Heute frei" : "Heute keine Termine", null, null, false, "");
+        kopf.classList.add("leer-kopf");
+        ziel.appendChild(kopf);
+      }
       const naechstes = baueAlsNaechstes(tageTermine, heute, true, true);
       if (naechstes) ziel.append(...naechstes);
       merkeHeuteBis(naechstes, termineDesTages);
@@ -1666,7 +1673,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       for (const t of ueberfaellige) ziel.appendChild(baueEintrag(t, true, true, false, inHeute));
     }
 
-    if (!ruhig && !karteFrei) {
+    if (!ruhig && !karteFrei && !ohneToDos) {
       // Rot ist heute, was auch auf dem Board rot ist (isUrgent: bis morgen) -
       // das Kommende darunter bleibt ruhig, auch die Ueberschrift, solange
       // nur Kommendes dasteht.
@@ -1688,7 +1695,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // ToDo-Abschnitt.
     // Gibt es noch gar kein ToDo (neues Konto), ist "nichts fällig" selbstverstaendlich
     // und steht nicht da (Hendrik, 20.12.2026) - dort zeigt die Startkarte den Weg.
-    if (ruhig && !frei && inHeute && faelligHeute && gibtEsIrgendeinToDo()) {
+    if (ruhig && !handy && inHeute && faelligHeute && gibtEsIrgendeinToDo()) {
       const kopf = baueGruppenKopf("Heute nichts fällig", null, null, false, "");
       kopf.classList.add("leer-kopf");
       ziel.appendChild(kopf);
@@ -1715,7 +1722,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // vorher blieb nach dem Antippen von "Mit Google verbinden" auf der Startkarte (und Abbrechen
     // bei Google) ein zweiter Verbinden-Knopf stehen - der Weg dorthin sind Neu, Kalender und
     // Einstellungen. In den Tagen des Kalenders bleibt die Gruppe samt Knopf wie sie war.
-    if (!zeitleiste && !frei && !karteFrei && !(inHeute && !googleZustand.verbunden)) {
+    if (!zeitleiste && !ohneTermine && !(inHeute && !googleZustand.verbunden)) {
     const ganztags = termineDesTages.filter(e => e.termin.ganztags);
     const mitZeit  = termineDesTages.filter(e => !e.termin.ganztags);
 

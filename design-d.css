@@ -1454,3 +1454,6 @@ html:root[data-theme="dark"] #tagOben .naechstes.ohne-farbe > .kal-termin-zeile 
 html.d-klein .kal-tagkarte .kal-gruppe.karte-frei {
   font-size: 20px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--muted); border: 0;
 }
+
+/* Handy, ToDos: etwas Luft zwischen Ueberschrift und erster Karte. */
+html.d-handy.d-todos #board { padding-top: 16px; }
