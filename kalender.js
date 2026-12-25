@@ -1626,7 +1626,15 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       if (naechstes) ziel.append(...naechstes);
     } else if (zeitleiste) {
       ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termineDesTages.length));
-      if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin)));
+      // Am Handy dieselben Zeilen wie in der Tageskarte des Kalenders (Hendrik,
+      // 25.12.2026); die Zeitleiste bleibt am PC und iPad.
+      if (termineDesTages.length && istKlein()) {
+        const liste = termineDesTages.map(e => e.termin);
+        for (const t of [...liste.filter(t => t.ganztags), ...liste.filter(t => !t.ganztags)]) {
+          ziel.appendChild(baueTerminZeile(t, true, "", tag));
+        }
+      }
+      else if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin)));
       else ziel.appendChild(baueLeerZeile("Keine Termine."));
       const naechstes = baueAlsNaechstes(tageTermine, heute, inHeute);
       if (naechstes) ziel.append(...naechstes);
@@ -3274,7 +3282,7 @@ function startZeit(t) {
  * der Uhrzeit bzw. dem Kalender-Symbol - statt einer eigenen grauen Zeile
  * darueber. Die Spalte ist dann breiter (style.css/design-d.css, .mit-tag).
  */
-function baueTerminZeile(t, zeitZeigen, tagText = "") {
+function baueTerminZeile(t, zeitZeigen, tagText = "", tag = null) {
   const kal = googleZustand.kalender.find(k => k.id === t.kalenderId);
   // Farbe kommt fertig aufgeloest vom Server (eigene Termin-Farbe schlaegt
   // Kalender-Farbe); der Rueckgriff auf den Kalender faengt nur aeltere
@@ -3287,18 +3295,18 @@ function baueTerminZeile(t, zeitZeigen, tagText = "") {
   // Zarte Flaeche in der Terminfarbe (style.css, [style*="--termin-farbe"]);
   // ohne Farbe bleibt die Zeile flach.
   if (farbe) zeile.style.setProperty("--termin-farbe", farbe);
-  zeile.addEventListener("click", () => oeffneTerminFormular(kalAuswahl, t));
+  zeile.addEventListener("click", () => oeffneTerminFormular(tag ?? kalAuswahl, t));
 
   const zeit = document.createElement("span");
   zeit.className = "kal-termin-zeit";
   if (tagText) {
     zeit.classList.add("mit-tag");
-    const tag = document.createElement("span");
-    tag.className = "kal-termin-zeit-tag";
-    tag.textContent = tagText;
-    zeit.appendChild(tag);
+    const marke = document.createElement("span");
+    marke.className = "kal-termin-zeit-tag";
+    marke.textContent = tagText;
+    zeit.appendChild(marke);
   }
-  if (!zeitZeigen) { /* dieselbe Zeit wie darueber - bleibt leer */ }
+  if (!zeitZeigen && !istKlein()) { /* dieselbe Zeit wie darueber - bleibt leer */ }
   else if (t.ganztags) zeit.appendChild(formSymbol("kalender"));
   else if (tagText) {
     const uhr = document.createElement("span");
@@ -3402,14 +3410,14 @@ function fuelleZeitleiste(box) {
   box.replaceChildren(...teile);
 }
 
-function zlZeile(t, zustand, x, jetzt, tag = kalAuswahl) {
+function zlZeile(t, zustand, x, jetzt) {
   const kal = googleZustand.kalender.find(k => k.id === t.kalenderId);
   const farbe = farbWert(t.farbe) || farbWert(kal && kal.farbe) || "var(--accent)";
   const zeile = document.createElement("button");
   zeile.type = "button";
   zeile.className = "zl-zeile zl-" + zustand;
   zeile.style.setProperty("--zl-farbe", farbe);
-  zeile.addEventListener("click", () => oeffneTerminFormular(tag, t));
+  zeile.addEventListener("click", () => oeffneTerminFormular(kalAuswahl, t));
 
   const zeit = document.createElement("span");
   zeit.className = "zl-zeit";
@@ -3513,19 +3521,16 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
     if (unterHeute && istKlein()) {
       const wann = n === 1 ? "Morgen"
         : `${WOCHENTAG_KURZ[datum.getDay()]} ${datum.getDate()}.${datum.getMonth() + 1}.`;
-      const liste = document.createElement("div");
-      liste.className = "zl zl-fest";
-      const eintrag = zlZeile(t, t.ganztags ? "ganztags" : "kommt", { s: new Date(t.start) }, new Date(), tag);
-      liste.appendChild(eintrag);
+      const eintrag = baueTerminZeile(t, true, "", tag);
       if (ohneKopf) {
         const etikett = document.createElement("div");
         etikett.className = "zl-naechstes-tag";
         etikett.textContent = "Nächster Termin · " + wann;
-        return [etikett, liste];
+        return [etikett, eintrag];
       }
       kopf.textContent = "";
       kopf.append("Als Nächstes · " + wann);
-      return [kopf, liste];
+      return [kopf, eintrag];
     }
     let zeile;
     if (unterHeute) {
@@ -3566,7 +3571,7 @@ function naechstesToDo(tage, heute) {
 // Minutentakt: nur die Zeitleisten neu, und nur, wenn man sie sieht.
 function aktualisiereZeitleisten() {
   if (document.hidden) return;
-  document.querySelectorAll(".zl:not(.zl-fest)").forEach(fuelleZeitleiste);
+  document.querySelectorAll(".zl").forEach(fuelleZeitleiste);
 }
 setInterval(aktualisiereZeitleisten, 30000);
 document.addEventListener("visibilitychange", aktualisiereZeitleisten);
