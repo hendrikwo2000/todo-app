@@ -5009,3 +5009,5 @@ unter dem Namen, damit die Zeile nicht ueber den Rand laeuft.
 **Heute am Handy (25.12.2026):** "Als Naechstes" ist bewusst leise (`.naechstes-leise`), damit
 morgen nicht staerker wirkt als heute; die heutigen Termine behalten die Zeitleiste. Ohne
 Termine und ToDos steht nur "Heute frei" (andere Tage: "Frei").
+Steht heute nichts mehr an (kein ganztaegiger, alle mit Uhrzeit vorbei), bekommt
+"Als Naechstes" die Klasse `.laut` und wird deutlich.

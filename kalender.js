@@ -1632,12 +1632,14 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       ziel.appendChild(kopf);
       const naechstes = baueAlsNaechstes(tageTermine, heute, true, true);
       if (naechstes) ziel.append(...naechstes);
+      merkeHeuteBis(naechstes, termineDesTages);
     } else if (zeitleiste) {
       ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termineDesTages.length));
       if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin)));
       else ziel.appendChild(baueLeerZeile("Keine Termine."));
       const naechstes = baueAlsNaechstes(tageTermine, heute, inHeute);
       if (naechstes) ziel.append(...naechstes);
+      merkeHeuteBis(naechstes, termineDesTages);
     }
 
     // Liegengebliebenes gehoert an den Anfang des heutigen Tages: es ist
@@ -3539,7 +3541,11 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
       text.textContent = (t.ganztags ? "" : startZeit(t) + " ") + t.titel;
       eintrag.append(punkt, text);
       eintrag.addEventListener("click", () => oeffneTerminFormular(tag, t));
-      block.append(etikett, eintrag);
+      // Zweite, deutliche Fassung fuer "heute steht nichts mehr an"; welche
+      // man sieht, entscheidet die Klasse .laut (setzeNaechstesLautstaerke).
+      const deutlich = baueTerminZeile(t, true).cloneNode(true);
+      deutlich.addEventListener("click", () => oeffneTerminFormular(tag, t));
+      block.append(etikett, eintrag, deutlich);
       return [block];
     }
     let zeile;
@@ -3578,10 +3584,25 @@ function naechstesToDo(tage, heute) {
   return tag ? tage[tag][0] : null;
 }
 
+// Bis wann heute noch etwas ansteht oder laeuft (ganztaegig: den ganzen Tag).
+// Danach darf der naechste Termin deutlich werden (Hendrik, 25.12.2026).
+function merkeHeuteBis(naechstes, termineDesTages) {
+  const block = naechstes && naechstes.find(el => el.classList.contains("naechstes-leise"));
+  if (!block) return;
+  const enden = termineDesTages.map(({ termin: t }) =>
+    t.ganztags ? Infinity : new Date(t.ende || t.start).getTime() || 0);
+  block.dataset.bis = String(Math.max(0, ...enden));
+  setzeNaechstesLautstaerke(block);
+}
+function setzeNaechstesLautstaerke(block) {
+  block.classList.toggle("laut", Number(block.dataset.bis) <= Date.now());
+}
+
 // Minutentakt: nur die Zeitleisten neu, und nur, wenn man sie sieht.
 function aktualisiereZeitleisten() {
   if (document.hidden) return;
   document.querySelectorAll(".zl").forEach(fuelleZeitleiste);
+  document.querySelectorAll(".naechstes-leise").forEach(setzeNaechstesLautstaerke);
 }
 setInterval(aktualisiereZeitleisten, 30000);
 document.addEventListener("visibilitychange", aktualisiereZeitleisten);

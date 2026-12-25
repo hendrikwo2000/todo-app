@@ -1445,3 +1445,17 @@ html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-pfeil { grid-col
   border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer;
 }
 .naechstes-leise-punkt { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+
+/* Heute nichts mehr: der naechste Termin tritt nach vorn (Ueberschrift wie
+   "Termine", farbige Zeile wie in der Tageskarte). */
+.naechstes-leise:not(.laut) > .kal-termin-zeile,
+.naechstes-leise.laut > .naechstes-leise-zeile { display: none; }
+.naechstes-leise.laut { padding: 22px 0 0; color: var(--text); }
+.naechstes-leise.laut > .naechstes-leise-etikett { padding: 0 4px 10px; font-size: 19px; font-weight: 700; }
+html:root #tagOben .naechstes-leise > .kal-termin-zeile {
+  --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 8%, var(--row));
+  background: var(--termin-flaeche); border-radius: 12px; margin: 0; padding: 10px 12px 10px 6px;
+}
+html:root[data-theme="dark"] #tagOben .naechstes-leise > .kal-termin-zeile {
+  --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 14%, var(--row));
+}
