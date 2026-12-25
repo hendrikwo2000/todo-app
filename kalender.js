@@ -844,6 +844,7 @@ let messLauf = false;
  */
 function messeVollbild() {
   if (!kalOffen || messLauf) return;
+  setzeLeistenPlatz();
   const zelle = kalRaster.querySelector(".kal-tag");
   // Ohne Hoehe (das Raster ist ausgeblendet, weil Gewohnheiten oder Timer
   // vorn stehen) gibt es nichts zu messen - es kaeme ein einziger Platz heraus.
@@ -863,6 +864,16 @@ function messeVollbild() {
 // 09.10.2026 entfallen: das Raster hat seitdem in jedem Aufbau die volle
 // Hoehe, ein Vollbild haette nur noch die Heute-Spalte weggeraeumt.
 
+// Am Handy liegt die untere Leiste ueber dem Panel. Wie viel sie verdeckt, haengt
+// am Geraeterand (Home-Strich) - deshalb gemessen statt geraten, sonst ist die
+// letzte Woche abgeschnitten.
+function setzeLeistenPlatz() {
+  const leiste = document.querySelector(".fusszeile.unten:not([hidden])");
+  if (!istKlein() || !leiste) { kalPanel.style.paddingBottom = ""; return; }
+  const verdeckt = kalPanel.getBoundingClientRect().bottom - leiste.getBoundingClientRect().top;
+  kalPanel.style.paddingBottom = Math.max(0, Math.ceil(verdeckt)) + "px";
+}
+
 // Eine Zeile je Quelle: ToDo-Listen zuerst, dann die Google-Kalender.
 // Erscheint erst ab zwei Quellen - bei einer Liste ohne Google gibt es nichts
 // zu filtern und das Panel bleibt so schlicht wie vorher.
@@ -875,7 +886,8 @@ function zeichneFilter() {
   }));
   if (googleZustand.verbunden) {
     for (const k of googleZustand.kalender) {
-      quellen.push({ schluessel: "gcal:" + k.id, name: kalenderName(k), farbe: farbWert(k.farbe), art: "gcal" });
+      quellen.push({ schluessel: "gcal:" + k.id, farbe: farbWert(k.farbe), art: "gcal",
+        name: k.primaer ? "Google Kalender" : kalenderName(k) });
     }
   }
   // Die Kalenderwoche steht am Ende: sie ist eine Anzeige-Einstellung, keine
@@ -914,8 +926,12 @@ function zeichneFilter() {
     const marke = document.createElement("span");
     if (q.art === "kw") marke.className = "kal-filter-leer";
     else {
-      marke.className = q.art === "gcal" ? "kal-balken kal-balken-marke" : "kal-punkt";
-      if (q.art === "gcal" && q.farbe) marke.style.background = q.farbe;
+      if (q.art === "gcal") {
+        // Kalender-Symbol in der Kalenderfarbe - so ist er von den Listen zu unterscheiden.
+        marke.className = "kal-filter-gcal";
+        marke.appendChild(formSymbol("kalender"));
+        if (q.farbe) marke.style.color = q.farbe;
+      } else marke.className = "kal-punkt";
     }
     zeile.appendChild(marke);
 
@@ -3386,14 +3402,14 @@ function fuelleZeitleiste(box) {
   box.replaceChildren(...teile);
 }
 
-function zlZeile(t, zustand, x, jetzt) {
+function zlZeile(t, zustand, x, jetzt, tag = kalAuswahl) {
   const kal = googleZustand.kalender.find(k => k.id === t.kalenderId);
   const farbe = farbWert(t.farbe) || farbWert(kal && kal.farbe) || "var(--accent)";
   const zeile = document.createElement("button");
   zeile.type = "button";
   zeile.className = "zl-zeile zl-" + zustand;
   zeile.style.setProperty("--zl-farbe", farbe);
-  zeile.addEventListener("click", () => oeffneTerminFormular(kalAuswahl, t));
+  zeile.addEventListener("click", () => oeffneTerminFormular(tag, t));
 
   const zeit = document.createElement("span");
   zeit.className = "zl-zeit";
@@ -3494,6 +3510,23 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
     kopf.classList.add("zl-naechstes-kopf");
     const box = document.createElement("div");
     box.className = "zl-naechstes";
+    if (unterHeute && istKlein()) {
+      const wann = n === 1 ? "Morgen"
+        : `${WOCHENTAG_KURZ[datum.getDay()]} ${datum.getDate()}.${datum.getMonth() + 1}.`;
+      const liste = document.createElement("div");
+      liste.className = "zl zl-fest";
+      const eintrag = zlZeile(t, t.ganztags ? "ganztags" : "kommt", { s: new Date(t.start) }, new Date(), tag);
+      liste.appendChild(eintrag);
+      if (ohneKopf) {
+        const etikett = document.createElement("div");
+        etikett.className = "zl-naechstes-tag";
+        etikett.textContent = "Nächster Termin · " + wann;
+        return [etikett, liste];
+      }
+      kopf.textContent = "";
+      kopf.append("Als Nächstes · " + wann);
+      return [kopf, liste];
+    }
     let zeile;
     if (unterHeute) {
       const tagText = n === 1 ? "Morgen"
@@ -3533,7 +3566,7 @@ function naechstesToDo(tage, heute) {
 // Minutentakt: nur die Zeitleisten neu, und nur, wenn man sie sieht.
 function aktualisiereZeitleisten() {
   if (document.hidden) return;
-  document.querySelectorAll(".zl").forEach(fuelleZeitleiste);
+  document.querySelectorAll(".zl:not(.zl-fest)").forEach(fuelleZeitleiste);
 }
 setInterval(aktualisiereZeitleisten, 30000);
 document.addEventListener("visibilitychange", aktualisiereZeitleisten);
@@ -3767,7 +3800,7 @@ let tagKarteOffen = false;
 // Am Handy ist die Tages-Karte seit 25.12.2026 ein Blatt von unten: halbhoch
 // ueber dem Raster, hochziehen macht es gross, herunterziehen schliesst es.
 // Das Raster darueber bleibt bedienbar (ein Tipp wechselt den Tag).
-let blattGross = false;
+let blattHoehe = null;   // px, null = Startmass (44 % der Hoehe)
 function istKlein() { return document.documentElement.classList.contains("d-klein"); }
 
 // Unterkante an die Leiste setzen und das Raster so weit hochschieben, dass die
@@ -3778,7 +3811,8 @@ function setzeBlatt() {
   const leiste = document.querySelector(".fusszeile.unten:not([hidden])");
   const unten = leiste ? Math.max(0, window.innerHeight - leiste.getBoundingClientRect().top) : 0;
   kalTagPopup.style.setProperty("--blatt-unten", unten + "px");
-  kalTagPopup.classList.toggle("blatt-gross", blattGross);
+  if (blattHoehe === null) kalTagPopup.style.removeProperty("--blatt-h");
+  else kalTagPopup.style.setProperty("--blatt-h", blattHoehe + "px");
   const zelle = [...kalRaster.querySelectorAll(".kal-tag")].find(z => z.dataset.tag === kalAuswahl);
   if (!zelle) { kalRasterStreifen.style.translate = ""; return; }
   // Lage der Zelle ohne die laufende Verschiebung.
@@ -3786,9 +3820,10 @@ function setzeBlatt() {
   const zelleUnten = bahn.top + (zelle.getBoundingClientRect().bottom
     - kalRasterStreifen.getBoundingClientRect().top);
   // Endmass des halben Blatts, nicht die gerade sichtbare Lage (es gleitet noch).
-  const hoehe = parseFloat(getComputedStyle(kalTagPopup).getPropertyValue("--blatt-hoehe")) || 44;
-  const blattOben = window.innerHeight - unten - window.innerHeight * hoehe / 100;
-  const weg = Math.max(0, Math.ceil(zelleUnten - blattOben));
+  const blattOben = window.innerHeight - unten - (blattHoehe ?? window.innerHeight * 0.44);
+  // Hoechstens so weit, dass die Woche noch unter den Wochentagen steht.
+  const weg = Math.max(0, Math.min(Math.ceil(zelleUnten - blattOben),
+    Math.floor(zelleUnten - zelle.offsetHeight - bahn.top)));
   kalRasterStreifen.style.translate = weg ? `0 ${-weg}px` : "";
 }
 
@@ -3816,8 +3851,9 @@ function schliesseTagKarte() {
   if (!tagKarteOffen) return;
   tagKarteOffen = false;
   kalTagPopup.hidden = true;
-  blattGross = false;
-  kalTagPopup.classList.remove("blatt-gross");
+  blattHoehe = null;
+  kalTagPopup.style.removeProperty("--blatt-h");
+  kalTagPopup.classList.remove("zieht");
   kalRasterStreifen.style.translate = "";
   document.documentElement.classList.remove("d-tag-offen");
   // Eine halb getippte ToDo-Zeile gehoert zu diesem Tag - beim naechsten
@@ -4017,6 +4053,9 @@ function setzePanel(offen, sofort) {
   // Die Tagesansicht ueber den ToDos zeigt bei offenem Kalender den gewaehlten
   // Tag, bei zugeklapptem heute - sie haengt also an genau diesem Zustand.
   zeichneTagOben();
+  // Erst jetzt steht fest, wie viel die Leiste verdeckt - beim Zeichnen davor
+  // galt der Kalender noch als zu. setTimeout: kalOffen wird erst danach gesetzt.
+  if (offen) setTimeout(messeVollbild, 0);
 }
 
 // In der Kalenderansicht (Handy) gibt es auf Seitenebene nichts zu scrollen -
@@ -4714,25 +4753,56 @@ kalTagKarte.querySelector(".kal-tagkarte-plus")
   .addEventListener("click", () => {
     if (kalAuswahl) oeffneAnlegen({ art: "termin", tag: kalAuswahl, ohneBereich: true });
   });
-// Kopf des Blatts (samt Anfasser) senkrecht ziehen: hoch = gross, runter = erst
-// wieder halb, dann zu. Waagerecht bleibt es beim Blaettern.
-const tagBlattKopf = kalTagKarte.querySelector(".kal-tagkarte-kopf");
-let tagBlattZug = null;
-tagBlattKopf.addEventListener("touchstart", e => {
-  tagBlattZug = istKlein() && e.touches.length === 1
-    ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+// Das Blatt folgt dem Finger stufenlos und bleibt stehen, wo man loslaesst. Ein
+// schneller Schubs nach oben macht es bildschirmfuellend, nach unten schliesst
+// es. Die Liste darin scrollt nur, wenn das Blatt nicht mitgehen soll: ganz
+// oben ausgefahren, oder beim Ziehen nach unten mitten in der Liste.
+const BLATT_SCHUBS = 0.5;   // px je ms
+let blattZug = null;
+function blattMax() {
+  const unten = parseFloat(kalTagPopup.style.getPropertyValue("--blatt-unten")) || 0;
+  const oben = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 0;
+  return window.innerHeight - unten - Math.max(14, oben) - 40;
+}
+kalTagKarte.addEventListener("touchstart", e => {
+  blattZug = istKlein() && e.touches.length === 1
+    ? { x: e.touches[0].clientX, y: e.touches[0].clientY, hoehe: kalTagKarte.offsetHeight,
+        achse: null, letztesY: e.touches[0].clientY, zeit: e.timeStamp, tempo: 0 }
+    : null;
 }, { passive: true });
-tagBlattKopf.addEventListener("touchend", e => {
-  if (!tagBlattZug) return;
-  const dx = e.changedTouches[0].clientX - tagBlattZug.x;
-  const dy = e.changedTouches[0].clientY - tagBlattZug.y;
-  tagBlattZug = null;
-  if (Math.abs(dy) < 40 || Math.abs(dy) <= Math.abs(dx)) return;
-  if (dy < 0) blattGross = true;
-  else if (blattGross) blattGross = false;
-  else { schliesseTagKarte(); return; }
+kalTagKarte.addEventListener("touchmove", e => {
+  const z = blattZug;
+  if (!z) return;
+  const x = e.touches[0].clientX, y = e.touches[0].clientY;
+  const dx = x - z.x, dy = y - z.y;
+  if (!z.achse) {
+    if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+    const liste = e.target.closest(".kal-tagkarte-liste");
+    if (Math.abs(dx) > Math.abs(dy)) z.achse = "x";
+    else if (liste && !(dy < 0 && z.hoehe < blattMax() - 1) && !(dy > 0 && liste.scrollTop <= 0)) z.achse = "liste";
+    else { z.achse = "blatt"; kalTagPopup.classList.add("zieht"); }
+  }
+  if (z.achse !== "blatt") return;
+  e.preventDefault();
+  klickSchlucken = true;
+  z.tempo = (y - z.letztesY) / Math.max(1, e.timeStamp - z.zeit);
+  z.letztesY = y;
+  z.zeit = e.timeStamp;
+  blattHoehe = Math.round(Math.min(blattMax(), Math.max(0, z.hoehe - dy)));
   setzeBlatt();
-});
+}, { passive: false });
+function blattLoslassen(e) {
+  const z = blattZug;
+  blattZug = null;
+  if (!z || z.achse !== "blatt") return;
+  kalTagPopup.classList.remove("zieht");
+  const tempo = e.timeStamp - z.zeit > 90 ? 0 : z.tempo;   // stillgehalten = kein Schubs
+  if (tempo < -BLATT_SCHUBS) blattHoehe = blattMax();
+  else if (tempo > BLATT_SCHUBS || blattHoehe < window.innerHeight * 0.2) { schliesseTagKarte(); return; }
+  setzeBlatt();
+}
+kalTagKarte.addEventListener("touchend", blattLoslassen);
+kalTagKarte.addEventListener("touchcancel", blattLoslassen);
 // Ein Tipp auf eine hervorschauende Nachbarkarte blaettert dorthin.
 for (const karte of kalTagKarten) {
   const schritt = Number(karte.dataset.schritt);

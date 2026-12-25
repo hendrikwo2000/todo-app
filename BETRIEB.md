@@ -4998,3 +4998,10 @@ Nur `html.d-klein` (design-d.css, letzter Block); PC und iPad bleiben wie vorher
   das gehoert dem Monatswisch) so weit hoch, dass die gewaehlte Woche darueber bleibt.
   Termine stehen ueber den ToDos; das ＋ der Leiste legt fuer den gewaehlten Tag an.
 * **Heute:** der Wochenstreifen zeigt 3 Tage davor und 3 danach, Terminkarte unten knapp.
+
+**Nachbesserung am selben Tag (nach Test am iPhone):** Das Panel endet an der gemessenen
+Oberkante der Leiste (`setzeLeistenPlatz()`), sonst war die letzte Woche abgeschnitten. Das
+Blatt folgt stufenlos dem Finger (Schubs hoch = ganz, Schubs runter = zu). Filter:
+"Google Kalender" mit Symbol in der Kalenderfarbe. Heute: Tag an der Ueberschrift
+"Als Naechstes", Zeile wie die Termine darueber. Einstellungen: Zaehler der Gewohnheiten
+unter dem Namen, damit die Zeile nicht ueber den Rand laeuft.

@@ -1373,7 +1373,7 @@ html.d-klein .kal-raster .kal-kw { border-top: 1px solid var(--kal-linie); }
 html.d-klein .kal-balken-stapel { padding: 0 1px 2px; }
 /* Fast eckig, linksbuendig, hart abgeschnitten - so passen mehr Buchstaben.
    Breite: 2px Stapel-Innenabstand + 1px Zelllinie je weiterem Tag. */
-html.d-klein .kal-balken:not(.kal-balken-luecke) {
+html.d-klein .kal-raster .kal-balken:not(.kal-balken-luecke) {
   width: calc(var(--spanne, 1) * 100% + (var(--spanne, 1) - 1) * 3px);
   border-left: 0; border-radius: 3px;
 }
@@ -1382,21 +1382,21 @@ html.d-klein .kal-balken-text { padding: 0 0 0 3px; text-align: left; text-overf
 /* Tag als Blatt von unten. Das Popup selbst faengt nichts ab, damit Raster und
    Leiste bedienbar bleiben. */
 html.d-klein #kalTagPopup {
-  --blatt-hoehe: 44vh;
   background: none; pointer-events: none; z-index: 57;
   bottom: var(--blatt-unten, 0px); overflow: hidden;
 }
 html.d-klein #kalTagPopup .kal-tagkarten { --karte-breite: 100vw; }
 html.d-klein #kalTagPopup .kal-popup-box.kal-tagkarte {
   pointer-events: auto;
-  left: 0; top: auto; bottom: 0; width: 100vw; height: 44vh;
+  left: 0; top: auto; bottom: 0; width: 100vw; height: var(--blatt-h, 44vh);
   transform: none; border: 0; padding: 20px 16px 8px;
   border-radius: 14px 14px 0 0 !important;
   box-shadow: 0 -8px 30px rgba(0, 0, 0, .35);
   transition: height .22s ease;
   animation: blatt-hoch .24s cubic-bezier(.32, .72, 0, 1);
 }
-html.d-klein #kalTagPopup.blatt-gross .kal-popup-box.kal-tagkarte { height: calc(100% - max(14px, var(--oben)) - 40px); }
+html.d-klein #kalTagPopup.zieht .kal-popup-box.kal-tagkarte { transition: none; }
+html.d-klein:has(#kalTagPopup.zieht) .kal-raster-streifen { transition: none; }
 html.d-klein #kalTagPopup .kal-popup-box.kal-tagkarte[data-schritt="-1"] { transform: translateX(calc(-100% - 12px)); }
 html.d-klein #kalTagPopup .kal-popup-box.kal-tagkarte[data-schritt="1"] { transform: translateX(calc(100% + 12px)); }
 html.d-klein #kalTagPopup .kal-tagkarte::after { content: none; }
@@ -1420,3 +1420,19 @@ html.d-klein #tagOben .zl-zeile:last-child .zl-punkt { min-height: 0; }
 /* Das Raster reicht bis an die Leiste. */
 html.d-klein #kalenderPanel .kal-raster { padding-bottom: 0; }
 html.d-klein #kalenderPanel.kalender { padding-bottom: 0; }
+
+/* Filter: Google Kalender mit Symbol in seiner Farbe. */
+.kal-filter-gcal { flex: none; display: grid; place-items: center; width: 13px; color: var(--accent); }
+.kal-filter-gcal svg { width: 17px; height: 17px; }
+/* Einstellungen am Handy: "0 aktiv · 3 im Archiv" steht unter dem Namen, sonst
+   schiebt die Zeile das ganze Blatt ueber den rechten Rand. */
+html.d-klein [data-abschnitt="verwalten"] > summary.ein-kopf {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; row-gap: 0;
+}
+html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-icon { grid-column: 1; grid-row: 1 / 3; }
+html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-text { grid-column: 2; grid-row: 1; }
+html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-sub {
+  grid-column: 2; grid-row: 2; justify-self: start; margin: 0; max-width: 100%; font-size: 13px;
+}
+html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-neu { grid-column: 3; grid-row: 1 / 3; margin: 0; }
+html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-pfeil { grid-column: 4; grid-row: 1 / 3; }
