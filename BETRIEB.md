@@ -5016,3 +5016,8 @@ Leere Abschnitte stehen am Handy nicht da (keine "Keine Termine." / "Nichts fael
 
 - **Zeitleiste:** unter Heute (`#tagOben`) zeigt jetzt jeder gewaehlte Tag mit Terminen die Zeitleiste, auch vergangene. An anderen Tagen (`fremd` in `fuelleZeitleiste`) ohne Jetzt-Linie, Blassstellen, Restzeit und "Als Nächstes". Damit stehen die ToDos auch dort unter den Terminen. Tages-Karte am Handy und Spalte im Kalender bleiben die Liste.
 - **Balken im Raster, dunkler Modus:** Flaeche 62 % Terminfarbe ueber `--streifen` (vorher 38 %), Schrift weiss. Heller Modus und Serien (nur Text) unveraendert.
+
+## Ganztaegige getrennt, Tagesplan auch in der Tages-Karte (25.12.2026, sw v158)
+
+- **Ansicht:** unter Heute und in der Tages-Karte am Handy stehen Ganztaegige als eigener Block (`baueGanztags`, "Tag x von y" und Strich in Terminfarbe), darunter "Tagesplan" = Zeitleiste nur mit Uhrzeit-Terminen. Die Spalte im Kalender am Rechner ist unveraendert (Zeitleiste nur heute, Ganztaegige darin).
+- **Tages-Karte:** hat damit auch Jetzt-Linie und Restzeit am heutigen Tag, aber kein "Als Nächstes".

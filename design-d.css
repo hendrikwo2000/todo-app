@@ -895,6 +895,26 @@ html:root[data-theme="dark"] .zl-frei-text { color: #30d158; }
   background: var(--red, #ff3b30);
 }
 .zl-naechstes { display: flex; flex-direction: column; }
+
+/* Ganztaegige getrennt vom Tagesplan (25.12.2026). --gz-grund: unter Heute die
+   Flaeche der Gruppen, in der Tages-Karte am Handy eine Stufe darueber. */
+.gz { --gz-grund: var(--row); display: flex; flex-direction: column; gap: 5px; margin-top: 12px; }
+html:root[data-theme="dark"] .gz { --gz-grund: #2c2c2e; }
+html:root .gz-kopf { margin: 0 4px 1px; font-size: 13px; color: var(--muted); }
+html:root .gz-zeile {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px 9px; border: 0; border-radius: 10px;
+  background: var(--gz-grund); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: left;
+}
+.gz-titel { min-width: 0; overflow-wrap: anywhere; }
+.gz-tag { flex: none; font-size: 13px; font-weight: 400; color: var(--muted); }
+.gz-balken { position: absolute; left: 0; bottom: 0; height: 3px; }
+/* In der Tages-Karte gibt es keine Gruppen - die Zeitleiste bringt ihre Flaeche mit. */
+html:root .kal-tagkarte .gz { --gz-grund: color-mix(in srgb, var(--text) 6%, var(--row)); margin-top: 4px; }
+html:root .kal-tagkarte .zl {
+  --zl-grund: color-mix(in srgb, var(--text) 6%, var(--row));
+  background: var(--zl-grund); border-radius: 12px;
+}
 .tag-gruppe > .zl-naechstes { border-top: 0; }
 .zl-naechstes-tag { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 9px 14px 0; }
 @media (prefers-reduced-motion: reduce) { .zl-balken i { transition: none; } }

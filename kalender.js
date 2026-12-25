@@ -1611,12 +1611,14 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // laufenden Termin Restzeit + Fortschrittsbalken (aus Entwurf B). Darunter
     // "Als Nächstes": der erste Termin des naechsten Tages mit Terminen.
     // Hendrik schaut tagsueber immer wieder rein - darum zuerst der Tag, dann
-    // die ToDos. Nur mit Google. Seit 25.12.2026 unter Heute auch fuer jeden im
-    // Wochenstreifen gewaehlten Tag, vergangene eingeschlossen (Hendriks Wahl:
-    // alle Tage gleich); dort ohne Jetzt-Linie, Restzeit und "Als Nächstes".
-    // Die Tages-Karte am Handy und die Spalte im Kalender bleiben die Liste.
-    const zeitleiste = !karte && googleZustand.verbunden
-      && (tag === heute || (inHeute && termineDesTages.length > 0));
+    // die ToDos. Nur mit Google. Seit 25.12.2026 unter Heute UND in der Tages-Karte
+    // am Handy fuer jeden Tag, vergangene eingeschlossen; dort stehen Ganztaegige
+    // getrennt darueber (baueGanztags), die Zeitleiste traegt nur Uhrzeiten.
+    // Die Spalte im Kalender am Rechner bleibt, wie sie war.
+    const getrennt = karte || inHeute;
+    const zeitleiste = googleZustand.verbunden && (getrennt
+      ? termineDesTages.length > 0 || (inHeute && tag === heute)
+      : tag === heute);
     // Gar nichts los (Handy, unter Heute): eine ruhige Zeile statt zweier leerer
     // Abschnitte (Hendrik, 25.12.2026).
     const frei = ruhig && inHeute && istKlein() && googleZustand.verbunden && !termineDesTages.length;
@@ -1652,10 +1654,23 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       if (naechstes) ziel.append(...naechstes);
       merkeHeuteBis(naechstes, termineDesTages);
     } else if (zeitleiste) {
-      ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termineDesTages.length));
-      if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin), tag));
-      else ziel.appendChild(baueLeerZeile("Keine Termine."));
-      const naechstes = tag === heute ? baueAlsNaechstes(tageTermine, heute, inHeute) : null;
+      let termine = termineDesTages.map(e => e.termin);
+      if (getrennt) {
+        const ganz = termine.filter(t => t.ganztags);
+        termine = termine.filter(t => !t.ganztags);
+        if (ganz.length) ziel.appendChild(baueGanztags(ganz, tag));
+        // Ohne Uhrzeiten keine Ueberschrift - ausser am grossen Bildschirm, wo
+        // ihr ＋ der Weg zum neuen Termin ist.
+        if (termine.length || (terminePlus && !istKlein())) {
+          ziel.appendChild(baueGruppenKopf("Tagesplan", terminePlus, "Termin", false, "", termine.length));
+          if (termine.length) ziel.appendChild(baueZeitleiste(termine, tag));
+        }
+      } else {
+        ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termine.length));
+        if (termine.length) ziel.appendChild(baueZeitleiste(termine, tag));
+        else ziel.appendChild(baueLeerZeile("Keine Termine."));
+      }
+      const naechstes = tag === heute && !karte ? baueAlsNaechstes(tageTermine, heute, inHeute) : null;
       if (naechstes) ziel.append(...naechstes);
       merkeHeuteBis(naechstes, termineDesTages);
     }
@@ -1782,7 +1797,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
 function gruppiereTagesliste(ziel) {
   let gruppe = null;
   for (const el of [...ziel.children]) {
-    if (el.matches(".kal-liste-kopf, .kal-gruppe, .naechstes")) { gruppe = null; continue; }
+    if (el.matches(".kal-liste-kopf, .kal-gruppe, .naechstes, .gz")) { gruppe = null; continue; }
     if (!gruppe) {
       gruppe = document.createElement("div");
       gruppe.className = "tag-gruppe";
@@ -3365,6 +3380,48 @@ function baueTerminZeile(t, zeitZeigen, tagText = "") {
 
   zeile.appendChild(text);
   return zeile;
+}
+
+/* ---------- Ganztaegige, getrennt vom Tagesplan (seit 25.12.2026) ---------- */
+// Hendriks Wahl nach Mockups: je Termin eine schmale Zeile; bei mehrtaegigen
+// "Tag 3 von 6", der Strich unten in der Terminfarbe waechst mit.
+function baueGanztags(termine, tag) {
+  const box = document.createElement("div");
+  box.className = "gz";
+  const kopf = document.createElement("p");
+  kopf.className = "gz-kopf";
+  kopf.textContent = "Ganztägig";
+  box.appendChild(kopf);
+  const tage = (von, bis) => Math.round((Date.parse(bis) - Date.parse(von)) / 864e5);
+  for (const t of termine) {
+    const kal = googleZustand.kalender.find(k => k.id === t.kalenderId);
+    const farbe = farbWert(t.farbe) || farbWert(kal && kal.farbe) || "var(--accent)";
+    // Googles Ende ist bei Ganztaegigen ausschliesslich.
+    const dauer = t.ende ? Math.max(1, tage(t.start, t.ende)) : 1;
+    const nummer = Math.min(dauer, Math.max(1, tage(t.start, tag) + 1));
+    const zeile = document.createElement("button");
+    zeile.type = "button";
+    zeile.className = "gz-zeile";
+    zeile.addEventListener("click", () => oeffneTerminFormular(tag, t));
+    const titel = document.createElement("span");
+    titel.className = "gz-titel";
+    titel.textContent = t.titel;
+    zeile.appendChild(titel);
+    if (dauer > 1) {
+      const zaehler = document.createElement("span");
+      zaehler.className = "gz-tag";
+      zaehler.textContent = `Tag ${nummer} von ${dauer}`;
+      zeile.appendChild(zaehler);
+    }
+    const balken = document.createElement("span");
+    balken.className = "gz-balken";
+    balken.setAttribute("aria-hidden", "true");
+    balken.style.background = farbe;
+    balken.style.width = (nummer / dauer) * 100 + "%";
+    zeile.appendChild(balken);
+    box.appendChild(zeile);
+  }
+  return box;
 }
 
 /* ---------- Zeitleiste (heute seit 18.12.2026, andere Tage seit 25.12.2026) ---------- */
