@@ -5021,3 +5021,7 @@ Leere Abschnitte stehen am Handy nicht da (keine "Keine Termine." / "Nichts fael
 
 - **Ansicht:** unter Heute und in der Tages-Karte am Handy stehen Ganztaegige als eigener Block (`baueGanztags`, "Tag x von y" und Strich in Terminfarbe), darunter "Tagesplan" = Zeitleiste nur mit Uhrzeit-Terminen. Die Spalte im Kalender am Rechner ist unveraendert (Zeitleiste nur heute, Ganztaegige darin).
 - **Tages-Karte:** hat damit auch Jetzt-Linie und Restzeit am heutigen Tag, aber kein "Als Nächstes".
+
+## Tagesplan ruhiger, Ganztaegige gefuellt (25.12.2026, sw v159)
+
+Hendriks Wahl aus dem Vergleich ("Neuer Versuch"). Nur CSS (design-d.css, bei `.gz`), fuer `#tagOben` und `.kal-tagkarte`: bei Ganztaegigen ist der Fortschritt eine Fuellung in der Terminfarbe (45 %) statt Strich unten; die Zeitleiste hat keinen Kasten, je Termin einen 6-px-Strich statt Punkt und Linie, und nur der laufende Termin ist in seiner Farbe hinterlegt. Die Spalte im Kalender am Rechner behaelt die Punkte.
