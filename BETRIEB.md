@@ -5011,3 +5011,8 @@ in der Tageskarte; laeuft oder kommt heute noch ein Termin mit Uhrzeit, faellt d
 (`.ohne-farbe`). Ganztaegige zaehlen dafuer nicht. Ohne Termine und ToDos steht nur "Heute frei"
 (andere Tage und Tageskarte: "Frei").
 Leere Abschnitte stehen am Handy nicht da (keine "Keine Termine." / "Nichts faellig."). Die heutigen Termine behalten die Zeitleiste.
+
+## Zeitleiste an allen Tagen, Balken satter (25.12.2026, sw v157)
+
+- **Zeitleiste:** unter Heute (`#tagOben`) zeigt jetzt jeder gewaehlte Tag mit Terminen die Zeitleiste, auch vergangene. An anderen Tagen (`fremd` in `fuelleZeitleiste`) ohne Jetzt-Linie, Blassstellen, Restzeit und "Als Nächstes". Damit stehen die ToDos auch dort unter den Terminen. Tages-Karte am Handy und Spalte im Kalender bleiben die Liste.
+- **Balken im Raster, dunkler Modus:** Flaeche 62 % Terminfarbe ueber `--streifen` (vorher 38 %), Schrift weiss. Heller Modus und Serien (nur Text) unveraendert.

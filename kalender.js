@@ -1611,9 +1611,12 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // laufenden Termin Restzeit + Fortschrittsbalken (aus Entwurf B). Darunter
     // "Als Nächstes": der erste Termin des naechsten Tages mit Terminen.
     // Hendrik schaut tagsueber immer wieder rein - darum zuerst der Tag, dann
-    // die ToDos. Nur fuer heute und nur mit Google; andere Tage im
-    // Wochenstreifen und die Tages-Karte am Handy bleiben die Liste.
-    const zeitleiste = !karte && tag === heute && googleZustand.verbunden;
+    // die ToDos. Nur mit Google. Seit 25.12.2026 unter Heute auch fuer jeden im
+    // Wochenstreifen gewaehlten Tag, vergangene eingeschlossen (Hendriks Wahl:
+    // alle Tage gleich); dort ohne Jetzt-Linie, Restzeit und "Als Nächstes".
+    // Die Tages-Karte am Handy und die Spalte im Kalender bleiben die Liste.
+    const zeitleiste = !karte && googleZustand.verbunden
+      && (tag === heute || (inHeute && termineDesTages.length > 0));
     // Gar nichts los (Handy, unter Heute): eine ruhige Zeile statt zweier leerer
     // Abschnitte (Hendrik, 25.12.2026).
     const frei = ruhig && inHeute && istKlein() && googleZustand.verbunden && !termineDesTages.length;
@@ -1650,9 +1653,9 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       merkeHeuteBis(naechstes, termineDesTages);
     } else if (zeitleiste) {
       ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termineDesTages.length));
-      if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin)));
+      if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin), tag));
       else ziel.appendChild(baueLeerZeile("Keine Termine."));
-      const naechstes = baueAlsNaechstes(tageTermine, heute, inHeute);
+      const naechstes = tag === heute ? baueAlsNaechstes(tageTermine, heute, inHeute) : null;
       if (naechstes) ziel.append(...naechstes);
       merkeHeuteBis(naechstes, termineDesTages);
     }
@@ -1717,7 +1720,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // Die ganztaegigen tragen ein Kalender-Symbol in der Zeitspalte. Bis dahin
     // hatten sie eine eigene Ueberschrift und davor eine leere Spalte - Hendrik:
     // "am Anfang viel Platz".
-    // Mit Zeitleiste (heute) steht der Termin-Abschnitt schon oben.
+    // Mit Zeitleiste steht der Termin-Abschnitt schon oben.
     // Unter Heute steht die Termin-Gruppe nur, wenn Google verbunden ist (Hendrik, 20.12.2026):
     // vorher blieb nach dem Antippen von "Mit Google verbinden" auf der Startkarte (und Abbrechen
     // bei Google) ein zweiter Verbinden-Knopf stehen - der Weg dorthin sind Neu, Kalender und
@@ -3364,7 +3367,7 @@ function baueTerminZeile(t, zeitZeigen, tagText = "") {
   return zeile;
 }
 
-/* ---------- Zeitleiste fuer heute (seit 18.12.2026) ---------- */
+/* ---------- Zeitleiste (heute seit 18.12.2026, andere Tage seit 25.12.2026) ---------- */
 /*
  * Entwurf C aus ToDo/entwuerfe/Heute/ (Hendriks Wahl), beim laufenden Termin
  * mit dem Fortschrittsbalken aus Entwurf B. Die Box (.zl) kennt ihre Termine
@@ -3383,10 +3386,11 @@ function zlDauer(min) {
   return `${h} Std ${m} Min`;
 }
 
-function baueZeitleiste(termine) {
+function baueZeitleiste(termine, tag) {
   const box = document.createElement("div");
   box.className = "zl";
   box._termine = termine;
+  box._tag = tag;
   fuelleZeitleiste(box);
   return box;
 }
@@ -3399,15 +3403,19 @@ function fuelleZeitleiste(box) {
     .map(t => ({ t, s: new Date(t.start), e: new Date(t.ende || t.start) }))
     .filter(x => !isNaN(x.s));
   const teile = [];
+  // An anderen Tagen gibt es kein "jetzt": keine Linie, nichts blass, keine
+  // Restzeit - nur Reihenfolge und freie Zeit.
+  const fremd = box._tag !== isoVonDate(jetzt);
 
   for (const t of ganz) teile.push(zlZeile(t, "ganztags", null));
 
-  let jetztGesetzt = false;
-  let naechsterGesetzt = false;
+  let jetztGesetzt = fremd;
+  let naechsterGesetzt = fremd;
   let spaetestesEnde = null; // ueberlappende Termine: Luecke erst nach dem laengsten
   mitZeit.forEach((x, i) => {
     let zustand = "kommt";
-    if (x.e <= jetzt) zustand = "vorbei";
+    if (fremd) zustand = "kommt";
+    else if (x.e <= jetzt) zustand = "vorbei";
     else if (x.s <= jetzt) zustand = "laeuft";
     else if (!naechsterGesetzt) { zustand = "naechster"; naechsterGesetzt = true; }
     // Die Jetzt-Linie steht vor dem ersten, das noch kommt. Laeuft gerade
@@ -3417,8 +3425,8 @@ function fuelleZeitleiste(box) {
     teile.push(zlZeile(x.t, zustand, x, jetzt));
     spaetestesEnde = spaetestesEnde && spaetestesEnde > x.e ? spaetestesEnde : x.e;
     const folge = mitZeit[i + 1];
-    if (folge && folge.s > jetzt) {
-      const von = spaetestesEnde > jetzt ? spaetestesEnde : jetzt;
+    if (folge && (fremd || folge.s > jetzt)) {
+      const von = fremd || spaetestesEnde > jetzt ? spaetestesEnde : jetzt;
       const min = (folge.s - von) / 60000;
       if (min >= ZL_FREI_AB_MIN) teile.push(zlFrei(min));
     }

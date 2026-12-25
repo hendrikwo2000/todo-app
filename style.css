@@ -7962,7 +7962,9 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
    Zahlen in erzeuge_varianten.py): hell Stufe A "Behutsam", dunkel Stufe B "Kraeftig".
    Flaeche = Terminfarbe ueber --streifen (hell 25 %, dunkel 38 %); Schrift = Terminfarbe
    zu 50 % ueber Schwarz (hell) bzw. 32 % ueber Weiss (dunkel). Gemessen mit kontrast.mjs:
-   alle 22 Google-Farben haben Schrift gegen Flaeche >= 4,5:1. Chip-Hoehe bleibt 15 px
+   alle 22 Google-Farben haben Schrift gegen Flaeche >= 4,5:1.
+   Seit 25.12.2026 dunkel satter (Hendriks Wahl): 62 % und weisse Schrift. Bei hellen
+   Terminfarben (Pfirsich, Banane) liegt der Kontrast damit unter 4,5:1. Chip-Hoehe bleibt 15 px
    (die Rasterlogik misst mit), am Handy aendern sich nur Farbe und Staerke. */
 :root:not([data-theme="dark"]) .kal-balken:not(.kal-balken-luecke):not(.serie) {
   border-left-color: transparent;
@@ -7971,8 +7973,8 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
 }
 :root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke):not(.serie) {
   border-left-color: transparent;
-  background: color-mix(in srgb, var(--balken-farbe) 38%, var(--streifen));
-  color: color-mix(in srgb, var(--balken-farbe) 32%, #fff);
+  background: color-mix(in srgb, var(--balken-farbe) 62%, var(--streifen));
+  color: #fff;
 }
 :root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke):not(.serie) .kal-balken-text { font-weight: 700; }
 @media (min-width: 561px) {
