@@ -1626,15 +1626,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       if (naechstes) ziel.append(...naechstes);
     } else if (zeitleiste) {
       ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termineDesTages.length));
-      // Am Handy dieselben Zeilen wie in der Tageskarte des Kalenders (Hendrik,
-      // 25.12.2026); die Zeitleiste bleibt am PC und iPad.
-      if (termineDesTages.length && istKlein()) {
-        const liste = termineDesTages.map(e => e.termin);
-        for (const t of [...liste.filter(t => t.ganztags), ...liste.filter(t => !t.ganztags)]) {
-          ziel.appendChild(baueTerminZeile(t, true, "", tag));
-        }
-      }
-      else if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin)));
+      if (termineDesTages.length) ziel.appendChild(baueZeitleiste(termineDesTages.map(e => e.termin)));
       else ziel.appendChild(baueLeerZeile("Keine Termine."));
       const naechstes = baueAlsNaechstes(tageTermine, heute, inHeute);
       if (naechstes) ziel.append(...naechstes);
