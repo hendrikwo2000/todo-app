@@ -1617,6 +1617,14 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // Gar nichts los (Handy, unter Heute): eine ruhige Zeile statt zweier leerer
     // Abschnitte (Hendrik, 25.12.2026).
     const frei = ruhig && inHeute && istKlein() && googleZustand.verbunden && !termineDesTages.length;
+    // Dasselbe in der Tageskarte des Kalenders am Handy: nur "Frei".
+    const karteFrei = karte && istKlein() && googleZustand.verbunden && !termineDesTages.length
+      && !todosDesTages.length && !(tag === heute && ueberfaellige.length) && !(aktiv && todoEingabeOffen);
+    if (karteFrei) {
+      const kopf = baueGruppenKopf("Frei", null, null, false, "");
+      kopf.classList.add("karte-frei");
+      ziel.appendChild(kopf);
+    }
     if (frei && !zeitleiste) {
       const kopf = baueGruppenKopf("Frei", null, null, false, "");
       kopf.classList.add("leer-kopf");
@@ -1658,7 +1666,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       for (const t of ueberfaellige) ziel.appendChild(baueEintrag(t, true, true, false, inHeute));
     }
 
-    if (!ruhig) {
+    if (!ruhig && !karteFrei) {
       // Rot ist heute, was auch auf dem Board rot ist (isUrgent: bis morgen) -
       // das Kommende darunter bleibt ruhig, auch die Ueberschrift, solange
       // nur Kommendes dasteht.
@@ -1707,7 +1715,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // vorher blieb nach dem Antippen von "Mit Google verbinden" auf der Startkarte (und Abbrechen
     // bei Google) ein zweiter Verbinden-Knopf stehen - der Weg dorthin sind Neu, Kalender und
     // Einstellungen. In den Tagen des Kalenders bleibt die Gruppe samt Knopf wie sie war.
-    if (!zeitleiste && !frei && !(inHeute && !googleZustand.verbunden)) {
+    if (!zeitleiste && !frei && !karteFrei && !(inHeute && !googleZustand.verbunden)) {
     const ganztags = termineDesTages.filter(e => e.termin.ganztags);
     const mitZeit  = termineDesTages.filter(e => !e.termin.ganztags);
 
@@ -1764,7 +1772,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
 function gruppiereTagesliste(ziel) {
   let gruppe = null;
   for (const el of [...ziel.children]) {
-    if (el.matches(".kal-liste-kopf, .kal-gruppe, .naechstes-leise")) { gruppe = null; continue; }
+    if (el.matches(".kal-liste-kopf, .kal-gruppe, .naechstes")) { gruppe = null; continue; }
     if (!gruppe) {
       gruppe = document.createElement("div");
       gruppe.className = "tag-gruppe";
@@ -3521,31 +3529,18 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
     const box = document.createElement("div");
     box.className = "zl-naechstes";
     if (unterHeute && istKlein()) {
-      // Am Handy bewusst leise (Hendrik, 25.12.2026): grau, klein, ohne Flaeche -
-      // morgen darf nicht staerker wirken als heute.
+      // Handy (Hendrik, 25.12.2026): deutlich mit Farbe; laeuft oder kommt
+      // heute noch ein Termin mit Uhrzeit, dieselbe Form ohne Farbe.
       const wann = n === 1 ? "Morgen"
         : `${WOCHENTAG_KURZ[datum.getDay()]} ${datum.getDate()}.${datum.getMonth() + 1}.`;
       const block = document.createElement("div");
-      block.className = "naechstes-leise";
+      block.className = "naechstes";
       const etikett = document.createElement("div");
-      etikett.className = "naechstes-leise-etikett";
+      etikett.className = "naechstes-etikett";
       etikett.textContent = "Als Nächstes · " + wann;
-      const eintrag = document.createElement("button");
-      eintrag.type = "button";
-      eintrag.className = "naechstes-leise-zeile";
-      const punkt = document.createElement("span");
-      punkt.className = "naechstes-leise-punkt";
-      const farbe = farbWert(t.farbe) || farbWert(googleZustand.kalender.find(x => x.id === t.kalenderId)?.farbe);
-      if (farbe) punkt.style.background = farbe;
-      const text = document.createElement("span");
-      text.textContent = (t.ganztags ? "" : startZeit(t) + " ") + t.titel;
-      eintrag.append(punkt, text);
-      eintrag.addEventListener("click", () => oeffneTerminFormular(tag, t));
-      // Zweite, deutliche Fassung fuer "heute steht nichts mehr an"; welche
-      // man sieht, entscheidet die Klasse .laut (setzeNaechstesLautstaerke).
-      const deutlich = baueTerminZeile(t, true).cloneNode(true);
-      deutlich.addEventListener("click", () => oeffneTerminFormular(tag, t));
-      block.append(etikett, eintrag, deutlich);
+      const zeile = baueTerminZeile(t, true).cloneNode(true);
+      zeile.addEventListener("click", () => oeffneTerminFormular(tag, t));
+      block.append(etikett, zeile);
       return [block];
     }
     let zeile;
@@ -3584,25 +3579,25 @@ function naechstesToDo(tage, heute) {
   return tag ? tage[tag][0] : null;
 }
 
-// Bis wann heute noch etwas ansteht oder laeuft (ganztaegig: den ganzen Tag).
-// Danach darf der naechste Termin deutlich werden (Hendrik, 25.12.2026).
+// Bis wann heute noch ein Termin MIT Uhrzeit laeuft oder kommt. Ganztaegige
+// zaehlen nicht - mit ihnen allein darf der naechste Termin deutlich sein.
 function merkeHeuteBis(naechstes, termineDesTages) {
-  const block = naechstes && naechstes.find(el => el.classList.contains("naechstes-leise"));
+  const block = naechstes && naechstes.find(el => el.classList.contains("naechstes"));
   if (!block) return;
-  const enden = termineDesTages.map(({ termin: t }) =>
-    t.ganztags ? Infinity : new Date(t.ende || t.start).getTime() || 0);
+  const enden = termineDesTages.filter(e => !e.termin.ganztags)
+    .map(({ termin: t }) => new Date(t.ende || t.start).getTime() || 0);
   block.dataset.bis = String(Math.max(0, ...enden));
-  setzeNaechstesLautstaerke(block);
+  setzeNaechstesFarbe(block);
 }
-function setzeNaechstesLautstaerke(block) {
-  block.classList.toggle("laut", Number(block.dataset.bis) <= Date.now());
+function setzeNaechstesFarbe(block) {
+  block.classList.toggle("ohne-farbe", Number(block.dataset.bis) > Date.now());
 }
 
 // Minutentakt: nur die Zeitleisten neu, und nur, wenn man sie sieht.
 function aktualisiereZeitleisten() {
   if (document.hidden) return;
   document.querySelectorAll(".zl").forEach(fuelleZeitleiste);
-  document.querySelectorAll(".naechstes-leise").forEach(setzeNaechstesLautstaerke);
+  document.querySelectorAll(".naechstes").forEach(setzeNaechstesFarbe);
 }
 setInterval(aktualisiereZeitleisten, 30000);
 document.addEventListener("visibilitychange", aktualisiereZeitleisten);
