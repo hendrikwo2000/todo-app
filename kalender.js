@@ -1614,12 +1614,20 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // die ToDos. Nur fuer heute und nur mit Google; andere Tage im
     // Wochenstreifen und die Tages-Karte am Handy bleiben die Liste.
     const zeitleiste = !karte && tag === heute && googleZustand.verbunden;
+    // Gar nichts los (Handy, unter Heute): eine ruhige Zeile statt zweier leerer
+    // Abschnitte (Hendrik, 25.12.2026).
+    const frei = ruhig && inHeute && istKlein() && googleZustand.verbunden && !termineDesTages.length;
+    if (frei && !zeitleiste) {
+      const kopf = baueGruppenKopf("Frei", null, null, false, "");
+      kopf.classList.add("leer-kopf");
+      ziel.appendChild(kopf);
+    }
     if (zeitleiste && inHeute && !termineDesTages.length) {
       // Leerer Tag (seit 19.12.2026, Hendriks Fassung B): die Zeile "Heute keine
       // Termine" IST die Ueberschrift (grau, keine Karte), darunter der naechste
       // Termin. Vorher: Ueberschrift "Termine", Karte "Keine Termine." und eine
       // zweite Ueberschrift "Als Nächstes" - drei Dinge fuer "nichts".
-      const kopf = baueGruppenKopf("Heute keine Termine", null, null, false, "");
+      const kopf = baueGruppenKopf(frei ? "Heute frei" : "Heute keine Termine", null, null, false, "");
       kopf.classList.add("leer-kopf");
       ziel.appendChild(kopf);
       const naechstes = baueAlsNaechstes(tageTermine, heute, true, true);
@@ -1670,7 +1678,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // ToDo-Abschnitt.
     // Gibt es noch gar kein ToDo (neues Konto), ist "nichts fällig" selbstverstaendlich
     // und steht nicht da (Hendrik, 20.12.2026) - dort zeigt die Startkarte den Weg.
-    if (ruhig && inHeute && faelligHeute && gibtEsIrgendeinToDo()) {
+    if (ruhig && !frei && inHeute && faelligHeute && gibtEsIrgendeinToDo()) {
       const kopf = baueGruppenKopf("Heute nichts fällig", null, null, false, "");
       kopf.classList.add("leer-kopf");
       ziel.appendChild(kopf);
@@ -1697,7 +1705,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // vorher blieb nach dem Antippen von "Mit Google verbinden" auf der Startkarte (und Abbrechen
     // bei Google) ein zweiter Verbinden-Knopf stehen - der Weg dorthin sind Neu, Kalender und
     // Einstellungen. In den Tagen des Kalenders bleibt die Gruppe samt Knopf wie sie war.
-    if (!zeitleiste && !(inHeute && !googleZustand.verbunden)) {
+    if (!zeitleiste && !frei && !(inHeute && !googleZustand.verbunden)) {
     const ganztags = termineDesTages.filter(e => e.termin.ganztags);
     const mitZeit  = termineDesTages.filter(e => !e.termin.ganztags);
 
@@ -1754,7 +1762,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
 function gruppiereTagesliste(ziel) {
   let gruppe = null;
   for (const el of [...ziel.children]) {
-    if (el.matches(".kal-liste-kopf, .kal-gruppe")) { gruppe = null; continue; }
+    if (el.matches(".kal-liste-kopf, .kal-gruppe, .naechstes-leise")) { gruppe = null; continue; }
     if (!gruppe) {
       gruppe = document.createElement("div");
       gruppe.className = "tag-gruppe";
@@ -3274,7 +3282,7 @@ function startZeit(t) {
  * der Uhrzeit bzw. dem Kalender-Symbol - statt einer eigenen grauen Zeile
  * darueber. Die Spalte ist dann breiter (style.css/design-d.css, .mit-tag).
  */
-function baueTerminZeile(t, zeitZeigen, tagText = "", tag = null) {
+function baueTerminZeile(t, zeitZeigen, tagText = "") {
   const kal = googleZustand.kalender.find(k => k.id === t.kalenderId);
   // Farbe kommt fertig aufgeloest vom Server (eigene Termin-Farbe schlaegt
   // Kalender-Farbe); der Rueckgriff auf den Kalender faengt nur aeltere
@@ -3287,7 +3295,7 @@ function baueTerminZeile(t, zeitZeigen, tagText = "", tag = null) {
   // Zarte Flaeche in der Terminfarbe (style.css, [style*="--termin-farbe"]);
   // ohne Farbe bleibt die Zeile flach.
   if (farbe) zeile.style.setProperty("--termin-farbe", farbe);
-  zeile.addEventListener("click", () => oeffneTerminFormular(tag ?? kalAuswahl, t));
+  zeile.addEventListener("click", () => oeffneTerminFormular(kalAuswahl, t));
 
   const zeit = document.createElement("span");
   zeit.className = "kal-termin-zeit";
@@ -3511,18 +3519,28 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
     const box = document.createElement("div");
     box.className = "zl-naechstes";
     if (unterHeute && istKlein()) {
+      // Am Handy bewusst leise (Hendrik, 25.12.2026): grau, klein, ohne Flaeche -
+      // morgen darf nicht staerker wirken als heute.
       const wann = n === 1 ? "Morgen"
         : `${WOCHENTAG_KURZ[datum.getDay()]} ${datum.getDate()}.${datum.getMonth() + 1}.`;
-      const eintrag = baueTerminZeile(t, true, "", tag);
-      if (ohneKopf) {
-        const etikett = document.createElement("div");
-        etikett.className = "zl-naechstes-tag";
-        etikett.textContent = "Nächster Termin · " + wann;
-        return [etikett, eintrag];
-      }
-      kopf.textContent = "";
-      kopf.append("Als Nächstes · " + wann);
-      return [kopf, eintrag];
+      const block = document.createElement("div");
+      block.className = "naechstes-leise";
+      const etikett = document.createElement("div");
+      etikett.className = "naechstes-leise-etikett";
+      etikett.textContent = "Als Nächstes · " + wann;
+      const eintrag = document.createElement("button");
+      eintrag.type = "button";
+      eintrag.className = "naechstes-leise-zeile";
+      const punkt = document.createElement("span");
+      punkt.className = "naechstes-leise-punkt";
+      const farbe = farbWert(t.farbe) || farbWert(googleZustand.kalender.find(x => x.id === t.kalenderId)?.farbe);
+      if (farbe) punkt.style.background = farbe;
+      const text = document.createElement("span");
+      text.textContent = (t.ganztags ? "" : startZeit(t) + " ") + t.titel;
+      eintrag.append(punkt, text);
+      eintrag.addEventListener("click", () => oeffneTerminFormular(tag, t));
+      block.append(etikett, eintrag);
+      return [block];
     }
     let zeile;
     if (unterHeute) {

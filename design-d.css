@@ -1436,3 +1436,12 @@ html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-sub {
 }
 html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-neu { grid-column: 3; grid-row: 1 / 3; margin: 0; }
 html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-pfeil { grid-column: 4; grid-row: 1 / 3; }
+
+/* Handy, unter Heute: "Als Naechstes" leise - grau, klein, ohne Flaeche. */
+.naechstes-leise { padding: 18px 4px 0; color: var(--muted); }
+.naechstes-leise-etikett { font-size: 13px; font-weight: 600; }
+.naechstes-leise-zeile {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 0;
+  border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+}
+.naechstes-leise-punkt { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }

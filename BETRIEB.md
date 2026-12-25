@@ -5006,6 +5006,6 @@ Blatt folgt stufenlos dem Finger (Schubs hoch = ganz, Schubs runter = zu). Filte
 "Als Naechstes", Zeile wie die Termine darueber. Einstellungen: Zaehler der Gewohnheiten
 unter dem Namen, damit die Zeile nicht ueber den Rand laeuft.
 
-**Heute am Handy (25.12.2026):** "Als Naechstes" sieht aus wie eine Zeile in der Tageskarte
-des Kalenders (`baueTerminZeile`). Die heutigen Termine
-behalten die Zeitleiste.
+**Heute am Handy (25.12.2026):** "Als Naechstes" ist bewusst leise (`.naechstes-leise`), damit
+morgen nicht staerker wirkt als heute; die heutigen Termine behalten die Zeitleiste. Ohne
+Termine und ToDos steht nur "Heute frei" (andere Tage: "Frei").
