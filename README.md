@@ -104,6 +104,16 @@ Kalender dahinter zieht mit.
 Zurück geht es mit einem Wisch in der Kopfzeile, einem Tipp daneben, ✕ oder
 Escape. Auf dem Handy füllt der Kalender den ganzen Bildschirm.
 
+**Unter „Heute“:**
+
+- An **überfälligen** ToDos sitzen **Heute**, **Morgen** und **Datum …**; ab
+  zwei Stück gibt es zusätzlich **Alle auf heute**. Ein Fehlgriff lässt sich mit
+  „Rückgängig“ zurücknehmen
+- **Als Nächstes** zeigt den nächsten Tag mit Termin oder fälligem ToDo
+- Steht nichts mehr an (kein Termin mit Uhrzeit, kein fälliges ToDo, keine
+  offene Gewohnheit), erscheint **✓ Für heute fertig** mit dem Nächsten groß
+  darunter. Vergangene Termine sind eingeklappt
+
 ## Gewohnheiten
 
 Gehören seit Oktober 2026 fest zur App, für jedes Konto. Der frühere

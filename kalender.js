@@ -1717,6 +1717,156 @@ function gibtEsIrgendeinToDo() {
   return Object.values(daten).some(d => d && Array.isArray(d.todos) && d.todos.length);
 }
 
+/* ---------- Heute abgeschlossen (seit 26.12.2026) ---------- */
+// Nichts mehr offen: kein Termin mit Uhrzeit steht an oder laeuft, kein ToDo ist
+// heute faellig oder ueberfaellig, keine Gewohnheit offen. Ganztaegige (Ferien)
+// zaehlen nicht. Liefert auch die vorbeien Termine und, falls nur noch Termine
+// im Weg stehen, ab wann der Tag fertig ist (fuer den Minutentakt).
+let vorbeiOffen = false;
+function heuteStand(tage, tageTermine, ueberfaellige, heute) {
+  const jetzt = Date.now();
+  const uhr = (tageTermine[heute] || []).map(e => e.termin).filter(t => !t.ganztags);
+  const ende = t => t.ende ? new Date(t.ende).getTime() : new Date(t.start).getTime() + 3600000;
+  const bis = Math.max(0, ...uhr.map(ende));
+  const sonst = !ueberfaellige.length && !(tage[heute] || []).length
+    && window.fokusOffen?.() === 0
+    && (googleZustand.verbunden || gibtEsIrgendeinToDo());
+  return {
+    fertig: sonst && bis <= jetzt,
+    fertigAb: sonst && bis > jetzt ? bis : null,
+    vorbei: uhr,
+  };
+}
+
+// Gruene Karte "Fuer heute fertig", darunter gross, was als Naechstes kommt.
+function baueFertig(naechstes) {
+  const teile = [];
+  const karte = document.createElement("div");
+  karte.className = "tag-fertig";
+  const titel = document.createElement("b");
+  titel.textContent = "✓ Für heute fertig";
+  const unter = document.createElement("small");
+  unter.textContent = "Nichts mehr offen";
+  karte.append(titel, unter);
+  teile.push(karte);
+  if (!naechstes) return teile;
+
+  const { termine, todos, tag, n, datum } = naechstes;
+  const box = document.createElement("div");
+  box.className = "naechst-karte";
+  const etikett = document.createElement("div");
+  etikett.className = "nk-etikett";
+  etikett.textContent = "Als Nächstes · " + (n === 1 ? "morgen" : n === 2 ? "übermorgen" : `in ${n} Tagen`);
+  box.appendChild(etikett);
+  const wann = `${WOCHENTAG_KURZ[datum.getDay()]} ${datum.getDate()}.${datum.getMonth() + 1}.`;
+  // Gross steht der erste Termin mit Uhrzeit, sonst der erste ganztaegige,
+  // sonst das erste ToDo.
+  const gross = termine.find(t => !t.ganztags) || termine[0] || null;
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = "nk-gross";
+  const name = document.createElement("span");
+  name.className = "nk-titel";
+  name.textContent = gross ? gross.titel : todos[0].text;
+  const zeit = document.createElement("span");
+  zeit.className = "nk-zeit";
+  zeit.textContent = wann + " · " + (!gross ? "ToDo fällig"
+    : gross.ganztags ? "ganztägig"
+    : startZeit(gross) + (gross.ende ? " – " + startZeit({ ...gross, start: gross.ende }) : ""));
+  if (gross) {
+    const kal = googleZustand.kalender.find(k => k.id === gross.kalenderId);
+    zeit.style.borderColor = farbWert(gross.farbe) || farbWert(kal && kal.farbe) || "var(--accent)";
+    knopf.addEventListener("click", () => oeffneTerminFormular(tag, gross));
+  } else {
+    knopf.addEventListener("click", () => springeZuToDo(todos[0].boardId, todos[0].id));
+  }
+  knopf.append(name, zeit);
+  box.appendChild(knopf);
+  const weitere = termine.filter(t => t !== gross);
+  if (weitere.length) {
+    const zeilen = document.createElement("div");
+    zeilen.className = "zl";
+    zeilen.append(...weitere.map(t => {
+      const zeile = zlZeile(t, t.ganztags ? "ganztags" : "kommt", null).cloneNode(true);
+      zeile.addEventListener("click", () => oeffneTerminFormular(tag, t));
+      return zeile;
+    }));
+    box.appendChild(zeilen);
+  }
+  box.append(...(gross ? todos : todos.slice(1)).map(t => baueEintrag(t, false, false)));
+  teile.push(box);
+  return teile;
+}
+
+// Die vorbeien Termine eines fertigen Tages: eine Zeile, ein Tipp klappt auf.
+function baueVorbei(termine, tag) {
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = "tag-vorbei";
+  knopf.setAttribute("aria-expanded", String(vorbeiOffen));
+  knopf.textContent = `${termine.length} ${termine.length === 1 ? "Termin" : "Termine"} vorbei ${vorbeiOffen ? "⌄" : "›"}`;
+  knopf.addEventListener("click", () => { vorbeiOffen = !vorbeiOffen; zeichneAlles(); });
+  return vorbeiOffen ? [knopf, baueZeitleiste(termine, tag)] : [knopf];
+}
+
+/* ---------- Ueberfaelliges verschieben (seit 26.12.2026) ---------- */
+function verschiebeFaellige(eintraege, datum) {
+  const alt = [];
+  const setze = (liste) => {
+    const boards = new Set();
+    for (const [boardId, id, due] of liste) {
+      const t = daten[boardId] && findTodo(id, daten[boardId]);
+      if (!t) continue;
+      t.due = due;
+      boards.add(boardId);
+    }
+    render();
+    boards.forEach(b => save(b));
+  };
+  const neu = [];
+  for (const e of eintraege) {
+    const t = daten[e.boardId] && findTodo(e.id, daten[e.boardId]);
+    if (!t) continue;
+    alt.push([e.boardId, e.id, t.due]);
+    neu.push([e.boardId, e.id, datum]);
+  }
+  if (!neu.length) return;
+  setze(neu);
+  const wohin = datum === todayStr() ? "auf heute" : datum === addDaysStr(1) ? "auf morgen" : "auf " + datumOhneJahr(datum);
+  const was = neu.length === 1 ? `„${eintraege[0].text}“` : `${neu.length} ToDos`;
+  showUndo(`${was} ${wohin} verschoben`, () => setze(alt));
+}
+
+function verschiebeKnopf(text, aktion) {
+  const k = document.createElement("button");
+  k.type = "button";
+  k.className = "schieb-knopf";
+  k.textContent = text;
+  if (aktion) k.addEventListener("click", aktion);
+  return k;
+}
+
+function baueVerschieben(t) {
+  const leiste = document.createElement("div");
+  leiste.className = "schieb";
+  leiste.append(
+    verschiebeKnopf("Heute", () => verschiebeFaellige([t], todayStr())),
+    verschiebeKnopf("Morgen", () => verschiebeFaellige([t], addDaysStr(1))));
+  // Das Datumsfeld liegt unsichtbar UEBER dem Knopf: so oeffnet auch das iPhone
+  // den Kalender zuverlaessig.
+  const huelle = document.createElement("span");
+  huelle.className = "schieb-datum";
+  const feld = document.createElement("input");
+  feld.type = "date";
+  feld.min = todayStr();
+  feld.setAttribute("aria-label", "Neues Datum");
+  feld.addEventListener("click", () => { try { feld.showPicker?.(); } catch (e) { /* oeffnet selbst */ } });
+  feld.addEventListener("change", () => { if (feld.value) verschiebeFaellige([t], feld.value); });
+  huelle.append(verschiebeKnopf("Datum …"), feld);
+  leiste.appendChild(huelle);
+  return leiste;
+}
+
 function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
                            ziel = kalTagesliste, karte = false, tag = kalAuswahl, aktiv = true) {
   ziel.innerHTML = "";
@@ -1726,6 +1876,8 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
   // Ueberfaelliges rot mit "gestern", "Als Nächstes" und die Termine anderer
   // Tage ohne weisse Karte, leerer Tag als graue Ueberschrift.
   const inHeute = ziel === tagObenEl;
+  // Unter Heute kommt "Als Naechstes" ganz ans Ende, hinter alles von heute.
+  let zumSchluss = [];
 
   let titel;
   let todosDesTages;
@@ -1842,12 +1994,27 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     const handy = (karte || inHeute) && istKlein();
     const ohneToDos = handy && !todosDesTages.length && !(aktiv && todoEingabeOffen);
     const ohneTermine = handy && googleZustand.verbunden && !termineDesTages.length;
-    if (frei && !zeitleiste) {
+    // ToDos, die weiter unten bei "Als Naechstes" stehen (nicht doppelt zeigen).
+    let untenGezeigt = new Set();
+    const stand = inHeute && tag === heute ? heuteStand(tage, tageTermine, ueberfaellige, heute) : null;
+    if (stand) ziel._fertigAb = stand.fertigAb;
+    else if (inHeute) ziel._fertigAb = null;
+    const fertig = !!stand && stand.fertig && !(aktiv && todoEingabeOffen);
+    if (fertig) {
+      const naechstes = baueAlsNaechstes(tageTermine, heute, true, false, tage);
+      if (naechstes) untenGezeigt = naechstes.gezeigt;
+      ziel.append(...baueFertig(naechstes));
+      const ganz = termineDesTages.map(e => e.termin).filter(t => t.ganztags);
+      if (ganz.length) ziel.appendChild(baueGanztags(ganz, tag));
+      if (stand.vorbei.length) ziel.append(...baueVorbei(stand.vorbei, tag));
+    }
+
+    if (!fertig && frei && !zeitleiste) {
       const kopf = baueGruppenKopf("Frei", null, null, false, "");
       kopf.classList.add("leer-kopf");
       ziel.appendChild(kopf);
     }
-    if (zeitleiste && inHeute && !termineDesTages.length) {
+    if (!fertig && zeitleiste && inHeute && !termineDesTages.length) {
       // Leerer Tag (seit 19.12.2026, Hendriks Fassung B): die Zeile "Heute keine
       // Termine" IST die Ueberschrift (grau, keine Karte), darunter der naechste
       // Termin. Vorher: Ueberschrift "Termine", Karte "Keine Termine." und eine
@@ -1857,9 +2024,9 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
         kopf.classList.add("leer-kopf");
         ziel.appendChild(kopf);
       }
-      const naechstes = baueAlsNaechstes(tageTermine, heute, true, true);
-      if (naechstes) ziel.append(...naechstes);
-    } else if (zeitleiste) {
+      const naechstes = baueAlsNaechstes(tageTermine, heute, true, true, tag === heute ? tage : null);
+      if (naechstes) { untenGezeigt = naechstes.gezeigt; zumSchluss = naechstes; }
+    } else if (!fertig && zeitleiste) {
       let termine = termineDesTages.map(e => e.termin);
       if (getrennt) {
         const ganz = termine.filter(t => t.ganztags);
@@ -1876,8 +2043,12 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
         if (termine.length) ziel.appendChild(baueZeitleiste(termine, tag));
         else ziel.appendChild(baueLeerZeile("Keine Termine."));
       }
-      const naechstes = tag === heute && !karte ? baueAlsNaechstes(tageTermine, heute, inHeute) : null;
-      if (naechstes) ziel.append(...naechstes);
+      const naechstes = tag === heute && !karte
+        ? baueAlsNaechstes(tageTermine, heute, inHeute, false, inHeute ? tage : null) : null;
+      if (naechstes) {
+        untenGezeigt = naechstes.gezeigt;
+        if (inHeute) zumSchluss = naechstes; else ziel.append(...naechstes);
+      }
     }
 
     // Liegengebliebenes gehoert an den Anfang des heutigen Tages: es ist
@@ -1893,20 +2064,30 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       // rot, sonst nichts - keine Flaeche, kein Balken (der ist seit 17.12. weg).
       if (inHeute) kopf.classList.add("ueberfaellig");
       ziel.appendChild(kopf);
-      for (const t of ueberfaellige) ziel.appendChild(baueEintrag(t, true, true, false, inHeute));
+      for (const t of ueberfaellige) {
+        ziel.appendChild(baueEintrag(t, true, true, false, inHeute));
+        if (inHeute) ziel.appendChild(baueVerschieben(t));
+      }
+      if (inHeute && ueberfaellige.length > 1) {
+        const alle = document.createElement("div");
+        alle.className = "schieb schieb-alle";
+        alle.appendChild(verschiebeKnopf("Alle auf heute", () => verschiebeFaellige(ueberfaellige, todayStr())));
+        ziel.appendChild(alle);
+      }
     }
 
-    if (!ruhig && !karteFrei && !ohneToDos) {
+    const oben = todosDesTages.filter(t => !untenGezeigt.has(t));
+    if (!ruhig && !karteFrei && !ohneToDos && (oben.length || !untenGezeigt.size)) {
       // Rot ist heute, was auch auf dem Board rot ist (isUrgent: bis morgen) -
       // das Kommende darunter bleibt ruhig, auch die Ueberschrift, solange
       // nur Kommendes dasteht.
       ziel.appendChild(baueGruppenKopf("ToDos", todoPlus,
-        "ToDo", false, "", todosDesTages.length));
+        "ToDo", false, "", oben.length));
       if (aktiv && todoEingabeOffen && aktiveListe) ziel.appendChild(baueAnlegeZeile(tag));
-      for (const t of todosDesTages) {
+      for (const t of oben) {
         ziel.appendChild(baueEintrag(t, false, faelligHeute && isUrgent(t.due), faelligHeute));
       }
-      if (!todosDesTages.length) ziel.appendChild(baueLeerZeile("Nichts fällig.", "kal-leer-todos"));
+      if (!oben.length) ziel.appendChild(baueLeerZeile("Nichts fällig.", "kal-leer-todos"));
     }
 
     // Nichts fällig (seit 19.12.2026, Hendriks Fassung B): unter Heute steht dann
@@ -1918,7 +2099,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // ToDo-Abschnitt.
     // Gibt es noch gar kein ToDo (neues Konto), ist "nichts fällig" selbstverstaendlich
     // und steht nicht da (Hendrik, 20.12.2026) - dort zeigt die Startkarte den Weg.
-    if (ruhig && !handy && inHeute && faelligHeute && gibtEsIrgendeinToDo()) {
+    if (!fertig && ruhig && !handy && inHeute && faelligHeute && gibtEsIrgendeinToDo()) {
       const kopf = baueGruppenKopf("Heute nichts fällig", null, null, false, "");
       kopf.classList.add("leer-kopf");
       ziel.appendChild(kopf);
@@ -1984,6 +2165,8 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     }
   }
 
+  ziel.append(...zumSchluss);
+
   // Eine Zeile statt einer stillen Luecke, wenn Google gerade nicht mag -
   // sonst sieht ein Tag leer aus, obwohl nur die Termine fehlen.
   // Ohne Netz sagt das schon die Pille am Titel.
@@ -2003,7 +2186,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
 function gruppiereTagesliste(ziel) {
   let gruppe = null;
   for (const el of [...ziel.children]) {
-    if (el.matches(".kal-liste-kopf, .kal-gruppe, .naechstes, .gz")) { gruppe = null; continue; }
+    if (el.matches(".kal-liste-kopf, .kal-gruppe, .naechstes, .gz, .tag-fertig, .naechst-karte, .tag-vorbei, .schieb-alle")) { gruppe = null; continue; }
     if (!gruppe) {
       gruppe = document.createElement("div");
       gruppe.className = "tag-gruppe";
@@ -3857,13 +4040,18 @@ function zlFrei(min) {
 // Zeile darueber entfaellt. `ohneKopf`: leerer Tag - die Ueberschrift "Heute
 // keine Termine" steht schon da, dann heisst die kleine Zeile ueber dem Termin
 // "Nächster Termin" statt eine zweite Ueberschrift "Als Nächstes" zu setzen.
-function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = false) {
+function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = false, todoTage = null) {
   const [j, m, d] = heute.split("-").map(Number);
   for (let n = 1; n <= 14; n++) {
     const datum = new Date(j, m - 1, d + n);
     const tag = isoVonDate(datum);
     const liste = (tageTermine[tag] || []).filter(e => !e.weiterLinks).map(e => e.termin);
-    if (!liste.length) continue;
+    // Unter Heute zaehlen auch die ToDos, die an dem Tag faellig sind (seit
+    // 26.12.2026). `gezeigt` sagt dem Aufrufer, welche er oben weglassen soll.
+    const todos = (todoTage && todoTage[tag]) || [];
+    if (!liste.length && !todos.length) continue;
+    const gezeigt = new Set(todos);
+    const fertig = (bloecke) => Object.assign(bloecke, { gezeigt, termine: liste, todos, tag, n, datum });
     // Ein Tipp oeffnet den Termin unter SEINEM Tag, nicht unter heute.
     const zeileFuer = (t, tagText = "") => {
       const neu = baueTerminZeile(t, true, tagText).cloneNode(true);
@@ -3893,8 +4081,10 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
         zeile.addEventListener("click", () => oeffneTerminFormular(tag, t));
         return zeile;
       }));
-      block.append(etikett, zeilen);
-      return [block];
+      block.append(etikett);
+      if (liste.length) block.append(zeilen);
+      block.append(...todos.map(t => baueEintrag(t, false, false)));
+      return fertig([block]);
     }
     let tagText = "";
     if (unterHeute) {
@@ -3915,7 +4105,8 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
     }
     // Der Tag steht nur an der ersten Zeile.
     box.append(...liste.map((t, i) => zeileFuer(t, i === 0 ? tagText : "")));
-    return ohneKopf ? [box] : [kopf, box];
+    box.append(...todos.map(t => baueEintrag(t, true, false)));
+    return fertig(ohneKopf ? [box] : [kopf, box]);
   }
   return null;
 }
@@ -3932,6 +4123,8 @@ function naechstesToDo(tage, heute) {
 function aktualisiereZeitleisten() {
   if (document.hidden) return;
   document.querySelectorAll(".zl").forEach(box => { if (box._termine) fuelleZeitleiste(box); });
+  // Der letzte Termin ist eben zu Ende und sonst ist nichts offen: neu zeichnen.
+  if (tagObenEl && tagObenEl._fertigAb && Date.now() >= tagObenEl._fertigAb && !todoEingabeOffen) zeichneTagOben();
 }
 setInterval(aktualisiereZeitleisten, 30000);
 document.addEventListener("visibilitychange", aktualisiereZeitleisten);
