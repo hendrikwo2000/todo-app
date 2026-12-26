@@ -20,7 +20,7 @@ import { json } from "../../_lib/listen.js";
 import { nutzerOderFehler } from "../../_lib/zugang.js";
 import {
   fehltEinrichtung, kontoFuer, loescheKonto, frischesZugriffToken,
-  kalenderListe, darfSchreiben,
+  kalenderListe, darfSchreiben, einTermin,
 } from "../../_lib/google.js";
 import { regelLesen, UMFAENGE, legeAn, aendere, loesche, regelDerSerie } from "../../_lib/serien.js";
 
@@ -118,6 +118,16 @@ async function zielKalender(token) {
   return alle.find(k => k.primaer) || alle[0] || null;
 }
 
+/** Steht bei Google noch, was das Geraet beim Aendern kannte? */
+function unveraendert(ist, basis) {
+  const zeit = (t, wert) => (t.ganztags ? String(wert) : Date.parse(wert));
+  const bild = t => JSON.stringify([
+    t.titel, !!t.ganztags, zeit(t, t.start), zeit(t, t.ende),
+    t.colorId || "", t.beschreibung || "", t.ort || "",
+  ]);
+  return bild(ist) === bild(basis);
+}
+
 /** Fehlerbehandlung, die alle drei Wege teilen. */
 async function mitFehlern(env, nutzerId, arbeit) {
   try {
@@ -182,6 +192,13 @@ export async function onRequestPut({ request, env }) {
     const token = await frischesZugriffToken(env, konto);
     const ziel = await zielKalender(token);
     if (!ziel) return json({ error: "Kein Kalender gefunden" }, 400);
+    // `basis` schickt nur das Nachtragen einer offline gemachten Aenderung: hat
+    // sich der Termin seitdem bei Google geaendert, entscheidet der Mensch.
+    if (body.basis && !serie.serieId) {
+      const ist = await einTermin(token, ziel.id, id);
+      if (!ist) return json({ weg: true }, 409);
+      if (!unveraendert(ist, body.basis)) return json({ konflikt: true, google: ist }, 409);
+    }
     await aendere(token, ziel.id, { id, serieId: serie.serieId, umfang: serie.umfang, felder, regel });
     return json({ ok: true });
   });

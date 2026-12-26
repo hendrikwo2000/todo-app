@@ -387,9 +387,10 @@ function speicherSchreiben(schluessel, daten) {
 // Seit 26.12.2026. Offline gab es bei Terminen gar kein ＋: das Schreibrecht kam
 // nur vom Server, und Anlegen ging direkt an Google. Jetzt merkt sich das Geraet
 // den Google-Zustand, und neue Termine warten in einer Warteschlange, bis die
-// App wieder Netz hat. NUR neue Termine - Bestehendes bei Google zu aendern oder
-// zu loeschen braucht weiter Netz. Die wartenden selbst lassen sich aendern und
-// loeschen. Jeder traegt seine Google-Kennung schon mit (neueId): kam eine
+// App wieder Netz hat. Ebenso Aenderungen an bestehenden EINZELterminen: wurde
+// der Termin inzwischen bei Google geaendert, fragt die App, welche Fassung gilt
+// (Hendriks Wahl). Serientermine aendern und jedes Loeschen bei Google brauchen
+// weiter Netz. Wartende neue lassen sich aendern und loeschen. Jeder neue traegt seine Google-Kennung schon mit (neueId): kam eine
 // Anfrage an und nur die Antwort verloren, legt der zweite Versuch nichts doppelt an.
 const ZUSTAND_KEY = kontoSchluessel("kalGoogleZustand");
 const WARTE_KEY = kontoSchluessel("terminWarteschlange");
@@ -434,6 +435,14 @@ function neueTerminId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
 }
 
+// Unter welcher Kennung der Kalender den wartenden Eintrag zeigt.
+function warteId(e) {
+  return e.art === "aendern" ? e.rumpf.id : "offline:" + e.rumpf.neueId;
+}
+function warteEntfernen(id) {
+  warteSchreiben(warteAlle().filter(e => warteId(e) !== id));
+}
+
 // Ein wartender Eintrag in der Form, in der Google Termine liefert.
 function wartendAlsTermin(e) {
   const r = e.rumpf;
@@ -445,7 +454,7 @@ function wartendAlsTermin(e) {
     ende = isoVonDate(d);
   }
   return {
-    id: "offline:" + r.neueId, wartet: true, serieId: null,
+    id: warteId(e), wartet: e.art === "aendern" ? "aendern" : "neu", serieId: null,
     titel: r.titel, ganztags: r.ganztags,
     start: r.ganztags ? r.startDatum : `${r.startDatum}T${r.vonZeit}:00`, ende,
     colorId: r.farbe || "", farbe: (googleZustand.palette || {})[r.farbe] || (kal && kal.farbe) || null,
@@ -457,7 +466,31 @@ function wartendAlsTermin(e) {
 // Alles, was der Kalender zeigt: von Google geladen plus noch nicht gesendet.
 function alleTermine() {
   const wartend = warteAlle().filter(e => e.email === eigeneEmail).map(wartendAlsTermin);
-  return wartend.length ? googleTermine.concat(wartend) : googleTermine;
+  if (!wartend.length) return googleTermine;
+  // Eine wartende Aenderung tritt an die Stelle des Termins von Google.
+  const ersetzt = new Set(wartend.map(t => t.id));
+  return googleTermine.filter(t => !ersetzt.has(t.id)).concat(wartend);
+}
+
+// Kurz, was in einer Fassung steht - fuer die Frage beim Widerspruch.
+function terminKurz(t) {
+  const tag = iso => FORM_DATUM.format(datumAusIso(iso));
+  const f = felderAusTermin(todayStr(), t);
+  const zeit = f.ganztags
+    ? (f.startDatum === f.endDatum ? tag(f.startDatum) : `${tag(f.startDatum)} – ${tag(f.endDatum)}`)
+    : `${tag(f.startDatum)}, ${f.vonZeit}–${f.bisZeit}`;
+  return [`„${f.titel}“`, zeit, f.ort, f.notiz && "Notiz: " + f.notiz.slice(0, 80)].filter(Boolean).join(", ");
+}
+
+// Steht bei Google schon genau das, was hier wartet? (Die Aenderung kam an,
+// nur die Antwort nicht.)
+function stehtSchonDa(google, eintrag) {
+  const bild = t => {
+    const f = felderAusTermin(todayStr(), t);
+    return JSON.stringify([f.titel, f.ganztags, f.startDatum, f.endDatum,
+      f.ganztags ? "" : f.vonZeit + f.bisZeit, f.farbe, f.notiz, f.ort]);
+  };
+  return !eintrag.rumpf.regel && bild(google) === bild(wartendAlsTermin(eintrag));
 }
 
 async function liefereTermineNach() {
@@ -466,33 +499,58 @@ async function liefereTermineNach() {
   if (!offen.length) return;
   termineLiefernNach = true;
   let erfolg = 0;
+  let verworfen = false;
   let absage = "";
   for (const eintrag of offen) {
+    const id = warteId(eintrag);
     // Frisch lesen: inzwischen geaendert oder geloescht?
-    const e = warteAlle().find(x => x.rumpf.neueId === eintrag.rumpf.neueId);
+    const e = warteAlle().find(x => warteId(x) === id);
     if (!e) continue;
     let antwort, d;
     try {
       antwort = await fetch("/api/google/termin", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(e.rumpf), signal: AbortSignal.timeout(ANLEGEN_FRIST_MS),
+        method: e.art === "aendern" ? "PUT" : "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(e.art === "aendern" ? { ...e.rumpf, basis: e.basis } : e.rumpf),
+        signal: AbortSignal.timeout(ANLEGEN_FRIST_MS),
       });
       d = await antwort.json().catch(() => ({}));
     } catch (f) { break; }   // weiter kein Netz
     if (antwort.ok && d.ok) {
       erfolg++;
-      warteSchreiben(warteAlle().filter(x => x.rumpf.neueId !== e.rumpf.neueId));
+      warteEntfernen(id);
     } else if (antwort.status === 401) {
       break;   // abgemeldet - bleibt liegen
+    } else if (d.konflikt && d.google) {
+      if (stehtSchonDa(d.google, e)) { erfolg++; warteEntfernen(id); continue; }
+      const wahl = await frage("Termin auch bei Google geändert",
+        `Bei Google: ${terminKurz(d.google)}. Deine Änderung: ${terminKurz(wartendAlsTermin(e))}.`,
+        [{ wert: "meine", text: "Meine Version" }, { wert: "google", text: "Google-Version" }]);
+      if (wahl === "google") { verworfen = true; warteEntfernen(id); }
+      else if (wahl === "meine") {
+        // Der jetzige Google-Stand ist ab hier bekannt - noch einmal senden.
+        warteSchreiben(warteAlle().map(x => warteId(x) === id ? { ...x, basis: d.google } : x));
+        offen.push(e);
+      }
+      // Abgebrochen: bleibt liegen, die Frage kommt beim naechsten Mal wieder.
+    } else if (d.weg) {
+      const wahl = await frage(`„${e.rumpf.titel}“ wurde bei Google gelöscht`, "Deine Änderung wartet noch.",
+        [{ wert: "neu", text: "Neu anlegen" }, { wert: "weg", text: "Verwerfen", gefahr: true }]);
+      if (wahl === "weg") { verworfen = true; warteEntfernen(id); }
+      else if (wahl === "neu") {
+        const { id: alt, ...rest } = e.rumpf;
+        const neu = { email: e.email, rumpf: { ...rest, neueId: neueTerminId() } };
+        warteSchreiben(warteAlle().map(x => warteId(x) === id ? neu : x));
+        offen.push(neu);
+      }
     } else {
-      // Nichts wegwerfen: der Termin bleibt sichtbar, aendern oder loeschen geht.
+      // Nichts wegwerfen: der Termin bleibt sichtbar, aendern geht weiter.
       absage = d.neuVerknuepfen || d.getrennt
         ? "Termine warten – bitte Google in den Einstellungen neu verbinden."
         : `„${e.rumpf.titel}“ ließ sich nicht nachtragen${d.error ? ": " + d.error : "."}`;
     }
   }
   termineLiefernNach = false;
-  if (erfolg) {
+  if (erfolg || verworfen) {
     googleGeladen = null;
     await ladeGoogle();
   }
@@ -3043,9 +3101,9 @@ async function terminAnfrage(methode, rumpf) {
       method: methode,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(rumpf),
-      // Nur beim Anlegen: bei haengendem Netz nach der Frist in die Warteschlange.
-      // Dank neueId entsteht auch dann nichts doppelt.
-      ...(methode === "POST" ? { signal: AbortSignal.timeout(ANLEGEN_FRIST_MS) } : {}),
+      // Haengt das Netz, nach der Frist in die Warteschlange. Doppelt entsteht
+      // nichts: neue tragen ihre neueId, Aenderungen sind wiederholbar.
+      ...(methode !== "DELETE" ? { signal: AbortSignal.timeout(ANLEGEN_FRIST_MS) } : {}),
     });
     if (antwort.ok) return true;
     const d = await antwort.json().catch(() => ({}));
@@ -3053,7 +3111,7 @@ async function terminAnfrage(methode, rumpf) {
       ? "Dafür einmal in den Einstellungen trennen und neu verbinden."
       : (d.error || "Google hat die Änderung nicht angenommen."));
   } catch (e) {
-    if (methode === "POST") return "offline";
+    if (methode !== "DELETE") return "offline";
     snackInfo("Keine Verbindung zu Google.");
   }
   return false;
@@ -3101,11 +3159,13 @@ async function speichereTermin(termin, fAuftrag, danachAnsicht = false) {
 
   if (termin && termin.wartet) {
     if (termineLiefernNach) { snackInfo("Wird gerade gesendet – gleich noch einmal."); return; }
-    const neueId = termin.id.slice("offline:".length);
     const liste = warteAlle();
-    const eintrag = liste.find(e => e.rumpf.neueId === neueId);
+    const eintrag = liste.find(e => warteId(e) === termin.id);
     if (eintrag) {
-      eintrag.rumpf = { ...rumpf, neueId, regel: regelGeaendert ? regelNeu : eintrag.rumpf.regel };
+      // Kennung (und bei Aenderungen der bekannte Google-Stand) bleiben.
+      const { neueId, id, regel } = eintrag.rumpf;
+      eintrag.rumpf = { ...rumpf, neueId, id: eintrag.art === "aendern" ? id : undefined,
+                        regel: regelGeaendert ? regelNeu : regel };
       if (!warteSchreiben(liste)) { snackInfo("Konnte nicht gespeichert werden."); return; }
     }
     // Nicht mehr da = inzwischen gesendet: dann steht er bei Google.
@@ -3135,7 +3195,15 @@ async function speichereTermin(termin, fAuftrag, danachAnsicht = false) {
   const ok = await terminAnfrage(termin ? "PUT" : "POST", rumpf);
   f.speichert = false;
   if (ok === "offline") {
-    if (!warteSchreiben([...warteAlle(), { email: eigeneEmail, rumpf }])) {
+    if (termin && termin.serieId) {
+      for (const b of knoepfe) b.disabled = false;
+      snackInfo("Serientermine lassen sich nur mit Netz ändern.");
+      return;
+    }
+    const eintrag = termin
+      ? { art: "aendern", email: eigeneEmail, rumpf, basis: termin }
+      : { email: eigeneEmail, rumpf };
+    if (!warteSchreiben([...warteAlle(), eintrag])) {
       for (const b of knoepfe) b.disabled = false;
       snackInfo("Keine Verbindung zu Google.");
       return;
@@ -3163,12 +3231,12 @@ async function speichereTermin(termin, fAuftrag, danachAnsicht = false) {
 // Loeschen steht unten in der Ansicht eines Termins (bis 25.09.2026 in der
 // Zwischenmaske). Die Rueckfrage bleibt: bei Google ist Loeschen endgueltig.
 async function loescheTerminBeiGoogle(termin) {
-  if (termin.wartet) {
+  if (termin.wartet === "neu") {
     const ja = await frage(`„${termin.titel}“ löschen?`, "Der Termin wurde noch nicht an Google gesendet.",
       [{ wert: "ja", text: "Löschen", gefahr: true }]);
     if (!ja) return;
     if (termineLiefernNach) { snackInfo("Wird gerade gesendet – gleich noch einmal."); return; }
-    warteSchreiben(warteAlle().filter(e => "offline:" + e.rumpf.neueId !== termin.id));
+    warteEntfernen(termin.id);
     schliesseTerminFormular();
     snackInfo("Termin gelöscht.");
     return;
@@ -3186,6 +3254,7 @@ async function loescheTerminBeiGoogle(termin) {
   }
   const ok = await terminAnfrage("DELETE", rumpf);
   if (!ok) return;
+  warteEntfernen(termin.id);   // eine noch wartende Aenderung ist damit hinfaellig
   schliesseTerminFormular();
   googleGeladen = null;
   await ladeGoogle();

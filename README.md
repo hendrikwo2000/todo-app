@@ -88,9 +88,11 @@ und die App von dort starten.
   deiner aktuellen Liste (ohne Bereich)
 - **＋ bei Termine** (wenn Google verbunden ist) öffnet ein Formular: Titel,
   ganztägig oder Uhrzeit von–bis, auch über mehrere Tage, Farbe, Notiz und Ort
-- **Ohne Netz** lassen sich neue Termine anlegen: sie stehen gestrichelt mit
-  „wartet auf Netz“ im Kalender und gehen an Google, sobald die App wieder offen
-  ist und Netz hat
+- **Ohne Netz** lassen sich Termine anlegen und einzelne Termine ändern: sie
+  stehen gestrichelt mit „wartet auf Netz“ im Kalender und gehen an Google,
+  sobald die App wieder offen ist und Netz hat. Wurde derselbe Termin inzwischen
+  bei Google geändert, fragt die App, welche Fassung gilt. Serientermine ändern
+  und Löschen brauchen Netz
 - Ein Tipp auf einen Google-Termin öffnet ihn zum **Ändern** — dort steht auch
   der Löschen-Knopf (fragt einmal nach)
 

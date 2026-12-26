@@ -942,8 +942,10 @@ unter `terminWarteschlange` (je Konto) und gehen beim App-Start, beim
 Zurückkehren in die App und beim `online`-Event raus; geschlossen sendet die App
 nichts. Jeder Termin bringt seine Google-Kennung mit (`neueId`): meldet Google
 409, wird der vorhandene Termin mit dem aktuellen Stand überschrieben statt
-doppelt angelegt. Bestehende Google-Termine ändern und löschen braucht weiter
-Netz. Eine offline angelegte Serie zeigt bis zum Senden nur den ersten Tag.
+doppelt angelegt. Änderungen an Einzelterminen warten in derselben Schlange
+(`art: "aendern"`) samt `basis`, dem Stand vor der Änderung; weicht Google davon
+ab, antwortet `PUT` mit `konflikt` (bzw. `weg`) und die App fragt nach.
+Serientermine ändern und jedes Löschen brauchen weiter Netz. Eine offline angelegte Serie zeigt bis zum Senden nur den ersten Tag.
 Abmelden verwirft Wartendes (wie bei den Gewohnheiten).
 
 ## Mehrere Geräte (seit 19.10.2026)

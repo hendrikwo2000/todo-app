@@ -269,25 +269,41 @@ export async function termineVon(token, kalenderId, vonIso, bisIso) {
   });
   return (daten.items || [])
     .filter(e => e.status !== "cancelled")
-    .map(e => ({
-      id: e.id,
-      kalenderId,
-      colorId: e.colorId || null,   // eigene Farbe des Termins, siehe farbPalette()
-      titel: e.summary || "(ohne Titel)",
-      ganztags: !!(e.start && e.start.date),
-      start: (e.start && (e.start.dateTime || e.start.date)) || null,
-      ende: (e.end && (e.end.dateTime || e.end.date)) || null,
-      ort: e.location || null,
-      // Gehoert der Termin zu einer Serie, steht hier deren Kennung. Die
-      // Regel selbst liefert Google bei aufgeloesten Einzelterminen nicht mit -
-      // das Formular holt sie erst beim Bearbeiten (GET /api/google/termin).
-      serieId: e.recurringEventId || null,
-      // Grosszuegig gekappt, nicht knapp: der Text geht beim Bearbeiten im
-      // Panel wieder zurueck an Google - was hier abgeschnitten wuerde, waere
-      // beim naechsten Speichern weg.
-      beschreibung: e.description ? String(e.description).slice(0, 8000) : null,
-    }))
+    .map(e => terminAus(e, kalenderId))
     .filter(e => e.start);
+}
+
+/** Ein Google-Ereignis in der Form, die die App kennt. */
+function terminAus(e, kalenderId) {
+  return {
+    id: e.id,
+    kalenderId,
+    colorId: e.colorId || null,   // eigene Farbe des Termins, siehe farbPalette()
+    titel: e.summary || "(ohne Titel)",
+    ganztags: !!(e.start && e.start.date),
+    start: (e.start && (e.start.dateTime || e.start.date)) || null,
+    ende: (e.end && (e.end.dateTime || e.end.date)) || null,
+    ort: e.location || null,
+    // Gehoert der Termin zu einer Serie, steht hier deren Kennung. Die
+    // Regel selbst liefert Google bei aufgeloesten Einzelterminen nicht mit -
+    // das Formular holt sie erst beim Bearbeiten (GET /api/google/termin).
+    serieId: e.recurringEventId || null,
+    // Grosszuegig gekappt, nicht knapp: der Text geht beim Bearbeiten im
+    // Panel wieder zurueck an Google - was hier abgeschnitten wuerde, waere
+    // beim naechsten Speichern weg.
+    beschreibung: e.description ? String(e.description).slice(0, 8000) : null,
+  };
+}
+
+/** Ein einzelner Termin wie er jetzt bei Google steht, null = geloescht. */
+export async function einTermin(token, kalenderId, terminId) {
+  const antwort = await fetch(`${API_BASE}/calendars/${encodeURIComponent(kalenderId)}/events/${encodeURIComponent(terminId)}`,
+    { headers: { Authorization: "Bearer " + token } });
+  if (antwort.status === 404 || antwort.status === 410) return null;
+  if (antwort.status === 401 || antwort.status === 403) throw getrenntFehler("Google verweigert den Zugriff");
+  if (!antwort.ok) throw new Error("Google antwortet mit " + antwort.status);
+  const e = await antwort.json();
+  return e.status === "cancelled" ? null : terminAus(e, kalenderId);
 }
 
 function tagPlusEins(iso) {
