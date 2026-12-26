@@ -1859,7 +1859,6 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       }
       const naechstes = baueAlsNaechstes(tageTermine, heute, true, true);
       if (naechstes) ziel.append(...naechstes);
-      merkeHeuteBis(naechstes, termineDesTages);
     } else if (zeitleiste) {
       let termine = termineDesTages.map(e => e.termin);
       if (getrennt) {
@@ -1879,7 +1878,6 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       }
       const naechstes = tag === heute && !karte ? baueAlsNaechstes(tageTermine, heute, inHeute) : null;
       if (naechstes) ziel.append(...naechstes);
-      merkeHeuteBis(naechstes, termineDesTages);
     }
 
     // Liegengebliebenes gehoert an den Anfang des heutigen Tages: es ist
@@ -3877,8 +3875,8 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
     const box = document.createElement("div");
     box.className = "zl-naechstes";
     if (unterHeute && istKlein()) {
-      // Handy (Hendrik, 25.12.2026): deutlich mit Farbe; laeuft oder kommt
-      // heute noch ein Termin mit Uhrzeit, dieselbe Form ohne Farbe.
+      // Handy (Hendrik, 26.12.2026): dieselben schlichten Zeilen wie im
+      // Tagesplan, ohne getoente Flaeche (vorher farbige Karten).
       const wann = n === 1 ? "Morgen"
         : `${WOCHENTAG_KURZ[datum.getDay()]} ${datum.getDate()}.${datum.getMonth() + 1}.`;
       const block = document.createElement("div");
@@ -3886,7 +3884,16 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
       const etikett = document.createElement("div");
       etikett.className = "naechstes-etikett";
       etikett.textContent = "Als Nächstes · " + wann;
-      block.append(etikett, ...liste.map(t => zeileFuer(t)));
+      // Klasse "zl" nur fuers Aussehen: ohne _termine laesst der Minutentakt
+      // die Liste in Ruhe.
+      const zeilen = document.createElement("div");
+      zeilen.className = "zl";
+      zeilen.append(...liste.map(t => {
+        const zeile = zlZeile(t, t.ganztags ? "ganztags" : "kommt", null).cloneNode(true);
+        zeile.addEventListener("click", () => oeffneTerminFormular(tag, t));
+        return zeile;
+      }));
+      block.append(etikett, zeilen);
       return [block];
     }
     let tagText = "";
@@ -3921,25 +3928,10 @@ function naechstesToDo(tage, heute) {
   return tag ? tage[tag][0] : null;
 }
 
-// Bis wann heute noch ein Termin MIT Uhrzeit laeuft oder kommt. Ganztaegige
-// zaehlen nicht - mit ihnen allein darf der naechste Termin deutlich sein.
-function merkeHeuteBis(naechstes, termineDesTages) {
-  const block = naechstes && naechstes.find(el => el.classList.contains("naechstes"));
-  if (!block) return;
-  const enden = termineDesTages.filter(e => !e.termin.ganztags)
-    .map(({ termin: t }) => new Date(t.ende || t.start).getTime() || 0);
-  block.dataset.bis = String(Math.max(0, ...enden));
-  setzeNaechstesFarbe(block);
-}
-function setzeNaechstesFarbe(block) {
-  block.classList.toggle("ohne-farbe", Number(block.dataset.bis) > Date.now());
-}
-
 // Minutentakt: nur die Zeitleisten neu, und nur, wenn man sie sieht.
 function aktualisiereZeitleisten() {
   if (document.hidden) return;
-  document.querySelectorAll(".zl").forEach(fuelleZeitleiste);
-  document.querySelectorAll(".naechstes").forEach(setzeNaechstesFarbe);
+  document.querySelectorAll(".zl").forEach(box => { if (box._termine) fuelleZeitleiste(box); });
 }
 setInterval(aktualisiereZeitleisten, 30000);
 document.addEventListener("visibilitychange", aktualisiereZeitleisten);

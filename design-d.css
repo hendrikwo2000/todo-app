@@ -1477,17 +1477,7 @@ html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-pfeil { grid-col
 /* Handy, unter Heute: "Als Naechstes" - Ueberschrift grau, Zeile wie in der
    Tageskarte; laeuft/kommt heute noch etwas, dieselbe Zeile ohne Farbflaeche. */
 .naechstes { padding: 22px 0 0; }
-html:root #tagOben .naechstes > .kal-termin-zeile + .kal-termin-zeile { margin-top: 4px; }
 .naechstes-etikett { padding: 0 4px 10px; font-size: 21px; font-weight: 700; color: var(--muted); }
-html:root #tagOben .naechstes > .kal-termin-zeile {
-  --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 8%, var(--row));
-  background: var(--termin-flaeche); border-radius: 12px; margin: 0; padding: 10px 12px 10px 6px;
-}
-html:root[data-theme="dark"] #tagOben .naechstes > .kal-termin-zeile {
-  --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 14%, var(--row));
-}
-html:root #tagOben .naechstes.ohne-farbe > .kal-termin-zeile,
-html:root[data-theme="dark"] #tagOben .naechstes.ohne-farbe > .kal-termin-zeile { --termin-flaeche: var(--row); }
 /* Leerer Tag in der Tageskarte: nur "Frei". */
 html.d-klein .kal-tagkarte .kal-gruppe.karte-frei {
   font-size: 20px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--muted); border: 0;
