@@ -84,7 +84,7 @@ und die App von dort starten.
 - Ein Tipp auf ein ToDo bringt dich zu ihm auf die Liste, samt Listenwechsel
 - Ein Tipp auf denselben Tag klappt die Liste darunter wieder zu
 - Darunter zwei Abschnitte, **Termine** und **ToDos**, jeder mit einem **＋**
-- **＋ bei ToDos:** Titel tippen, Enter — fertig, mit dem Datum des Tages, in
+- **＋ bei ToDos:** Titel tippen, „Anlegen“ — fertig, mit dem Datum des Tages, in
   deiner aktuellen Liste (ohne Bereich)
 - **＋ bei Termine** (wenn Google verbunden ist) öffnet ein Formular: Titel,
   ganztägig oder Uhrzeit von–bis, auch über mehrere Tage, Farbe, Notiz und Ort

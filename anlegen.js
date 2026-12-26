@@ -348,6 +348,13 @@ for (const k of anlegenReiter.children) {
   k.addEventListener("click", () => waehleAnlegenArt(k.dataset.art));
 }
 anlegenForm.addEventListener("submit", e => { e.preventDefault(); legeAusFensterAn(); });
+// Enter bzw. "Fertig" legt nichts an (seit 26.12.2026, Hendrik: ToDo und Termin
+// gleich) - es schliesst nur die Tastatur. Angelegt wird ueber den Haken.
+anlegenForm.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.isComposing || !(e.target instanceof HTMLInputElement)) return;
+  e.preventDefault();
+  e.target.blur();
+});
 document.getElementById("anlegenAbbrechen").addEventListener("click", schliesseAnlegen);
 document.getElementById("anlegenKopfZu").addEventListener("click", schliesseAnlegen);
 anlegenBereichPlus.addEventListener("click", neuerBereichImFenster);

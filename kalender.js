@@ -3569,7 +3569,8 @@ function baueAnlegeZeile(tag) {
 
   zeile.appendChild(knoepfe);
   feld.addEventListener("keydown", e => {
-    if (e.key === "Enter") { e.preventDefault(); legeToDoAn(tag, feld.value); }
+    // Enter legt nichts an (seit 26.12.2026), wie im Fenster "Neu".
+    if (e.key === "Enter") { e.preventDefault(); feld.blur(); }
     else if (e.key === "Escape") { e.stopPropagation(); schliesseAnlegeZeile(); }
   });
   return zeile;
@@ -5137,6 +5138,13 @@ kalWahl.addEventListener("click", e => { if (e.target === kalWahl) schliesseWahl
 // Es zaehlt nur, wenn auch das Druecken draussen begann: wer im Titelfeld Text
 // markiert und die Maus daneben loslaesst, legt sonst ungewollt einen Termin an.
 let kalTerminDruckDraussen = false;
+// Enter bzw. "Fertig" speichert nichts, es schliesst nur die Tastatur - wie im
+// Fenster "Neu".
+kalTerminBox.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.isComposing || !(e.target instanceof HTMLInputElement)) return;
+  e.preventDefault();
+  e.target.blur();
+});
 kalTerminPopup.addEventListener("pointerdown", e => { kalTerminDruckDraussen = e.target === kalTerminPopup; });
 kalTerminPopup.addEventListener("click", e => {
   if (e.target !== kalTerminPopup || !kalTerminDruckDraussen) return;
