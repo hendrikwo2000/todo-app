@@ -2750,6 +2750,18 @@ async function spaeteStartAntwort(anfrage, zaehlerVorher) {
   versucheAusstehendeZuSynchronisieren();
 }
 
+// Der Server antwortet wieder: Hinweise weg. Bis 26.12.2026 blieb "Server nicht
+// erreichbar" nach einem Start ohne Netz stehen, bis man etwas speicherte.
+function meldeServerWiederDa() {
+  const war = !serverErreichbar || saveStatusEl.textContent === "Server nicht erreichbar";
+  serverErreichbar = true;
+  if (saveStatusEl.textContent === "Server nicht erreichbar") setStatus("", "");
+  aktualisiereOfflineAnzeige();
+  if (!war) return;
+  zeigeAppAbschnitt();
+  window.kalenderNetzDa?.();
+}
+
 // Eine Antwort von GET /api/todos einsetzen - beim Start (loadState) und beim
 // Zurueckkommen in einen lange offenen Tab (ladeFrischNach).
 function uebernimmServerAntwort(antwort) {
@@ -2839,6 +2851,7 @@ async function ladeFrischNach() {
     antwort = await res.json();
   } catch (e) { return; }
   if (!antwort || !Array.isArray(antwort.listen)) return;
+  meldeServerWiederDa();
   // Waehrend der Abfrage hier etwas geaendert: den eigenen Stand behalten,
   // save() gleicht ihn ohnehin mit dem Server ab.
   if (aenderungen !== zaehlerVorher || saving || tipptGerade()) return;
@@ -5328,7 +5341,13 @@ window.addEventListener("online", () => {
   serverErreichbar = true;
   aktualisiereOfflineAnzeige();
   versucheAusstehendeZuSynchronisieren();
+  ladeFrischNach();
 });
+// Nicht jedes Geraet meldet "online", und direkt danach steht das Netz oft noch
+// nicht: solange der Server fehlt und die App vorne ist, alle paar Sekunden fragen.
+setInterval(() => {
+  if (!serverErreichbar || saveStatusEl.textContent === "Server nicht erreichbar") ladeFrischNach();
+}, 10000);
 // Zurueck in der App: erst Liegengebliebenes hochladen, dann den Stand der
 // anderen Geraete holen (siehe ladeFrischNach). focus deckt den PC ab, an dem
 // der Tab die ganze Zeit sichtbar war und nur ein anderes Programm vorne lag.

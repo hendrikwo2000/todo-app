@@ -608,6 +608,15 @@ async function ladeGoogle() {
   zeichneAlles();
 }
 
+// Von app.js, sobald der Server wieder antwortet - auch ohne "online"-Ereignis.
+window.kalenderNetzDa = function () {
+  if (googleFehler) {
+    googleGeladen = null;
+    zeichneAlles();
+  }
+  liefereTermineNach();
+};
+
 // Nach einer gescheiterten Anfrage (offline) erst wieder, wenn das Netz da ist.
 window.addEventListener("online", () => {
   if (!googleFehler) return;
