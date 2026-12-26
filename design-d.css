@@ -799,8 +799,8 @@ html:root .kal-faellig.orange {
 }
 html:root .kal-faellig.orange { color: var(--orange) !important; font-weight: 500; }
 html:root .tag-oben .kal-gruppe {
-  text-transform: none; letter-spacing: -.012em; font-size: 21px; font-weight: 700;
-  color: var(--text); margin: 26px 0 8px; padding: 0 4px;
+  text-transform: none; letter-spacing: -.008em; font-size: 16px; font-weight: 700;
+  color: var(--muted); margin: 22px 0 8px; padding: 0 4px;
 }
 html:root .tag-oben .kal-gruppe-anzahl { font-size: 15px; font-weight: 500; color: var(--muted); }
 html:root .tag-gruppe { box-shadow: none !important; border-radius: 12px !important; }
@@ -1477,7 +1477,7 @@ html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-pfeil { grid-col
 /* Handy, unter Heute: "Als Naechstes" - Ueberschrift grau, Zeile wie in der
    Tageskarte; laeuft/kommt heute noch etwas, dieselbe Zeile ohne Farbflaeche. */
 .naechstes { padding: 22px 0 0; }
-.naechstes-etikett { padding: 0 4px 10px; font-size: 21px; font-weight: 700; color: var(--muted); }
+.naechstes-etikett { padding: 0 4px 10px; font-size: 16px; font-weight: 700; color: var(--muted); }
 /* Leerer Tag in der Tageskarte: nur "Frei". */
 html.d-klein .kal-tagkarte .kal-gruppe.karte-frei {
   font-size: 20px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--muted); border: 0;
@@ -1492,17 +1492,7 @@ html:root .kal-termin-zeile.wartet,
 html:root .gz-zeile.wartet,
 html:root .zl-zeile.wartet { outline: 1.5px dashed var(--muted); outline-offset: -1.5px; }
 
-/* --- Heute abgeschlossen + Verschieben (26.12.2026) --- */
-.tag-fertig { margin: 18px 0 0; padding: 16px; border-radius: 16px; text-align: center; background: color-mix(in srgb, #30d158 14%, transparent); }
-.tag-fertig b { display: block; font-size: 20px; color: #30a14e; }
-html:root[data-theme="dark"] .tag-fertig b { color: #30d158; }
-.tag-fertig small { color: var(--muted); font-size: 13px; }
-.naechst-karte { margin: 10px 0 6px; padding: 16px 14px; border-radius: 16px; background: var(--row); }
-.nk-etikett { font-size: 12.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
-.nk-gross { display: block; width: 100%; padding: 6px 0 0; border: 0; background: none; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
-.nk-titel { display: block; font-size: 26px; font-weight: 700; overflow-wrap: anywhere; }
-.nk-zeit { display: inline-block; margin-top: 8px; padding-left: 10px; border-left: 4px solid var(--accent); font-size: 15px; }
-.tag-vorbei { display: block; width: 100%; margin-top: 12px; padding: 6px 4px; border: 0; background: none; text-align: left; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; }
+/* --- Ueberfaelliges verschieben (26.12.2026) --- */
 .schieb { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 10px 46px; }
 .schieb-alle { justify-content: flex-end; padding: 8px 0 0; }
 .schieb-knopf { min-height: 32px; padding: 5px 13px; border: 0; border-radius: 99px; font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); cursor: pointer; }
@@ -1510,3 +1500,8 @@ html:root[data-theme="dark"] .tag-fertig b { color: #30d158; }
 .schieb-datum input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 html:root #tagOben .naechstes > .kal-todo-zeile { border: 0 !important; background: none !important; box-shadow: none !important; padding-left: 4px; }
 html:root #tagOben .tag-gruppe > .schieb { border-top: 0 !important; padding-top: 0; }
+
+/* --- Heute dezenter (26.12.2026) --- */
+.keine-termine { margin: 0 4px; font-size: 14px; color: var(--muted); }
+.keine-termine.geschafft-ja::before { content: "✓ "; color: var(--green); font-weight: 700; }
+html:root .tag-oben .kal-gruppe.fok-oben-gruppe.leer-kopf { font-size: 14px; font-weight: 400; }

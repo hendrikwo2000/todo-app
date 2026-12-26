@@ -482,13 +482,14 @@ dSeiteBereiche.addEventListener("drop", e => {
   verschiebeToDo(id, z.id, null, null);
 });
 
-// "Heute geschafft" gehoert am Handy ans Ende von Heute, vor die Gewohnheiten;
-// am PC zurueck in die Heute-Spalte (vor #fokHeute).
+// "Heute geschafft" gehoert am Tablet ans Ende von Heute, vor die Gewohnheiten;
+// am PC zurueck in die Heute-Spalte (vor #fokHeute). Am Handy seit 26.12.2026
+// gar nicht mehr (Hendrik: zu viel) - es parkt in der dort verborgenen Spalte.
 function dGeschafftPlatzieren() {
   const g = dGeschafft;
   const tagOben = document.getElementById("tagOben");
   if (!g) return;
-  if (dAnsicht === "heute" && tagOben && !tagOben.hidden) {
+  if (dAnsicht === "heute" && !istKlein() && tagOben && !tagOben.hidden) {
     const gew = tagOben.querySelector("#fokOben");
     if (gew) tagOben.insertBefore(g, gew);
     else tagOben.appendChild(g);
