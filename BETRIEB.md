@@ -937,6 +937,15 @@ verwalten bleibt bewusst online-only (eigene, sofortige Requests ohne
 lokalen Fallback) — der Server vergibt dabei IDs und prüft Limits, das lässt
 sich nicht sinnvoll offline vorwegnehmen.
 
+**Termine ohne Netz anlegen** (seit 26.12.2026): neue Google-Termine warten
+unter `terminWarteschlange` (je Konto) und gehen beim App-Start, beim
+Zurückkehren in die App und beim `online`-Event raus; geschlossen sendet die App
+nichts. Jeder Termin bringt seine Google-Kennung mit (`neueId`): meldet Google
+409, wird der vorhandene Termin mit dem aktuellen Stand überschrieben statt
+doppelt angelegt. Bestehende Google-Termine ändern und löschen braucht weiter
+Netz. Eine offline angelegte Serie zeigt bis zum Senden nur den ersten Tag.
+Abmelden verwirft Wartendes (wie bei den Gewohnheiten).
+
 ## Mehrere Geräte (seit 19.10.2026)
 
 **Der Fehler, der es auslöste:** Die ToDos kamen nur beim Start vom Server,

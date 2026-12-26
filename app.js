@@ -913,6 +913,7 @@ function leereKontoSpeicher() {
   // Termine duerfen nicht liegen bleiben - der Neustart danach wirft nur den
   // Speicher im Arbeitsspeicher weg, nicht den localStorage.
   window.kalenderSpeicherLeeren?.();
+  window.terminWartendVergessen?.();
   // Ebenso Gewohnheiten und offline gemerkte Haken (gewohnheiten-daten.js).
   window.gewVergiss?.();
   // Noch offene Erst-Tipps (start.js) gehoeren nicht dem naechsten Konto.

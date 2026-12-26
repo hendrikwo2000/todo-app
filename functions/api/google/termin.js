@@ -31,6 +31,8 @@ const FARBEN = new Set(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
 // Google-Kennungen sind base32hex, Ausgaben einer Serie haengen "_<zeitpunkt>"
 // an. Mehr als das braucht keine id - und sie landet in einer Adresse.
 const KENNUNG = /^[A-Za-z0-9_\-]{1,1024}$/;
+// Vom Geraet vergebene Kennung eines neuen Termins (Googles Regel: a-v, 0-9).
+const NEUE_KENNUNG = /^[a-v0-9]{5,1024}$/;
 
 /** Serien-Angaben aus dem Rumpf: gehoert der Termin zu einer, und wofuer gilt die Aenderung? */
 function serieLesen(body) {
@@ -146,13 +148,23 @@ export async function onRequestPost({ request, env }) {
   if (!body) return json({ error: "Ungueltiges JSON" }, 400);
   const { fehler, felder, regel } = felderLesen(body, false);
   if (fehler) return json({ error: fehler }, 400);
+  const neueId = String(body.neueId || "");
+  if (neueId && !NEUE_KENNUNG.test(neueId)) return json({ error: "Termin-Kennung ist ungueltig" }, 400);
 
   return await mitFehlern(env, nutzerId, async () => {
     const token = await frischesZugriffToken(env, konto);
     const ziel = await zielKalender(token);
     if (!ziel) return json({ error: "Kein Kalender gefunden" }, 400);
-    const angelegt = await legeAn(token, ziel.id, felder, regel);
-    return json({ ok: true, id: angelegt.id });
+    try {
+      const angelegt = await legeAn(token, ziel.id, felder, regel, neueId);
+      return json({ ok: true, id: angelegt.id });
+    } catch (e) {
+      // Schon angelegt, nur die Antwort kam nie an: den Stand von jetzt
+      // drueberschreiben (er kann offline noch geaendert worden sein).
+      if (!neueId || !e || e.code !== "doppelt") throw e;
+      await aendere(token, ziel.id, { id: neueId, serieId: null, umfang: null, felder, regel });
+      return json({ ok: true, id: neueId });
+    }
   });
 }
 

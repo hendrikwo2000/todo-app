@@ -1491,3 +1491,9 @@ html.d-klein .kal-tagkarte .kal-gruppe.karte-frei {
 
 /* Handy, ToDos: etwas Luft zwischen Ueberschrift und erster Karte. */
 html.d-handy.d-todos #board { padding-top: 16px; }
+
+/* Offline angelegte Termine, die noch nicht bei Google sind: gestrichelt. */
+html:root .kal-balken.wartet:not(.kal-balken-luecke),
+html:root .kal-termin-zeile.wartet,
+html:root .gz-zeile.wartet,
+html:root .zl-zeile.wartet { outline: 1.5px dashed var(--muted); outline-offset: -1.5px; }

@@ -158,7 +158,8 @@
         Betreibers und wird nur benutzt, um deine Termine in deinem Auftrag abzurufen.</li>
       <li><b>Nicht auf dem Server gespeichert</b> werden deine Termine. Sie werden bei jedem Öffnen des Kalenders direkt von Google geholt.
         Damit der Kalender schnell aufgeht, merkt sich dein Browser die zuletzt geladenen Termine in seinem lokalen Speicher
-        (nur auf deinem Gerät). Beim Abmelden und beim Trennen der Google-Verbindung wird dieser Zwischenspeicher gelöscht.</li>
+        (nur auf deinem Gerät). Beim Abmelden und beim Trennen der Google-Verbindung wird dieser Zwischenspeicher gelöscht.
+        Legst du ohne Internet einen Termin an, wartet er ebenfalls dort, bis er an Google gesendet ist; beim Abmelden wird er verworfen.</li>
     </ul>
 
     <h3>Wofür deine Google-Daten verwendet werden</h3>
@@ -273,6 +274,7 @@
       <b>Storage.</b> We store the Google e-mail address, the refresh token, the short-lived access token, the granted scopes and the
       connection date. Calendar events are not stored on our servers; they are fetched from Google on demand. The user's browser keeps
       the most recently loaded events in its local storage on the user's own device; they are removed on sign-out and on disconnect.
+      Events created while offline are also kept there until they have been sent to Google; they are discarded on sign-out.
     </p>
     <p>
       <b>Data protection mechanisms.</b> Google user data is protected as follows. <i>Encryption in transit:</i> all connections

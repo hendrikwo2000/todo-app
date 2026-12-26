@@ -358,6 +358,12 @@ export async function schreibeTermin(methode, token, kalenderId, terminId, rumpf
     e.code = "weg";
     throw e;
   }
+  // Nur beim Anlegen mit eigener Kennung moeglich (siehe termin.js).
+  if (antwort.status === 409) {
+    const e = new Error("Diese Kennung gibt es schon");
+    e.code = "doppelt";
+    throw e;
+  }
   if (!antwort.ok) throw new Error("Google antwortet mit " + antwort.status);
   // DELETE antwortet mit 204 ohne Rumpf.
   return antwort.status === 204 ? {} : await antwort.json();

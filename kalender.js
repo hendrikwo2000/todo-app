@@ -383,17 +383,150 @@ function speicherSchreiben(schluessel, daten) {
   } catch (e) { /* voller Speicher - dann eben ohne Zwischenspeicher */ }
 }
 
+/* ---------- Termine ohne Netz anlegen ---------- */
+// Seit 26.12.2026. Offline gab es bei Terminen gar kein ＋: das Schreibrecht kam
+// nur vom Server, und Anlegen ging direkt an Google. Jetzt merkt sich das Geraet
+// den Google-Zustand, und neue Termine warten in einer Warteschlange, bis die
+// App wieder Netz hat. NUR neue Termine - Bestehendes bei Google zu aendern oder
+// zu loeschen braucht weiter Netz. Die wartenden selbst lassen sich aendern und
+// loeschen. Jeder traegt seine Google-Kennung schon mit (neueId): kam eine
+// Anfrage an und nur die Antwort verloren, legt der zweite Versuch nichts doppelt an.
+const ZUSTAND_KEY = kontoSchluessel("kalGoogleZustand");
+const WARTE_KEY = kontoSchluessel("terminWarteschlange");
+const ANLEGEN_FRIST_MS = 10000;
+let termineLiefernNach = false;
+
+function merkeGoogleZustand() {
+  try {
+    const { verbunden, schreiben, palette, kalender } = googleZustand;
+    localStorage.setItem(ZUSTAND_KEY, JSON.stringify({ email: eigeneEmail, verbunden, schreiben, palette, kalender }));
+  } catch (e) { /* voller Speicher - dann offline eben ohne ＋ */ }
+}
+
+function stelleGoogleZustandHer() {
+  if (googleZustand.verbunden) return;
+  let z = null;
+  try { z = JSON.parse(localStorage.getItem(ZUSTAND_KEY) || "null"); } catch (e) { /* bleibt null */ }
+  if (!z || !z.verbunden || z.email !== eigeneEmail) return;
+  googleZustand.verbunden = true;
+  googleZustand.schreiben = !!z.schreiben;
+  googleZustand.palette = z.palette || {};
+  googleZustand.kalender = Array.isArray(z.kalender) ? z.kalender : [];
+}
+
+function warteAlle() {
+  try {
+    const liste = JSON.parse(localStorage.getItem(WARTE_KEY) || "[]");
+    return Array.isArray(liste) ? liste : [];
+  } catch (e) { return []; }
+}
+// false = nicht gespeichert (voller oder gesperrter Speicher).
+function warteSchreiben(liste) {
+  try {
+    if (liste.length) localStorage.setItem(WARTE_KEY, JSON.stringify(liste));
+    else localStorage.removeItem(WARTE_KEY);
+    return true;
+  } catch (e) { return false; }
+}
+
+function neueTerminId() {
+  // Google verlangt 5-1024 Zeichen aus a-v und 0-9 - Hex passt.
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Ein wartender Eintrag in der Form, in der Google Termine liefert.
+function wartendAlsTermin(e) {
+  const r = e.rumpf;
+  const kal = googleZustand.kalender.find(x => x.primaer) || googleZustand.kalender[0];
+  let ende = `${r.endDatum}T${r.bisZeit}:00`;
+  if (r.ganztags) {
+    const d = datumAusIso(r.endDatum);
+    d.setDate(d.getDate() + 1);   // wie bei Google: erster Tag danach
+    ende = isoVonDate(d);
+  }
+  return {
+    id: "offline:" + r.neueId, wartet: true, serieId: null,
+    titel: r.titel, ganztags: r.ganztags,
+    start: r.ganztags ? r.startDatum : `${r.startDatum}T${r.vonZeit}:00`, ende,
+    colorId: r.farbe || "", farbe: (googleZustand.palette || {})[r.farbe] || (kal && kal.farbe) || null,
+    beschreibung: r.notiz, ort: r.ort, kalenderId: kal ? kal.id : "",
+    regel: r.regel || "",
+  };
+}
+
+// Alles, was der Kalender zeigt: von Google geladen plus noch nicht gesendet.
+function alleTermine() {
+  const wartend = warteAlle().filter(e => e.email === eigeneEmail).map(wartendAlsTermin);
+  return wartend.length ? googleTermine.concat(wartend) : googleTermine;
+}
+
+async function liefereTermineNach() {
+  if (termineLiefernNach || !navigator.onLine) return;
+  const offen = warteAlle().filter(e => e.email === eigeneEmail);
+  if (!offen.length) return;
+  termineLiefernNach = true;
+  let erfolg = 0;
+  let absage = "";
+  for (const eintrag of offen) {
+    // Frisch lesen: inzwischen geaendert oder geloescht?
+    const e = warteAlle().find(x => x.rumpf.neueId === eintrag.rumpf.neueId);
+    if (!e) continue;
+    let antwort, d;
+    try {
+      antwort = await fetch("/api/google/termin", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(e.rumpf), signal: AbortSignal.timeout(ANLEGEN_FRIST_MS),
+      });
+      d = await antwort.json().catch(() => ({}));
+    } catch (f) { break; }   // weiter kein Netz
+    if (antwort.ok && d.ok) {
+      erfolg++;
+      warteSchreiben(warteAlle().filter(x => x.rumpf.neueId !== e.rumpf.neueId));
+    } else if (antwort.status === 401) {
+      break;   // abgemeldet - bleibt liegen
+    } else {
+      // Nichts wegwerfen: der Termin bleibt sichtbar, aendern oder loeschen geht.
+      absage = d.neuVerknuepfen || d.getrennt
+        ? "Termine warten – bitte Google in den Einstellungen neu verbinden."
+        : `„${e.rumpf.titel}“ ließ sich nicht nachtragen${d.error ? ": " + d.error : "."}`;
+    }
+  }
+  termineLiefernNach = false;
+  if (erfolg) {
+    googleGeladen = null;
+    await ladeGoogle();
+  }
+  zeichneAlles();
+  if (absage) snackInfo(absage);
+  else if (erfolg) snackInfo(erfolg === 1 ? "1 Termin nachgetragen" : `${erfolg} Termine nachgetragen`);
+}
+
+window.addEventListener("online", liefereTermineNach);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") liefereTermineNach();
+});
+
+// Beim Abmelden und Konto-/Daten-Loeschen (app.js), wie bei den Gewohnheiten.
+window.terminWartendVergessen = function () {
+  try { localStorage.removeItem(WARTE_KEY); } catch (e) { /* egal */ }
+};
+
 // Von app.js beim Abmelden gerufen, hier beim Trennen und wenn Google den
 // Zugriff nicht mehr kennt. Termine eines Kontos, das nicht mehr haengt,
 // duerfen nicht liegen bleiben.
 window.kalenderSpeicherLeeren = function () {
-  try { localStorage.removeItem(SPEICHER_KEY); } catch (e) { /* dann eben nicht */ }
+  try {
+    localStorage.removeItem(SPEICHER_KEY);
+    localStorage.removeItem(ZUSTAND_KEY);
+  } catch (e) { /* dann eben nicht */ }
 };
 
 async function ladeGoogle() {
   // Einmal geklaert, dass nichts verknuepft ist: nicht bei jedem Monatswechsel
   // erneut nachfragen. app.js setzt das nach Verbinden/Trennen zurueck.
   if (googleLaedt || googleAus) return;
+  // Ohne Netz bleibt das die Grundlage fuers ＋; der Server ueberschreibt es gleich.
+  stelleGoogleZustandHer();
   const ids = googleZustand.kalender.filter(k => quelleAn("gcal:" + k.id)).map(k => k.id);
   const { von, bis } = zeitraumDesMonats();
   const schluessel = `${von}|${ids.join(",")}`;
@@ -450,6 +583,11 @@ async function ladeGoogle() {
           palette: googleZustand.palette,
         });
       }
+      if (d.verbunden && !d.fehler) {
+        merkeGoogleZustand();
+        // Auch der Weg beim App-Start: Netz ist da, also Wartendes senden.
+        if (d.schreiben) setTimeout(liefereTermineNach);
+      }
       // Zugriff bei Google widerrufen: der Endpunkt hat die Kontozeile schon
       // geloescht, hier muss der Zwischenspeicher mit.
       if (!d.verbunden) window.kalenderSpeicherLeeren();
@@ -505,7 +643,7 @@ function tageEinesTermins(t) {
 function termineNachTagen() {
   const tage = {};
   if (!googleZustand.verbunden) return tage;
-  for (const t of googleTermine) {
+  for (const t of alleTermine()) {
     if (!quelleAn("gcal:" + t.kalenderId)) continue;
     const spanne = tageEinesTermins(t);
     spanne.forEach((tag, i) => {
@@ -560,7 +698,7 @@ function baueSpurenplan() {
   const ueberzaehlig = {};
   if (!googleZustand.verbunden) return { plan, ueberzaehlig };
 
-  const sichtbar = googleTermine
+  const sichtbar = alleTermine()
     .filter(t => quelleAn("gcal:" + t.kalenderId))
     .map(t => ({ termin: t, tage: tageEinesTermins(t) }))
     .filter(e => e.tage.length);
@@ -1409,7 +1547,8 @@ function baueTagesZelle(tag, spalte, ctx) {
       // jede Zelle und uebertoenten die Einzeltermine. Siehe .kal-balken.serie.
       // Ausnahme: rote Serien (Tomate) bleiben volle Chips - Rot heisst bei
       // Hendrik "wichtig", das soll auch eine Serie nicht verstecken.
-      + (eintrag.termin.serieId && !istRot(eintrag.termin) ? " serie" : "");
+      + (eintrag.termin.serieId && !istRot(eintrag.termin) ? " serie" : "")
+      + (eintrag.termin.wartet ? " wartet" : "");
     balken.style.setProperty("--spanne", String(spanne));
     // Getoent statt satt (seit 09.10.2026): heller Grund, farbige Kante,
     // dunkle Schrift - alles aus dieser einen Farbe, gemischt im CSS (siehe
@@ -1418,8 +1557,8 @@ function baueTagesZelle(tag, spalte, ctx) {
     if (farbe) balken.style.setProperty("--balken-farbe", farbe);
     // title und aria-label zusaetzlich zum sichtbaren Text: der ist bei
     // schmalen Spalten abgeschnitten, hier steht er vollstaendig.
-    balken.title = eintrag.termin.titel;
-    balken.setAttribute("aria-label", eintrag.termin.titel);
+    balken.title = eintrag.termin.titel + (eintrag.termin.wartet ? " – wartet auf Netz" : "");
+    balken.setAttribute("aria-label", balken.title);
     const text = document.createElement("span");
     text.className = "kal-balken-text";
     text.textContent = eintrag.termin.titel;
@@ -2073,6 +2212,10 @@ function oeffneTerminFormular(tag, termin) {
   formularTermin = termin || null;
   formularTag = tag;
   formularFelder = felderAusTermin(tag, termin);
+  if (termin && termin.wartet && termin.regel) {
+    formularFelder.regelAlt = termin.regel;
+    formularFelder.wiederholung = regelAlsWiederholung(termin.regel);
+  }
   formularFelder.ausgang = terminSchnappschuss(formularFelder);
   // Ein bestehender Termin oeffnet als ANSICHT (seit 25.09.2026, statt der
   // frueheren Zwischenmaske) - eine reine Ansicht, geaendert wird ueber
@@ -2645,7 +2788,7 @@ function baueTerminAnsicht(f, termin) {
 
   // --- Wiederholung, nur bei einer Serie ---
   // Die Regel kommt erst nach (ladeRegel) - bis dahin "Wird geladen ...".
-  if (termin && termin.serieId) {
+  if (termin && (termin.serieId || (termin.wartet && termin.regel))) {
     const wdh = document.createElement("div");
     wdh.className = "kal-form-reihe kal-form-anzeige kal-form-wdh";
     const wdhText = document.createElement("span");
@@ -2890,6 +3033,9 @@ async function terminAnfrage(methode, rumpf) {
       method: methode,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(rumpf),
+      // Nur beim Anlegen: bei haengendem Netz nach der Frist in die Warteschlange.
+      // Dank neueId entsteht auch dann nichts doppelt.
+      ...(methode === "POST" ? { signal: AbortSignal.timeout(ANLEGEN_FRIST_MS) } : {}),
     });
     if (antwort.ok) return true;
     const d = await antwort.json().catch(() => ({}));
@@ -2897,6 +3043,7 @@ async function terminAnfrage(methode, rumpf) {
       ? "Dafür einmal in den Einstellungen trennen und neu verbinden."
       : (d.error || "Google hat die Änderung nicht angenommen."));
   } catch (e) {
+    if (methode === "POST") return "offline";
     snackInfo("Keine Verbindung zu Google.");
   }
   return false;
@@ -2941,6 +3088,23 @@ async function speichereTermin(termin, fAuftrag, danachAnsicht = false) {
     zeitzone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Berlin",
   };
   if (regelGeaendert) rumpf.regel = regelNeu;
+
+  if (termin && termin.wartet) {
+    if (termineLiefernNach) { snackInfo("Wird gerade gesendet – gleich noch einmal."); return; }
+    const neueId = termin.id.slice("offline:".length);
+    const liste = warteAlle();
+    const eintrag = liste.find(e => e.rumpf.neueId === neueId);
+    if (eintrag) {
+      eintrag.rumpf = { ...rumpf, neueId, regel: regelGeaendert ? regelNeu : eintrag.rumpf.regel };
+      if (!warteSchreiben(liste)) { snackInfo("Konnte nicht gespeichert werden."); return; }
+    }
+    // Nicht mehr da = inzwischen gesendet: dann steht er bei Google.
+    if (offen()) schliesseTerminFormular(); else zeichneAlles();
+    snackInfo(eintrag ? "Termin geändert." : "Der Termin wurde inzwischen gesendet.");
+    liefereTermineNach();
+    return;
+  }
+  if (!termin) rumpf.neueId = f.neueId || (f.neueId = neueTerminId());
   if (termin) {
     rumpf.id = termin.id;
     if (termin.serieId) {
@@ -2960,6 +3124,16 @@ async function speichereTermin(termin, fAuftrag, danachAnsicht = false) {
   for (const b of knoepfe) b.disabled = true;
   const ok = await terminAnfrage(termin ? "PUT" : "POST", rumpf);
   f.speichert = false;
+  if (ok === "offline") {
+    if (!warteSchreiben([...warteAlle(), { email: eigeneEmail, rumpf }])) {
+      for (const b of knoepfe) b.disabled = false;
+      snackInfo("Keine Verbindung zu Google.");
+      return;
+    }
+    if (offen()) schliesseTerminFormular(); else zeichneAlles();
+    snackInfo("Ohne Verbindung gemerkt – wird nachgetragen");
+    return;
+  }
   if (!ok) { for (const b of knoepfe) b.disabled = false; return; }
   if (offen()) {
     if (danachAnsicht && termin && !termin.serieId) {
@@ -2979,6 +3153,16 @@ async function speichereTermin(termin, fAuftrag, danachAnsicht = false) {
 // Loeschen steht unten in der Ansicht eines Termins (bis 25.09.2026 in der
 // Zwischenmaske). Die Rueckfrage bleibt: bei Google ist Loeschen endgueltig.
 async function loescheTerminBeiGoogle(termin) {
+  if (termin.wartet) {
+    const ja = await frage(`„${termin.titel}“ löschen?`, "Der Termin wurde noch nicht an Google gesendet.",
+      [{ wert: "ja", text: "Löschen", gefahr: true }]);
+    if (!ja) return;
+    if (termineLiefernNach) { snackInfo("Wird gerade gesendet – gleich noch einmal."); return; }
+    warteSchreiben(warteAlle().filter(e => "offline:" + e.rumpf.neueId !== termin.id));
+    schliesseTerminFormular();
+    snackInfo("Termin gelöscht.");
+    return;
+  }
   const rumpf = { id: termin.id };
   if (termin.serieId) {
     const umfang = await frageUmfang(`„${termin.titel}“ löschen`, true, true);
@@ -3326,7 +3510,7 @@ function baueTerminZeile(t, zeitZeigen, tagText = "") {
 
   const zeile = document.createElement("button");
   zeile.type = "button";
-  zeile.className = "kal-termin-zeile";
+  zeile.className = "kal-termin-zeile" + (t.wartet ? " wartet" : "");
   // Zarte Flaeche in der Terminfarbe (style.css, [style*="--termin-farbe"]);
   // ohne Farbe bleibt die Zeile flach.
   if (farbe) zeile.style.setProperty("--termin-farbe", farbe);
@@ -3369,14 +3553,14 @@ function baueTerminZeile(t, zeitZeigen, tagText = "") {
   // noch einmal darunter kostete bei zwei Terminen zwei Zeilen (Hendrik,
   // 19.10.2026). Sie sind damit einzeilig; fuer Screenreader sagt es das
   // aria-label. Der Rest (Zeitspanne, fremder Kalender) bleibt unveraendert.
-  const dauerText = [t.ganztags ? "" : zeitLabel(t), herkunft].filter(Boolean).join(" · ");
+  const dauerText = [t.ganztags ? "" : zeitLabel(t), herkunft, t.wartet ? "wartet auf Netz" : ""].filter(Boolean).join(" · ");
   if (dauerText) {
     const dauer = document.createElement("span");
     dauer.className = "kal-termin-dauer";
     dauer.textContent = dauerText;
     text.appendChild(dauer);
   }
-  if (t.ganztags) zeile.setAttribute("aria-label", [t.titel, "ganztägig", herkunft].filter(Boolean).join(", "));
+  if (t.ganztags) zeile.setAttribute("aria-label", [t.titel, "ganztägig", herkunft, t.wartet ? "wartet auf Netz" : ""].filter(Boolean).join(", "));
 
   zeile.appendChild(text);
   return zeile;
@@ -3401,7 +3585,7 @@ function baueGanztags(termine, tag) {
     const nummer = Math.min(dauer, Math.max(1, tage(t.start, tag) + 1));
     const zeile = document.createElement("button");
     zeile.type = "button";
-    zeile.className = "gz-zeile";
+    zeile.className = "gz-zeile" + (t.wartet ? " wartet" : "");
     zeile.addEventListener("click", () => oeffneTerminFormular(tag, t));
     const titel = document.createElement("span");
     titel.className = "gz-titel";
@@ -3412,6 +3596,12 @@ function baueGanztags(termine, tag) {
       zaehler.className = "gz-tag";
       zaehler.textContent = `Tag ${nummer} von ${dauer}`;
       zeile.appendChild(zaehler);
+    }
+    if (t.wartet) {
+      const marke = document.createElement("span");
+      marke.className = "gz-tag";
+      marke.textContent = "wartet auf Netz";
+      zeile.appendChild(marke);
     }
     const balken = document.createElement("span");
     balken.className = "gz-balken";
@@ -3497,7 +3687,7 @@ function zlZeile(t, zustand, x, jetzt) {
   const farbe = farbWert(t.farbe) || farbWert(kal && kal.farbe) || "var(--accent)";
   const zeile = document.createElement("button");
   zeile.type = "button";
-  zeile.className = "zl-zeile zl-" + zustand;
+  zeile.className = "zl-zeile zl-" + zustand + (t.wartet ? " wartet" : "");
   zeile.style.setProperty("--zl-farbe", farbe);
   zeile.addEventListener("click", () => oeffneTerminFormular(kalAuswahl, t));
 
@@ -3520,7 +3710,7 @@ function zlZeile(t, zustand, x, jetzt) {
   text.appendChild(titel);
 
   const herkunft = (kal && !kal.primaer) ? kalenderName(kal) : "";
-  const unten = [t.ganztags ? "" : zeitLabel(t), herkunft].filter(Boolean).join(" · ");
+  const unten = [t.ganztags ? "" : zeitLabel(t), herkunft, t.wartet ? "wartet auf Netz" : ""].filter(Boolean).join(" · ");
   let hinweis = "";
   if (zustand === "laeuft") hinweis = "noch " + zlDauer((x.e - jetzt) / 60000);
   if (zustand === "naechster") hinweis = "in " + zlDauer((x.s - jetzt) / 60000);
@@ -3547,7 +3737,7 @@ function zlZeile(t, zustand, x, jetzt) {
   }
   zeile.appendChild(text);
   const art = { vorbei: "vorbei", laeuft: "läuft gerade", ganztags: "ganztägig" }[zustand];
-  zeile.setAttribute("aria-label", [t.titel, t.ganztags ? "" : zeitLabel(t), art, hinweis].filter(Boolean).join(", "));
+  zeile.setAttribute("aria-label", [t.titel, t.ganztags ? "" : zeitLabel(t), art, hinweis, t.wartet ? "wartet auf Netz" : ""].filter(Boolean).join(", "));
   return zeile;
 }
 

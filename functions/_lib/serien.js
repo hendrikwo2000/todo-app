@@ -126,8 +126,9 @@ async function restRegel(token, kalenderId, serieId, zeile, ausgabeStart) {
 
 // ---------- Die drei Wege ----------
 
-export async function legeAn(token, kalenderId, felder, regel) {
+export async function legeAn(token, kalenderId, felder, regel, neueId) {
   const rumpf = terminRumpf(felder);
+  if (neueId) rumpf.id = neueId;
   if (regel) rumpf.recurrence = [passeUntilAn(regel, felder.ganztags)];
   return schreibeTermin("POST", token, kalenderId, null, rumpf);
 }
