@@ -1965,6 +1965,8 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
         ? baueAlsNaechstes(tageTermine, heute, inHeute, false, inHeute ? tage : null) : null;
       if (naechstes) {
         untenGezeigt = naechstes.gezeigt;
+        // Steht heute noch ein Termin an, tritt "Als Naechstes" zurueck.
+        if (offeneEnden.length) naechstes[0].classList.add("zurueck");
         if (inHeute) zumSchluss = naechstes; else ziel.append(...naechstes);
       }
     }
