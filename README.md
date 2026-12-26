@@ -111,7 +111,8 @@ Escape. Auf dem Handy füllt der Kalender den ganzen Bildschirm.
   „Rückgängig“ zurücknehmen
 - **Als Nächstes** zeigt den nächsten Tag mit Termin oder fälligem ToDo
 - Vorbeie Termine verschwinden. Kommt heute keiner mehr, steht dort nur
-  „✓ Keine Termine mehr“ (im Kalender bleiben sie sichtbar)
+  „✓ Keine Termine mehr“. Ein Tipp auf „Termine vorbei ›“ klappt die
+  vergangenen wieder auf
 
 ## Gewohnheiten
 

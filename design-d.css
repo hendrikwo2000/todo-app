@@ -1505,3 +1505,13 @@ html:root #tagOben .tag-gruppe > .schieb { border-top: 0 !important; padding-top
 .keine-termine { margin: 0 4px; font-size: 14px; color: var(--muted); }
 .keine-termine.geschafft-ja::before { content: "✓ "; color: var(--green); font-weight: 700; }
 html:root .tag-oben .kal-gruppe.fok-oben-gruppe.leer-kopf { font-size: 14px; font-weight: 400; }
+.tag-vorbei { display: block; margin: 0 0 8px; padding: 6px 4px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; }
+.keine-termine + .tag-vorbei { margin-top: 2px; }
+/* "Als Naechstes" tritt hinter heute zurueck (26.12.2026). */
+html:root #tagOben .naechstes .zl-titel { font-size: 14.5px; font-weight: 500; color: var(--muted); }
+html:root #tagOben .naechstes .zl-zeit { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+html:root #tagOben .naechstes .zl-dauer { font-size: 12px; opacity: .8; }
+html:root #tagOben .naechstes .zl-punkt { opacity: .5; }
+html:root #tagOben .naechstes .kal-eintrag-titel { font-size: 14.5px; color: var(--muted); }
+.tag-vorbei { width: 100%; text-align: left; }
+html:root #tagOben .naechstes-etikett { font-size: 13.5px; font-weight: 600; padding-bottom: 8px; }

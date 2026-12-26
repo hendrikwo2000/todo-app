@@ -1717,6 +1717,19 @@ function gibtEsIrgendeinToDo() {
   return Object.values(daten).some(d => d && Array.isArray(d.todos) && d.todos.length);
 }
 
+/* ---------- Vorbeie Termine unter Heute ein- und ausblenden ---------- */
+// Startet zu; gilt, solange die App offen ist.
+let vorbeiOffen = false;
+function baueVorbeiSchalter(anzahl) {
+  const knopf = document.createElement("button");
+  knopf.type = "button";
+  knopf.className = "tag-vorbei";
+  knopf.setAttribute("aria-expanded", String(vorbeiOffen));
+  knopf.textContent = `${anzahl} ${anzahl === 1 ? "Termin" : "Termine"} vorbei ${vorbeiOffen ? "⌄" : "›"}`;
+  knopf.addEventListener("click", () => { vorbeiOffen = !vorbeiOffen; zeichneAlles(); });
+  return knopf;
+}
+
 /* ---------- Ueberfaelliges verschieben (seit 26.12.2026) ---------- */
 function verschiebeFaellige(eintraege, datum) {
   const alt = [];
@@ -1920,7 +1933,8 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     }
     if (zeitleiste) {
       let termine = termineDesTages.map(e => e.termin);
-      const warVorbei = termine.some(vorbei);
+      const anzahlVorbei = termine.filter(vorbei).length;
+      const alleTermineHeute = termine.filter(t => !t.ganztags);
       termine = termine.filter(t => !vorbei(t));
       if (getrennt) {
         const ganz = termine.filter(t => t.ganztags);
@@ -1931,13 +1945,16 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
         if (termine.length || heuteUnten || (terminePlus && !istKlein())) {
           ziel.appendChild(baueGruppenKopf(heuteUnten ? "Heute" : "Tagesplan", terminePlus, "Termin", false, "",
             termine.length || null));
-          if (termine.length) ziel.appendChild(baueZeitleiste(termine, tag));
-          else if (heuteUnten) {
+          if (heuteUnten && !termine.length) {
             const zeile = document.createElement("p");
-            zeile.className = "keine-termine" + (warVorbei ? " geschafft-ja" : "");
-            zeile.textContent = warVorbei ? "Keine Termine mehr" : "Keine Termine";
+            zeile.className = "keine-termine" + (anzahlVorbei ? " geschafft-ja" : "");
+            zeile.textContent = anzahlVorbei ? "Keine Termine mehr" : "Keine Termine";
             ziel.appendChild(zeile);
           }
+          if (anzahlVorbei) ziel.appendChild(baueVorbeiSchalter(anzahlVorbei));
+          // Aufgeklappt stehen die Vorbeien blass mit in der Zeitleiste.
+          const leiste = anzahlVorbei && vorbeiOffen ? alleTermineHeute : termine;
+          if (leiste.length) ziel.appendChild(baueZeitleiste(leiste, tag));
         }
       } else {
         ziel.appendChild(baueGruppenKopf("Termine", terminePlus, "Termin", false, "", termine.length));
@@ -2087,7 +2104,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
 function gruppiereTagesliste(ziel) {
   let gruppe = null;
   for (const el of [...ziel.children]) {
-    if (el.matches(".kal-liste-kopf, .kal-gruppe, .naechstes, .gz, .keine-termine, .schieb-alle")) { gruppe = null; continue; }
+    if (el.matches(".kal-liste-kopf, .kal-gruppe, .naechstes, .gz, .keine-termine, .tag-vorbei, .schieb-alle")) { gruppe = null; continue; }
     if (!gruppe) {
       gruppe = document.createElement("div");
       gruppe.className = "tag-gruppe";
