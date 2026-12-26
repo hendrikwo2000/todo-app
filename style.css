@@ -2625,6 +2625,10 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
    angeschnittene Seite eckig - so sieht man, dass es weitergeht. */
 /* Die Kante sitzt nur am ANFANG des Termins: in der Folgezeile ist es
    derselbe Termin, keine neue Sache. */
+/* Ein Balken ueber mehrere Tage haengt an der Zelle seines ersten Tages. Ohne
+   das hier bekam beim Antippen DIESE Zelle das Grau (:active, [data-druck]),
+   obwohl der Finger auf einem spaeteren Tag lag. */
+.kal-balken.breit { pointer-events: none; }
 .kal-balken.weiter-links { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 0; }
 .kal-balken.weiter-rechts { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 /* Freie Spur: haelt nur den Platz, damit ein Balken in Spur 2 auf allen Tagen

@@ -1557,7 +1557,8 @@ function baueTagesZelle(tag, spalte, ctx) {
       // Ausnahme: rote Serien (Tomate) bleiben volle Chips - Rot heisst bei
       // Hendrik "wichtig", das soll auch eine Serie nicht verstecken.
       + (eintrag.termin.serieId && !istRot(eintrag.termin) ? " serie" : "")
-      + (eintrag.termin.wartet ? " wartet" : "");
+      + (eintrag.termin.wartet ? " wartet" : "")
+      + (spanne > 1 ? " breit" : "");
     balken.style.setProperty("--spanne", String(spanne));
     // Getoent statt satt (seit 09.10.2026): heller Grund, farbige Kante,
     // dunkle Schrift - alles aus dieser einen Farbe, gemischt im CSS (siehe
