@@ -1946,9 +1946,15 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
           ziel.appendChild(baueGruppenKopf(heuteUnten ? "Heute" : "Tagesplan", terminePlus, "Termin", false, "",
             termine.length || null));
           if (heuteUnten && !termine.length) {
+            // Gar nichts mehr offen (seit 26.12.2026): auch kein ToDo heute faellig
+            // oder ueberfaellig, keine Gewohnheit offen - dann sagt die Zeile das.
+            const nichtsMehr = !ueberfaellige.length && !(tage[heute] || []).length
+              && window.fokusOffen?.() === 0;
             const zeile = document.createElement("p");
-            zeile.className = "keine-termine" + (anzahlVorbei ? " geschafft-ja" : "");
-            zeile.textContent = anzahlVorbei ? "Keine Termine mehr" : "Keine Termine";
+            zeile.className = "keine-termine" + (nichtsMehr || anzahlVorbei ? " geschafft-ja" : "")
+              + (nichtsMehr ? " nichts-mehr" : "");
+            zeile.textContent = nichtsMehr ? "Nichts mehr zu tun"
+              : anzahlVorbei ? "Keine Termine mehr" : "Keine Termine";
             ziel.appendChild(zeile);
           }
           if (anzahlVorbei) ziel.appendChild(baueVorbeiSchalter(anzahlVorbei));

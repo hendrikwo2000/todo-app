@@ -58,6 +58,16 @@ const fokBleibt = new Set();
 // Fokus-Zugang des Kontos; seit der Fusion bekommt jedes Konto Gewohnheiten.
 // Gesetzt beim ersten render() (window.fokusNeuZeichnen).
 let fokBereit = false;
+
+// Wie viele Gewohnheiten heute noch offen sind - fuer "Nichts mehr zu tun" unter
+// Heute. null = noch unbekannt (dann steht die Zeile nicht da).
+let fokOffenZuletzt = null;
+window.fokusOffen = function () {
+  if (!fokBereit) return null;
+  if (!fokErlaubt()) return 0;
+  if (!fokListe || fokListe.heute !== todayStr()) return null;
+  return fokListe.gewohnheiten.filter(g => !["erledigt", "ruht", "ueberschritten"].includes(g.zustand)).length;
+};
 // Ob die Gewohnheiten gerade als Abschnitt in der Heute-Spalte stehen (PC,
 // Streifen offen, Gewohnheiten eingeschaltet) bzw. unter der Tagesansicht
 // (Tablet, Handy, Tagesansicht zu sehen).
@@ -385,6 +395,13 @@ function zeichneFokus() {
 
   // Die Startkarte auf Heute (start.js) richtet sich danach, ob es schon eine Gewohnheit gibt.
   window.startkarteNachziehen?.();
+
+  // Aendert sich, ob noch etwas offen ist, haengt daran "Nichts mehr zu tun" (kalender.js).
+  const offen = window.fokusOffen();
+  if (offen !== fokOffenZuletzt) {
+    fokOffenZuletzt = offen;
+    setTimeout(() => window.kalenderNeuZeichnen?.());
+  }
 
   // Selbst gerechnet statt erledigt/gesamt vom Server: nach einem Haken ohne
   // Netz stimmen die Serverzahlen nicht mehr. Ruhende Obergrenzen zaehlen

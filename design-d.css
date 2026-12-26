@@ -1515,3 +1515,4 @@ html:root #tagOben .naechstes.zurueck .zl-punkt { opacity: .5; }
 html:root #tagOben .naechstes.zurueck .kal-eintrag-titel { font-size: 14.5px; color: var(--muted); }
 .tag-vorbei { width: 100%; text-align: left; }
 html:root #tagOben .naechstes.zurueck .naechstes-etikett { font-size: 13.5px; font-weight: 600; padding-bottom: 8px; }
+.keine-termine.nichts-mehr { font-size: 16px; color: var(--text); }
