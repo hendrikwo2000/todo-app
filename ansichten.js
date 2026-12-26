@@ -253,7 +253,16 @@ function dFilterPruefen() {
   if (dFilter !== "alle" && !state.categories.some(c => c.id === dFilter)) dFilter = "alle";
 }
 
+// Fuer app.js: ist kein einzelner Bereich gewaehlt?
+window.dAlleBereiche = () => dFilter === "alle";
+let dAlleZuletzt = true;
+
 function dFilterAnwenden() {
+  // Erledigte und leere Bereiche haengen davon ab - beim Wechsel neu zeichnen.
+  if ((dFilter === "alle") !== dAlleZuletzt) {
+    dAlleZuletzt = dFilter === "alle";
+    setTimeout(render);
+  }
   const bereich = dAnsicht === "todos" && dFilter !== "alle" ? dFilter : null;
   dFilterStil.textContent = bereich
     ? `html.d-todos #board .column:not([data-cat="${CSS.escape(bereich)}"]) { display: none; }`

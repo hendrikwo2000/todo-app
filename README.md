@@ -63,6 +63,9 @@ und jede beliebig oft mit anderen teilen.
 - Wer eine geteilte Liste nur mitliest, löst sie bei sich über
   **„Verknüpfung lösen"**
 
+**Am Handy** steht unter „Alle ToDos“ ein einziges **„Erledigt (n)“** für alle
+Bereiche. Bereiche ohne offene ToDos rutschen darunter und behalten ihr **＋**.
+
 ## Benachrichtigungen
 
 - **⚙️** oben rechts → **„Benachrichtigungen"** → Schalter auf **„An"**

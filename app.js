@@ -3406,6 +3406,8 @@ function ordneBereiche() {
     });
   }
 
+  if (erledigtBlock) streifen[n - 1].appendChild(erledigtBlock);
+
   if (hatteFokus && document.activeElement !== fokus) {
     fokus.focus({ preventScroll: true });
     if (auswahl) { try { fokus.setSelectionRange(auswahl[0], auswahl[1]); } catch (e) { /* Feldtyp ohne Auswahl */ } }
@@ -3613,6 +3615,7 @@ function render() {
   vorlaeufig.className = "board-spalte";
   board.appendChild(vorlaeufig);
   spalten.forEach(cat => vorlaeufig.appendChild(renderColumn(cat)));
+  erledigtBlock = erledigtGesammelt() ? baueErledigtGesammelt() : null;
   ordneBereiche();   // vor dem Fokussieren: Umhaengen kostet den Fokus
 
   // Eingabefeld der gerade offenen Stelle fokussieren (frei oder in einem Thema).
@@ -3623,6 +3626,37 @@ function render() {
 
   // Erst jetzt, mit allem im Dokument, lassen sich die Notizfelder messen.
   passeAlleNotizfelderAn();
+}
+
+/* ---------- ToDos am Handy aufgeraeumt (seit 26.12.2026) ----------
+ * In "Alle ToDos" steht EIN "Erledigt (n)" fuer alles am Ende, und Bereiche
+ * ohne offene ToDos ruecken darunter - nur Kopf mit ＋. Ist ein einzelner
+ * Bereich gewaehlt (ansichten.js), sieht er aus wie vorher.
+ */
+let erledigtBlock = null;   // ordneBereiche haengt ihn nach jedem Umlegen wieder an
+function erledigtGesammelt() {
+  return document.documentElement.classList.contains("d-klein") && (window.dAlleBereiche?.() ?? true);
+}
+
+function baueErledigtGesammelt() {
+  const done = state.todos.filter(t => t.done).sort(sortDone);
+  if (!done.length) return null;
+  const offen = !!doneOffen["*"];
+  const section = document.createElement("div");
+  section.className = "done-section erledigt-alle";
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "done-toggle" + (offen ? "" : " collapsed");
+  toggle.innerHTML = `<span class="arrow">▾</span> Erledigt (${done.length})`;
+  toggle.addEventListener("click", () => toggleDoneCollapse("*"));
+  section.appendChild(toggle);
+  if (offen) {
+    const liste = document.createElement("ul");
+    liste.className = "todo-list done";
+    done.forEach(t => liste.appendChild(renderTodo(t)));
+    section.appendChild(liste);
+  }
+  return section;
 }
 
 function renderColumn(cat) {
@@ -3636,6 +3670,10 @@ function renderColumn(cat) {
   col.className = "column" + (istOhne ? " ohne-bereich" : "");
   col.dataset.cat = cat.id;
   if (!istOhne && cat.farbe) col.dataset.farbe = cat.farbe;
+  const gesammelt = erledigtGesammelt();
+  if (gesammelt && !open.length && kontoHatJeToDoGehabt() && editingCat !== cat.id && addingCat !== cat.id) {
+    col.classList.add("leer-bereich");
+  }
 
   // --- Kopf --- ("Ohne Bereich" bekommt keinen: kein Kasten, keine
   // Ueberschrift, die ToDos stehen frei auf dem Board. Der Drag-Hinweis
@@ -3754,7 +3792,7 @@ function renderColumn(cat) {
   themen.forEach(th => koerper.appendChild(renderThemaGruppe(cat, th, open)));
 
   // --- Erledigte ToDos (einklappbar) ---
-  if (done.length) {
+  if (done.length && !gesammelt) {
     const section = document.createElement("div");
     section.className = "done-section";
     const collapsed = !doneOffen[cat.id];

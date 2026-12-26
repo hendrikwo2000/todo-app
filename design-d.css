@@ -1516,3 +1516,12 @@ html:root #tagOben .naechstes.zurueck .kal-eintrag-titel { font-size: 14.5px; co
 .tag-vorbei { width: 100%; text-align: left; }
 html:root #tagOben .naechstes.zurueck .naechstes-etikett { font-size: 13.5px; font-weight: 600; padding-bottom: 8px; }
 .keine-termine.nichts-mehr { font-size: 16px; color: var(--text); }
+
+/* --- ToDos aufgeraeumt (26.12.2026): leere Bereiche und "Erledigt" nach unten --- */
+html.d-klein .board-spalte { display: flex; flex-direction: column; }
+html.d-klein .board-spalte > .erledigt-alle { order: 1; }
+html.d-klein .board-spalte > .column.leer-bereich { order: 2; }
+html.d-klein .column.leer-bereich > .col-koerper { display: none; }
+html.d-klein .column.leer-bereich + .column.leer-bereich { margin-top: -10px; }
+html:root.d-klein #board .col-title { font-size: 18px; }
+html:root.d-klein .erledigt-alle .done-toggle { font: inherit; font-size: 14px; color: var(--muted); padding: 8px 4px; }
