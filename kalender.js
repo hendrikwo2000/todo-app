@@ -2642,6 +2642,7 @@ function baueTerminFormular(tag, termin) {
   const titel = document.createElement("input");
   titel.type = "text";
   titel.className = "kal-form-titel anlegen-titel";
+  titel.enterKeyHint = "done";   // Taste heisst "Fertig": schliesst nur die Tastatur
   titel.placeholder = f.ausNeu ? "Was steht an?" : "Titel";
   titel.setAttribute("aria-label", "Titel des Termins");
   titel.value = f.titel;
@@ -2753,6 +2754,7 @@ function baueTerminFormular(tag, termin) {
   ort.className = "kal-form-reihe";
   const ortFeld = document.createElement("input");
   ortFeld.type = "text";
+  ortFeld.enterKeyHint = "done";   // Taste heisst "Fertig": schliesst nur die Tastatur
   ortFeld.className = "kal-form-eingabe";
   ortFeld.placeholder = "Ort";
   ortFeld.setAttribute("aria-label", "Ort");
@@ -3541,6 +3543,7 @@ function baueAnlegeZeile(tag) {
   const feld = document.createElement("input");
   feld.type = "text";
   feld.className = "kal-anlegen-feld";
+  feld.enterKeyHint = "done";   // Taste heisst "Fertig": schliesst nur die Tastatur
   feld.placeholder = "Für diesen Tag anlegen …";
   feld.value = anlegenText;
   zeile.appendChild(feld);
