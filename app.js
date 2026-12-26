@@ -180,7 +180,6 @@ function zeigeEinstellungenKnopf() {
 }
 const snackbar     = document.getElementById("snackbar");
 const einstellungenPopup = document.getElementById("einstellungenPopup");
-const offlineBanner = document.getElementById("offlineBanner");
 const ohneZone    = document.getElementById("ohneBereichZone");
 
 // Oeffentlicher Sitekey des Turnstile-Widgets fuer todo.it-wolf.org. Darf im
@@ -2580,19 +2579,15 @@ function uebernimmFremdenStand(boardId, antwort) {
   return anders;
 }
 
-function zeigeOffline(sichtbar) {
-  if (offlineBanner) offlineBanner.hidden = !sichtbar;
-}
-
-// Banner-Sichtbarkeit aus dem tatsaechlichen Zustand ableiten, statt sie an
-// einzelnen Stellen einzeln zu setzen - so kann sie nie mit dem echten
-// Pending-Stand auseinanderlaufen.
+// Die Pille aus dem tatsaechlichen Zustand ableiten. serverErreichbar statt
+// navigator.onLine: Letzteres kennt nur den Netzwerkadapter, nicht ob unser
+// Server antwortet (WLAN ohne Internet meldet sich faelschlich "online").
 function aktualisiereOfflineAnzeige() {
-  const nochOffen = Object.keys(pendingFuerKonto()).length > 0;
-  // serverErreichbar statt navigator.onLine: Letzteres kennt nur den
-  // Netzwerkadapter, nicht ob unser Server tatsaechlich antwortet (WLAN ohne
-  // echtes Internet meldet sich faelschlich "online").
-  zeigeOffline(!serverErreichbar || nochOffen);
+  const zeigt = saveStatusEl.classList.contains("offline");
+  if (zeigt === !serverErreichbar) return;
+  setStatus("", "");
+  // Die Google-Zeile im Kalender haengt daran (kalender.js).
+  window.kalenderNeuZeichnen?.();
 }
 
 let synchronisiereLaeuft = false;
@@ -2679,7 +2674,7 @@ async function loadState() {
     } catch (e) {
       serverErreichbar = false;
       wiederherstellenAusCache();
-      setStatus("Server nicht erreichbar", "err");
+      setStatus("Offline", "offline");
       zeigeAktiveListe();
       if (e === FRIST_ABGELAUFEN) spaeteStartAntwort(anfrage, aenderungen);
       return;
@@ -2697,7 +2692,7 @@ async function loadState() {
     if (!res.ok) {
       serverErreichbar = false;
       wiederherstellenAusCache();
-      setStatus("Server nicht erreichbar", "err");
+      setStatus("Offline", "offline");
       zeigeAktiveListe();
       return;
     }
@@ -2716,7 +2711,7 @@ async function loadState() {
 }
 
 // Die Start-Antwort kam erst nach START_FRIST_MS - die App zeigt da schon den
-// lokalen Stand mit "Server nicht erreichbar". Dieselben Vorsichtsregeln wie
+// lokalen Stand mit "Offline". Dieselben Vorsichtsregeln wie
 // in ladeFrischNach: wurde inzwischen hier etwas geaendert, gespeichert oder
 // getippt, nicht ueberschreiben, sondern den ueblichen Weg gehen (erst
 // Liegengebliebenes hochladen, dann frisch nachladen). Eine Fehlerantwort
@@ -2732,7 +2727,7 @@ async function spaeteStartAntwort(anfrage, zaehlerVorher) {
   if (!antwort || !Array.isArray(antwort.listen)) return;
 
   serverErreichbar = true;
-  if (saveStatusEl.textContent === "Server nicht erreichbar") setStatus("", "");
+  aktualisiereOfflineAnzeige();
   zeigeAppAbschnitt();
   if (aenderungen !== zaehlerVorher || saving || synchronisiereLaeuft || tipptGerade()) {
     aktualisiereOfflineAnzeige();
@@ -2753,9 +2748,8 @@ async function spaeteStartAntwort(anfrage, zaehlerVorher) {
 // Der Server antwortet wieder: Hinweise weg. Bis 26.12.2026 blieb "Server nicht
 // erreichbar" nach einem Start ohne Netz stehen, bis man etwas speicherte.
 function meldeServerWiederDa() {
-  const war = !serverErreichbar || saveStatusEl.textContent === "Server nicht erreichbar";
+  const war = !serverErreichbar;
   serverErreichbar = true;
-  if (saveStatusEl.textContent === "Server nicht erreichbar") setStatus("", "");
   aktualisiereOfflineAnzeige();
   if (!war) return;
   zeigeAppAbschnitt();
@@ -2968,7 +2962,10 @@ async function save(boardId = aktiveListe) {
 }
 
 let statusTimer = null;
+// Ohne Server steht hier immer nur "Offline" - der EINE Hinweis dafuer (seit
+// 26.12.2026, Hendriks Wahl; vorher Text am Titel, Kasten und Google-Zeile).
 function setStatus(text, cls) {
+  if (!serverErreichbar) { text = "Offline"; cls = "offline"; }
   saveStatusEl.textContent = text;
   saveStatusEl.className = "save-status" + (cls ? " " + cls : "");
   clearTimeout(statusTimer);
@@ -5332,7 +5329,7 @@ window.addEventListener("resize", passeAlleNotizfelderAn);
 
 window.addEventListener("offline", () => {
   serverErreichbar = false;
-  zeigeOffline(true);
+  aktualisiereOfflineAnzeige();
 });
 window.addEventListener("online", () => {
   // Optimistisch, aber nicht blind: der naechste echte Speicherversuch in
@@ -5346,7 +5343,7 @@ window.addEventListener("online", () => {
 // Nicht jedes Geraet meldet "online", und direkt danach steht das Netz oft noch
 // nicht: solange der Server fehlt und die App vorne ist, alle paar Sekunden fragen.
 setInterval(() => {
-  if (!serverErreichbar || saveStatusEl.textContent === "Server nicht erreichbar") ladeFrischNach();
+  if (!serverErreichbar) ladeFrischNach();
 }, 10000);
 // Zurueck in der App: erst Liegengebliebenes hochladen, dann den Stand der
 // anderen Geraete holen (siehe ladeFrischNach). focus deckt den PC ab, an dem

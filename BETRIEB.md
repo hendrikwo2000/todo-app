@@ -913,7 +913,7 @@ unter dem Schlüssel `todoCache` die letzte erfolgreiche Antwort von
 ein Request fehl (`loadState()`/`save()`), wird daraus statt aus einem
 geleerten Board wiederhergestellt. Seit 23.11.2026 wartet `loadState()`
 höchstens 5 s (`START_FRIST_MS`), wenn es einen lokalen Stand gibt; danach
-zeigt die App ihn mit „Server nicht erreichbar“. Kommt die Antwort später
+zeigt die App ihn mit der Pille „Offline“ am Titel (dem einzigen Offline-Hinweis). Kommt die Antwort später
 doch, setzt `spaeteStartAntwort()` sie ein, mit denselben Vorsichtsregeln wie
 `ladeFrischNach()` (wurde inzwischen etwas geändert, gespeichert oder
 getippt, wird nichts überschrieben). Ohne lokalen Stand gibt es keine Frist:

@@ -40,6 +40,9 @@ html.d-handy .topbar > .d-titel { grid-column: 1; grid-row: 1; }
 /* "Gespeichert" (gruen) in derselben Zeile direkt neben dem Titel - stand
    bis 09.12.2026 in einer eigenen Zeile darunter (Hendrik: "verbuggt"). */
 html.d-handy .topbar > #saveStatus { grid-column: 2; grid-row: 1; align-self: center; justify-self: start; margin: 0 0 0 4px; }
+/* In ToDos steht neben dem Listennamen samt Zahl kein Platz fuer die Offline-
+   Pille - sie schob sich ueber das Zahnrad. Dort eine eigene Zeile darunter. */
+html.d-handy.d-todos .topbar > #saveStatus.offline { grid-column: 1 / -1; grid-row: 2; margin: 2px 0 0; }
 
 html.d-handy .kopf-knoepfe { display: flex; align-items: center; gap: 0; margin-left: auto; margin-right: -8px; order: 1; flex: none; }
 html.d-handy .kopf-knopf:not([hidden]) {
@@ -1474,6 +1477,7 @@ html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-pfeil { grid-col
 /* Handy, unter Heute: "Als Naechstes" - Ueberschrift grau, Zeile wie in der
    Tageskarte; laeuft/kommt heute noch etwas, dieselbe Zeile ohne Farbflaeche. */
 .naechstes { padding: 22px 0 0; }
+html:root #tagOben .naechstes > .kal-termin-zeile + .kal-termin-zeile { margin-top: 4px; }
 .naechstes-etikett { padding: 0 4px 10px; font-size: 21px; font-weight: 700; color: var(--muted); }
 html:root #tagOben .naechstes > .kal-termin-zeile {
   --termin-flaeche: color-mix(in srgb, var(--termin-farbe, var(--muted)) 8%, var(--row));

@@ -162,6 +162,17 @@ html.ohne-zoom { touch-action: pan-x pan-y; }
 }
 .save-status.ok { color: var(--green); }
 .save-status.err { color: var(--red); }
+.save-status.offline {
+  flex: none;
+  padding: 4px 11px;
+  border-radius: 99px;
+  color: #c77700;
+  background: rgba(255, 159, 10, .16);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.save-status.offline::before { content: "● "; }
+:root[data-theme="dark"] .save-status.offline { color: #ff9f0a; }
 
 /* display:flex unten schlaegt sonst das eingebaute [hidden] des Browsers -
    siehe die anderen [hidden]-Zeilen in dieser Datei. */

@@ -1988,7 +1988,8 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
 
   // Eine Zeile statt einer stillen Luecke, wenn Google gerade nicht mag -
   // sonst sieht ein Tag leer aus, obwohl nur die Termine fehlen.
-  if (googleFehler && googleZustand.verbunden) {
+  // Ohne Netz sagt das schon die Pille am Titel.
+  if (googleFehler && googleZustand.verbunden && serverErreichbar) {
     const hinweis = document.createElement("p");
     hinweis.className = "kal-leer kal-google-fehler";
     hinweis.textContent = "Google-Termine gerade nicht erreichbar.";
@@ -3848,8 +3849,9 @@ function zlFrei(min) {
   return el;
 }
 
-// "Als Nächstes" unter der Zeitleiste: der erste Termin des naechsten Tages,
-// an dem etwas ansteht - morgen, sonst uebermorgen usw. (Hendrik, 18.12.2026).
+// "Als Nächstes" unter der Zeitleiste: die Termine des naechsten Tages,
+// an dem etwas Neues ansteht - ohne die mehrtaegigen, die schon laufen und
+// damit unter Heute stehen (seit 26.12.2026). Gesucht wird - morgen, sonst uebermorgen usw. (Hendrik, 18.12.2026).
 // Sucht hoechstens 14 Tage weit und nur in dem, was von Google geladen ist.
 //
 // `unterHeute` (seit 19.12.2026, nur #tagOben): keine weisse Karte, der Tag steht
@@ -3862,9 +3864,14 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
   for (let n = 1; n <= 14; n++) {
     const datum = new Date(j, m - 1, d + n);
     const tag = isoVonDate(datum);
-    const liste = (tageTermine[tag] || []).map(e => e.termin);
+    const liste = (tageTermine[tag] || []).filter(e => !e.weiterLinks).map(e => e.termin);
     if (!liste.length) continue;
-    const t = liste.find(x => !x.ganztags) || liste[0];
+    // Ein Tipp oeffnet den Termin unter SEINEM Tag, nicht unter heute.
+    const zeileFuer = (t, tagText = "") => {
+      const neu = baueTerminZeile(t, true, tagText).cloneNode(true);
+      neu.addEventListener("click", () => oeffneTerminFormular(tag, t));
+      return neu;
+    };
     const kopf = baueGruppenKopf("Als Nächstes", null, null, false, "");
     kopf.classList.add("zl-naechstes-kopf");
     const box = document.createElement("div");
@@ -3879,16 +3886,13 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
       const etikett = document.createElement("div");
       etikett.className = "naechstes-etikett";
       etikett.textContent = "Als Nächstes · " + wann;
-      const zeile = baueTerminZeile(t, true).cloneNode(true);
-      zeile.addEventListener("click", () => oeffneTerminFormular(tag, t));
-      block.append(etikett, zeile);
+      block.append(etikett, ...liste.map(t => zeileFuer(t)));
       return [block];
     }
-    let zeile;
+    let tagText = "";
     if (unterHeute) {
-      const tagText = n === 1 ? "Morgen"
+      tagText = n === 1 ? "Morgen"
         : `${WOCHENTAG_KURZ[datum.getDay()]} ${datum.getDate()}.${datum.getMonth() + 1}.`;
-      zeile = baueTerminZeile(t, true, tagText);
       if (ohneKopf) {
         const etikett = document.createElement("div");
         etikett.className = "zl-naechstes-tag";
@@ -3901,12 +3905,9 @@ function baueAlsNaechstes(tageTermine, heute, unterHeute = false, ohneKopf = fal
       tagZeile.className = "zl-naechstes-tag";
       tagZeile.textContent = gross === "Morgen" ? "Morgen" : `${gross}, ${klein}`;
       box.appendChild(tagZeile);
-      zeile = baueTerminZeile(t, true);
     }
-    // Ein Tipp oeffnet den Termin unter SEINEM Tag, nicht unter heute.
-    const neu = zeile.cloneNode(true);
-    neu.addEventListener("click", () => oeffneTerminFormular(tag, t));
-    box.appendChild(neu);
+    // Der Tag steht nur an der ersten Zeile.
+    box.append(...liste.map((t, i) => zeileFuer(t, i === 0 ? tagText : "")));
     return ohneKopf ? [box] : [kopf, box];
   }
   return null;
