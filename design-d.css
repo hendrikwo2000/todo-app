@@ -1629,3 +1629,11 @@ html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #
   box-shadow: 0 -10px 40px rgba(0, 0, 0, .35), 0 50vh 0 0 var(--bg), 0 100vh 0 0 var(--bg) !important;
 }
 html.d-klein .kopf-ok.haken-grau { background: var(--fuellung) !important; color: var(--muted) !important; box-shadow: none !important; }
+/* Termin mit wenig Platz (Tastatur): die Karten scrollen, statt gestaucht und
+   abgeschnitten zu werden, und der Kopf bleibt stehen. */
+html.d-klein #kalTerminPopup .kal-form-inhalt > * { flex-shrink: 0; }
+html.d-klein #kalTerminPopup .kal-form-inhalt > .blatt-kopf {
+  position: sticky !important; top: -8px; z-index: 6;
+  margin: -8px -8px 0 !important; padding: 8px 8px 4px !important; background: var(--bg);
+}
+html.d-klein #kalTerminPopup .kal-form-inhalt > .blatt-kopf .blatt-titel { top: calc(50% + 2px); }
