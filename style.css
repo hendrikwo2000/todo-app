@@ -2957,6 +2957,11 @@ body.zieht, body.zieht .todo {
   flex-direction: column;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Luft fuer die Kopf-Knoepfe: sie wachsen beim Druck und werfen Schatten, und
+     der Scrollbereich schneidet alles an seiner Kante ab. Der negative Rand
+     hebt die Luft wieder auf, die Lage bleibt dieselbe. */
+  margin: -8px;
+  padding: 8px;
 }
 
 /* Alle Eingaben randlos: die Zeile mit ihrer Linie ist der Rahmen. 16px ist
@@ -8135,3 +8140,14 @@ body.verwaltung .admin-popup-box .knopfreihe .btn {
   .vw-knoepfe .btn { flex: 1; justify-content: center; }
 }
 @media (pointer: coarse) { .vw-punkte { width: 44px; height: 44px; } }
+
+/* Nichts geaendert: "Speichern" und ✓ sind grau statt blau. */
+:is(.kopf-rund.kopf-ok, .d-speichern, .kal-popup-box .knopfreihe > .primaer, #bearbeitenOk):disabled {
+  background: var(--fuellung) !important;
+  color: var(--muted) !important;
+  box-shadow: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  cursor: default !important;
+}
+.kopf-korb.kopf-stift { color: var(--accent); }

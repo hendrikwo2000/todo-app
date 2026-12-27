@@ -2786,6 +2786,17 @@ function baueTerminFormular(tag, termin) {
 
   box.appendChild(baueFuss(f, termin));
   fuelleWdhZeile(wdh, f);
+  // Bestehender Termin: ohne Aenderung gibt es nichts zu speichern - die Knoepfe
+  // sind grau, bis sich etwas unterscheidet (auch wieder, wenn man es zuruecknimmt).
+  if (termin) {
+    const pruefe = () => {
+      const aus = !!f.speichert || !terminGeaendert(f);
+      for (const b of box.querySelectorAll(".kopf-ok, .d-speichern, .kal-fuss-knopf.primaer")) b.disabled = aus;
+    };
+    box.addEventListener("input", pruefe);
+    box.addEventListener("change", pruefe);
+    pruefe();
+  }
   return box;
 }
 
@@ -2871,9 +2882,8 @@ function baueTerminAnsicht(f, termin) {
   // Kopf wie alle Blaetter (seit 19.11.2026): Loeschen ist der Papierkorb oben
   // (vorher ein Knopf unten links), am Finger dazu ✕ und "Bearbeiten" wie in
   // Apples Kalender.
-  // Seit 19.12.2026 ohne Knopf "Bearbeiten": ein Tipp auf Titel, Farbe, Zeit usw.
-  // wechselt ins Bearbeiten (siehe zumBearbeiten unten, Hendriks Wunsch). Der Kopf ist
-  // derselbe wie im ToDo-Fenster: ✕, Teilen, Papierkorb.
+  // Ins Bearbeiten fuehren der Stift oben und ein Tipp auf Titel, Farbe, Zeit usw.
+  // (siehe zumBearbeiten unten). Der Kopf: ✕, Teilen, Papierkorb, Stift.
   const schreibt = f.modus === "ansicht";
   inhalt.appendChild(blattKopf({
     zu: schliesseTerminFormular,
@@ -2881,6 +2891,7 @@ function baueTerminAnsicht(f, termin) {
     teilen: () => teileTermin(f),
     loeschen: schreibt ? () => loescheTerminBeiGoogle(termin) : null,
     loeschenText: "Termin löschen",
+    bearbeiten: schreibt ? () => { f.modus = "bearbeiten"; zeichneTerminPopup(); } : null,
   }).kopf);
   box.classList.add("kal-form-oben");
 
@@ -4912,8 +4923,28 @@ function loesseBlaettern(g) {
   else gleite(el, 0);
 }
 
+// Bewegen und Loslassen haengen am beruehrten Element, nicht am Dokument: zeichnet
+// die App mitten im Wisch neu (etwa wenn die Google-Termine eintreffen), ist die
+// Zelle unter dem Finger aus dem Dokument - ihr touchend kam dort nie an, und das
+// Raster blieb halb verschoben stehen.
+let gestenZiel = null;
+function hoereAuf(ziel) {
+  if (gestenZiel) {
+    gestenZiel.removeEventListener("touchmove", gesteBewegen);
+    gestenZiel.removeEventListener("touchend", gesteBeenden);
+    gestenZiel.removeEventListener("touchcancel", gesteBeenden);
+  }
+  gestenZiel = ziel;
+  if (!ziel) return;
+  ziel.addEventListener("touchmove", gesteBewegen, { passive: false });
+  ziel.addEventListener("touchend", gesteBeenden);
+  ziel.addEventListener("touchcancel", gesteBeenden);
+}
+
 document.addEventListener("touchstart", e => {
-  geste = null;
+  // Laeuft noch eine Geste (zweiter Finger), wird sie zu Ende gebracht statt
+  // verworfen - sonst bliebe der Streifen stehen, wo er gerade ist.
+  gesteBeenden();
   klickSchlucken = false;   // neue Beruehrung, alter Riegel hat sich erledigt
   // Gleitet noch etwas vom letzten Wisch, gilt es als angekommen - sonst
   // griffe der Finger in einen Streifen, der gerade umgebaut wird.
@@ -4935,9 +4966,10 @@ document.addEventListener("touchstart", e => {
   }
   geste.breite = kalPanel.getBoundingClientRect().width || 320;
   geste.versatz = geste.modus === "auf" ? geste.breite : 0;
+  hoereAuf(e.target);
 }, { passive: true });
 
-document.addEventListener("touchmove", e => {
+function gesteBewegen(e) {
   if (!geste) return;
   const t = e.touches[0];
   const dx = t.clientX - geste.x;
@@ -4979,7 +5011,7 @@ document.addEventListener("touchmove", e => {
   }
   const roh = geste.modus === "auf" ? geste.breite + dx : dx;
   setzeVersatz(Math.min(geste.breite, Math.max(0, roh)));
-}, { passive: false });
+}
 
 function gesteBeenden() {
   if (!geste) return;
@@ -5004,8 +5036,6 @@ function gesteBeenden() {
     setzePanel(false);
   }
 }
-document.addEventListener("touchend", gesteBeenden);
-document.addEventListener("touchcancel", gesteBeenden);
 
 // ---------- Verdrahtung ----------
 // Die Felder ToDos/Kalender der Leiste (seit 15.11.2026, navigation.js; vorher

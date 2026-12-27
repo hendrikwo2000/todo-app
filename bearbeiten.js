@@ -55,6 +55,34 @@ const detailUhr = document.getElementById("bearbeitenUhr");
 
 function bearbeitenOffen() { return !bearbeitenPopup.hidden; }
 
+// "Speichern" bzw. ✓ ist grau, solange sich seit dem Oeffnen nichts geaendert
+// hat. Felder und Unterpunkte getrennt: nach einem Nachladen vom Server gelten
+// die Felder neu, ein abgehakter Unterpunkt zaehlt trotzdem als Aenderung.
+let bearbeitenAusgang = "", bearbeitenAusgangUp = "";
+function bearbeitenStandFelder() {
+  return JSON.stringify([bearbeitenTitel.value.trim(), bearbeitenNotiz.value.trim(), bearbeitenBis.value,
+    bearbeitenBis.value ? bearbeitenVorlauf.value : "", bearbeitenBereich.value,
+    bearbeitenThemaZeile.hidden ? "" : bearbeitenThema.value]);
+}
+function bearbeitenStandUp() {
+  const punkte = state.unterpunkte.filter(u => u.todoId === bearbeitenId).map(u => [u.id, u.text, !!u.done]);
+  // Dazu, was getippt, aber noch nicht uebernommen ist.
+  const offen = [...bearbeitenUpListe.querySelectorAll(".bearbeiten-up-text")].map(f => {
+    const echt = state.unterpunkte.find(x => x.id === f.dataset.upId);
+    return echt && putzeUnterpunkt(f.value) !== echt.text ? f.value : "";
+  }).join("");
+  return JSON.stringify([punkte, offen + putzeUnterpunkt(bearbeitenUpNeu.value)]);
+}
+function bearbeitenGeaendert() {
+  return bearbeitenStandFelder() !== bearbeitenAusgang || bearbeitenStandUp() !== bearbeitenAusgangUp;
+}
+function pruefeBearbeitenSpeichern() {
+  if (!bearbeitenId) return;
+  const aus = !bearbeitenGeaendert();
+  for (const id of ["bearbeitenSpeichern", "bearbeitenOk"]) document.getElementById(id).disabled = aus;
+  bearbeitenForm.querySelector(".kopf-ok").disabled = aus;
+}
+
 // Wird von startEdit (app.js) gerufen - Doppelklick, Stift, Kalender, Heute.
 // Ab 700 px (html.d-gross, Entwurf D Etappe 3) wird daraus das Detailfenster
 // rechts: dasselbe Formular, aber es speichert sofort (siehe "Detailfenster"
@@ -84,6 +112,8 @@ function oeffneBearbeiten(id) {
   if (bearbeitenDetail) editingId = null;
   bearbeitenId = id;
   fuelleBearbeiten(t);
+  bearbeitenAusgangUp = bearbeitenStandUp();
+  pruefeBearbeitenSpeichern();
   bearbeitenPopup.hidden = false;
   // Erst sichtbar hat das Notizfeld eine Hoehe, an der es wachsen kann.
   passeNotizHoeheAn(bearbeitenNotiz);
@@ -121,6 +151,8 @@ function fuelleBearbeiten(t) {
   detailUhr.title = laeuft ? "Uhr läuft – Fokus zeigen" : "Zeit starten";
   detailUhr.setAttribute("aria-label", detailUhr.title);
   detailKopieren.hidden = !!t.done;
+  bearbeitenAusgang = bearbeitenStandFelder();
+  pruefeBearbeitenSpeichern();
 }
 
 function schliesseBearbeiten() {
@@ -354,7 +386,10 @@ function detailSpeichern() {
   const t = findTodo(bearbeitenId);
   if (!t) return;
   detailGeaendert = false;
-  if (!uebernimmBearbeiten(t)) return;
+  const geaendert = uebernimmBearbeiten(t);
+  bearbeitenAusgang = bearbeitenStandFelder();
+  pruefeBearbeitenSpeichern();
+  if (!geaendert) return;
   bearbeitenRender();
   save();
 }
@@ -474,6 +509,18 @@ window.addEventListener("resize", () => {
 });
 
 // ---------- Verdrahtung ----------
+// Nach jeder Eingabe und jedem Tipp neu pruefen - erst nach den eigenen
+// Handlern (Datum entfernen, Unterpunkt abhaken ...).
+for (const art of ["input", "change", "click"]) {
+  bearbeitenForm.addEventListener(art, () => setTimeout(pruefeBearbeitenSpeichern));
+}
+// Ist ✓ grau, schickt Enter im Titel das Formular nicht mehr ab - schliessen
+// soll es am Handy trotzdem.
+bearbeitenTitel.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || bearbeitenDetail || bearbeitenGeaendert()) return;
+  e.preventDefault();
+  speichereBearbeiten();
+});
 // Im Detailfenster: Enter im Titel speichert nur (bleibt offen), ✕ verwirft und schliesst.
 bearbeitenForm.addEventListener("submit", e => {
   e.preventDefault();
@@ -518,6 +565,7 @@ document.getElementById("bearbeitenBereichPlus").addEventListener("click", async
   fuelleBearbeitenBereiche(id);
   zeigeBearbeitenThema("");
   detailGeaendert = true;
+  pruefeBearbeitenSpeichern();
 });
 document.getElementById("bearbeitenThemaPlus").addEventListener("click", async () => {
   const bereich = bearbeitenBereich.value;
@@ -526,6 +574,7 @@ document.getElementById("bearbeitenThemaPlus").addEventListener("click", async (
   if (!id || !bearbeitenOffen() || bearbeitenBereich.value !== bereich) return;
   zeigeBearbeitenThema(id);
   detailGeaendert = true;
+  pruefeBearbeitenSpeichern();
 });
 bearbeitenBis.addEventListener("input", zeigeBearbeitenBis);
 bearbeitenBis.addEventListener("change", zeigeBearbeitenBis);

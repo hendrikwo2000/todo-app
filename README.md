@@ -96,8 +96,11 @@ und die App von dort starten.
   sobald die App wieder offen ist und Netz hat. Wurde derselbe Termin inzwischen
   bei Google geändert, fragt die App, welche Fassung gilt. Serientermine ändern
   und Löschen brauchen Netz
-- Ein Tipp auf einen Google-Termin öffnet ihn zum **Ändern** — dort steht auch
-  der Löschen-Knopf (fragt einmal nach)
+- Ein Tipp auf einen Google-Termin öffnet ihn zur Ansicht; der **Stift** oben
+  (oder ein Tipp auf ein Feld) wechselt zum Ändern. Der Papierkorb fragt einmal
+  nach
+- Bei bestehenden Terminen und ToDos bleibt **Speichern** grau, solange nichts
+  geändert ist
 
 **Blättern:** über dem Monatsraster nach links oder rechts wischen wechselt den
 **Monat**, über der Tagesliste den **Tag**. Ein Tipp auf „August 2026" öffnet

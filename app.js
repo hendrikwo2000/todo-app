@@ -2312,7 +2312,7 @@ const BLATT_KREUZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6
 // teilen: Teilen-Knopf links vom Papierkorb. pille {text, aktion}: die blaue Kapsel
 // "Speichern" oben rechts - sie zeigt nur das CSS, und nur im Fenster rechts am PC/iPad
 // (design-d.css, wie im ToDo-Bearbeiten-Fenster); am Handy steht dort das ✓.
-function blattKopf({ titel = "", zu, zuText = "Abbrechen", ok, okText = "Fertig", loeschen, loeschenText = "Löschen", textKnopf, teilen, teilenText = "Teilen", pille } = {}) {
+function blattKopf({ titel = "", zu, zuText = "Abbrechen", ok, okText = "Fertig", loeschen, loeschenText = "Löschen", textKnopf, teilen, teilenText = "Teilen", pille, bearbeiten } = {}) {
   const kopf = document.createElement("div");
   kopf.className = "blatt-kopf";
   const links = document.createElement("div");
@@ -2336,6 +2336,7 @@ function blattKopf({ titel = "", zu, zuText = "Abbrechen", ok, okText = "Fertig"
   if (zu) links.appendChild(teile.zu = knopf("kopf-rund kopf-abbrechen", zuText, BLATT_KREUZ, zu));
   if (teilen) rechts.appendChild(teile.teilen = knopf("kopf-korb kopf-teilen", teilenText, symbolSvg("teilen"), teilen));
   if (loeschen) rechts.appendChild(teile.loeschen = knopf("kopf-korb", loeschenText, symbolSvg("papierkorb"), loeschen));
+  if (bearbeiten) rechts.appendChild(teile.bearbeiten = knopf("kopf-korb kopf-stift", "Bearbeiten", symbolSvg("stift"), bearbeiten));
   if (textKnopf) {
     teile.text = knopf("kopf-text", textKnopf.text, escapeHtml(textKnopf.text), textKnopf.aktion);
     rechts.appendChild(teile.text);
