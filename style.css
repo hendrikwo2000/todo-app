@@ -2229,52 +2229,6 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
 }
 .kal-oben[hidden] { display: none; }
 
-.kal-liste[hidden] { display: none; }
-
-/* Die Tagesliste im Panel gibt es seit 09.10.2026 nur noch als Heute-Spalte
-   (Lage und Aussehen siehe html.dreispaltig unten). Bis dahin stand sie
-   ueber dem Raster, mit Mindesthoehe, gemessener Obergrenze und einem
-   Teilungs-Griff - das ist alles entfallen. */
-.kal-liste {
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-/* Die Heute-Spalte (#kalHeuteSpalte) hat seit 18.10.2026 zwei Teile: den Tag
-   (#kalTagesliste, das, was die Liste bis dahin allein war) und ganz unten die
-   Gewohnheiten (#fokHeute, nur ab 1380 px). margin-top: auto schiebt sie an den
-   Fuss der Spalte, wenn der Tag kurz ist; ist er lang, folgt sie ihm und die
-   Spalte blaettert. */
-.kal-tagblock { display: flex; flex-direction: column; gap: 5px; flex: none; }
-.fok-heute {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  flex: none;
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-}
-.fok-heute[hidden] { display: none; }
-/* Die Ueberschrift wie die Zwischenueberschriften des Tages (.kal-gruppe), nur
-   ohne deren Linie und Abstand: die Linie steht schon am Abschnitt selbst. */
-.fok-heute .kal-gruppe { margin: 0; padding-top: 0; border-top: 0; }
-.fok-heute .kal-heute-chip { text-transform: none; letter-spacing: 0; }
-/* Das "heute" an der Ueberschrift sagt nur etwas, wenn die Spalte darueber
-   einen ANDEREN Tag zeigt - die Gewohnheiten gelten immer fuer heute. Zeigt
-   sie heute selbst, steht das Wort schon am Datum (kalender.js setzt die
-   Klasse in zeichneHeuteSpalte). */
-.fok-heute.tag-ist-heute .kal-heute-chip { display: none; }
-.fok-heute-bilanz {
-  font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none;
-  color: var(--muted);
-}
-/* Die Liste blaettert hier nicht in sich - die Spalte blaettert. Die Karten
-   sind in der schmalen Spalte so eng wie am Handy: das Mengenfeld rutscht
-   unter den Namen (dieselbe Regel wie bei max-width: 420px weiter unten). */
-.fok-heute .fok-inhalt { flex: none; overflow: visible; padding-bottom: 0; }
 
 /* "Heute geschafft" (seit 01.12.2026, geschafft.js): direkt unter dem Tag,
    gleicher Aufbau wie dessen Abschnitte (Kopf + weisse Gruppe). Statt des
@@ -2308,14 +2262,9 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   flex: none; margin-left: auto; padding-top: 1px;
   font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
 }
-.fok-heute .fok-gew.mit-menge { flex-wrap: wrap; }
-.fok-heute .fok-gew.mit-menge .fok-gew-haupt { flex-basis: 100%; }
-.fok-heute .fok-menge { margin-left: auto; }
 
 /* ---------- Tagesansicht ueber den ToDos ---------- */
-/* Seit 09.10.2026 ueberall, wo es keine Heute-Spalte gibt (Handy, iPad,
-   Fenster unter 1380 px), siehe zeichneTagOben() in kalender.js. Derselbe
-   graue Kasten wie Heute-Spalte und Board-Spalten, ueber die volle Breite.
+/* Der Tag im Reiter "Heute", siehe zeichneTagOben() in kalender.js.
    [hidden]-Zeile wegen display:flex - dieselbe Falle wie ueberall. */
 .tag-oben {
   display: flex;
@@ -2327,30 +2276,12 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   background: var(--col-bg);
 }
 .tag-oben[hidden] { display: none; }
-/* Der Kopf ist der Schalter: ganze Zeile antippbar, Pfeil rechts. */
-.tag-oben .kal-liste-kopf { cursor: pointer; user-select: none; min-height: 24px; }
-.tag-oben .kal-liste-kopf:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.tag-oben-pfeil {
-  margin-left: auto;
-  flex: none; width: 14px; text-align: center;
-  font-size: 13px; color: var(--muted);
-  transition: transform .15s;
-}
-/* Die ＋ der Abschnitte (ToDos, Termine) ruecken um die Pfeil-Spalte der
-   Datumszeile nach links - 14 px Pfeil, 7 px Abstand, 2 px Rand - und stehen
-   so genau unter deren ＋. Vorher sassen sie am rechten Rand, das obere ＋
-   links neben dem Pfeil: am Handy sichtbar versetzt (Hendrik, 18.10.2026). */
+/* Die ＋ der Abschnitte (ToDos, Termine) stehen ein Stueck vom rechten Rand weg. */
 .tag-oben .kal-gruppe > .kal-gruppe-plus { margin-right: 23px; }
-.tag-oben-summe { font-weight: 400; }
 /* Ruhig (seit 10.10.2026, Heute-Spalte und Tagesansicht oben): ist nichts
    faellig, steht statt des ToDo-Abschnitts nur das ＋ rechts in der
    Datumszeile. */
 .kal-kopf-plus { margin-left: auto; }
-.tag-oben .kal-kopf-plus + .tag-oben-pfeil { margin-left: 2px; }
-/* Zugeklappt bleibt nur der Kopf mit Datum und Anzahl. */
-.tag-oben.zu { padding-bottom: 10px; }
-.tag-oben.zu > :not(.kal-liste-kopf) { display: none; }
-.tag-oben.zu .tag-oben-pfeil { transform: rotate(-90deg); }
 
 .kal-liste-kopf {
   display: flex; align-items: center; gap: 7px;
@@ -3538,32 +3469,8 @@ button.zt-knoten { cursor: pointer; }
   border-top: 1px solid var(--line);
 }
 .fok-oben[hidden] { display: none; }
-/* "Gewohnheiten ›" als Knopf in die Einstellungen/den Verlauf - am PC in der
-   Ueberschrift der Heute-Spalte (#fokHeuteEinstellungen). Sieht aus wie die
-   Ueberschrift, nur mit dem ›. (Der Kopf der Kachel am Handy ist seit 19.12.2026
-   eine normale Ueberschrift .kal-gruppe, siehe design-d.css.) */
-.fok-titel-knopf {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  min-height: 28px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.fok-titel-knopf:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+/* Das › hinter der Ueberschrift "Gewohnheiten". */
 .fok-titel-pfeil { font-size: 14px; letter-spacing: 0; line-height: 1; color: var(--muted); }
-@media (hover: hover) {
-  .fok-titel-knopf:hover { color: var(--accent); }
-}
 .fok-oben-koerper { display: flex; flex-direction: column; gap: 7px; }
 .fok-oben .fok-inhalt { flex: none; overflow: visible; padding-bottom: 0; }
 
@@ -4371,8 +4278,6 @@ body:has(#einstellungenPopup:not([hidden]), #gewFenster:not([hidden]), #hilfeFen
    sie - die Karte deckt die Leiste ab. */
 #tagOben .kal-gruppe-plus,
 #tagOben .kal-kopf-plus,
-#kalTagesliste .kal-gruppe-plus,
-#kalTagesliste .kal-kopf-plus,
 .thema-add { display: none; }
 /* "＋ ToDo" im Kopf jedes Bereichs nur am Handy weg (dort reicht das ＋ unten).
    Ab Tablet-Breite bleibt es - Hendrik: "finde es sinnvoll, wenn man in den
@@ -4900,25 +4805,18 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
   background: none;
   border-radius: 0;
 }
-.tag-oben.zu { padding-bottom: 0; }
 .kal-liste-kopf { flex-wrap: wrap; color: var(--text); margin: 0 0 10px; }
 .kal-liste-titel { font-size: 13px; font-weight: 700; color: var(--muted); }
 .kal-liste-kopf.ist-heute .kal-liste-titel,
-#tagOben .kal-liste-titel,
-#kalTagesliste .kal-liste-titel { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: .01em; }
+#tagOben .kal-liste-titel { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: .01em; }
 .kal-liste-datum { font-size: 14px; font-weight: 400; color: var(--muted); }
 #tagOben .kal-liste-titel { font-size: 2rem; line-height: 1.15; }
 #tagOben .kal-liste-kopf { align-items: baseline; column-gap: 8px; row-gap: 0; padding: 0 2px; }
 #tagOben .kal-liste-datum { order: 3; flex-basis: 100%; font-size: 15px; }
-#tagOben .tag-oben-summe { order: 4; font-size: 14px; color: var(--muted); }
-#tagOben .tag-oben-pfeil { order: 2; align-self: center; font-size: 15px; }
-#kalTagesliste .kal-liste-kopf { align-items: baseline; gap: 8px; }
 
 /* Abschnittskoepfe wie iOS-Listenkoepfe */
 .tag-oben .kal-gruppe,
-#kalTagesliste .kal-gruppe,
-.geschafft .kal-gruppe,
-.fok-heute .kal-gruppe {
+.geschafft .kal-gruppe {
   margin: 14px 14px 6px;
   padding: 0;
   border-top: 0;
@@ -4927,10 +4825,9 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
   letter-spacing: .02em;
   color: var(--muted);
 }
-.tag-oben .kal-gruppe.faellig, #kalTagesliste .kal-gruppe.faellig { color: var(--red); font-weight: 600; }
-.tag-oben .kal-liste-kopf + .kal-gruppe,
-#kalTagesliste .kal-liste-kopf + .kal-gruppe { margin-top: 2px; }
-#tagOben .kal-gruppe-symbol, #kalTagesliste .kal-gruppe-symbol { display: none; }
+.tag-oben .kal-gruppe.faellig { color: var(--red); font-weight: 600; }
+.tag-oben .kal-liste-kopf + .kal-gruppe { margin-top: 2px; }
+#tagOben .kal-gruppe-symbol { display: none; }
 
 /* Weisse Gruppen (kalender.js, gruppiereTagesliste) */
 .tag-gruppe {
@@ -4983,9 +4880,8 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 .fok-oben-koerper { padding: 0; }
 /* Die Gewohnheiten selbst: Zeilen in der Gruppe statt Karten in der Karte.
    Der Status-Streifen links (gruen/gelb/rot) bleibt. */
-.fok-oben .fok-inhalt, .fok-heute .fok-inhalt { gap: 0; padding-bottom: 0; }
-.fok-heute .fok-inhalt { background: var(--row); border-radius: 12px; overflow: hidden; }
-.fok-oben .fok-gew, .fok-heute .fok-gew {
+.fok-oben .fok-inhalt { gap: 0; padding-bottom: 0; }
+.fok-oben .fok-gew {
   padding: 10px 14px 10px 11px;
   border: 0;
   border-left: 3px solid transparent;
@@ -4993,10 +4889,9 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
   background: none;
 }
 .fok-oben .fok-gew { border-top: .5px solid var(--line); }
-.fok-heute .fok-gew + .fok-gew { border-top: .5px solid var(--line); }
-.fok-oben .fok-gew.erledigt, .fok-heute .fok-gew.erledigt { border-left-color: var(--green); }
-.fok-oben .fok-gew.teilweise, .fok-heute .fok-gew.teilweise { border-left-color: var(--yellow); }
-.fok-oben .fok-gew.ueberschritten, .fok-heute .fok-gew.ueberschritten { border-left-color: var(--red); }
+.fok-oben .fok-gew.erledigt { border-left-color: var(--green); }
+.fok-oben .fok-gew.teilweise { border-left-color: var(--yellow); }
+.fok-oben .fok-gew.ueberschritten { border-left-color: var(--red); }
 .flamme-symbol { flex: none; color: #ff9500; fill: currentColor; }
 .fok-titel-pfeil { color: var(--text3); font-size: 18px; }
 
@@ -5012,12 +4907,6 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
   #tagOben > .tag-gruppe ~ .fok-oben { margin-top: 0; border-top: .5px solid var(--line); border-radius: 0 0 12px 12px; }
   .tag-oben { margin-bottom: 22px; }
 }
-
-/* Heute-Spalte am PC: kein grauer Kasten mehr, Gruppen auf dem Grund. */
-.fok-heute { border-top: 0; padding-top: 6px; }
-.fok-heute .kal-gruppe { margin: 0 14px 6px; display: flex; }
-.fok-heute .kal-gruppe .kal-gruppe-symbol { display: inline-flex; }
-.fok-heute .kal-heute-chip { display: none; }
 
 /* ===================== Kalenderkopf ===================== */
 .kal-kopf { gap: 2px; flex-wrap: wrap; }
@@ -5485,7 +5374,7 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
    Kasten, weiche Linie dazwischen */
 .listen-zeile { border: 0; background: var(--fuellung3); border-radius: 12px; }
 .fok-gew { border-radius: 12px; border-color: transparent; background: var(--fuellung3); }
-.fok-oben .fok-gew, .fok-heute .fok-gew { background: none; }
+.fok-oben .fok-gew { background: none; }
 
 /* Kleine Menues (Farbe, Listen-Umschalter, Kalender-Quellen) */
 .farbe-popup, .listen-menue, .kal-filter {
@@ -5826,8 +5715,7 @@ body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }
 :root[data-theme="dark"] .admin-popup { background: rgba(0, 0, 0, .6); }
 :root[data-theme="dark"] .kalender { background: #000; border-left-color: rgba(84, 84, 88, .4); }
 :root[data-theme="dark"] .tag-gruppe,
-:root[data-theme="dark"] .fok-oben,
-:root[data-theme="dark"] .fok-heute .fok-inhalt { background: #1c1c1e; }
+:root[data-theme="dark"] .fok-oben { background: #1c1c1e; }
 :root[data-theme="dark"] .kal-zahl { color: #fff; }
 :root[data-theme="dark"] .kal-tag.nachbar .kal-zahl { color: #8e8e93; }
 :root[data-theme="dark"] .kal-tag.gewaehlt:not(.heute) .kal-zahl { background: #fff; color: #000; }
@@ -6117,16 +6005,6 @@ html:has(.zeit-fokus:not([hidden])), body:has(.zeit-fokus:not([hidden])) { overf
   box-shadow: 0 6px 24px rgba(0, 0, 0, .14);
 }
 .ohne-zone.drop-target { background: color-mix(in srgb, var(--accent) 14%, var(--row)) !important; }
-
-/* ---------- Gewohnheiten am PC zuklappbar ---------- */
-.fok-heute-kopf {
-  display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
-  padding: 2px 4px; border: 0; border-radius: 6px; background: none;
-  font: inherit; color: var(--muted); cursor: pointer;
-}
-.fok-heute-pfeil { font-size: 13px; color: var(--muted); transition: transform .15s; }
-.fok-heute.zu .fok-heute-pfeil { transform: rotate(-90deg); }
-@media (hover: hover) { .fok-heute-kopf:hover .fok-heute-pfeil, .fok-heute-kopf:hover .fok-heute-bilanz { color: var(--text); } }
 
 /* ---------- Unterpunkte auf der Karte: zugeklappt "1 von 4 ›" (U1) ---------- */
 .unterpunkte-huelle { margin-top: 3px; }
@@ -7108,7 +6986,7 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
 /* ---------- Inhaltsebene: etwas runder ---------- */
 .col-koerper,
 .column.ohne-bereich .col-koerper { border-radius: var(--rund-inhalt) !important; }
-.tag-oben, #kalTagesliste .tag-gruppe, .kal-tagkarte { border-radius: var(--rund-inhalt); }
+.tag-oben, .kal-tagkarte { border-radius: var(--rund-inhalt); }
 
 /* ---------- Handy / iPad hoch: schwebende Leiste ---------- */
 @media (max-width: 999px) {
@@ -7922,7 +7800,7 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
    Bereich als Farbpunkt mit grauem Namen, Faelligkeit rechts als Kapsel. */
 .kal-gruppe-anzahl { margin-left: auto; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .kal-gruppe-anzahl + .kal-gruppe-plus { margin-left: 4px; }
-.kal-gruppe.faellig, .tag-oben .kal-gruppe.faellig, #kalTagesliste .kal-gruppe.faellig { color: inherit; }
+.kal-gruppe.faellig, .tag-oben .kal-gruppe.faellig { color: inherit; }
 .kal-eintrag-bereich { color: var(--muted) !important; font-weight: 400; }
 .kal-eintrag-punkt {
   display: inline-block; width: 7px; height: 7px; border-radius: 50%;

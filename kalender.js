@@ -37,10 +37,6 @@ const kalPanel       = document.getElementById("kalenderPanel");
 const kalMonatName   = document.getElementById("kalMonatName");
 const kalWochentage  = document.getElementById("kalWochentage");
 const kalRaster      = document.getElementById("kalRaster");
-const kalTagesliste  = document.getElementById("kalTagesliste");
-// Die Heute-Spalte als Ganzes: der Tag (kalTagesliste) und darunter die
-// Gewohnheiten (fokus.js). Erst ab 1380 px sichtbar.
-const kalHeuteSpalte = document.getElementById("kalHeuteSpalte");
 const kalFilter      = document.getElementById("kalFilter");
 const kalFilterKnopf = document.getElementById("kalFilterKnopf");
 const kalLock        = document.getElementById("lock");
@@ -851,11 +847,8 @@ function zeichneKalender() {
   // Das Raster arbeitet mit dem Spurenplan (feste Reihen), die Tagesliste mit
   // der zeitlichen Sortierung - zwei verschiedene Fragen an dieselben Daten.
   zeichneRaster(tage, baueSpurenplan(), heute);
-  // Die Liste im Panel gab es nur in der Heute-Spalte (bis Entwurf D).
-  kalTagesliste.replaceChildren();
   zeichneTagKarte(tage, tageTermine, ueberfaellige, heute);
-  zeichneHeuteSpalte();
-  window.zeichneGeschafft?.();   // "Heute geschafft" unter dem Tag (geschafft.js)
+  window.zeichneGeschafft?.();   // "Heute geschafft" unter Heute (geschafft.js)
   // Die Tagesansicht ueber den ToDos folgt dem gewaehlten Tag (iPad, kleinere
   // Fenster) - eigene Funktion, weil sie auch bei zugeklapptem Kalender
   // gezeichnet wird.
@@ -884,31 +877,15 @@ function zeichneAlles() {
 
 /* ---------- Tagesansicht ueber den ToDos ---------- */
 /*
- * Seit 09.10.2026: ueberall, wo es keine eigene Heute-Spalte gibt (Handy,
- * iPad, Fenster unter 1380 px), steht der Tag ueber den ToDos. Bei offenem
- * Kalender zeigt er den dort gewaehlten Tag, bei zugeklapptem immer heute -
- * ein anderer Tag ohne sichtbaren Kalender daneben waere ein Raetsel. Am
- * Rechner ab 1380 px gibt es ihn nicht: dort steht die Heute-Spalte im Panel,
- * und mit dem Kalender geht auch sie (Hendriks Wahl: Handy und iPad ja,
- * Rechner nein).
+ * Der Tag steht ueber den ToDos, im Reiter "Heute" (Entwurf D, ansichten.js).
  *
- * Gezeichnet wird mit derselben zeichneTagesliste() wie Heute-Spalte und
- * Tages-Karte - Abhaken, Ueberfaelliges, ＋ToDo und ＋Termin kommen damit
- * von selbst mit.
- *
- * Einklappbar am Kopf (Hendriks Wahl gegen einen Schalter in den
- * Einstellungen), gemerkt pro Geraet. Zugeklappt bleibt eine Zeile mit Datum
- * und Anzahl, damit man auch dann sieht, ob etwas ansteht.
+ * Gezeichnet wird mit derselben zeichneTagesliste() wie die Tages-Karte -
+ * Abhaken, Ueberfaelliges, ＋ToDo und ＋Termin kommen damit von selbst mit.
  */
 const tagObenEl = document.getElementById("tagOben");
-const TAG_OBEN_ZU_KEY = "tagObenZu";
-let tagObenZu = false;
-try { tagObenZu = localStorage.getItem(TAG_OBEN_ZU_KEY) === "1"; }
-catch (e) { /* kein Speicher - dann eben aufgeklappt */ }
-
 function zeichneTagOben() {
   if (!tagObenEl) return;
-  // Nur ohne Heute-Spalte, nur wenn das Board zu sehen ist (am Handy liegt es
+  // Nur, wenn das Board zu sehen ist (am Handy liegt es
   // bei offenem Kalender gar nicht im Dokumentfluss) und erst mit einer Liste.
   // Entwurf D (seit 09.12.2026, ansichten.js): am Handy steht der Tag nur im
   // Reiter "Heute", im Reiter "ToDos" nicht.
@@ -961,68 +938,6 @@ function zeichneTagOben() {
   // irrefuehrend (Hendrik, 18.12.2026). Mit false raeumt fokus.js den Abschnitt weg.
   window.fokusOben?.(tag === heute, tagObenEl);
   window.dNachTagOben?.();
-
-  // Im Reiter "Heute" (Entwurf D) ist der Tag der ganze Inhalt - zuklappen
-  // gibt es dort nicht, der Kopf ist ausgeblendet.
-  const zu = tagObenZu && !window.dHandy?.();
-  const kopf = tagObenEl.querySelector(".kal-liste-kopf");
-  tagObenEl.classList.toggle("zu", zu);
-  if (!kopf) return;
-  kopf.setAttribute("role", "button");
-  kopf.tabIndex = 0;
-  kopf.setAttribute("aria-expanded", String(!zu));
-  kopf.title = zu ? "Tag aufklappen" : "Tag zuklappen";
-  if (zu) {
-    // Zugeklappt sagt die Zusammenfassung alles; ein ＋ oeffnete eine Zeile,
-    // die man nicht sieht.
-    kopf.querySelector(".kal-kopf-plus")?.remove();
-    const summe = document.createElement("span");
-    summe.className = "tag-oben-summe";
-    summe.textContent = tagObenSumme(todosFuerTag(tage, tag, heute).length
-      + (tag === heute ? ueberfaellige.length : 0), (tageTermine[tag] || []).length);
-    if (summe.textContent) kopf.appendChild(summe);
-  }
-  const pfeil = document.createElement("span");
-  pfeil.className = "tag-oben-pfeil";
-  pfeil.setAttribute("aria-hidden", "true");
-  pfeil.textContent = "▾";
-  kopf.appendChild(pfeil);
-}
-
-// Nur, was da IST: ohne faellige ToDos kein "nichts fällig" (Hendrik, 10.10.:
-// weglassen), ohne Termine kein "keine Termine". Ist beides leer, bleibt nur
-// das Datum.
-function tagObenSumme(todos, termine) {
-  const teile = [];
-  if (todos) teile.push(todos === 1 ? "1 ToDo" : `${todos} ToDos`);
-  if (termine) teile.push(termine === 1 ? "1 Termin" : `${termine} Termine`);
-  return teile.length ? "· " + teile.join(", ") : "";
-}
-
-function schalteTagOben() {
-  tagObenZu = !tagObenZu;
-  try { localStorage.setItem(TAG_OBEN_ZU_KEY, tagObenZu ? "1" : "0"); }
-  catch (e) { /* voller Speicher - dann eben ungemerkt */ }
-  zeichneTagOben();
-  // Neu gezeichnet heisst neuer Kopf - der Fokus soll dort bleiben, wo die
-  // Tastatur gerade war.
-  tagObenEl.querySelector(".kal-liste-kopf")?.focus();
-}
-
-// Einmal am Container statt an jedem neu gezeichneten Kopf.
-if (tagObenEl) {
-  // Knoepfe IM Kopf (das ＋ im ruhigen Zustand) klappen nicht mit.
-  tagObenEl.addEventListener("click", e => {
-    if (e.target.closest("button")) return;
-    if (e.target.closest(".kal-liste-kopf")) schalteTagOben();
-  });
-  tagObenEl.addEventListener("keydown", e => {
-    if (e.target.closest("button")) return;
-    if ((e.key === "Enter" || e.key === " ") && e.target.closest(".kal-liste-kopf")) {
-      e.preventDefault();
-      schalteTagOben();
-    }
-  });
 }
 
 /* ---------- Zellenhoehe messen ---------- */
@@ -1067,7 +982,7 @@ function messeVollbild() {
 
 // Das Kalender-Vollbild (⤢ bzw. senkrechter Wisch ueber dem Raster) ist am
 // 09.10.2026 entfallen: das Raster hat seitdem in jedem Aufbau die volle
-// Hoehe, ein Vollbild haette nur noch die Heute-Spalte weggeraeumt.
+// Hoehe, ein Vollbild braechte nichts mehr.
 
 // Am Handy liegt die untere Leiste ueber dem Panel. Wie viel sie verdeckt, haengt
 // am Geraeterand (Home-Strich) - deshalb gemessen statt geraten, sonst ist die
@@ -1789,7 +1704,7 @@ function baueVerschieben(t) {
 }
 
 function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
-                           ziel = kalTagesliste, karte = false, tag = kalAuswahl, aktiv = true) {
+                           ziel, karte = false, tag = kalAuswahl, aktiv = true) {
   ziel.innerHTML = "";
 
   // Der Tag ueber den ToDos (#tagOben) - NICHT die Tagesspalte im Kalender und
@@ -1829,7 +1744,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
   // ToDo-Abschnitt, nur das ＋ rechts in der Datumszeile. Hendrik: die
   // Tagesansicht soll dann "nicht so präsent" sein und weniger Platz nehmen -
   // die Termine bleiben dabei, wie sie sind. Einen Tag lang stand dort noch
-  // ein leises "· nichts fällig"; in der schmalen Heute-Spalte brach die Zeile
+  // ein leises "· nichts fällig"; in einer schmalen Spalte brach die Zeile
   // damit dreifach um (Hendrik: "sieht richtig schlecht aus") - nicht wieder
   // einbauen. (Seit 19.12.2026 gilt das nur noch fuer andere Tage als heute:
   // Hendrik will es unter Heute ausdruecklich, kurz in einer Zeile - siehe
@@ -4667,34 +4582,6 @@ window.addEventListener("popstate", () => {
   ausPopstate = false;
 });
 
-/**
- * Die Heute-Spalte im Panel (ab 1380 px) und die Gewohnheiten darin. Bis
- * 18.10.2026 hiess das zeichneUnten() und schaltete den unteren Teil des
- * Streifens zwischen Raster und Fokus (Reiterzeile Kalender | Gewohnheiten |
- * Timer) um - die Reiterzeile gibt es nicht mehr (Hendrik: stoerte ueber dem
- * Kalender), der Streifen zeigt immer das Raster.
- *
- * Die Tagesliste im Panel gibt es nur als eigene Heute-Spalte. Darunter steht der
- * Tag ueber den ToDos (zeichneTagOben) bzw. am Handy in der Tages-Karte. Die
- * Gewohnheiten stehen am PC als Abschnitt ganz unten in der Spalte, solange der
- * Streifen offen ist; ob es sie gibt (angemeldet, Schalter), prueft fokus.js.
- */
-// Die Gewohnheiten unten in der Heute-Spalte gelten immer fuer heute. Das
-// "heute" an ihrer Ueberschrift bleibt deshalb nur dort stehen, wo die Spalte
-// darueber einen anderen Tag zeigt (CSS: .fok-heute.tag-ist-heute). Wird bei
-// jedem Wechsel des gewaehlten Tages gebraucht, auch ohne volles Neuzeichnen.
-function setzeGewohnheitenChip() {
-  document.getElementById("fokHeute")
-    ?.classList.toggle("tag-ist-heute", kalAuswahl === todayStr());
-}
-
-function zeichneHeuteSpalte() {
-  // Seit Entwurf D (09.12.2026) immer zu: Heute ist eine eigene Ansicht.
-  kalHeuteSpalte.hidden = true;
-  setzeGewohnheitenChip();
-  window.fokusHeute?.(false);
-}
-
 // Gemerkte Ansicht wiederherstellen, einmalig. Haengt am ersten Zeichnen und
 // nicht am Laden der Datei: erst danach steht fest, dass jemand angemeldet ist
 // und Daten da sind. Vorher waere der Kalender leer und laege ausserdem hinter
@@ -4714,7 +4601,6 @@ function stelleAnsichtHer() {
   kalOffen = true;
   if (tagSpalteFest() && kalAuswahl) oeffneTagKarte();
   setzePanel(true, true);
-  zeichneHeuteSpalte();
 }
 
 // Jedes Oeffnen startet beim heutigen Tag.
@@ -4731,7 +4617,6 @@ function oeffneKalender() {
   kalOffen = true;
   if (tagSpalteFest() && !tagKarteOffen && kalAuswahl) oeffneTagKarte();
   setzePanel(true);
-  zeichneHeuteSpalte();
 }
 
 window.kalenderIstOffen = () => kalOffen;
@@ -4754,7 +4639,7 @@ let geste = null;   // { x, y, achse, modus, breite, versatz }
 
 /* Nach einem Wisch ueber dem Raster schiebt der Browser noch einen Klick nach.
    Der waehlte bisher einen Tag aus - und zwar den FALSCHEN: beim Blaettern
-   folgt das Raster dem Finger nur gedaempft (MITGABE 0.35), der Finger wandert
+   folgte das Raster dem Finger damals nur gedaempft, der Finger wanderte
    also relativ zu den Zellen und liegt am Ende ueber dem Nachbartag. Bei einem
    Wisch, der die Umblaetter-Schwelle nicht erreicht hat, sprang die Auswahl
    deshalb scheinbar grundlos einen Tag weiter.
@@ -4803,11 +4688,10 @@ function gestenZone(ziel) {
   if (!ziel || !ziel.closest) return "zu";
   // In einem Eingabefeld zieht man Text, nicht den Kalender.
   if (ziel.closest("input, textarea, select")) return null;
-  // Die Tages-Karte blaettert den Tag, wie die Tagesliste am Rechner.
+  // Die Tages-Karte blaettert den Tag.
   // (Als Spalte am PC/iPad blaettert sie nicht - dort wechselt man den Tag im Raster.)
   if (ziel.closest("#kalTagPopup")) return document.documentElement.classList.contains("d-gross") ? null : "tag";
   if (ziel.closest("#kalRasterBahn, #kalWochentage")) return "monat";
-  if (ziel.closest("#kalTagesliste")) return "tag";
   return "zu";
 }
 
@@ -4833,9 +4717,8 @@ const GLEIT_ZEIT = 260;   // ms
 const BLAETTER_ANTEIL = 0.22;
 const BLAETTER_TEMPO = 0.45;
 
-// Die Tagesliste am Rechner hat keinen Nachbarn zum Dranhaengen: sie folgt
-// dem Finger nur ein Stueck und blaettert beim Loslassen um, wie bisher.
-const MITGABE = 0.35;
+// Ohne Streifen zum Gleiten (Karte schliesst gerade) blaettert erst ein
+// deutlicher Wisch.
 const BLAETTER_WEG = 55;   // px
 
 // Schliesst eine laufende Gleitbewegung sofort ab - ein neuer Finger oder
@@ -4911,9 +4794,7 @@ function blaettere(modus, schritt, tag) {
 // Waehrend des Ziehens.
 function zieheBlaettern(g, dx) {
   const el = streifenFuer(g.modus);
-  if (el) { setzeStreifen(el, dx, 0); return; }
-  kalTagesliste.style.transition = "none";
-  kalTagesliste.style.transform = dx ? `translateX(${dx * MITGABE}px)` : "";
+  if (el) setzeStreifen(el, dx, 0);
 }
 
 // Beim Loslassen: weiter zum Nachbarn oder zurueck. Nach links wischen heisst
@@ -4922,8 +4803,6 @@ function loesseBlaettern(g) {
   const dx = g.achse === "x" ? (g.dx || 0) : 0;
   const el = streifenFuer(g.modus);
   if (!el) {
-    kalTagesliste.style.transition = "transform .18s";
-    kalTagesliste.style.transform = "";
     if (Math.abs(dx) >= BLAETTER_WEG) wechsleTag(dx < 0 ? 1 : -1);
     return;
   }

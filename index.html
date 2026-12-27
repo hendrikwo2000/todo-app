@@ -136,18 +136,15 @@
     </div>
 
 
-    <!-- Tagesansicht ueber den ToDos (seit 09.10.2026): ueberall, wo es keine
-         eigene Heute-Spalte gibt - Handy, iPad, Fenster unter 1380 px. Zeigt
-         bei offenem Kalender den gewaehlten Tag, sonst heute; einklappbar am
-         Kopf. Inhalt aus kalender.js (zeichneTagOben). -->
+    <!-- Tagesansicht ueber den ToDos, im Reiter "Heute" (seit 09.10.2026).
+         Inhalt aus kalender.js (zeichneTagOben). -->
     <section id="tagOben" class="tag-oben" aria-label="Tagesansicht" hidden></section>
 
     <!-- Die Gewohnheiten gehoeren ans ENDE der Kachel "heute" (#tagOben)
          (Hendrik am 18.10.2026: erst ein eigener Kasten darunter, dann "in die
          Kachel heute unten"). Das Element steht hier nur als Ausgangsplatz:
          zeichneTagOben leert die Kachel bei jedem Zeichnen und reicht den
-         Abschnitt danach neu hinein (fokusOben in fokus.js). Am PC stehen die
-         Gewohnheiten stattdessen in der Heute-Spalte (#fokHeute). -->
+         Abschnitt danach neu hinein (fokusOben in fokus.js). -->
     <!-- Seit 19.12.2026 (Hendriks Wahl): eine Ueberschrift wie "Termine" und "ToDos"
          (p.kal-gruppe-Optik), rechts die Bilanz "0 von 2", der Inhalt IMMER
          aufgeklappt - die Karte mit Pfeil und "heute"-Chip und das Auf- und
@@ -165,8 +162,14 @@
         </button>
         <!-- Das ＋ stand hier am 20.12.2026 (Testbericht F14) eingebaut, am selben Tag auf Hendriks Wunsch wieder weg; es sitzt jetzt im Kopf des Fensters Gewohnheiten (#gewKopfNeu). -->
       </div>
-      <div id="fokObenKoerper" class="fok-oben-koerper"></div>
+      <div id="fokObenKoerper" class="fok-oben-koerper">
+        <div id="fokInhalt" class="fok-inhalt" hidden></div>
+      </div>
     </section>
+    <!-- "Heute geschafft" (seit 01.12.2026, geschafft.js): heute erledigte
+         ToDos/Unterpunkte und heute gebuchte Zeit. Auch nur der Ausgangsplatz:
+         dGeschafftPlatzieren (ansichten.js) haengt den Block unter Heute. -->
+    <section id="geschafftHeute" class="geschafft" aria-label="Heute geschafft" hidden></section>
 
     <!-- Ablage, um ein ToDo wieder aus seinem Bereich zu loesen. Erscheint
          nur waehrend eines Zuges und nur, wenn das gezogene ToDo ueberhaupt
@@ -440,47 +443,6 @@
        ToDo im gewohnten Bearbeiten-Modus auf dem Board. Inhalt kommt aus
        kalender.js. -->
   <aside id="kalenderPanel" class="kalender" aria-label="Kalender" aria-hidden="true">
-    <!-- Heute-Spalte: seit Entwurf D (09.12.2026) immer versteckt - Heute ist
-         eine eigene Ansicht (ansichten.js). Steht noch, weil #geschafftHeute und
-         #fokHeute hier geparkt werden (Etappe 4 bewusst nicht entfernt).
-         Frueher: der gewaehlte Tag als eigene Spalte neben dem Raster, ab
-         1380 px (html.dreispaltig). Darunter steht der Tag ueber den ToDos
-         (#tagOben), am Handy zusaetzlich in der Tages-Karte.
-         Die Spalte (#kalHeuteSpalte) hat zwei Teile: den Tag (#kalTagesliste, von
-         kalender.js gezeichnet) und ganz unten die Gewohnheiten (#fokHeute).
-         Am PC stehen die Gewohnheiten als Abschnitt hier (Hendrik am
-         18.10.2026); am Tablet und Handy unten in der Kachel "heute" (#fokOben).
-         fokus.js verschiebt dafuer #fokInhalt hierher und dorthin. -->
-    <div id="kalHeuteSpalte" class="kal-liste">
-      <div id="kalTagesliste" class="kal-tagblock"></div>
-      <!-- "Heute geschafft" (seit 01.12.2026, geschafft.js): heute erledigte
-           ToDos/Unterpunkte und heute gebuchte Zeit. Nur hier am PC. -->
-      <section id="geschafftHeute" class="geschafft" aria-label="Heute geschafft" hidden></section>
-      <section id="fokHeute" class="fok-heute" aria-label="Gewohnheiten heute" hidden>
-        <!-- "Gewohnheiten ›" oeffnet das Fenster Gewohnheiten im Verlauf, wie am
-             Handy (24.11.2026; bis dahin die Einstellungen). -->
-        <h3 class="kal-gruppe">
-          <span class="kal-gruppe-text">
-            <button type="button" id="fokHeuteEinstellungen" class="fok-titel-knopf" title="Gewohnheiten: Verlauf und Nachtragen">
-              <span class="kal-gruppe-symbol" aria-hidden="true"><svg class="flamme-symbol" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path class="voll" d="M12 21.5c-3.7 0-6.2-2.5-6.2-5.8 0-3.6 2.7-5.4 3.7-8.7.4 1.9 1.7 2.9 2.7 3.3.5-2.6 1.5-5.3 1.1-7.6 3.5 2.3 5 6.2 5 10.2 0 5.9-2.6 8.6-6.3 8.6z"/></svg></span>Gewohnheiten
-              <span class="fok-titel-pfeil" aria-hidden="true">›</span>
-            </button>
-            <span class="kal-heute-chip">heute</span>
-          </span>
-          <!-- Seit 01.12.2026 abends klappt die Bilanz mit Pfeil die Liste zu
-               (Hendrik: "Gewohnheiten toggeln", Standard offen); das Wort
-               "Gewohnheiten ›" oeffnet weiter den Verlauf. -->
-          <button type="button" id="fokHeuteKopf" class="fok-heute-kopf" aria-expanded="true" title="Auf- und zuklappen">
-            <span id="fokHeuteBilanz" class="fok-heute-bilanz"></span>
-            <span class="fok-heute-pfeil" aria-hidden="true">▾</span>
-          </button>
-        </h3>
-        <!-- Die Liste (#fokInhalt): fokus.js haengt sie je nach Breite hierher
-             oder in #fokOben. -->
-        <div id="fokInhalt" class="fok-inhalt" hidden></div>
-      </section>
-    </div>
-
     <!-- Der Kalender-Block: Kopf, Filter, Wochentage, Raster. Bis 18.10.2026
          stand darueber eine Reiterzeile (Kalender | Gewohnheiten | Timer) und
          darunter ein Fokus-Teil, der an die Stelle des Rasters trat - beides
@@ -822,8 +784,7 @@
                mehr Inhalt hat. -->
           <div id="einReiterGewohnheiten" class="ein-reiterinhalt" role="tabpanel" aria-labelledby="einReiterKnopfGewohnheiten" hidden>
 
-            <!-- Gewohnheiten in der App zeigen (am PC unter dem Tag in der
-                 Heute-Spalte, am Tablet und Handy unten in der Kachel "heute").
+            <!-- Gewohnheiten in der App zeigen (unten in der Kachel "heute").
                  Gilt pro Geraet (localStorage), wie die Darstellung: wer am
                  Rechner die Gewohnheiten mitlaufen laesst, will sie am Handy
                  nicht zwangslaeufig auch. -->
@@ -1700,7 +1661,7 @@
   <!-- Zeiterfassung (seit 18.10.2026): Knopf ⏱, Fenster, Statistik. Braucht
        gewApi aus gewohnheiten-daten.js und den Zustand aus app.js. -->
   <script src="zeiterfassung.js"></script>
-  <!-- "Heute geschafft" in der Heute-Spalte (seit 01.12.2026). Braucht
+  <!-- "Heute geschafft" unter Heute (seit 01.12.2026). Braucht
        app.js, kalender.js und den Zustand aus zeiterfassung.js. -->
   <script src="geschafft.js"></script>
   <!-- Hilfe-Fenster (seit 19.10.2026). Braucht einstellungenPopup aus app.js. -->

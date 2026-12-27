@@ -1144,8 +1144,7 @@ function schalteStreifen(welcher, an) {
   streifenAn[welcher] = an;
   localStorage.setItem(STREIFEN_KEYS[welcher], an ? "an" : "aus");
   zeigeStreifenSchalter();
-  // Die Gewohnheiten raeumen selbst um (zeichneHeuteSpalte und zeichneTagOben in
-  // kalender.js), der Knopf ⏱ wird von zeiterfassung.js ein- bzw. ausgeblendet.
+  // Die Gewohnheiten raeumen selbst um (zeichneTagOben in kalender.js), der Knopf ⏱ wird von zeiterfassung.js ein- bzw. ausgeblendet.
   window.kalenderNeuZeichnen?.();
   window.zeitEinstellungGeaendert?.();
 }
@@ -2901,7 +2900,7 @@ function setzeFrischenStandEin(antwort) {
 let saving = false;
 // Listen, die gespeichert werden wollten, waehrend schon gespeichert wurde.
 // Frueher ein einziges Ja/Nein, das danach immer die AKTIVE Liste speicherte -
-// hakte man in der Heute-Spalte ein ToDo einer anderen Liste ab, ging dessen
+// hakte man in der Tagesansicht ein ToDo einer anderen Liste ab, ging dessen
 // Speichern so verloren.
 const nachzuholen = new Set();
 // boardId: Standard ist die aktive Liste, aber dieselbe Funktion reicht nach
@@ -3057,7 +3056,7 @@ function toggleUnterpunkt(id, boardId = aktiveListe) {
   const u = (inhalt.unterpunkte || []).find(x => x.id === id);
   if (!u) return;
   u.done = !u.done;
-  // Wann abgehakt - fuer "Heute geschafft" in der Heute-Spalte (geschafft.js).
+  // Wann abgehakt - fuer "Heute geschafft" (geschafft.js).
   // Nur beim eigenen Haken, nicht beim Nachziehen durch das Haupt-Haekchen
   // (toggleDone): da zaehlt das ToDo selbst.
   u.erledigtAm = u.done ? new Date().toISOString() : null;

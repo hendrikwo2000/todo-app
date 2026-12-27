@@ -15,7 +15,7 @@
    Einstellungen und die laufende Uhr stehen oben rechts (.kopf-knoepfe),
    nicht mehr in der Leiste.
 
-   kalender.js fragt hier nach (window.dHandy, dTagWahl, dVerbirgtTagOben)
+   kalender.js fragt hier nach (window.dTagWahl, dVerbirgtTagOben)
    und ruft nach jedem Zeichnen des Tages window.dNachTagOben.
    ==================================================================== */
 
@@ -65,7 +65,7 @@ const D_MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
 // (Ueberfaellig); "Alle ToDos", ein Bereich und "Gewohnheiten" sind
 // dAnsicht "todos" mit dem passenden dFilter - wie die Chips am Handy.
 // Den Split (Kalender fest daneben) gibt es nicht mehr (Etappe 2, Code in
-// Etappe 4 entfernt), D gilt also ueberall (dHandy - Name aus Etappe 1).
+// Etappe 4 entfernt), D gilt also ueberall (Klasse d-handy - Name aus Etappe 1).
 const D_SEITE_AB = 700;
 // Ueber matchMedia statt window.innerWidth: innerWidth laesst den Browser vor
 // jeder Antwort die Stile neu berechnen, mitten im Neuzeichnen (27.12.2026).
@@ -73,8 +73,6 @@ const D_BREIT = window.matchMedia(`(min-width: ${D_SEITE_AB}px)`);
 function dKlein() { return !D_BREIT.matches; }
 // Laeuft gerade render()? Siehe dNachTagOben.
 let dImRender = false;
-function dHandy() { return true; }
-window.dHandy = dHandy;
 window.dTagWahl = () => (dAnsicht === "heute" ? dTag : null);
 window.dVerbirgtTagOben = () => dAnsicht !== "heute";
 try {
@@ -498,9 +496,9 @@ dSeiteBereiche.addEventListener("drop", e => {
   verschiebeToDo(id, z.id, null, null);
 });
 
-// "Heute geschafft" gehoert am Tablet ans Ende von Heute, vor die Gewohnheiten;
-// am PC zurueck in die Heute-Spalte (vor #fokHeute). Am Handy seit 26.12.2026
-// gar nicht mehr (Hendrik: zu viel) - es parkt in der dort verborgenen Spalte.
+// "Heute geschafft" gehoert am Tablet und PC ans Ende von Heute, vor die
+// Gewohnheiten. Sonst - und am Handy seit 26.12.2026 immer (Hendrik: zu viel) -
+// ist der Block aus der Seite genommen; dGeschafft haelt ihn fest.
 function dGeschafftPlatzieren() {
   const g = dGeschafft;
   const tagOben = document.getElementById("tagOben");
@@ -509,9 +507,8 @@ function dGeschafftPlatzieren() {
     const gew = tagOben.querySelector("#fokOben");
     if (gew) tagOben.insertBefore(g, gew);
     else tagOben.appendChild(g);
-  } else if (g.closest("#tagOben") || !g.isConnected) {
-    const spalte = document.getElementById("kalHeuteSpalte");
-    spalte?.insertBefore(g, document.getElementById("fokHeute"));
+  } else {
+    g.remove();
   }
   window.zeichneGeschafft?.();
 }

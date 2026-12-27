@@ -701,7 +701,6 @@ html:root[data-theme="dark"] .kal-popup-box.kal-tagkarte { background: #2c2c2e !
 /* Karten der Heute-Ansicht und der Gewohnheiten-Streifen, Hinweise: stand fest auf #1c1c1e (= jetzt der Grund). */
 html:root[data-theme="dark"] .tag-gruppe,
 html:root[data-theme="dark"] .fok-oben,
-html:root[data-theme="dark"] .fok-heute .fok-inhalt,
 html:root[data-theme="dark"] .hinweis,
 html:root[data-theme="dark"] .offline-banner { background: #2c2c2e; }
 /* Die ganzseitigen Handy-Ansichten (Einstellungen, Gewohnheiten, Zeit, Hilfe ...) setzten ihre Gruppen

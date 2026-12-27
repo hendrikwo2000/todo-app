@@ -2,9 +2,9 @@
    "Heute geschafft" (seit 01.12.2026)
    -------------------------------------------------------------------------
    Hendrik: "nicht nur sehen, was ich heute zu tun habe, sondern auch, was ich
-   heute geschafft habe - ist motivierender". Steht am PC in der Heute-Spalte
-   (#kalHeuteSpalte, ab 1380 px) direkt unter dem Tag, also in der Luecke
-   ueber den Gewohnheiten. iPad und Handy bleiben bewusst ohne (seine Wahl).
+   heute geschafft habe - ist motivierender". Steht am Tablet und PC am Ende
+   von "Heute" (ansichten.js haengt ihn dort ein); am Handy seit 26.12.2026
+   gar nicht (Hendrik: zu viel).
 
    Inhalt (Hendriks Wahl "Summe + Liste"):
      - oben rechts: Anzahl erledigt + heute gearbeitete Zeit
@@ -210,12 +210,8 @@ function geschafftZeile(z) {
 
 function zeichneGeschafft() {
   if (!geschafftEl) return;
-  // Nur, wenn die Heute-Spalte ueberhaupt steht - sonst Arbeit fuer nichts.
-  const spalte = document.getElementById("kalHeuteSpalte");
-  // Am Handy (Entwurf D, seit 09.12.2026) steht der Block am Ende von "Heute" -
-  // ansichten.js haengt ihn dort ein, die Heute-Spalte gibt es dann nicht.
-  const imHeute = window.dHandy?.() && geschafftEl.closest("#tagOben");
-  if (!daten || (!imHeute && (!spalte || spalte.hidden))) { geschafftEl.hidden = true; return; }
+  // Nur, wenn der Block gerade unter Heute haengt - sonst Arbeit fuer nichts.
+  if (!daten || !geschafftEl.closest("#tagOben")) { geschafftEl.hidden = true; return; }
 
   // Der im Kalender gewaehlte Tag (kalender.js); Zukunft: nichts.
   const heute = todayStr();

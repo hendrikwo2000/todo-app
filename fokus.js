@@ -9,12 +9,10 @@
    Raster. Der Timer ist seit demselben Tag eine Zeiterfassung mit eigener Datei
    (zeiterfassung.js); hier steht nichts mehr davon.
 
-   Die GEWOHNHEITEN stehen zum Abhaken dort, wo der Tag steht: am PC (ab 1380 px,
-   mit Heute-Spalte) als Abschnitt ganz unten in der Heute-Spalte (#fokHeute),
-   am Tablet und Handy als Abschnitt unten in der Kachel "heute" ueber den ToDos
-   (#fokOben in #tagOben) - seit 19.12.2026 mit eigener Ueberschrift samt Bilanz
-   und immer aufgeklappt (vorher einklappbar, standardmaessig zu). Das Element #fokInhalt zieht je nach Breite zwischen
-   beiden um (fokPlatziere); gezeichnet wird immer mit zeichneFokus().
+   Die GEWOHNHEITEN stehen zum Abhaken dort, wo der Tag steht: als Abschnitt
+   unten in der Kachel "heute" ueber den ToDos (#fokOben in #tagOben) - seit
+   19.12.2026 mit eigener Ueberschrift samt Bilanz und immer aufgeklappt.
+   Gezeichnet wird mit zeichneFokus().
 
    Alles Weitere - Verlauf, Statistik, anlegen, aendern, ordnen, archivieren -
    steht in den Einstellungen bzw. im Fenster "Gewohnheiten" (gewohnheiten.js).
@@ -32,16 +30,13 @@
    gewSchreibeTag() in gewohnheiten-daten.js, denselben Weg, den das Fenster
    benutzt - samt Offline-Warteschlange.
 
-   Wer was ruft: kalender.js sagt ueber window.fokusHeute() (Heute-Spalte) und
-   window.fokusOben() (Tagesansicht), wann die Gewohnheiten zu sehen sind; die
-   Anmeldung kommt ueber window.fokusNeuZeichnen().
+   Wer was ruft: kalender.js sagt ueber window.fokusOben() (Tagesansicht), wann
+   die Gewohnheiten zu sehen sind; die Anmeldung kommt ueber
+   window.fokusNeuZeichnen().
    ==================================================================== */
 
 const fokInhalt       = document.getElementById("fokInhalt");
-// Der Abschnitt in der Heute-Spalte (PC) und der unten in der Kachel "heute"
-// (Tablet, Handy).
-const fokHeuteBox     = document.getElementById("fokHeute");
-const fokHeuteBilanz  = document.getElementById("fokHeuteBilanz");
+// Der Abschnitt unten in der Kachel "heute".
 const fokObenBox      = document.getElementById("fokOben");
 const fokObenKoerper  = document.getElementById("fokObenKoerper");
 const fokObenBilanz   = document.getElementById("fokObenBilanz");
@@ -68,10 +63,8 @@ window.fokusOffen = function () {
   if (!fokListe || fokListe.heute !== todayStr()) return null;
   return fokListe.gewohnheiten.filter(g => !["erledigt", "ruht", "ueberschritten"].includes(g.zustand)).length;
 };
-// Ob die Gewohnheiten gerade als Abschnitt in der Heute-Spalte stehen (PC,
-// Streifen offen, Gewohnheiten eingeschaltet) bzw. unter der Tagesansicht
-// (Tablet, Handy, Tagesansicht zu sehen).
-let fokHeuteAn = false;
+// Ob die Gewohnheiten gerade unter der Tagesansicht stehen (Gewohnheiten
+// eingeschaltet, Tagesansicht zu sehen).
 let fokObenAn = false;
 // Die Kachel "heute" (#tagOben), in die der Abschnitt gehoert. Sie wird bei jedem
 // Zeichnen geleert, dabei fliegt der Abschnitt raus - kalender.js reicht sie bei
@@ -80,12 +73,6 @@ let fokObenHost = null;
 // Der Abschnitt in der Kachel war bis 19.12.2026 einklappbar (Merker "fokObenOffen"
 // im localStorage, jetzt ungenutzt). Seitdem hat er eine eigene Ueberschrift und
 // ist immer aufgeklappt.
-// Am PC (Heute-Spalte) zuklappbar, Standard offen (seit 01.12.2026 abends).
-const FOK_HEUTE_ZU_KEY = "fokHeuteZu";
-let fokHeuteZu = false;
-try { fokHeuteZu = localStorage.getItem(FOK_HEUTE_ZU_KEY) === "1"; }
-catch (e) { /* kein Speicher - dann eben offen */ }
-const fokHeuteKopf = document.getElementById("fokHeuteKopf");
 let fokListe = null;        // Antwort von gewohnheiten/heute
 let fokLaedt = false;
 let fokFehler = "";
@@ -98,12 +85,6 @@ function fokErlaubt() {
   return b.gewohnheiten !== false;
 }
 
-// Wohnen die Gewohnheiten gerade in der Heute-Spalte (PC) statt unter der
-// Tagesansicht? Seit Entwurf D (09.12.2026) nie - die Heute-Spalte ist immer zu.
-function fokAmTag() {
-  return false;
-}
-
 // Geladen und noch keine einzige (auch keine archivierte zaehlt - `aktive` sind die
 // nicht archivierten).
 function fokOhneGewohnheit() {
@@ -114,31 +95,20 @@ function fokOhneGewohnheit() {
 // Gewohnheiten hier ueberhaupt gibt (angemeldet, Schalter in den Einstellungen an).
 window.fokusGewohnheitFehlt = () => fokBereit && fokErlaubt() && fokOhneGewohnheit();
 
-// Die Gewohnheiten-Liste (#fokInhalt) an ihren Platz bringen: am PC in die
-// Heute-Spalte, sonst in den Abschnitt unter der Tagesansicht. Dasselbe Element
-// zieht um, damit alle Verweise darauf (und das Zeichnen) unveraendert bleiben.
+// Den Abschnitt ans Ende der Kachel "heute" haengen und ein- oder ausblenden.
 function fokPlatziere() {
-  const amTag = fokAmTag();
-  const ziel = amTag ? fokHeuteBox : fokObenKoerper;
-  if (fokInhalt.parentElement !== ziel) ziel.appendChild(fokInhalt);
-  // Ohne Gewohnheit steht auch in der Heute-Spalte nichts (siehe unten).
-  fokHeuteBox.hidden = !(amTag && fokHeuteAn) || fokOhneGewohnheit();
   // Ans Ende der Kachel "heute" - dort steht er nach dem Zeichnen der Kachel.
   if (fokObenHost && fokObenBox.parentElement !== fokObenHost) fokObenHost.appendChild(fokObenBox);
   // Solange es noch keine Gewohnheit gibt, steht dort gar nichts: der leere Kasten
   // sah schlecht aus (Hendrik, 20.12.2026). Die erste legt die Startkarte auf Heute an.
-  fokObenBox.hidden = amTag || !fokObenAn || fokOhneGewohnheit();
-  // Unter der Tagesansicht steht die Liste immer da, solange der Abschnitt steht
-  // (seit 19.12.2026 nicht mehr einklappbar); in der Heute-Spalte nur aufgeklappt.
-  fokInhalt.hidden = amTag ? !(fokHeuteAn && !fokHeuteZu) : !fokObenAn;
-  fokHeuteKopf.setAttribute("aria-expanded", String(!fokHeuteZu));
-  fokHeuteBox.classList.toggle("zu", fokHeuteZu);
+  fokObenBox.hidden = !fokObenAn || fokOhneGewohnheit();
+  // Die Liste steht immer da, solange der Abschnitt steht (seit 19.12.2026 nicht
+  // mehr einklappbar).
+  fokInhalt.hidden = !fokObenAn;
 }
 
-// Die Tagesbilanz ("2 von 5") steht am Abschnitt - am PC in der Heute-Spalte,
-// sonst im Kopf des einklappbaren Abschnitts, damit man sie zugeklappt sieht.
+// Die Tagesbilanz ("2 von 5") steht im Kopf des Abschnitts.
 function fokSetzeBilanz(text) {
-  fokHeuteBilanz.textContent = text;
   fokObenBilanz.textContent = text;
 }
 
@@ -367,7 +337,7 @@ function zeichneKarte(g) {
 }
 
 function zeichneFokus() {
-  if (!fokHeuteAn && !fokObenAn) return;
+  if (!fokObenAn) return;
   fokPlatziere();
 
   fokInhalt.replaceChildren();
@@ -484,22 +454,6 @@ async function setzeTag(g, menge, loeschen) {
 
 // ---------- Zeigen / Verstecken ----------
 /**
- * Von kalender.js (zeichneHeuteSpalte) gerufen: `an` heisst, die Heute-Spalte steht
- * da (ab 1380 px, Streifen offen). Ob die Gewohnheiten darin erscheinen, haengt
- * zusaetzlich an der Anmeldung und am Schalter in den Einstellungen. Beim
- * Einschalten wird die Liste frisch geholt.
- */
-window.fokusHeute = function (an) {
-  const neu = !!an && fokBereit && fokErlaubt();
-  const war = fokHeuteAn;
-  fokHeuteAn = neu;
-  fokPlatziere();
-  if (!neu) return;
-  zeichneFokus();
-  if (!war) ladeFokus();
-};
-
-/**
  * Von kalender.js (zeichneTagOben) gerufen: `an` heisst, die Tagesansicht ueber den
  * ToDos steht da (Tablet, Handy, Fenster unter 1380 px, Board sichtbar), und `host`
  * ist ihre Kachel (#tagOben), frisch gezeichnet. Der Abschnitt gehoert ans Ende
@@ -516,8 +470,7 @@ window.fokusOben = function (an, host) {
   if (!war) ladeFokus();
 };
 
-// Ein Tipp auf "Gewohnheiten ›" (Kopf in der Kachel bzw. Ueberschrift in der
-// Heute-Spalte) oeffnet das Fenster "Gewohnheiten" gleich im Verlauf - dem
+// Ein Tipp auf "Gewohnheiten ›" (Kopf in der Kachel) oeffnet das Fenster "Gewohnheiten" gleich im Verlauf - dem
 // Kalender, in dem sich vergangene Tage nachtragen lassen (Hendrik am
 // 24.11.2026: "auf Gewohnheiten klicken, direkt zum Nachtragen"; seine Wahl
 // Verlauf statt Statistik, dort laesst sich nichts eintragen). Bis dahin fuehrte
@@ -525,24 +478,11 @@ window.fokusOben = function (an, host) {
 // Verwaltung (neu anlegen, Flamme, Anzeige) bleibt ueber das Zahnrad erreichbar,
 // neu anlegen auch ueber "＋ Gewohnheit anlegen" in der Liste. Klappen tut nur
 // der Rest des Kopfes.
-for (const id of ["fokObenEinstellungen", "fokHeuteEinstellungen"]) {
-  document.getElementById(id).addEventListener("click", () => {
-    window.gewFensterOeffnen?.("verlauf");
-  });
-}
-// Das ＋ neben der Ueberschrift unter Heute gab es nur am 20.12.2026 kurz.
-// (In der Heute-Spalte am PC gibt es keins - dort steht der Abschnitt neben dem Kalender,
-// angelegt wird unter Heute oder in den Einstellungen.)
-// Seit 20.12.2026 weg (Hendrik): das ＋ sitzt jetzt im Kopf des Fensters Gewohnheiten (gewohnheiten.js, #gewKopfNeu).
-
-// Ein Tipp auf den Kopf (ab "heute" bis zum Pfeil) klappt den Abschnitt in der
-// Kachel auf und zu; die Wahl bleibt pro Geraet gemerkt.
-fokHeuteKopf.addEventListener("click", () => {
-  fokHeuteZu = !fokHeuteZu;
-  try { localStorage.setItem(FOK_HEUTE_ZU_KEY, fokHeuteZu ? "1" : "0"); }
-  catch (e) { /* voller Speicher - dann eben ungemerkt */ }
-  fokPlatziere();
+fokObenGruppe.addEventListener("click", () => {
+  window.gewFensterOeffnen?.("verlauf");
 });
+// Das ＋ neben der Ueberschrift unter Heute gab es nur am 20.12.2026 kurz; es sitzt
+// jetzt im Kopf des Fensters Gewohnheiten (gewohnheiten.js, #gewKopfNeu).
 
 // Zurueck in der App ist der wahrscheinlichste Moment, in dem wieder Netz da
 // ist - das "online"-Ereignis kommt nicht in jedem Browser zuverlaessig. Und an
@@ -556,9 +496,9 @@ document.addEventListener("visibilitychange", async () => {
 
 // Aenderungen von anderswo (Fenster, Dialoge, nachgelieferte Offline-Eintraege,
 // Einstellungen): die Liste frisch holen, solange sie zu sehen ist. Verborgen
-// genuegt es nicht - beim naechsten Zeigen laedt fokusHeute()/fokusOben() ohnehin neu.
+// genuegt es nicht - beim naechsten Zeigen laedt fokusOben() ohnehin neu.
 gewBeiAenderung(() => {
-  if (fokBereit && (fokHeuteAn || fokObenAn)) ladeListe();
+  if (fokBereit && fokObenAn) ladeListe();
 });
 
 /**
