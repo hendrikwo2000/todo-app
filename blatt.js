@@ -2,11 +2,11 @@
 
 /* ====================================================================
    Fenster als Blatt von unten - nur am Handy (html.d-klein).
-   Variante C: die kleinen Fenster oeffnen halb hoch, die grossen
-   (Gewohnheiten, Zeiterfassung, Statistik) gleich ganz oben. Man zieht sie
-   frei in der Hoehe, nahe oben rasten sie ein. Weit nach unten gezogen (oder
-   ein Schubs nach unten, oder ein Tipp darueber) schliesst wie das ✕ - ohne
-   zu speichern, bei geaenderten Feldern mit Rueckfrage.
+   Drei Stufen wie bei iOS: Mitte, oben, zu. Die kleinen Fenster oeffnen in
+   der Mitte, die grossen (Gewohnheiten, Zeiterfassung, Statistik) oben. Ein
+   Wisch geht immer nur eine Stufe weiter - von oben also nie gleich zu. Aus der
+   Mitte nach unten (oder ein Tipp darueber) schliesst wie das ✕ - ohne zu
+   speichern, bei geaenderten Feldern mit Rueckfrage.
    Einstellungen und Hilfe bleiben, wie sie sind.
    Das Aussehen steht am Ende von design-d.css.
    ==================================================================== */
@@ -14,8 +14,8 @@
   const BLAETTER = "#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, "
     + "#gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster";
   const SCHUBS = 0.5;       // px je ms
-  const RASTE = 70;         // so nah an "ganz oben" rastet das Blatt ein
-  const ZU_UNTER = 0.35;    // Anteil der Bildschirmhoehe, darunter schliesst es
+  const MITTE = 0.58;       // Anteil der Bildschirmhoehe (wie in design-d.css)
+  const WEG = 0.3;          // so weit (Anteil von MITTE) unter die Mitte = zu
 
   const amHandy = () => document.documentElement.classList.contains("d-klein");
   const kasten = f => f.querySelector(":scope > .admin-popup-box, :scope > .kal-popup-box");
@@ -27,6 +27,7 @@
     const oben = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 0;
     return sichtbar() - Math.max(14, oben);
   };
+  const mitte = () => Math.round((mitTastatur() ? groesste : window.innerHeight) * MITTE);
 
   // ---------- Schliessen ----------
   const ZU = {
@@ -247,7 +248,10 @@
     z.tempo = (y - z.letztesY) / Math.max(1, e.timeStamp - z.zeit);
     z.letztesY = y;
     z.zeit = e.timeStamp;
-    z.neu = Math.round(Math.min(maxHoehe(), Math.max(80, z.hoehe - dy)));
+    let h = z.hoehe - dy;
+    // Von oben geht es nur bis zur Mitte; darunter gibt das Blatt kaum noch nach.
+    if (z.vonOben && h < mitte()) h = mitte() - (mitte() - h) * 0.12;
+    z.neu = Math.round(Math.min(maxHoehe(), Math.max(80, h)));
     z.box.style.setProperty("--blatt-h", z.neu + "px");
   }
 
@@ -262,15 +266,23 @@
     z.box.classList.remove("zieht");
     schluckeBis = Date.now() + 350;
     const tempo = e.timeStamp - z.zeit > 90 ? 0 : z.tempo;   // stillgehalten = kein Schubs
-    const zu = e.type === "touchend"
-      && ((tempo > SCHUBS && z.hoehe - z.neu > 40) || z.neu < sichtbar() * ZU_UNTER
-        || (mitTastatur() && z.hoehe - z.neu > 180));   // unten ist die Tastatur im Weg
-    if (zu) {
+    const ende = e.type === "touchend";
+    const hoch = ende && tempo < -SCHUBS && z.neu - z.hoehe > 30;
+    const runter = ende && tempo > SCHUBS && z.hoehe - z.neu > 30;
+    const halb = (mitte() + maxHoehe()) / 2;
+    let ziel;
+    if (z.vonOben) ziel = runter || z.neu < halb ? "mitte" : "oben";
+    else if (hoch || z.neu > halb) ziel = "oben";
+    else ziel = runter || z.neu < mitte() * (1 - WEG) ? "zu" : "mitte";
+
+    if (ziel === "zu") {
       z.box.style.setProperty("--blatt-h", z.hoehe + "px");
       schliesse(z.fenster);
-    } else if (z.neu > maxHoehe() - RASTE) {
-      z.box.style.setProperty("--blatt-h", maxHoehe() + "px");
+      return;
     }
+    // Zurueck in die Mitte heisst: fertig getippt, die Tastatur geht mit.
+    if (ziel === "mitte" && z.vonOben) gibFokusAb(z.fenster);
+    z.box.style.setProperty("--blatt-h", ziel === "oben" ? "100dvh" : mitte() + "px");
   }
 
   // Die Folge-Ereignisse haengen am beruehrten Element: baut sich das Fenster
@@ -284,6 +296,7 @@
     if (e.target.closest(".gw-griff, .kal-rad, input[type=range]")) return;
     const t = e.touches[0];
     zug = { fenster, box, ziel: e.target, x: t.clientX, y: t.clientY, hoehe: box.offsetHeight,
+      vonOben: box.offsetHeight > (mitte() + maxHoehe()) / 2,
       neu: box.offsetHeight, achse: null, letztesY: t.clientY, zeit: e.timeStamp, tempo: 0 };
     zug.ziel.addEventListener("touchmove", bewege, { passive: false });
     zug.ziel.addEventListener("touchend", beende);
