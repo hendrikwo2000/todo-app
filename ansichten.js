@@ -67,7 +67,12 @@ const D_MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
 // Den Split (Kalender fest daneben) gibt es nicht mehr (Etappe 2, Code in
 // Etappe 4 entfernt), D gilt also ueberall (dHandy - Name aus Etappe 1).
 const D_SEITE_AB = 700;
-function dKlein() { return window.innerWidth < D_SEITE_AB; }
+// Ueber matchMedia statt window.innerWidth: innerWidth laesst den Browser vor
+// jeder Antwort die Stile neu berechnen, mitten im Neuzeichnen (27.12.2026).
+const D_BREIT = window.matchMedia(`(min-width: ${D_SEITE_AB}px)`);
+function dKlein() { return !D_BREIT.matches; }
+// Laeuft gerade render()? Siehe dNachTagOben.
+let dImRender = false;
 function dHandy() { return true; }
 window.dHandy = dHandy;
 window.dTagWahl = () => (dAnsicht === "heute" ? dTag : null);
@@ -264,9 +269,11 @@ function dFilterAnwenden() {
     setTimeout(render);
   }
   const bereich = dAnsicht === "todos" && dFilter !== "alle" ? dFilter : null;
-  dFilterStil.textContent = bereich
+  const regel = bereich
     ? `html.d-todos #board .column:not([data-cat="${CSS.escape(bereich)}"]) { display: none; }`
     : "";
+  // Nur bei Aenderung schreiben - auch derselbe Text liesse alle Stile verfallen.
+  if (dFilterStil.textContent !== regel) dFilterStil.textContent = regel;
 }
 
 // ---------- Ansicht "Ueberfaellig" (nur PC/iPad) ----------
@@ -514,6 +521,14 @@ function dGeschafftPlatzieren() {
 function dNachTagOben() {
   dFilterPruefen();      // prueft, ob der gewaehlte Bereich noch existiert
   dAktualisieren();
+  // Mitten in render() steht noch das alte Board: dann nur, was den Neuaufbau
+  // betrifft (Klassen, Filter, die Hoehe des Tags). Der Rest folgt genau einmal
+  // danach (seit 27.12.2026, vorher alles zweimal).
+  if (dImRender) {
+    dFilterAnwenden();
+    dGeschafftPlatzieren();
+    return;
+  }
   dWocheZeichnen();
   dFilterAnwenden();
   dUeberZeichnen();
@@ -559,7 +574,9 @@ window.addEventListener("resize", () => {
 // Zahlen nachziehen - zeichneTagOben laeuft dabei nicht in jedem Fall.
 const dRenderAlt = render;
 render = function () {
-  dRenderAlt.apply(this, arguments);
+  dImRender = true;
+  try { dRenderAlt.apply(this, arguments); }
+  finally { dImRender = false; }
   dNachTagOben();
 };
 
