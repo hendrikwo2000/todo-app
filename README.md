@@ -225,7 +225,7 @@ der App den Zugriff auch bei Google selbst wieder weg.
 
 - **⚙️** oben rechts
 - **„Abmelden"**
-- **„Ja, abmelden"**
+- in der Rückfrage noch einmal **„Abmelden"**
 
 Beim nächsten Mal brauchst du wieder einen Anmeldelink.
 

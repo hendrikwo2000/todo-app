@@ -5052,8 +5052,8 @@ body.verwaltung .topbar h1 { font-size: 2rem; line-height: 1.15; flex: none; max
 .admin-leer { padding: 12px 15px; margin: 0; }
 .admin-hinweis { border: 0; border-radius: 14px; }
 .btn.primaer { background: var(--accent); color: #fff; }
-/* Rueckfragen in den Einstellungen (Abmelden, Trennen, Loeschen): Text mittig wie der Titel. */
-#kontoAbmeldenFrage p, #googleTrennenFrage p, #kontoLoeschenFrage p { text-align: center; }
+/* Rueckfrage "Konto loeschen" in den Einstellungen: Text mittig wie der Titel. */
+#kontoLoeschenFrage p { text-align: center; }
 /* Verwaltung: der Titel ist kein Listenname - am Handy nicht ausblenden. Die
    Knoepfe einer Zeile duerfen umbrechen statt rechts hinauszulaufen. */
 body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }

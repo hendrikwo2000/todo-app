@@ -953,12 +953,14 @@ async function ladeBrowserKonten() {
 // Hendrik; bis dahin nur mit einem Admin im Browser); die Auswahl selbst
 // steckt in der Anmeldemaske (login({ wechseln: true })). Abmelden trifft mit
 // mehreren Konten nur das dieses Tabs - das sagt die Rueckfrage.
+const ABMELDEN_EINES = "Du bekommst beim nächsten Mal wieder einen Anmeldelink per Mail.";
+let abmeldenText = ABMELDEN_EINES;
 async function zeigeKontenInEinstellungen() {
   document.getElementById("kontoWechseln").hidden = false;
   const { konten } = await ladeBrowserKonten();
-  document.getElementById("kontoAbmeldenText").textContent = konten.length > 1
+  abmeldenText = konten.length > 1
     ? "Nur dieses Konto – die anderen in diesem Browser bleiben angemeldet."
-    : "Du bekommst beim nächsten Mal wieder einen Anmeldelink per Mail.";
+    : ABMELDEN_EINES;
 }
 
 // Tab-Titel mit Kontoname, sobald mehrere Konten im Spiel sind - der Name
@@ -985,14 +987,13 @@ document.getElementById("lockAbmelden").addEventListener("click", logout);
 
 // ---------- Einstellungen ----------
 // Ein Dialog mit mehreren Ansichten: Hauptansicht (Listen + Konto),
-// Zugriff-verwalten, Abmelde-, Zugang-aufgeben- und Loesch-Rueckfrage.
+// Zugriff-verwalten und die beiden Loesch-Rueckfragen. Abmelden und Google
+// trennen fragen nur kurz nach (bestaetigen), ohne eigene Ansicht.
 const einAnsichten = {
   haupt:          document.getElementById("einstellungenHaupt"),
   mitglieder:     document.getElementById("mitgliederAnsicht"),
-  abmelden:       document.getElementById("kontoAbmeldenFrage"),
   loeschen:       document.getElementById("kontoLoeschenFrage"),
   datenLoeschen:  document.getElementById("datenLoeschenFrage"),
-  googleTrennen:  document.getElementById("googleTrennenFrage"),
 };
 function zeigeEinAnsicht(name) {
   for (const [k, el] of Object.entries(einAnsichten)) el.hidden = k !== name;
@@ -4386,15 +4387,13 @@ streifenTimerSwitch.addEventListener("change",
 for (const b of einKnoepfe) b.addEventListener("click", oeffneEinstellungen);
 document.getElementById("neueListe").addEventListener("click", neueListeAnlegen);
 
-document.getElementById("kontoAbmelden")
-  .addEventListener("click", () => zeigeEinAnsicht("abmelden"));
-document.getElementById("kontoAbmeldenJa").addEventListener("click", logout);
+document.getElementById("kontoAbmelden").addEventListener("click", async () => {
+  if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true })) logout();
+});
 document.getElementById("kontoWechseln").addEventListener("click", () => {
   einstellungenPopup.hidden = true;
   login({ wechseln: true });
 });
-document.getElementById("kontoAbmeldenZurueck")
-  .addEventListener("click", () => zeigeEinAnsicht("haupt"));
 
 // ---------- Konto bearbeiten: Name und Farbe (seit 20.12.2026 abends) ----------
 // Hendrik: in den Einstellungen sollen unter "Konto" nur die Knoepfe stehen; "Bearbeiten" oeffnet ein
@@ -5163,14 +5162,15 @@ document.getElementById("googleVerbinden").addEventListener("click", () => {
 
 // Trennen erst nach Rueckfrage: der Klick liegt direkt unter dem
 // Verbunden-Text, und der Weg zurueck fuehrt durch den ganzen
-// Google-Zustimmungsdialog.
-document.getElementById("googleTrennen")
-  .addEventListener("click", () => zeigeEinAnsicht("googleTrennen"));
-document.getElementById("googleTrennenZurueck")
-  .addEventListener("click", () => zeigeEinAnsicht("haupt"));
-
-document.getElementById("googleTrennenJa").addEventListener("click", async () => {
-  zeigeEinAnsicht("haupt");
+// Google-Zustimmungsdialog. Es widerruft den Zugriff auch bei Google.
+document.getElementById("googleTrennen").addEventListener("click", async () => {
+  const ja = await bestaetigen({
+    titel: "Google-Kalender trennen?",
+    text: "Deine Termine verschwinden aus dem Kalender, und die App verliert den Zugriff auch bei Google. "
+      + "Deine ToDos bleiben unberührt. Neu verbinden kannst du jederzeit.",
+    okText: "Trennen", icon: "📆",
+  });
+  if (!ja) return;
   try {
     await fetch("/api/google/trennen", { method: "POST" });
     snackInfo("Google-Kalender getrennt.");

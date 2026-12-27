@@ -5078,3 +5078,9 @@ damit nur noch fuer kurze Wische.
   Blatt mit offener Tastatur erst hoch und glitte dann hinaus.
 * **Getestet** mit nachgestellten Wischern (Playwright, Chromium 390x844, lokale
   D1). Auf einem iPhone noch nicht.
+
+## Abmelden und Google trennen als kurze Rueckfrage (28.12.2026, sw v191)
+
+Beide waren eine ganze Ansicht in den Einstellungen fuer einen Satz und einen
+Knopf. Jetzt `bestaetigen()` wie beim Loeschen und Verwerfen. "Daten loeschen"
+und "Konto loeschen" bleiben eigene Ansichten (Adresse tippen, nicht umkehrbar).
