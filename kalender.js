@@ -278,18 +278,6 @@ function todosFuerTag(tage, tag, heute) {
   return eigene.concat(bald);
 }
 
-// "heute", "bis morgen", "bis Di 10.11. · noch 8 Tage" - steht in der
-// Heute-Ansicht hinter dem Bereich, weil dort Faelliges und Kommendes
-// gemischt stehen. Anfang wie an der Karte (terminText in app.js), dazu die Tage.
-function bisText(iso) {
-  if (iso <= addDaysStr(1)) return terminText(iso, false);
-  const jetzt = new Date();
-  const heute0 = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
-  // round statt floor: an der Zeitumstellung fehlt oder steht eine Stunde zu viel.
-  const tage = Math.round((isoAlsDate(iso) - heute0) / 86400000);
-  return `${terminText(iso, false)} · noch ${tage} Tage`;
-}
-
 function isoTag(jahr, monat, tag) {
   return `${jahr}-${String(monat + 1).padStart(2, "0")}-${String(tag).padStart(2, "0")}`;
 }
@@ -4050,7 +4038,7 @@ function beschreibungAlsText(roh) {
 // der wie gehabt zum ToDo auf dem Board springt. Der Rahmen gehoert der Zeile,
 // nicht mehr dem Eintrag - sonst saehe der Haken aus, als stuende er neben der
 // Karte statt darin.
-// mitBis: in der Heute-Ansicht steht der Termin als "bis …" dahinter (bisText).
+// mitBis: in der Heute-Ansicht stehen Termin und "noch N Tage" dahinter.
 // relativ: Ueberfaelliges unter Heute nennt "gestern" / "vor N Tagen" (faelligKapsel).
 function baueEintrag(t, mitDatum, faellig, mitBis = false, relativ = false) {
   const zeile = document.createElement("div");
@@ -4424,11 +4412,8 @@ function springeZuHeute() {
  * Umschalter und der gemerkte Zustand haengen alle hier dran. Die vier
  * Aufrufer (Umschalter, Escape, Wisch, Wiederherstellen) setzen vorher
  * kalOffen und muessen sich sonst um nichts kuemmern.
- *
- * `sofort` laesst die Animation weg - beim Wiederherstellen nach dem Laden
- * soll der Kalender einfach dastehen und nicht erst hereinfahren.
  */
-function setzePanel(offen, sofort) {
+function setzePanel(offen) {
   // Board und Kalender loesen einander ab, statt sich zu ueberlagern -
   // dahinter liegt dann nichts mehr, was abgedunkelt oder gegen Scrollen
   // gesperrt werden muesste. Ob sich daran gerade etwas aendert, muss VOR
@@ -4596,11 +4581,11 @@ function stelleAnsichtHer() {
   // Streifen gleich daneben, am Handy naehme er der Liste den Bildschirm weg.
   // Alte Werte ("tag", "fokus") heissen "kalender" - alles ausser "liste".
   const auf = gemerkt ? gemerkt !== "liste" : false;
-  if (!auf) { setzePanel(false, true); return; }
+  if (!auf) { setzePanel(false); return; }
   frischOeffnen();
   kalOffen = true;
   if (tagSpalteFest() && kalAuswahl) oeffneTagKarte();
-  setzePanel(true, true);
+  setzePanel(true);
 }
 
 // Jedes Oeffnen startet beim heutigen Tag.

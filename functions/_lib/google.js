@@ -385,21 +385,6 @@ export async function schreibeTermin(methode, token, kalenderId, terminId, rumpf
   return antwort.status === 204 ? {} : await antwort.json();
 }
 
-export function legeTerminAn(token, kalenderId, felder) {
-  return schreibeTermin("POST", token, kalenderId, null, terminRumpf(felder));
-}
-
-// PATCH statt PUT: was wir nicht schicken (Ort, Gaeste, Erinnerungen),
-// bleibt bei Google unangetastet. Ein PUT wuerde es stillschweigend loeschen.
-// Derzeit ohne Aufrufer - termin.js aendert ueber _lib/serien.js (aendere).
-export function aendereTermin(token, kalenderId, terminId, felder) {
-  return schreibeTermin("PATCH", token, kalenderId, terminId, terminRumpf(felder, true));
-}
-
-export function loescheTermin(token, kalenderId, terminId) {
-  return schreibeTermin("DELETE", token, kalenderId, terminId, null);
-}
-
 // Ein einzelner Termin samt allem, was Google dazu weiss - bei einer Serie
 // die Regel (`recurrence`), bei einer Ausgabe daraus `originalStartTime`.
 // Ueber schreibeTermin, weil dessen Fehlerabbildung auch hier stimmt: 404 und

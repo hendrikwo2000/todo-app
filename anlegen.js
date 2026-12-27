@@ -53,7 +53,6 @@ const anlegenThema       = document.getElementById("anlegenThema");
 const anlegenThemaPlus   = document.getElementById("anlegenThemaPlus");
 const anlegenBis         = document.getElementById("anlegenBis");
 const anlegenBisWeg      = document.getElementById("anlegenBisWeg");
-const anlegenOk          = document.getElementById("anlegenOk");
 const anlegenUpListe     = document.getElementById("anlegenUnterpunkte");
 const anlegenUpNeu       = document.getElementById("anlegenUnterpunktNeu");
 

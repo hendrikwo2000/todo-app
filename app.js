@@ -5,32 +5,19 @@
    jedem System anders aus und passen nicht zur Leiste. Gleiche Form wie in
    Tageswerte: 24er Raster, runde Enden, Strichstaerke per CSS (.sym). */
 const SYMBOL_PFADE = {
-  kalender: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-  sanduhr: '<path d="M7 3.5h10M7 20.5h10M8 3.5v2.8c0 3 4 4.2 4 5.7s-4 2.7-4 5.7v2.8M16 3.5v2.8c0 3-4 4.2-4 5.7s4 2.7 4 5.7v2.8"/>',
-  ordner: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
-  etikett: '<path d="M3.5 12.2V5.5a2 2 0 0 1 2-2h6.7l8.3 8.3a2 2 0 0 1 0 2.8l-5.9 5.9a2 2 0 0 1-2.8 0z"/><circle class="voll" cx="8" cy="8" r="1.5"/>',
-  checkliste: '<path d="M3.5 6.5l1.6 1.6 2.8-3M3.5 13.5l1.6 1.6 2.8-3M11 7h9.5M11 14h9.5M11 19.5h6"/>',
   stift: '<path d="M15 5l4 4M4 20l1-5L16 4l4 4L9 19z"/>',
   uhr: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.8 3h4.4M12 3v3"/>',
   papierkorb: '<path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13M10 10.5v6.5M14 10.5v6.5"/>',
   kopieren: '<rect x="8.5" y="8.5" width="11" height="12" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>',
   teilen: '<path d="M12 15V3.8M8.2 7.4L12 3.6l3.8 3.8M8 10.5H7.5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6.5a2 2 0 0 0-2-2H16"/>',
-  kreuz: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
-  flamme: '<path class="voll" d="M12 21.5c-3.7 0-6.2-2.5-6.2-5.8 0-3.6 2.7-5.4 3.7-8.7.4 1.9 1.7 2.9 2.7 3.3.5-2.6 1.5-5.3 1.1-7.6 3.5 2.3 5 6.2 5 10.2 0 5.9-2.6 8.6-6.3 8.6z"/>',
-  zahnrad: '<circle cx="12" cy="12" r="3.2"/><path d="M10.2 4.8l.4-2.3h2.8l.4 2.3 2 .8 1.9-1.4 2 2-1.4 1.9.8 2 2.3.4v2.8l-2.3.4-.8 2 1.4 1.9-2 2-1.9-1.4-2 .8-.4 2.3h-2.8l-.4-2.3-2-.8-1.9 1.4-2-2 1.4-1.9-.8-2-2.3-.4v-2.8l2.3-.4.8-2-1.4-1.9 2-2 1.9 1.4z"/>',
 };
 function symbolSvg(name, klasse = "") {
   return `<svg class="sym${klasse ? " " + klasse : ""}" viewBox="0 0 24 24" aria-hidden="true">${SYMBOL_PFADE[name] || ""}</svg>`;
 }
-// Knopf-Inhalt: Symbol, dahinter optional ein Text.
-function symbolMitText(name, text) {
-  return symbolSvg(name) + (text ? `<span>${escapeHtml(text)}</span>` : "");
-}
 
 /* ====================================================================
    ToDo-Liste – Board-Ansicht (Cloud-Version)
-   - Eigenes, einklappbares Eingabefeld pro Spalte (Termin per Kalender-Icon)
-   - Bereichsname und ToDo werden per Doppelklick bearbeitet
+   - Anlegen ueber das Fenster aus anlegen.js, ToDos per Doppelklick bearbeiten
    - Erledigte ToDos unten in jeder Spalte (einklappbar, aufräumbar)
    - Verschieben zwischen Bereichen UND Umsortieren termin-loser ToDos
      per Drag & Drop
@@ -55,15 +42,10 @@ let daten = {};            // { [listeId]: { categories, themen, todos } }
 let aktiveListe = null;    // id der aktiven Liste (oder null: keine Liste)
 let state = { categories: [], themen: [], todos: [], unterpunkte: [] };
 let editingId = null;      // id des ToDos, das gerade bearbeitet wird
-let editingCat = null;     // id des Bereichs, dessen Name gerade bearbeitet wird
 let editingThema = null;   // id des Ueber-Themas, dessen Name gerade bearbeitet wird
 let draggedId = null;      // id des ToDos, das gerade gezogen wird
 let draggedCat = null;     // id des Bereichs, der gerade umsortiert wird
 let draggedThema = null;   // id des Ueber-Themas, das gerade gezogen wird
-// Wo gerade ein Eingabefeld aufgeklappt ist: Bereich plus Ziel-Thema. Ein ToDo
-// kann frei im Bereich (addingThema null) oder in einem Ueber-Thema entstehen.
-let addingCat = null;      // Bereich, dessen Eingabefeld gerade aufgeklappt ist
-let addingThema = null;    // Ueber-Thema fuer das offene Eingabefeld (null = frei)
 let farbePickerFuer = null; // id des Bereichs, dessen Farbauswahl gerade offen ist
 let themaWerkzeugeFuer = null; // id des Bereichs, dessen "+Thema"/Farbe-Zeile offen ist
 let werkzeugeFuer = null;  // id des ToDos, das am Finger gerade Bleistift und Muelleimer zeigt
@@ -308,7 +290,7 @@ function dueInfo(iso) {
 // VORLAEUFE), also "bis Di 10.11." statt "10.11.2026" - der Wochentag zum
 // Einordnen, das Jahr nur, wenn es nicht dieses ist (wie in der
 // Zeiterfassung). Hendriks Wahl aus zwei Bildern ("Vorschlag A"); "noch X
-// Tage" steht bewusst nur unter Heute (bisText in kalender.js), das Board
+// Tage" steht bewusst nur unter Heute (baueEintrag in kalender.js), das Board
 // bleibt ruhig. Erledigte tragen nur das Datum, die Frist ist dann egal.
 const WOCHENTAG_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 const DATUM_LANG = new Intl.DateTimeFormat("de-DE",
@@ -422,19 +404,6 @@ function passeNotizHoeheAn(feld, ohneGrenze = false) {
   const noetig = feld.scrollHeight + rahmen;
   feld.style.height = Math.min(noetig, grenze) + "px";
   feld.style.overflowY = noetig > grenze ? "auto" : "hidden";
-}
-
-// Nur den Horcher anhaengen. Die ERSTE Messung macht render() ganz am Ende
-// (siehe passeAlleNotizfelderAn): hier haengt das Feld noch nicht im Dokument,
-// und scrollHeight ist dort schlicht 0 - das Feld bliebe einzeilig, egal wie
-// lang die Notiz ist.
-function verdrahteNotizHoehe(feld) {
-  if (!feld) return;
-  feld.addEventListener("input", () => passeNotizHoeheAn(feld));
-}
-
-function passeAlleNotizfelderAn() {
-  document.querySelectorAll(".add-note, [data-edit-note]").forEach(passeNotizHoeheAn);
 }
 
 // Notiz zum Anzeigen (seit 19.11.2026): mehrere Leerzeilen hintereinander
@@ -1522,7 +1491,7 @@ function entferneListeLokal(id) {
     aktiveListe = listen.length ? listen[0].id : null;
     if (aktiveListe) localStorage.setItem(AKTIVE_LISTE_KEY, aktiveListe);
     else localStorage.removeItem(AKTIVE_LISTE_KEY);
-    editingId = editingCat = addingCat = null;
+    editingId = null;
   }
   zeigeAktiveListe();
   zeichneListen();
@@ -1554,7 +1523,7 @@ async function neueListeAnlegen(vorgabe) {
     daten[d.id] = { categories: [], themen: [], todos: [], unterpunkte: [] };
     aktiveListe = d.id;
     localStorage.setItem(AKTIVE_LISTE_KEY, d.id);
-    editingId = editingCat = addingCat = null;
+    editingId = null;
     zeigeAktiveListe();
     zeichneListen();
     render();
@@ -2388,7 +2357,7 @@ function wechsleListe(id) {
   if (!daten[id]) return;
   aktiveListe = id;
   localStorage.setItem(AKTIVE_LISTE_KEY, id);
-  editingId = editingCat = addingCat = null;
+  editingId = null;
   zeigeAktiveListe();
   render();
 }
@@ -2752,7 +2721,7 @@ async function spaeteStartAntwort(anfrage, zaehlerVorher) {
   }
   const warAktiv = aktiveListe;
   uebernimmServerAntwort(antwort);
-  if (aktiveListe !== warAktiv) editingId = editingCat = addingCat = null;
+  if (aktiveListe !== warAktiv) editingId = null;
   zeigeAktiveListe();
   zeichneListen();
   render();
@@ -2839,7 +2808,7 @@ function tipptGerade() {
   const el = document.activeElement;
   const feld = el && el.matches && el.matches(
     "input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select, [contenteditable]");
-  return !!(feld || editingId || editingCat || editingThema || addingCat || draggedId || draggedCat);
+  return !!(feld || editingId || editingThema || draggedId || draggedCat);
 }
 
 // Ein offenes Fenster zeigt Werte vom bisherigen Stand - "Fertig" schriebe sie
@@ -2892,7 +2861,7 @@ function setzeFrischenStandEin(antwort) {
   // angelegtes ToDo landete dort und wurde nie gespeichert (im Test gefunden).
   zeigeAktiveListe();
   if (JSON.stringify([listen, daten]) === vorher) return;   // nichts Neues
-  if (aktiveListe !== warAktiv) editingId = editingCat = addingCat = null;
+  if (aktiveListe !== warAktiv) editingId = null;
   zeichneListen();
   render();
 }
@@ -3106,8 +3075,6 @@ function addTodoTo(categoryId, themaId, text, due, note, unterpunkte = []) {
     const t = (u || "").trim();
     if (t) state.unterpunkte.push({ id: uid(), todoId: todo.id, text: t, done: false });
   }
-  addingCat = null;   // Eingabe nach dem Hinzufuegen wieder einklappen
-  addingThema = null;
   render();
   save();
   return true;
@@ -3224,31 +3191,6 @@ function startEdit(id) {
 // 23.11.2026 ueber das kleine ＋ in der Zeile "Bereich") - addCategory mit
 // eigenem Dialog ist entfallen.
 
-// Bereichsname per Doppelklick direkt in der Ueberschrift bearbeiten.
-function startRenameCategory(catId) {
-  editingCat = catId;
-  render();
-  const input = document.querySelector(`[data-edit-cat="${catId}"]`);
-  if (input) { input.focus(); input.select(); }
-}
-
-function saveCategoryName(catId) {
-  const cat = state.categories.find(c => c.id === catId);
-  const input = document.querySelector(`[data-edit-cat="${catId}"]`);
-  if (!cat || !input) return;
-  const name = input.value.trim();
-  editingCat = null;
-  if (!name || name === cat.name) { render(); return; }
-  cat.name = name;
-  render();
-  save();
-}
-
-function cancelRenameCategory() {
-  editingCat = null;
-  render();
-}
-
 async function deleteCategory(catId) {
   const cat = state.categories.find(c => c.id === catId);
   if (!cat) return;
@@ -3334,7 +3276,6 @@ async function deleteThema(themaId) {
   }
   state.themen = state.themen.filter(x => x.id !== themaId);
   if (editingThema === themaId) editingThema = null;
-  if (addingThema === themaId) { addingThema = null; addingCat = null; }
   render();
   save();
 }
@@ -3344,21 +3285,6 @@ function toggleDoneCollapse(catId) {
   try { localStorage.setItem("doneOffen", JSON.stringify(doneOffen)); }
   catch (e) { /* gilt dann nur bis zum Neuladen */ }
   render();
-}
-
-function openAdd(catId, themaId) { addingCat = catId; addingThema = themaId || null; render(); }
-function closeAdd() { addingCat = null; addingThema = null; render(); }
-
-// Aktuell offene Eingabe uebernehmen (Enter ODER Klick aus dem Feld heraus).
-function commitAddFromDOM() {
-  if (!addingCat) return;
-  const widget = document.querySelector(".col-add.open");
-  if (!widget) return;
-  const text = widget.querySelector(".add-text").value;
-  const due = widget.querySelector(".add-date").value;
-  const note = widget.querySelector(".add-note").value;
-  if (text.trim()) addTodoTo(addingCat, addingThema, text, due, note);
-  else closeAdd();
 }
 
 // ---------- Drag & Drop: Umsortieren ----------
@@ -3430,7 +3356,6 @@ function ordneBereiche() {
   // messen. Gemessen wird komplett VOR dem Umhaengen.
   reihe.forEach(id => streifen[0].appendChild(nachId.get(id)));
   if (n > 1) {
-    passeAlleNotizfelderAn();   // offene Notizfelder erst auf ihre Hoehe bringen
     const hoehen = reihe.map(id => nachId.get(id).getBoundingClientRect().height);
     const summen = new Array(n).fill(0);
     reihe.forEach((id, i) => {
@@ -3561,18 +3486,16 @@ function zeigeAppAbschnitt() {
 
 // ---------- Rendern ----------
 // Haelt den Sonder-Bereich "Ohne Bereich" im Gleichlauf mit seinen ToDos: legt
-// ihn an, sobald ein bereichsloses ToDo existiert (oder das Eingabefeld dort
-// gerade offen ist), und raeumt ihn weg, sobald das letzte weg ist. Zentral aus
+// ihn an, sobald ein bereichsloses ToDo existiert, und raeumt ihn weg, sobald das letzte weg ist. Zentral aus
 // render() aufgerufen - deckt Anlegen, Loeschen, Wegziehen, Zuordnen und
 // Rueckgaengig in einem Zug ab, statt an jeder einzelnen Stelle.
 function synchronisiereOhneBereich() {
   if (!aktiveListe) return;
   const id = ohneBereichId(aktiveListe);
   const hatTodos = state.todos.some(t => t.categoryId === id);
-  const wirdBefuellt = addingCat === id;   // offenes Eingabefeld haelt die Spalte
   const idx = state.categories.findIndex(c => c.id === id);
-  if ((hatTodos || wirdBefuellt) && idx < 0) state.categories.unshift({ id, name: OHNE_NAME });
-  else if (!hatTodos && !wirdBefuellt && idx >= 0) state.categories.splice(idx, 1);
+  if (hatTodos && idx < 0) state.categories.unshift({ id, name: OHNE_NAME });
+  else if (!hatTodos && idx >= 0) state.categories.splice(idx, 1);
 }
 
 function render() {
@@ -3587,9 +3510,6 @@ function render() {
   if (window.fokusNeuZeichnen) window.fokusNeuZeichnen();
   if (window.zeitNeuZeichnen) window.zeitNeuZeichnen();
   synchronisiereOhneBereich();
-  if (addingCat && !state.categories.some(c => c.id === addingCat)) { addingCat = null; addingThema = null; }
-  if (addingThema && !state.themen.some(th => th.id === addingThema)) addingThema = null;
-  if (editingCat && !state.categories.some(c => c.id === editingCat)) editingCat = null;
   if (editingThema && !state.themen.some(th => th.id === editingThema)) editingThema = null;
   board.innerHTML = "";
   bereichsReihenfolge = [];
@@ -3653,14 +3573,6 @@ function render() {
   erledigtBlock = erledigtGesammelt() ? baueErledigtGesammelt() : null;
   ordneBereiche();   // vor dem Fokussieren: Umhaengen kostet den Fokus
 
-  // Eingabefeld der gerade offenen Stelle fokussieren (frei oder in einem Thema).
-  if (addingCat) {
-    const input = document.querySelector(".col-add.open .add-text");
-    if (input) input.focus();
-  }
-
-  // Erst jetzt, mit allem im Dokument, lassen sich die Notizfelder messen.
-  passeAlleNotizfelderAn();
 }
 
 /* ---------- ToDos am Handy aufgeraeumt (seit 26.12.2026) ----------
@@ -3706,7 +3618,7 @@ function renderColumn(cat) {
   col.dataset.cat = cat.id;
   if (!istOhne && cat.farbe) col.dataset.farbe = cat.farbe;
   const gesammelt = erledigtGesammelt();
-  if (gesammelt && !open.length && kontoHatJeToDoGehabt() && editingCat !== cat.id && addingCat !== cat.id) {
+  if (gesammelt && !open.length && kontoHatJeToDoGehabt()) {
     col.classList.add("leer-bereich");
   }
 
@@ -3720,58 +3632,37 @@ function renderColumn(cat) {
     head.className = "col-head";
     col.appendChild(head);
 
-    if (editingCat === cat.id) {
-      // Loeschen gibt es nur hier: wer den Bereich anfasst, hat ihn per
-      // Doppelklick bewusst geoeffnet. Die Farbauswahl sitzt seit der
-      // Klick-Werkzeugzeile (siehe baueAddKnopfzeile) nicht mehr hier.
-      head.className = "col-head editing";
-      head.innerHTML = `
-        <input type="text" class="cat-edit" data-edit-cat="${cat.id}"
-               value="${escapeHtml(cat.name)}" autocomplete="off">
-        <div class="col-actions">
-          <button type="button" class="act del" title="Bereich löschen" data-act="del">${symbolSvg("papierkorb")}</button>
-        </div>`;
-      const input = head.querySelector(".cat-edit");
-      input.addEventListener("keydown", e => {
-        if (e.key === "Enter") saveCategoryName(cat.id);
-        else if (e.key === "Escape") { e.stopPropagation(); cancelRenameCategory(); }
-      });
-      head.querySelector('[data-act="del"]').addEventListener("click", () => deleteCategory(cat.id));
-    } else {
-      // Ampel am Zaehler: 0 = grau, offene ToDos = blau, etwas Dringendes = rot.
-      // Zaehlt alle offenen des Bereichs, auch die in Ueber-Themen.
-      const countCls = ampelKlasse(open);
-      head.innerHTML = `
-        <h2 class="col-title">
-          <span class="name">${escapeHtml(cat.name)}</span>
-          <span class="col-count ${countCls}">${open.length}</span>
-        </h2>`;
+    // Ampel am Zaehler: 0 = grau, offene ToDos = blau, etwas Dringendes = rot.
+    // Zaehlt alle offenen des Bereichs, auch die in Ueber-Themen.
+    const countCls = ampelKlasse(open);
+    head.innerHTML = `
+      <h2 class="col-title">
+        <span class="name">${escapeHtml(cat.name)}</span>
+        <span class="col-count ${countCls}">${open.length}</span>
+      </h2>`;
 
-      // Spalte am Titel anfassen und umsortieren; ein Klick oeffnet seit
-      // 23.11.2026 das Fenster "Bereich" (Name, Farbe, Loeschen) - die
-      // aufklappende Zeile mit Farbpunkt und "＋ Thema" und das Umbenennen per
-      // Doppelklick sind darin aufgegangen.
-      const title = head.querySelector(".col-title");
-      title.draggable = true;
-      title.title = "Klick: Name & Farbe · ziehen: verschieben";
-      title.addEventListener("click", () => bereichFenster(cat));
-      title.addEventListener("dragstart", e => {
-        draggedCat = cat.id;
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("text/plain", "cat:" + cat.id);
-        col.classList.add("col-dragging");
-      });
-      title.addEventListener("dragend", () => {
-        draggedCat = null;
-        col.classList.remove("col-dragging");
-        render();
-      });
+    // Spalte am Titel anfassen und umsortieren; ein Klick oeffnet seit
+    // 23.11.2026 das Fenster "Bereich" (Name, Farbe, Loeschen) - die
+    // aufklappende Zeile mit Farbpunkt und "＋ Thema" und das Umbenennen per
+    // Doppelklick sind darin aufgegangen.
+    const title = head.querySelector(".col-title");
+    title.draggable = true;
+    title.title = "Klick: Name & Farbe · ziehen: verschieben";
+    title.addEventListener("click", () => bereichFenster(cat));
+    title.addEventListener("dragstart", e => {
+      draggedCat = cat.id;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", "cat:" + cat.id);
+      col.classList.add("col-dragging");
+    });
+    title.addEventListener("dragend", () => {
+      draggedCat = null;
+      col.classList.remove("col-dragging");
+      render();
+    });
 
-      // Rechts oben das ＋ fuer ein neues ToDo in diesem Bereich.
-      if (!(addingCat === cat.id && addingThema === null)) {
-        head.appendChild(baueAddKnopfzeile(cat));
-      }
-    }
+    // Rechts oben das ＋ fuer ein neues ToDo in diesem Bereich.
+    head.appendChild(baueAddKnopfzeile(cat));
   }
 
   // --- Koerper: alles unter dem Kopf ---
@@ -3782,11 +3673,6 @@ function renderColumn(cat) {
   const koerper = document.createElement("div");
   koerper.className = "col-koerper";
   col.appendChild(koerper);
-
-  // --- Das aufgeklappte Eingabefeld fuer ein freies ToDo ---
-  // "Ohne Bereich" bekommt keine eigene Werkzeugzeile - der globale "＋ ToDo"
-  // im Header legt genau dort an, eine zweite waere redundant.
-  if (addingCat === cat.id && addingThema === null) koerper.appendChild(baueAddWidget(cat, null));
 
   // --- Freie ToDos (ohne Ueber-Thema), direkt in der Spalte ---
   const frei = open.filter(t => !t.themaId).sort(sortOpen);
@@ -4032,9 +3918,6 @@ function renderThemaGruppe(cat, th, open) {
     offen.forEach(t => ul.appendChild(renderTodo(t)));
     gruppe.appendChild(ul);
 
-    if (addingCat === cat.id && addingThema === th.id) {
-      gruppe.appendChild(baueAddWidget(cat, th.id));
-    }
     // Kein eigener Hinweis mehr fuer ein leeres Thema - das ＋ am Thema-Namen
     // (oben im head) deckt das Anlegen bereits ab.
     verdrahteDropZone(gruppe, cat, th.id, ul);
@@ -4177,63 +4060,6 @@ function baueAddKnopfzeile(cat) {
   return zeile;
 }
 
-// Das aufgeklappte Eingabefeld. Ziel ist Bereich + Ueber-Thema (themaId null =
-// frei). Gleiches Feld fuer beide Faelle - nur das Ziel unterscheidet sich.
-function baueAddWidget(cat, themaId) {
-  // Beim allerersten ToDo auf dem ganzen Konto kurz erklaeren, wofuer das
-  // Kalender-Icon da ist - danach kennt man's, auch in einem neuen Bereich.
-  const istErstesTodo = !kontoHatJeToDoGehabt();
-  const add = document.createElement("div");
-  add.className = "col-add open";
-  add.innerHTML = `
-    <div class="add-line">
-      <input type="text" class="add-text" placeholder="z. B. Wäsche waschen" autocomplete="off">
-      <span class="date-field">
-        <button type="button" class="add-icon add-cal">${symbolSvg("kalender")}</button>
-        <input type="date" class="add-date" tabindex="-1" aria-label="Termin">
-      </span>
-      <button type="button" class="add-icon date-clear" title="Termin entfernen" hidden>✕</button>
-    </div>
-    ${istErstesTodo ? `<p class="add-hint">Kalender antippen, um ein Datum zu setzen — optional.</p>` : ""}
-    <textarea class="add-note" placeholder="Notiz (optional) …" rows="2"></textarea>
-    <div class="add-knoepfe">
-      <button type="button" class="btn klein primary add-ok">Anlegen</button>
-    </div>`;
-
-  const textInput = add.querySelector(".add-text");
-  const dateInput = add.querySelector(".add-date");
-  const noteInput = add.querySelector(".add-note");
-  const calBtn    = add.querySelector(".add-cal");
-  const clearBtn  = add.querySelector(".date-clear");
-  const okBtn     = add.querySelector(".add-ok");
-  verdrahteNotizHoehe(noteInput);
-
-  const syncDateUi = () => updateDateButton(calBtn, clearBtn, dateInput.value);
-  syncDateUi();
-
-  textInput.addEventListener("keydown", e => {
-    if (e.key === "Enter") addTodoTo(cat.id, themaId, textInput.value, dateInput.value, noteInput.value);
-    else if (e.key === "Escape") { e.stopPropagation(); closeAdd(); }
-  });
-
-  // Notizfeld: Strg/Cmd+Enter uebernimmt, Escape bricht ab (Enter = Zeilenumbruch).
-  noteInput.addEventListener("keydown", e => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) addTodoTo(cat.id, themaId, textInput.value, dateInput.value, noteInput.value);
-    else if (e.key === "Escape") { e.stopPropagation(); closeAdd(); }
-  });
-
-  calBtn.addEventListener("click", () => openDatePicker(dateInput));
-  clearBtn.addEventListener("click", () => { dateInput.value = ""; syncDateUi(); textInput.focus(); });
-  dateInput.addEventListener("change", syncDateUi);
-  // Enter tut dasselbe und bleibt der schnellere Weg. Der Knopf ist fuer alle
-  // da, die nicht raten sollen, wie man die Eingabe abschliesst - besonders am
-  // Handy, wo die Tastatur die Zeile ohnehin verdeckt.
-  okBtn.addEventListener("click", () =>
-    addTodoTo(cat.id, themaId, textInput.value, dateInput.value, noteInput.value));
-
-  return add;
-}
-
 // Eine Drop-/Sortierzone verdrahten. Ziehen hierher setzt Bereich + Ueber-Thema
 // (themaId null = frei in der Spalte); termin-lose ToDos der GLEICHEN Gruppe
 // lassen sich innerhalb live umsortieren. Fuer Themen-Gruppen wird das Event
@@ -4319,15 +4145,6 @@ function verdrahteDropZone(zone, cat, themaId, ul) {
     const id = draggedId || e.dataTransfer.getData("text/plain");
     if (id) verschiebeToDo(id, cat.id, tid, ul);
   });
-}
-
-// Kalender-Icon zeigt den gewaehlten Termin an; das ✕ raeumt ihn wieder weg.
-function updateDateButton(calBtn, clearBtn, value) {
-  const has = !!value;
-  calBtn.classList.toggle("active", has);
-  calBtn.innerHTML = symbolMitText("kalender", has ? formatDateShort(value) : "Datum");
-  calBtn.title = has ? `Termin ${formatDate(value)} – zum Ändern klicken` : "Termin wählen";
-  clearBtn.hidden = !has;
 }
 
 // Checkliste auf der Karte selbst - direkt abhakbar, nicht nur im
@@ -4771,7 +4588,7 @@ einstellungenPopup.addEventListener("click", e => {
 
 // Hat Escape hier etwas geschlossen, ist der Tastendruck verbraucht: kalender.js
 // haengt am selben Knoten (und kommt danach), es klappte sonst im selben Druck noch
-// den Kalender zu. Dasselbe gilt fuer die Eingabefelder oben und unten: ihr Escape
+// den Kalender zu. Dasselbe gilt fuer das Umbenennen-Feld am Thema: sein Escape
 // stoppt die Weitergabe, sonst wuerde "Feld abbrechen" auch den Kalender schliessen.
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
@@ -4809,20 +4626,11 @@ board.addEventListener("drop", e => {
   save();
 });
 
-// Klick ausserhalb des offenen Eingabe-/Bearbeiten-Felds = Aenderung uebernehmen.
+// Klick ausserhalb eines offenen Felds = Aenderung uebernehmen.
 document.addEventListener("mousedown", e => {
-  if (addingCat) {
-    const widget = document.querySelector(".col-add.open");
-    if (widget && !widget.contains(e.target)) { commitAddFromDOM(); return; }
-  }
-  if (editingCat) {
-    // Auf den ganzen Kopf pruefen, nicht nur auf das Eingabefeld: sonst wuerde
-    // ein Klick auf den Loeschen-Knopf erst neu rendern und ginge dabei verloren.
-    const head = document.querySelector(".col-head.editing");
-    if (head && !head.contains(e.target)) saveCategoryName(editingCat);
-  }
   if (editingThema) {
-    // Wie beim Bereich: ganzen Thema-Kopf pruefen (Aufloesen-Knopf inklusive).
+    // Auf den ganzen Kopf pruefen, nicht nur auf das Eingabefeld: sonst wuerde ein
+    // Klick auf den Aufloesen-Knopf erst neu rendern und ginge dabei verloren.
     const head = document.querySelector(".thema-head.editing");
     if (head && !head.contains(e.target)) saveThemaName(editingThema);
   }
@@ -5005,7 +4813,7 @@ function abbrechenFingerZug() {
 
 board.addEventListener("touchstart", e => {
   if (fingerZug) abbrechenFingerZug();
-  if (e.touches.length !== 1 || editingId || addingCat) return;
+  if (e.touches.length !== 1 || editingId) return;
   const karte = e.target.closest(".todo");
   if (!karte || !karte.dataset.id) return;
   // Haken, Muelleimer, Eingabefelder: dort will man tippen, nicht ziehen.
@@ -5090,7 +4898,7 @@ function gummiband(ueberhang, spanne = 90) {
 
 board.addEventListener("touchstart", e => {
   wisch = null;
-  if (e.touches.length !== 1 || editingId || addingCat) return;
+  if (e.touches.length !== 1 || editingId) return;
   const karte = e.target.closest(".todo");
   if (!karte || !karte.dataset.id) return;
   if (e.target.closest("input, textarea, select, a, .actions")) return;
@@ -5133,7 +4941,7 @@ document.addEventListener("touchmove", e => {
 board.addEventListener("touchend", e => {
   const w = wisch;
   wisch = null;
-  if (editingId || addingCat) return;
+  if (editingId) return;
   if (e.changedTouches.length !== 1) return;
   // Ein Zug ist kein Tipp.
   if (fingerZug && fingerZug.aktiv) return;
@@ -5399,7 +5207,6 @@ document.getElementById("googleTrennenJa").addEventListener("click", async () =>
 
 // Der Deckel haengt an der Fensterhoehe - nach dem Drehen des Handys stimmt
 // er sonst bis zum naechsten Tastendruck nicht mehr.
-window.addEventListener("resize", passeAlleNotizfelderAn);
 
 window.addEventListener("offline", () => {
   serverErreichbar = false;
