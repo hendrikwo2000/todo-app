@@ -8151,3 +8151,17 @@ body.verwaltung .admin-popup-box .knopfreihe .btn {
   cursor: default !important;
 }
 .kopf-korb.kopf-stift { color: var(--accent); }
+
+/* Offenes Blatt (ToDo, Neu, Termin): die Seite dahinter steht still. Am PC/iPad
+   (d-gross) stehen diese Fenster als Spalte daneben - dort scrollt sie weiter.
+   Den Rest (iOS) macht der touchmove-Waechter in bearbeiten.js. */
+html:not(.d-gross):has(:is(#bearbeitenPopup, #anlegenPopup, #kalTerminPopup):not([hidden])),
+html:not(.d-gross):has(:is(#bearbeitenPopup, #anlegenPopup, #kalTerminPopup):not([hidden])) body { overflow: hidden; }
+
+/* Termin: Titelzeile in Ansicht und Bearbeiten gleich hoch, damit Titel und
+   Farbpunkt beim Wechsel nicht rutschen. */
+.kal-form-gruppiert .kal-form-textgruppe .kal-form-titelzeile { min-height: 54px; }
+
+/* ToDo-Fenster: die Gruppen behalten ihre Hoehe. Sonst staucht und kappt die
+   Spalte sie bei vielen Unterpunkten, statt das Blatt scrollen zu lassen. */
+#bearbeitenForm > * { flex-shrink: 0; }
