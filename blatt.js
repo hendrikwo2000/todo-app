@@ -19,8 +19,10 @@
 
   const amHandy = () => document.documentElement.classList.contains("d-klein");
   const kasten = f => f.querySelector(":scope > .admin-popup-box, :scope > .kal-popup-box");
-  // Mit offener Tastatur ist nur noch der Teil darueber zu sehen.
-  const sichtbar = () => window.visualViewport?.height || window.innerHeight;
+  // Mit offener Tastatur fuellt das Blatt den ganzen Bildschirm, auch hinter ihr.
+  let groesste = 0;   // Hoehe des Bildschirms ohne Tastatur
+  const mitTastatur = () => document.documentElement.classList.contains("tastatur-offen");
+  const sichtbar = () => mitTastatur() ? groesste : window.visualViewport?.height || window.innerHeight;
   const maxHoehe = () => {
     const oben = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 0;
     return sichtbar() - Math.max(14, oben);
@@ -261,7 +263,8 @@
     schluckeBis = Date.now() + 350;
     const tempo = e.timeStamp - z.zeit > 90 ? 0 : z.tempo;   // stillgehalten = kein Schubs
     const zu = e.type === "touchend"
-      && ((tempo > SCHUBS && z.hoehe - z.neu > 40) || z.neu < sichtbar() * ZU_UNTER);
+      && ((tempo > SCHUBS && z.hoehe - z.neu > 40) || z.neu < sichtbar() * ZU_UNTER
+        || (mitTastatur() && z.hoehe - z.neu > 180));   // unten ist die Tastatur im Weg
     if (zu) {
       z.box.style.setProperty("--blatt-h", z.hoehe + "px");
       schliesse(z.fenster);
@@ -317,20 +320,19 @@
     const feld = document.activeElement;
     if (amHandy() && feld && feld !== document.body && f.contains(feld)) feld.blur();
   }
-  // Manche Fenster werden beim Schliessen aus der Seite genommen - dann ist es zum
-  // Abgeben zu spaet. Deshalb schon beim Tipp auf den Knopf. Die Unterpunkte beim
-  // Bearbeiten bleiben aussen vor: sie speichern beim Verlassen.
+  // Zusaetzlich schon beim Tipp auf den Knopf. Die Unterpunkte beim Bearbeiten
+  // bleiben aussen vor: sie speichern beim Verlassen.
   window.addEventListener("click", e => {
     if (!(e.target instanceof Element) || !e.target.closest(".kopf-abbrechen, .kopf-ok, .ein-schliessen, .ein-zurueck")) return;
     const fenster = e.target.closest(BLAETTER);
-    if (fenster && document.activeElement?.matches("input")) gibFokusAb(fenster);
+    if (fenster && !document.activeElement?.matches(".bearbeiten-up-text, #bearbeitenPopup textarea")) gibFokusAb(fenster);
   }, true);
 
   // ---------- Tastatur ----------
-  // Wer tippt, hat das Blatt ganz oben. Die Fenster decken genau den sichtbaren
-  // Bereich ueber der Tastatur ab (--sicht-oben, --sicht-hoehe): so endet das
-  // Blatt an der Tastatur, der Kopf mit ✕ und ✓ bleibt stehen und nichts laesst
-  // sich hinausschieben.
+  // Wer tippt, hat das Blatt im Vollbild (html.tastatur-offen, design-d.css). Es
+  // reicht hinter die Tastatur, so scheint dort nie der Hintergrund durch; unten
+  // haelt ein Abstand in Tastaturhoehe (--tastatur) die letzten Felder erreichbar.
+  // --sicht-oben folgt, falls iOS die Seite doch einmal verschiebt.
   const TIPPFELD = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=date]):not([type=time])";
   document.addEventListener("focusin", e => {
     if (!amHandy() || !e.target.matches?.(TIPPFELD)) return;
@@ -345,12 +347,13 @@
     box.style.setProperty("--blatt-h", "100dvh");
     requestAnimationFrame(() => box.classList.remove("zieht"));
   });
-  let groesste = 0;
   function sichtfeld() {
     const v = window.visualViewport, h = document.documentElement;
     groesste = Math.max(groesste, v.height, window.innerHeight);
     h.style.setProperty("--sicht-oben", Math.round(v.offsetTop) + "px");
     h.style.setProperty("--sicht-hoehe", Math.round(v.height) + "px");
+    h.style.setProperty("--voll", Math.round(groesste) + "px");
+    h.style.setProperty("--tastatur", Math.round(groesste - v.height) + "px");
     h.classList.toggle("tastatur-offen", groesste - v.height > 150);
   }
   window.visualViewport?.addEventListener("resize", sichtfeld);

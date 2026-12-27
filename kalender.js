@@ -2474,6 +2474,9 @@ function schliesseTerminFormular() {
 // auch bei jedem Sync vom Server, und ein Formular, das einem beim Tippen
 // unter den Fingern neu entsteht, verliert Fokus und Cursorposition.
 function zeichneTerminPopup() {
+  // Erst den Fokus abgeben: verschwindet ein fokussiertes Feld einfach aus der Seite,
+  // laesst iOS die Leiste ueber der Tastatur stehen.
+  if (kalTerminBox.contains(document.activeElement)) document.activeElement.blur();
   kalTerminPopup.hidden = !formularOffen;
   // Aus dem Neu-Fenster: dieselbe Lage und Groesse wie dort (style.css).
   kalTerminPopup.classList.toggle("wie-neu", !!(formularOffen && formularFelder && formularFelder.ausNeu));

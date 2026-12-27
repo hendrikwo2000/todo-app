@@ -1880,6 +1880,7 @@ function textEingabe(optionen) {
       if (fertig) return;
       fertig = true;
       document.removeEventListener("keydown", aufTaste, true);
+      if (overlay.contains(document.activeElement)) document.activeElement.blur();
       overlay.remove();
       resolve(ergebnis);
     };
@@ -2078,6 +2079,7 @@ function bereichFenster(cat = null) {
       fertig = true;
       draussenAb();
       document.removeEventListener("keydown", aufTaste, true);
+      if (overlay.contains(document.activeElement)) document.activeElement.blur();
       overlay.remove();
       resolve(ergebnis);
     };
@@ -2206,6 +2208,7 @@ function themaNameFenster() {
       fertig = true;
       draussenAb();
       document.removeEventListener("keydown", aufTaste, true);
+      if (overlay.contains(document.activeElement)) document.activeElement.blur();
       overlay.remove();
       resolve(ergebnis);
     };
@@ -2281,6 +2284,7 @@ function bestaetigen(optionen) {
       if (fertig) return;
       fertig = true;
       document.removeEventListener("keydown", aufTaste, true);
+      if (overlay.contains(document.activeElement)) document.activeElement.blur();
       overlay.remove();
       resolve(ergebnis);
     };
@@ -4640,6 +4644,7 @@ function kontoBearbeitenFenster() {
     fertig = true;
     draussenAb();
     document.removeEventListener("keydown", aufTaste, true);
+    if (overlay.contains(document.activeElement)) document.activeElement.blur();
     overlay.remove();
   };
   const nimm = async () => {

@@ -246,7 +246,7 @@ Eintragen kannst du dich danach wieder.
 Die Fenster zum Ansehen, Anlegen und Bearbeiten kommen als Blatt von unten,
 erst halb hoch. Gewohnheiten, Zeiterfassung und Statistik öffnen gleich ganz
 oben. Man zieht ein Blatt frei in die gewünschte Höhe, nahe am oberen Rand
-rastet es ein; beim Tippen geht es von selbst ganz nach oben. Weit nach unten
+rastet es ein; mit offener Tastatur ist es immer im Vollbild. Weit nach unten
 ziehen, ein Schubs nach unten oder ein Tipp darüber schließt wie das ✕, also
 ohne zu speichern. Sind Felder geändert, fragt die App vorher. Einstellungen
 und Hilfe sind keine Blätter.

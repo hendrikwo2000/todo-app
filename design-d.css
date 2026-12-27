@@ -1557,10 +1557,12 @@ html.d-klein :is(#gewFenster, #zeitFenster, #timerPopup) > .admin-popup-box { he
 html.d-klein #timerPopup > .admin-popup-box { overflow-y: auto; }
 html.d-klein :is(#gewFenster, #zeitFenster) .gw-blaettern { padding-bottom: 24px !important; }
 html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > :is(.admin-popup-box, .kal-popup-box).zieht { transition: none !important; }
-/* Tastatur offen: unten etwas Luft, damit die letzte Zeile ueber die schwebende Leiste
-   von iOS (Pfeile, Haken) gescrollt werden kann. */
-html.d-klein.tastatur-offen :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) > .admin-popup-box { padding-bottom: 72px !important; }
-html.d-klein.tastatur-offen #kalTerminPopup .kal-form-inhalt { padding-bottom: 72px; }
+/* Tastatur offen: Vollbild, auch hinter der Tastatur. Unten Platz in ihrer Hoehe (plus
+   die schwebende Leiste von iOS), damit man alles darueber scrollen kann. */
+html.d-klein.tastatur-offen :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) { height: var(--voll, 100lvh) !important; }
+html.d-klein.tastatur-offen :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > :is(.admin-popup-box, .kal-popup-box):not(.zieht) { height: calc(100% - max(14px, var(--oben))) !important; }
+html.d-klein.tastatur-offen :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > .admin-popup-box { padding-bottom: calc(var(--tastatur, 0px) + 72px) !important; }
+html.d-klein.tastatur-offen #kalTerminPopup .kal-form-inhalt { padding-bottom: calc(var(--tastatur, 0px) + 72px); }
 /* Griff */
 html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > :is(.admin-popup-box, .kal-popup-box)::before {
   content: ""; position: absolute; top: 8px; left: 50%; margin-left: -19px;
