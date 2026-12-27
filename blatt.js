@@ -144,12 +144,12 @@
     f.classList.remove("blatt-darunter");
     const box = kasten(f);
     box?.style.removeProperty("--blatt-h");
-    box?.classList.remove("ohne-anim", "zieht");
+    box?.classList.remove("ohne-anim", "zieht", "mit-tastatur");
   };
   const merke = f => {
     const box = kasten(f);
     if (box) groesse.observe(box);
-    if (f.hidden) zuruecksetzen(f);
+    if (f.hidden) { gibFokusAb(f); zuruecksetzen(f); }
     else ausgang.set(f, stand(f));
   };
   const beobachter = new MutationObserver(liste => {
@@ -310,6 +310,22 @@
     if (amHandy() && e.target instanceof Element && e.target.matches(BLAETTER)) e.preventDefault();
   }, true);
 
+  // ---------- Fokus beim Schliessen abgeben ----------
+  // Bleibt er im geschlossenen Fenster, laesst iOS die Leiste ueber der Tastatur
+  // stehen, und beim naechsten Oeffnen tut focus() nichts.
+  function gibFokusAb(f) {
+    const feld = document.activeElement;
+    if (amHandy() && feld && feld !== document.body && f.contains(feld)) feld.blur();
+  }
+  // Manche Fenster werden beim Schliessen aus der Seite genommen - dann ist es zum
+  // Abgeben zu spaet. Deshalb schon beim Tipp auf den Knopf. Die Unterpunkte beim
+  // Bearbeiten bleiben aussen vor: sie speichern beim Verlassen.
+  window.addEventListener("click", e => {
+    if (!(e.target instanceof Element) || !e.target.closest(".kopf-abbrechen, .kopf-ok, .ein-schliessen, .ein-zurueck")) return;
+    const fenster = e.target.closest(BLAETTER);
+    if (fenster && document.activeElement?.matches("input")) gibFokusAb(fenster);
+  }, true);
+
   // ---------- Tastatur ----------
   // Wer tippt, hat das Blatt ganz oben. Die Fenster decken genau den sichtbaren
   // Bereich ueber der Tastatur ab (--sicht-oben, --sicht-hoehe): so endet das
@@ -321,6 +337,10 @@
     const fenster = e.target.closest(BLAETTER);
     const box = fenster && kasten(fenster);
     if (!box) return;
+    // Faehrt das Blatt noch herein, liegt das Feld in dem Moment unten hinter der
+    // kommenden Tastatur - iOS schoebe die ganze Seite nach oben. Dann nur
+    // einblenden, das Feld steht gleich an seinem Platz.
+    if (box.getAnimations?.().some(a => a.animationName === "blatt-hoch")) box.classList.add("mit-tastatur");
     box.classList.add("zieht");   // ohne Uebergang, sonst schiebt iOS die Seite
     box.style.setProperty("--blatt-h", "100dvh");
     requestAnimationFrame(() => box.classList.remove("zieht"));
