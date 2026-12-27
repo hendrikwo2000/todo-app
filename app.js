@@ -524,7 +524,18 @@ function turnstileToken() {
 // `wechseln`: ueber "Konto wechseln" in den Einstellungen geoeffnet - die
 // Maske beginnt mit der Kontoauswahl, und "Zurueck" fuehrt ohne Wechsel
 // wieder raus.
-function login({ wechseln = false } = {}) {
+// Die Maske gibt es nur einmal: fragt waehrenddessen noch jemand an (beim Start
+// Laden und Speichern zugleich), bekommt er dasselbe Versprechen. Zwei Aufrufe
+// ueberschrieben sich sonst die Knoepfe, und einer kaeme nie zurueck.
+let anmeldungLaeuft = null;
+function login(optionen) {
+  if (!anmeldungLaeuft) {
+    anmeldungLaeuft = zeigeAnmeldeMaske(optionen).finally(() => { anmeldungLaeuft = null; });
+  }
+  return anmeldungLaeuft;
+}
+
+function zeigeAnmeldeMaske({ wechseln = false } = {}) {
   return new Promise(resolve => {
     const overlay  = document.getElementById("lock");
     const form     = document.getElementById("lockForm");
@@ -2832,13 +2843,24 @@ function tipptGerade() {
   return !!(feld || editingId || editingCat || editingThema || addingCat || draggedId || draggedCat);
 }
 
+// Ein offenes Fenster zeigt Werte vom bisherigen Stand - "Fertig" schriebe sie
+// sonst ueber den frischen. Die Detailspalte am PC (.d-detail) zieht selbst nach.
+function fensterOffen() {
+  return !!document.querySelector(".admin-popup:not([hidden]):not(.d-detail)");
+}
+
+// Hier wird gerade an etwas gearbeitet: jetzt keinen fremden Stand einsetzen.
+function beschaeftigt() {
+  return saving || synchronisiereLaeuft || tipptGerade() || fensterOffen();
+}
+
 async function ladeFrischNach() {
   clearTimeout(nachladenTimer);
-  if (!canSave || document.hidden || saving || synchronisiereLaeuft) return;
+  if (!canSave || document.hidden) return;
   // Erst muss Liegengebliebenes raus - das laeuft beim Zurueckkommen ohnehin
   // an und ruft danach selbst wieder hierher.
-  if (Object.keys(pendingFuerKonto()).length) return;
-  if (tipptGerade()) { nachladenTimer = setTimeout(ladeFrischNach, 4000); return; }
+  if (!synchronisiereLaeuft && Object.keys(pendingFuerKonto()).length) return;
+  if (beschaeftigt()) { nachladenTimer = setTimeout(ladeFrischNach, 2000); return; }
   // visibilitychange und focus kommen oft im selben Moment.
   if (Date.now() - letztesNachladen < 3000) return;
   letztesNachladen = Date.now();
@@ -2851,9 +2873,18 @@ async function ladeFrischNach() {
   } catch (e) { return; }
   if (!antwort || !Array.isArray(antwort.listen)) return;
   meldeServerWiederDa();
-  // Waehrend der Abfrage hier etwas geaendert: den eigenen Stand behalten,
-  // save() gleicht ihn ohnehin mit dem Server ab.
-  if (aenderungen !== zaehlerVorher || saving || tipptGerade()) return;
+  // Waehrend der Abfrage hier etwas geaendert: diese Antwort ist ueberholt,
+  // gleich neu holen.
+  if (aenderungen !== zaehlerVorher || beschaeftigt()) {
+    letztesNachladen = 0;
+    nachladenTimer = setTimeout(ladeFrischNach, 2000);
+    return;
+  }
+  setzeFrischenStandEin(antwort);
+}
+
+// Gezeichnet wird nur, wenn sich wirklich etwas geaendert hat.
+function setzeFrischenStandEin(antwort) {
   const vorher = JSON.stringify([listen, daten]);
   const warAktiv = aktiveListe;
   uebernimmServerAntwort(antwort);
@@ -5468,7 +5499,77 @@ function meldeZuvieleKonten() {
   snackInfo("In diesem Browser sind schon zu viele Konten angemeldet – melde erst eins ab.");
 }
 
+// ---------- Start mit dem gespeicherten Stand (seit 27.12.2026) ----------
+// Liegt auf dem Geraet ein Stand, steht er sofort da, und der vom Server wird
+// eingesetzt, sobald er kommt. Vorher blieb die Seite bis zur Antwort leer
+// (hoechstens START_FRIST_MS). Ohne gespeicherten Stand, mit ?beitreten= oder
+// ?weiter= entscheidet wie bisher erst die Antwort, was zu sehen ist.
+function kannSofortStarten() {
+  return !!ladeCacheLokal()
+    && !new URLSearchParams(location.search).has("beitreten")
+    && !sessionStorage.getItem(WEITER_SCHLUESSEL);
+}
+
+async function starteSofort() {
+  const zaehlerVorher = aenderungen;
+  // Gilt als "gerade nachgeladen": focus/visibilitychange fragen nicht doppelt.
+  const gestartet = letztesNachladen = Date.now();
+  const anfrage = fetch(API_BASE, { cache: "no-store" }).catch(() => null);
+  // render() braucht die Skripte, die nach diesem hier kommen.
+  if (document.readyState === "loading") {
+    await new Promise(ok => document.addEventListener("DOMContentLoaded", ok, { once: true }));
+  }
+  wiederherstellenAusCache();
+  zeigeAktiveListe();
+  render();
+
+  let res;
+  try {
+    res = await mitFrist(anfrage, START_FRIST_MS);
+  } catch (e) {   // Frist um: "Offline" zeigen und weiter warten
+    serverErreichbar = false;
+    aktualisiereOfflineAnzeige();
+    res = await anfrage;
+  }
+  if (res && res.status === 401) {
+    // Sitzung abgelaufen: anmelden, dann frisch starten. Ein Speichern aus dem
+    // Moment davor kommt vorher noch durch.
+    await login();
+    while (saving || nachzuholen.size) await new Promise(ok => setTimeout(ok, 100));
+    location.reload();
+    return;
+  }
+  if (res && res.status === 403) {
+    const d = await res.json().catch(() => ({}));
+    zeigeGesperrt(d.error);
+    return;
+  }
+  const antwort = res && res.ok ? await res.json().catch(() => null) : null;
+  meldeZuvieleKonten();
+  if (!antwort || !Array.isArray(antwort.listen)) {
+    serverErreichbar = false;
+    aktualisiereOfflineAnzeige();
+    versucheAusstehendeZuSynchronisieren();
+    return;
+  }
+  meldeServerWiederDa();
+  zeigeAppAbschnitt();
+  // Inzwischen hat ein neuerer Abruf uebernommen (sehr langsames Netz).
+  if (letztesNachladen !== gestartet) { versucheAusstehendeZuSynchronisieren(); return; }
+  if (aenderungen !== zaehlerVorher || beschaeftigt()) {
+    // Hier ist schon etwas passiert: nicht darueberschreiben, sondern neu
+    // holen, sobald nichts mehr offen ist.
+    letztesNachladen = 0;
+    versucheAusstehendeZuSynchronisieren();
+    ladeFrischNach();
+    return;
+  }
+  setzeFrischenStandEin(antwort);
+  versucheAusstehendeZuSynchronisieren();
+}
+
 (async function init() {
+  if (kannSofortStarten()) return starteSofort();
   await loadState();
   meldeZuvieleKonten();
   if (evtlWeiterleiten()) return;   // ?weiter=<url> aus dem Dashboard
