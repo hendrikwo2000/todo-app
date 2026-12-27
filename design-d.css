@@ -1619,3 +1619,13 @@ html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #zt
   width: 38px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .45;
 }
 html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) .blatt-kopf .blatt-titel { top: calc(50% + 9px); }
+
+/* Immer nur ein Blatt: das untere ist versteckt, das neue faehrt nicht herein. */
+html.d-klein .blatt-darunter { visibility: hidden !important; }
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > :is(.admin-popup-box, .kal-popup-box).ohne-anim { animation: none !important; }
+/* Unter dem Blatt nichts durchscheinen lassen: iOS rechnet seine schwebende Leiste
+   ueber der Tastatur nicht zum sichtbaren Bereich. */
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > :is(.admin-popup-box, .kal-popup-box) {
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, .35), 0 50vh 0 0 var(--bg), 0 100vh 0 0 var(--bg) !important;
+}
+html.d-klein .kopf-ok.haken-grau { background: var(--fuellung) !important; color: var(--muted) !important; box-shadow: none !important; }

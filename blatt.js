@@ -94,22 +94,124 @@
     return true;
   }
 
-  // ---------- Oeffnen und Schliessen beobachten ----------
-  const zuruecksetzen = f => { kasten(f)?.style.removeProperty("--blatt-h"); };
+  // ---------- Immer nur EIN Blatt ----------
+  // Kommt ueber einem Blatt ein zweites (Bereich anlegen aus "Neu", Zeit
+  // nachtragen aus der Zeiterfassung) oder wechselt "Neu" zwischen ToDo und
+  // Termin, soll es aussehen, als aendere sich dasselbe Blatt: das neue faehrt
+  // nicht herein, uebernimmt die Hoehe, und das untere wird solange versteckt.
+  const hoehe = new WeakMap();   // zuletzt gemessene Hoehe je Fenster
+  const groesse = new ResizeObserver(liste => {
+    for (const m of liste) if (m.target.offsetHeight) hoehe.set(m.target.parentElement, m.target.offsetHeight);
+  });
+  let oben = null, offenVorher = [];
+
+  function setzeOhneUebergang(box, wert) {
+    box.classList.add("zieht");
+    if (wert) box.style.setProperty("--blatt-h", wert);
+    else box.style.removeProperty("--blatt-h");
+  }
+
+  function ordne() {
+    const offen = [...document.querySelectorAll(BLAETTER)].filter(f => !f.hidden)
+      .map((f, i) => ({ f, i, z: Number(getComputedStyle(f).zIndex) || 0 }))
+      .sort((a, b) => a.z - b.z || a.i - b.i).map(x => x.f);
+    const neu = offen[offen.length - 1] || null;
+    for (const f of offen) f.classList.toggle("blatt-darunter", amHandy() && f !== neu);
+    if (neu !== oben && neu && oben && amHandy()) {
+      const box = kasten(neu), vorher = hoehe.get(oben);
+      if (box && vorher) {
+        if (!offenVorher.includes(neu)) {
+          // Es kommt etwas darueber (oder an die Stelle): gleiche Hoehe, ohne Hereinfahren.
+          box.classList.add("ohne-anim");
+          if (vorher > box.offsetHeight) setzeOhneUebergang(box, vorher + "px");
+          requestAnimationFrame(() => box.classList.remove("zieht"));
+        } else {
+          // Zurueck nach unten: von der Hoehe des oberen sanft auf die eigene.
+          const eigene = box.style.getPropertyValue("--blatt-h");
+          setzeOhneUebergang(box, vorher + "px");
+          box.offsetHeight;   // Zwischenstand anwenden
+          box.classList.remove("zieht");
+          if (eigene) box.style.setProperty("--blatt-h", eigene);
+          else box.style.removeProperty("--blatt-h");
+        }
+      }
+    }
+    oben = neu;
+    offenVorher = offen;
+  }
+
+  const zuruecksetzen = f => {
+    f.classList.remove("blatt-darunter");
+    const box = kasten(f);
+    box?.style.removeProperty("--blatt-h");
+    box?.classList.remove("ohne-anim", "zieht");
+  };
   const merke = f => {
+    const box = kasten(f);
+    if (box) groesse.observe(box);
     if (f.hidden) zuruecksetzen(f);
     else ausgang.set(f, stand(f));
   };
   const beobachter = new MutationObserver(liste => {
     for (const m of liste) {
       if (m.type === "attributes") merke(m.target);
-      else for (const n of m.addedNodes) if (n.nodeType === 1 && n.matches(BLAETTER)) merke(n);
+      else for (const n of m.addedNodes) if (n.nodeType === 1 && n.matches(BLAETTER)) { merke(n); beobachteInhalt(n); }
     }
+    ordne();
+    pruefeBald();
   });
+  // Inhalt, der sich neu baut (Termin), bekommt seinen Haken neu geprueft.
+  const inhalt = new MutationObserver(() => pruefeBald());
+  const beobachteInhalt = f => inhalt.observe(f, { childList: true, subtree: true });
   for (const f of document.querySelectorAll(BLAETTER)) {
     beobachter.observe(f, { attributes: true, attributeFilter: ["hidden"] });
+    beobachteInhalt(f);
+    const box = kasten(f);
+    if (box) groesse.observe(box);
   }
   beobachter.observe(document.body, { childList: true });
+
+  // ---------- Grauer Haken ----------
+  // Beim Anlegen ohne Namen und beim Bearbeiten ohne Aenderung ist ✓ grau. Das
+  // ToDo- und das Termin-Bearbeiten regeln das selbst (disabled). Hier nur eine
+  // Klasse: "disabled" setzen die Fenster beim Speichern selbst.
+  function hakenGrau(f) {
+    const leer = sel => !f.querySelector(sel)?.value.trim();
+    const gleich = () => ausgang.has(f) && ausgang.get(f) === stand(f);
+    switch (true) {
+      case f.id === "anlegenPopup": return leer("#anlegenTitel");
+      case f.id === "kalTerminPopup": return formularFelder?.modus === "neu" && !formularFelder.titel.trim();
+      case f.id === "gewDialog": return leer("#gewName") || (/bearbeiten/i.test(f.querySelector(".blatt-titel")?.textContent) && gleich());
+      case f.id === "ztDialog": return !document.getElementById("ztDialogLoeschen").hidden && gleich();
+      case f.matches(".konto-fenster"): return gleich();
+      case f.matches(".thema-fenster"): return leer(".eingabe-feld");
+      case f.matches(".bereich-fenster"):
+        return leer(".eingabe-feld") || (/bearbeiten/i.test(f.querySelector(".blatt-titel")?.textContent) && gleich());
+      default: return false;
+    }
+  }
+  let pruefung = 0;
+  function pruefeBald() {
+    cancelAnimationFrame(pruefung);
+    pruefung = requestAnimationFrame(() => {
+      for (const f of document.querySelectorAll(BLAETTER)) {
+        if (f.hidden) continue;
+        const grau = amHandy() && hakenGrau(f);
+        for (const k of f.querySelectorAll(".kopf-ok")) {
+          k.classList.toggle("haken-grau", grau);
+          if (grau) k.setAttribute("aria-disabled", "true");
+          else k.removeAttribute("aria-disabled");
+        }
+      }
+    });
+  }
+  for (const art of ["input", "change", "click", "keyup"]) document.addEventListener(art, pruefeBald, true);
+  window.addEventListener("click", e => {
+    if (e.target instanceof Element && e.target.closest(".haken-grau")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
 
   // ---------- Ziehen ----------
   let zug = null, schluckeBis = 0;
