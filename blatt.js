@@ -172,7 +172,9 @@
   let oben = null, offenVorher = [];
 
   function setzeOhneUebergang(box, wert) {
-    box.classList.add("zieht");
+    // Mit offener Tastatur gibt das CSS die volle Hoehe vor - "zieht" schaltete das
+    // fuer einen Moment ab, und das Blatt sackte sichtbar ab.
+    if (!mitTastatur()) box.classList.add("zieht");
     if (wert) box.style.setProperty("--blatt-h", wert);
     else box.style.removeProperty("--blatt-h");
   }
@@ -423,8 +425,7 @@
     // kommenden Tastatur - iOS schoebe die ganze Seite nach oben. Dann nur
     // einblenden, das Feld steht gleich an seinem Platz.
     if (box.getAnimations?.().some(a => a.animationName === "blatt-hoch")) box.classList.add("mit-tastatur");
-    box.classList.add("zieht");   // ohne Uebergang, sonst schiebt iOS die Seite
-    box.style.setProperty("--blatt-h", "100dvh");
+    setzeOhneUebergang(box, "100dvh");   // ohne Uebergang, sonst schiebt iOS die Seite
     requestAnimationFrame(() => box.classList.remove("zieht"));
   });
   function sichtfeld() {

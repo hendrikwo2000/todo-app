@@ -2659,7 +2659,7 @@ function baueTerminFormular(tag, termin) {
   // Wechsel ToDo | Termin die Leiste ueber der Tastatur um.
   titel.autocomplete = "off";
   titel.placeholder = f.ausNeu ? "Was steht an?" : "Titel";
-  titel.setAttribute("aria-label", "Titel des Termins");
+  titel.setAttribute("aria-label", "Titel");
   titel.value = f.titel;
   titel.addEventListener("input", () => {
     f.titel = titel.value;
