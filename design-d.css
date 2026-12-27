@@ -1642,3 +1642,5 @@ html.d-klein #kalTerminPopup .kal-form-inhalt > .blatt-kopf .blatt-titel { top: 
 
 @keyframes blatt-einblenden { from { opacity: 0; } to { opacity: 1; } }
 html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > :is(.admin-popup-box, .kal-popup-box).mit-tastatur:not(.ohne-anim) { animation: blatt-einblenden .18s ease-out !important; }
+/* Wechsel ToDo | Termin: nichts faehrt oder blendet neu ein. */
+html.d-klein.d-wechsel :is(#anlegenPopup, #kalTerminPopup) > :is(.admin-popup-box, .kal-popup-box) { animation: none !important; }

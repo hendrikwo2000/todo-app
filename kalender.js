@@ -2408,7 +2408,8 @@ function oeffneTerminFormular(tag, termin) {
   // die Tastatur gleich offen ist (seit 23.11.2026, Hendriks Wunsch; vorher nur
   // am Rechner, weil die Tastatur den halben Dialog aus dem Bild schob). Beim
   // blossen Ansehen saehe ein blinkender Cursor nach Bearbeiten aus.
-  if (feld && formularFelder.modus === "neu") feld.focus();
+  // Beim Wechsel ToDo | Termin fokussiert anlegenZumTermin selbst, nach dem letzten Zeichnen.
+  if (feld && formularFelder.modus === "neu" && !window.blattWechsel) feld.focus();
 }
 
 // Was sich im Formular aendern kann (ohne die Wiederholung - deren Regel wird erst
@@ -2476,7 +2477,8 @@ function schliesseTerminFormular() {
 function zeichneTerminPopup() {
   // Erst den Fokus abgeben: verschwindet ein fokussiertes Feld einfach aus der Seite,
   // laesst iOS die Leiste ueber der Tastatur stehen.
-  if (kalTerminBox.contains(document.activeElement)) document.activeElement.blur();
+  // Nur beim Schliessen: beim Neuzeichnen folgt gleich das neue Feld.
+  if (!formularOffen && kalTerminBox.contains(document.activeElement)) document.activeElement.blur();
   kalTerminPopup.hidden = !formularOffen;
   // Aus dem Neu-Fenster: dieselbe Lage und Groesse wie dort (style.css).
   kalTerminPopup.classList.toggle("wie-neu", !!(formularOffen && formularFelder && formularFelder.ausNeu));
@@ -2841,8 +2843,10 @@ function baueNeuKopf(f) {
         const mit = { titel: f.titel, notiz: f.notiz, ...(f.neuVorgabe || {}) };
         // Das ToDo-Fenster faehrt nicht noch einmal ein (html.d-wechsel, design-d.css).
         document.documentElement.classList.add("d-wechsel");
-        schliesseTerminFormular();
-        window.anlegenZuToDo?.(mit);
+        anlegenWechsel(() => {
+          window.anlegenZuToDo?.(mit);   // erst das neue Fenster, dann das alte zu
+          schliesseTerminFormular();
+        });
       });
     }
     reiter.appendChild(b);

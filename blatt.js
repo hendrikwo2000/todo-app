@@ -117,7 +117,8 @@
   }
 
   function geist(f) {
-    if (!amHandy() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Beim Wechsel ToDo | Termin bleibt es bei dem einen Blatt.
+    if (!amHandy() || window.blattWechsel || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const tag = f.id === "kalTagPopup";
     const box = tag ? f.querySelector('.kal-tagkarte[data-schritt="0"]') : kasten(f);
     if (!f.isConnected || !box?.offsetHeight) return;
@@ -387,7 +388,9 @@
   // Der Tipp darueber soll das Feld nicht verlassen (sonst speicherte er einen
   // getippten Unterpunkt, bevor die Rueckfrage kommt).
   window.addEventListener("mousedown", e => {
-    if (amHandy() && e.target instanceof Element && e.target.matches(BLAETTER)) e.preventDefault();
+    // Ebenso der Umschalter ToDo | Termin: die Tastatur bleibt dabei offen.
+    if (amHandy() && e.target instanceof Element
+        && (e.target.matches(BLAETTER) || e.target.closest(".anlegen-reiter"))) e.preventDefault();
   }, true);
 
   // ---------- Fokus beim Schliessen abgeben ----------

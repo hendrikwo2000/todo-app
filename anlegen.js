@@ -61,6 +61,16 @@ const anlegenUpNeu       = document.getElementById("anlegenUnterpunktNeu");
 // angelegt werden sie erst mit dem ToDo.
 let anlegenPunkte = [];
 
+// Wechsel ToDo | Termin am Handy: erst das neue Fenster mit Fokus, dann das alte
+// zu - so bleibt die Tastatur durchgehend offen. War sie zu, bleibt sie zu.
+let wechselOhneTastatur = false;
+function anlegenWechsel(umschalten) {
+  wechselOhneTastatur = istKlein() && !document.activeElement?.matches("input, textarea");
+  window.blattWechsel = true;
+  try { umschalten(); }
+  finally { wechselOhneTastatur = false; window.blattWechsel = false; }
+}
+
 // Was beim Oeffnen mitkam (seit 19.11.2026): tag = Tag aus der Tageskarte
 // (Termin-Beginn bzw. "bis"), ohneBereich = kein ＋ am Bereich (aus dem
 // Kalender heraus ergibt ein neuer Bereich keinen Sinn - Hendriks Wahl).
@@ -119,7 +129,7 @@ function oeffneAnlegen(vorgabe = {}) {
   // Termin gewuenscht (Kalender, ＋ der Tageskarte), aber ohne Google geht keiner: dasselbe
   // Fenster, mit dem Reiter "Termin" und dem Weg zum Verbinden (seit 20.12.2026).
   if (vorgabe.art === "termin" && !termin && googleZustand.moeglich) waehleAnlegenArt("termin");
-  else anlegenTitel.focus();
+  else if (!wechselOhneTastatur) anlegenTitel.focus();
 }
 
 // Die vorgemerkten Unterpunkte als Zeilen wie im Bearbeiten-Fenster (Kreis,
@@ -192,7 +202,10 @@ anlegenGoogleKnopf.addEventListener("click", () => { location.href = kontoAdress
 function waehleAnlegenArt(art) {
   // Termin: das volle Formular uebernimmt (kalender.js), mit dem, was schon
   // getippt ist.
-  if (art === "termin" && anlegenTerminMoeglich()) { anlegenZumTermin(anlegenTitel.value, anlegenNotiz.value, true); return; }
+  if (art === "termin" && anlegenTerminMoeglich()) {
+    anlegenWechsel(() => anlegenZumTermin(anlegenTitel.value, anlegenNotiz.value, true));
+    return;
+  }
   // Der Umschalter: ToDo | Termin. Termin gibt es, sobald Google hier moeglich ist -
   // mit Schreibrecht als Formular, sonst als Hinweis (siehe oben).
   const hinweis = art === "termin";
@@ -216,7 +229,7 @@ function waehleAnlegenArt(art) {
   anlegenTitel.placeholder = "Was ist zu tun?";
   for (const z of anlegenForm.querySelectorAll("[data-fuer]")) z.hidden = z.dataset.fuer !== art;
   zeigeAnlegenThema();
-  anlegenTitel.focus();
+  if (!wechselOhneTastatur) anlegenTitel.focus();
 }
 
 // Ins volle Termin-Formular, an derselben Stelle und im selben Kopf.
@@ -224,7 +237,7 @@ function waehleAnlegenArt(art) {
 // einmal ein (html.d-wechsel, design-d.css; aufgeraeumt in ansichten.js).
 function anlegenZumTermin(titel, notiz, wechsel = false) {
   if (wechsel) document.documentElement.classList.add("d-wechsel");
-  schliesseAnlegen();
+  else schliesseAnlegen();
   // false: ein Serientermin mit Aenderungen fragt erst nach dem Umfang (kalender.js);
   // das Formular ist dann noch das alte und darf nicht mit den Neu-Werten befuellt werden.
   if (oeffneTerminFormular(anlegenStartTag(), null) === false || !formularFelder) return;
@@ -239,7 +252,9 @@ function anlegenZumTermin(titel, notiz, wechsel = false) {
   // Tastatur das halbe Fenster wegschob). Laeuft noch im selben Tipp, den iOS
   // fuer eine Tastatur braucht.
   const feld = kalTerminBox.querySelector(".kal-form-titel");
-  if (feld) feld.focus();
+  if (feld && !wechselOhneTastatur) feld.focus();
+  // Beim Wechsel geht das ToDo-Fenster erst jetzt zu - ohne blur().
+  if (wechsel) anlegenPopup.hidden = true;
 }
 
 // "Ohne Bereich" zuerst, dann die Bereiche der aktiven Liste in ihrer
