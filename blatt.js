@@ -97,6 +97,68 @@
     return true;
   }
 
+  const alle = () => [...document.querySelectorAll(BLAETTER)].filter(f => !f.matches(".blatt-geist"));
+
+  // ---------- Hinausgleiten ----------
+  // Die Fenster verschwinden sofort (hidden oder remove). Damit das Blatt so
+  // ruhig geht, wie es kommt, gleitet an seiner Stelle eine Kopie hinaus. Sie
+  // entsteht im Moment davor, solange der Inhalt noch da ist.
+  const HIDDEN = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "hidden");
+  const vorbereitet = new WeakSet();
+  function hinaus(f) {
+    if (vorbereitet.has(f) || f.matches(".blatt-geist")) return;
+    vorbereitet.add(f);
+    Object.defineProperty(f, "hidden", {
+      configurable: true,
+      get() { return HIDDEN.get.call(this); },
+      set(v) { if (v && !HIDDEN.get.call(this)) geist(this); HIDDEN.set.call(this, v); },
+    });
+    f.remove = () => { geist(f); Element.prototype.remove.call(f); };
+  }
+
+  function geist(f) {
+    if (!amHandy() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const tag = f.id === "kalTagPopup";
+    const box = tag ? f.querySelector('.kal-tagkarte[data-schritt="0"]') : kasten(f);
+    if (!f.isConnected || !box?.offsetHeight) return;
+    const g = f.cloneNode(true);
+    // Gleiche Namen wuerden Auswahlknoepfe im Original abwaehlen.
+    for (const e of g.querySelectorAll("[name]")) e.removeAttribute("name");
+    g.classList.add("blatt-geist");
+    g.classList.remove("blatt-darunter", "zieht");
+    g.setAttribute("aria-hidden", "true");
+    g.inert = true;
+    const teile = e => [e, ...e.querySelectorAll("*")];
+    const rollen = teile(f).map(e => [e.scrollTop, e.scrollLeft]);
+    const rahmen = f.getBoundingClientRect(), hoch = box.offsetHeight;
+    queueMicrotask(() => {
+      // Tritt ein anderes Blatt an seine Stelle oder liegt darunter noch eines,
+      // bleibt es bei dem einen - ohne Hinausgleiten.
+      if (!tag && alle().some(x => !x.hidden)) return;
+      document.body.appendChild(g);
+      const gBox = tag ? g.querySelector('.kal-tagkarte[data-schritt="0"]') : kasten(g);
+      const fest = (e, name, wert) => e.style.setProperty(name, wert, "important");
+      if (!tag) { fest(g, "top", rahmen.top + "px"); fest(g, "height", rahmen.height + "px"); }
+      fest(g, "pointer-events", "none");
+      fest(gBox, "height", hoch + "px");
+      fest(gBox, "animation", "none");
+      fest(gBox, "transition", "none");
+      teile(g).forEach((e, i) => { if (rollen[i]) [e.scrollTop, e.scrollLeft] = rollen[i]; });
+      // Dauer und Kurve wie beim Hereinfahren (design-d.css).
+      const dauer = tag ? 240 : 300;
+      gBox.animate([{ translate: "0 0" }, { translate: "0 100%" }],
+        { duration: dauer, easing: tag ? "cubic-bezier(.32, .72, 0, 1)" : "cubic-bezier(.2, .9, .3, 1)", fill: "forwards" });
+      if (!tag) {
+        fest(g, "transition", `background-color ${dauer}ms ease`);
+        g.offsetHeight;
+        fest(g, "background-color", "transparent");
+      }
+      setTimeout(() => Element.prototype.remove.call(g), dauer);
+    });
+  }
+  const tagKarte = document.getElementById("kalTagPopup");
+  if (tagKarte) hinaus(tagKarte);
+
   // ---------- Immer nur EIN Blatt ----------
   // Kommt ueber einem Blatt ein zweites (Bereich anlegen aus "Neu", Zeit
   // nachtragen aus der Zeiterfassung) oder wechselt "Neu" zwischen ToDo und
@@ -115,7 +177,7 @@
   }
 
   function ordne() {
-    const offen = [...document.querySelectorAll(BLAETTER)].filter(f => !f.hidden)
+    const offen = alle().filter(f => !f.hidden)
       .map((f, i) => ({ f, i, z: Number(getComputedStyle(f).zIndex) || 0 }))
       .sort((a, b) => a.z - b.z || a.i - b.i).map(x => x.f);
     const neu = offen[offen.length - 1] || null;
@@ -150,6 +212,7 @@
     box?.classList.remove("ohne-anim", "zieht", "mit-tastatur");
   };
   const merke = f => {
+    hinaus(f);
     const box = kasten(f);
     if (box) groesse.observe(box);
     if (f.hidden) { gibFokusAb(f); zuruecksetzen(f); }
@@ -158,7 +221,7 @@
   const beobachter = new MutationObserver(liste => {
     for (const m of liste) {
       if (m.type === "attributes") merke(m.target);
-      else for (const n of m.addedNodes) if (n.nodeType === 1 && n.matches(BLAETTER)) { merke(n); beobachteInhalt(n); }
+      else for (const n of m.addedNodes) if (n.nodeType === 1 && n.matches(BLAETTER) && !n.matches(".blatt-geist")) { merke(n); beobachteInhalt(n); }
     }
     ordne();
     pruefeBald();
@@ -166,7 +229,7 @@
   // Inhalt, der sich neu baut (Termin), bekommt seinen Haken neu geprueft.
   const inhalt = new MutationObserver(() => pruefeBald());
   const beobachteInhalt = f => inhalt.observe(f, { childList: true, subtree: true });
-  for (const f of document.querySelectorAll(BLAETTER)) {
+  for (const f of alle()) {
     beobachter.observe(f, { attributes: true, attributeFilter: ["hidden"] });
     beobachteInhalt(f);
     const box = kasten(f);
@@ -197,7 +260,7 @@
   function pruefeBald() {
     cancelAnimationFrame(pruefung);
     pruefung = requestAnimationFrame(() => {
-      for (const f of document.querySelectorAll(BLAETTER)) {
+      for (const f of alle()) {
         if (f.hidden) continue;
         const grau = amHandy() && hakenGrau(f);
         for (const k of f.querySelectorAll(".kopf-ok")) {
@@ -276,7 +339,8 @@
     else ziel = runter || z.neu < mitte() * (1 - WEG) ? "zu" : "mitte";
 
     if (ziel === "zu") {
-      z.box.style.setProperty("--blatt-h", z.hoehe + "px");
+      // Ohne Rueckfrage gleitet es von dort hinaus, wo der Finger es gelassen hat.
+      if (geaendert(z.fenster)) z.box.style.setProperty("--blatt-h", z.hoehe + "px");
       schliesse(z.fenster);
       return;
     }

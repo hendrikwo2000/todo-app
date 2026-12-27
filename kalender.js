@@ -5283,12 +5283,13 @@ kalTagKarte.querySelector(".kal-tagkarte-plus")
   .addEventListener("click", () => {
     if (kalAuswahl) oeffneAnlegen({ art: "termin", tag: kalAuswahl, ohneBereich: true });
   });
-// Das Blatt folgt dem Finger stufenlos und bleibt stehen, wo man loslaesst. Ein
-// schneller Schubs nach oben macht es bildschirmfuellend, nach unten schliesst
-// es. Die Liste darin scrollt nur, wenn das Blatt nicht mitgehen soll: ganz
-// oben ausgefahren, oder beim Ziehen nach unten mitten in der Liste.
+// Drei Stufen wie die anderen Blaetter (blatt.js): Mitte, oben, zu. Ein Wisch
+// geht immer nur eine Stufe weiter - von oben also nie gleich zu. Die Liste
+// darin scrollt nur, wenn das Blatt nicht mitgehen soll: ganz oben ausgefahren,
+// oder beim Ziehen nach unten mitten in der Liste.
 const BLATT_SCHUBS = 0.5;   // px je ms
 let blattZug = null;
+function blattMitte() { return Math.round(window.innerHeight * 0.44); }   // wie 44vh in design-d.css
 function blattMax() {
   const unten = parseFloat(kalTagPopup.style.getPropertyValue("--blatt-unten")) || 0;
   const oben = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 0;
@@ -5297,6 +5298,7 @@ function blattMax() {
 kalTagKarte.addEventListener("touchstart", e => {
   blattZug = istKlein() && e.touches.length === 1
     ? { x: e.touches[0].clientX, y: e.touches[0].clientY, hoehe: kalTagKarte.offsetHeight,
+        vonOben: kalTagKarte.offsetHeight > (blattMitte() + blattMax()) / 2,
         achse: null, letztesY: e.touches[0].clientY, zeit: e.timeStamp, tempo: 0 }
     : null;
 }, { passive: true });
@@ -5318,7 +5320,10 @@ kalTagKarte.addEventListener("touchmove", e => {
   z.tempo = (y - z.letztesY) / Math.max(1, e.timeStamp - z.zeit);
   z.letztesY = y;
   z.zeit = e.timeStamp;
-  blattHoehe = Math.round(Math.min(blattMax(), Math.max(0, z.hoehe - dy)));
+  let h = z.hoehe - dy;
+  // Von oben nur bis zur Mitte, darunter gibt das Blatt kaum noch nach.
+  if (z.vonOben && h < blattMitte()) h = blattMitte() - (blattMitte() - h) * 0.12;
+  blattHoehe = Math.round(Math.min(blattMax(), Math.max(0, h)));
   setzeBlatt();
 }, { passive: false });
 function blattLoslassen(e) {
@@ -5327,8 +5332,12 @@ function blattLoslassen(e) {
   if (!z || z.achse !== "blatt") return;
   kalTagPopup.classList.remove("zieht");
   const tempo = e.timeStamp - z.zeit > 90 ? 0 : z.tempo;   // stillgehalten = kein Schubs
-  if (tempo < -BLATT_SCHUBS) blattHoehe = blattMax();
-  else if (tempo > BLATT_SCHUBS || blattHoehe < window.innerHeight * 0.2) { schliesseTagKarte(); return; }
+  const hoch = tempo < -BLATT_SCHUBS, runter = tempo > BLATT_SCHUBS;
+  const halb = (blattMitte() + blattMax()) / 2;
+  if (z.vonOben) blattHoehe = runter || blattHoehe < halb ? null : blattMax();
+  else if (hoch || blattHoehe > halb) blattHoehe = blattMax();
+  else if (runter || blattHoehe < blattMitte() * 0.7) { schliesseTagKarte(); return; }
+  else blattHoehe = null;   // Mitte
   setzeBlatt();
 }
 kalTagKarte.addEventListener("touchend", blattLoslassen);

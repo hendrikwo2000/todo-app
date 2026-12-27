@@ -249,7 +249,8 @@ Mitte, Gewohnheiten, Zeiterfassung und Statistik oben. Ein Wisch geht immer nur
 eine Stufe weiter, von oben also erst in die Mitte. Mit offener Tastatur ist das
 Blatt oben; wischt man es in die Mitte, geht die Tastatur zu. Aus der Mitte nach
 unten wischen oder darüber tippen schließt wie das ✕, also ohne zu speichern.
-Sind Felder geändert, fragt die App vorher. Einstellungen
+Sind Felder geändert, fragt die App vorher. Die Karte eines Tages im Kalender hat
+dieselben drei Stufen. Einstellungen
 und Hilfe sind keine Blätter.
 
 **Bereiche**
