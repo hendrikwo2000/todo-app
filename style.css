@@ -176,20 +176,6 @@ html.ohne-zoom { touch-action: pan-x pan-y; }
 
 /* display:flex unten schlaegt sonst das eingebaute [hidden] des Browsers -
    siehe die anderen [hidden]-Zeilen in dieser Datei. */
-.offline-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--col-bg);
-  border: 1px solid var(--yellow);
-  border-radius: 9px;
-  color: var(--text);
-  font-size: 13.5px;
-  line-height: 1.4;
-  padding: 8px 13px;
-  margin-bottom: 14px;
-}
-.offline-banner[hidden] { display: none; }
 
 .btn {
   border: 1px solid var(--line);
@@ -211,24 +197,16 @@ html.ohne-zoom { touch-action: pan-x pan-y; }
   color: #fff;
 }
 .btn.primary:hover { filter: brightness(1.06); color: #fff; }
-.btn.add-cat {
-  color: var(--muted);
-  background: transparent;
-  border-color: transparent;
-}
-.btn.add-cat:hover { color: var(--accent); background: var(--row); border-color: var(--line); }
-.btn.icon-only { padding: 7px 10px; font-size: 16px; line-height: 1; }
 /* Rechtsbuendig in der Kopfzeile: schiebt sich ueber den frei bleibenden
    Platz nach rechts, ohne den restlichen Knoepfen ihre Position zu nehmen.
    Das margin-left:auto traegt nur das ZAHNRAD als erstes der beiden -
    zwei auto-Raender wuerden sich den freien Platz TEILEN und das Zahnrad in
    der Mitte der Kopfzeile absetzen. Aussen steht der Umschalter, siehe
    index.html. */
-#einstellungenBtn { margin-left: auto; }
 /* Beide Zahnraeder (Kopfzeile und Kalender): eigene display-Regel auf .btn
    schlaegt sonst das eingebaute [hidden] des Browsers, und sie stuenden schon
    auf dem Sperrbildschirm. */
-#einstellungenBtn[hidden], .ein-knopf[hidden] { display: none; }
+.ein-knopf[hidden] { display: none; }
 
 /* ---------- Umschalter Liste / Kalender ---------- */
 /* Zwei Haelften in einer Pille, die aktive liegt als hellere Karte obenauf -
@@ -244,48 +222,11 @@ html.ohne-zoom { touch-action: pan-x pan-y; }
    Falle wie bei .offline-banner und #einstellungenBtn. Heute versteckt sie
    niemand per Attribut; die Zeile steht hier, damit es beim naechsten Mal
    nicht stillschweigend nicht wirkt. */
-.ansicht-schalter[hidden] { display: none; }
-.ansicht-schalter {
-  display: inline-flex;
-  flex: none;
-  padding: 2px;
-  gap: 2px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--col-bg);
-}
-.ansicht-seg {
-  border: 0;
-  border-radius: 8px;
-  padding: 4px 10px;
-  background: none;
-  font: inherit;
-  font-size: 15px;
-  line-height: 1.2;
-  cursor: pointer;
-  /* Symbole nehmen keine Textfarbe an - der ausgeschaltete Zustand braucht
-     deshalb die Deckkraft. Mit color allein leuchteten beide Haelften gleich
-     hell, und man saehe nur noch am Kaestchen, welche gilt. */
-  opacity: .45;
-  transition: background .15s, opacity .15s;
-}
-.ansicht-seg:hover { opacity: .8; }
-.ansicht-seg[aria-pressed="true"] {
-  background: var(--row);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .10);
-  opacity: 1;
-  cursor: default;
-}
 /* Am Handy eine Spur kleiner - dort steht die Pille neben einer
    24px-Ueberschrift statt neben 14px-Knoepfen und wirkt sonst groesser, als
    sie ist. Beide Haelften bleiben ueber 30px breit und damit sicher zu
    treffen. */
-@media (max-width: 480px) {
-  .ansicht-schalter { border-radius: 8px; }
-  .ansicht-seg { padding: 2px 8px; font-size: 14px; border-radius: 6px; }
-}
 /* Gleiche Falle wie oben: display:inline-flex/flex schlaegt [hidden]. */
-.ansicht-seg[hidden] { display: none; }
 
 /* Die Pille beantwortet nur noch "Streifen auf oder zu": 📋 = zu, 📅 = auf.
    Sie hatte einmal ein drittes Segment (🔥 fuer den Fokus) - drei Knoepfe in
@@ -307,7 +248,7 @@ html.ohne-zoom { touch-action: pan-x pan-y; }
   /* Unsichtbarer Umbruch-Punkt statt flex-basis:100% auf addTodoBtn - der
      haette die beiden Knoepfe wieder auf getrennte Zeilen verteilt. */
   .topbar::after { content: ""; order: 2; flex-basis: 100%; width: 0; }
-  #addTodoBtn, #addCatBtn, #saveStatus { order: 3; }
+  #saveStatus { order: 3; }
 }
 
 input[type="text"],
@@ -532,34 +473,11 @@ input[type="date"]:focus {
 }
 
 /* Bereichsname im Doppelklick-Bearbeitungsmodus */
-.cat-edit {
-  flex: 1;
-  min-width: 0;
-  font-size: 16px;
-  font-weight: 700;
-  font-family: inherit;
-  padding: 4px 8px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  background: var(--row);
-  color: var(--text);
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
 /* Loeschen (und die Farbauswahl, siehe .farbe-punkt) erscheinen nur im
    Bearbeiten-Modus (Doppelklick auf den Namen). */
-.col-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-}
-.col-actions .act { width: 28px; height: 28px; font-size: 13px; }
 /* Etwas groesser als der Punkt in der alten Position neben dem Namen -
    sitzt hier neben einem 28px-Symbolknopf und braucht eine vergleichbare
    Tippflaeche. */
-.col-actions .farbe-punkt { width: 16px; height: 16px; margin: 0 6px 0 3px; }
 
 /* ---------- Eingabe pro Spalte ---------- */
 .col-add-btn {
@@ -581,78 +499,21 @@ input[type="date"]:focus {
   color: var(--accent);
   border-color: var(--line);
 }
-.col-add.open { display: flex; flex-direction: column; gap: 6px; }
-.add-line { display: flex; gap: 5px; }
-.add-line .add-text { flex: 1; min-width: 0; }
-.add-hint { margin: -2px 0 0; font-size: 11.5px; color: var(--muted); }
 /* Enter legt weiterhin an - der Knopf sagt es nur laut. Rechtsbuendig, damit
    er nicht wie eine zweite Eingabezeile aussieht. */
-.add-knoepfe { display: flex; justify-content: flex-end; }
-.add-icon {
-  border: 1px solid var(--line);
-  background: var(--row);
-  color: var(--muted);
-  min-width: 34px;
-  height: 36px;
-  padding: 0 8px;
-  flex: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  font-family: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: all .12s;
-}
-.add-icon:hover { border-color: var(--accent); color: var(--accent); }
-.add-icon.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
 /* Termin entfernen: bewusst zurueckhaltender als die anderen Icon-Knoepfe
    (📅/🔁/✅) - keine gleichrangige Funktion, sondern eine kleine Aufraeum-
    Aktion direkt am Termin-Feld daneben, kein eigener Kasten noetig. */
-.date-clear {
-  border: none;
-  background: transparent;
-  min-width: 0;
-  width: 24px;
-  padding: 0;
-  color: var(--muted);
-  font-weight: 400;
-}
-.date-clear:hover { color: var(--red); background: transparent; }
 
 /* Termin: nur das Kalender-Icon ist sichtbar, es oeffnet den nativen Dialog.
    Das Datumsfeld bleibt im Layout (showPicker braucht ein gerendertes Feld),
    ist aber unsichtbar und nicht anklickbar. */
-.date-field { position: relative; flex: none; display: flex; }
-.date-field input[type="date"],
-.date-field select {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  pointer-events: none;
-}
 
 /* Touch-Geraete: Auf iOS oeffnet showPicker() kein zusammengeschrumpftes Feld,
    ein Tipp auf das Datumsfeld selbst dagegen immer. Deshalb liegt es hier
    unsichtbar ueber dem Icon und faengt den Tipp ab; das Icon ist nur Optik. */
 @media (pointer: coarse) {
-  .date-field input[type="date"] {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    pointer-events: auto;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .date-field .add-cal { pointer-events: none; }
 
   /* Alle Schliessen-Kreuze auf Fingergroesse. Ein ✕ von rund 23 px Hoehe
      trifft man am Handy nicht zuverlaessig, und danebengetippt heisst hier
@@ -667,8 +528,8 @@ input[type="date"]:focus {
      Rechtsbuendig ausgerichtet, weil rechts vom ✕ immer der Kastenrand liegt:
      dorthin darf die Flaeche wachsen, ohne dem linken Nachbarn ins Gehege zu
      kommen. */
-  .kal-schliessen, .ein-schliessen { position: relative; }
-  .kal-schliessen::after, .ein-schliessen::after {
+  .ein-schliessen { position: relative; }
+  .ein-schliessen::after {
     content: "";
     position: absolute;
     top: 50%;
@@ -682,21 +543,6 @@ input[type="date"]:focus {
    app.js) - ein von Hand gezogenes Feld wuerde beim naechsten Tastendruck
    ohnehin wieder ueberschrieben. overflow-y setzt dieselbe Funktion, sobald
    der Deckel erreicht ist. */
-.col-add .add-note {
-  width: 100%;
-  font-family: inherit;
-  font-size: 13px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--row);
-  color: var(--text);
-  resize: none;
-  overflow-y: hidden;
-  outline: none;
-  transition: border-color .15s, box-shadow .15s;
-}
-.col-add .add-note:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* ---------- ToDo-Liste ---------- */
 .todo-list {
@@ -889,27 +735,6 @@ input[type="date"]:focus {
 .act.edit { font-size: 13px; }
 
 /* Inline-Bearbeiten */
-.edit-row { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
-.edit-row .edit-buttons { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.edit-row input[type="text"] { width: 100%; }
-.edit-row .btn { padding: 6px 11px; font-size: 13px; margin-left: auto; }
-.edit-row .btn + .btn { margin-left: 0; }
-.edit-row .add-icon { height: 32px; }
-.edit-row textarea {
-  width: 100%;
-  font-family: inherit;
-  font-size: 13px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--row);
-  color: var(--text);
-  resize: none;
-  overflow-y: hidden;
-  outline: none;
-  transition: border-color .15s, box-shadow .15s;
-}
-.edit-row textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* Erledigt-Bereich */
 .done-section { display: flex; flex-direction: column; gap: 4px; }
@@ -939,21 +764,6 @@ input[type="date"]:focus {
    Breite statt sich Platz zu teilen. */
 .col-tools { display: flex; gap: 4px; align-items: center; flex: none; }
 .col-tools .col-add-btn { flex: none; width: auto; }
-.col-thema-btn {
-  flex: none;
-  border: 1px dashed transparent;
-  background: transparent;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  font-family: inherit;
-  padding: 6px 8px;
-  border-radius: 8px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all .12s;
-}
-.col-thema-btn:hover { background: var(--row); color: var(--accent); border-color: var(--line); }
 
 /* Etwas groesser als der nackte Basis-Punkt (12px) - sitzt hier neben den
    groesseren Knoepfen "+ ToDo"/"+ Thema", soll optisch mithalten. */
@@ -1063,26 +873,8 @@ input[type="date"]:focus {
    also sichtbar geblieben und haette den Knopf verdraengt. */
 
 /* Checklisten-Abschnitt im Bearbeiten-Dialog. */
-.edit-unterpunkte { display: flex; flex-direction: column; gap: 4px; }
-.edit-unterpunkt-zeile { display: flex; align-items: center; gap: 6px; }
-.edit-unterpunkt-text { flex: 1; font-size: 13px; }
-.edit-unterpunkt-text.is-done { text-decoration: line-through; color: var(--muted); }
 /* Das Eingabefeld fuer einen NEUEN Punkt sitzt jetzt inline in .edit-buttons
    (hinter dem ✓-Knopf), nicht mehr als Block ueber volle Breite. */
-.edit-unterpunkt-neu {
-  flex: 1 1 140px;
-  min-width: 0;
-  font-family: inherit;
-  font-size: 13px;
-  padding: 7px 9px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--row);
-  color: var(--text);
-  outline: none;
-  transition: border-color .15s, box-shadow .15s;
-}
-.edit-unterpunkt-neu:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 .empty {
   color: var(--muted);
@@ -1294,20 +1086,6 @@ input[type="date"]:focus {
   padding: 1px 8px;
 }
 .admin-liste { display: flex; flex-direction: column; gap: 8px; }
-.admin-zeile {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  border: 1px solid var(--line);
-  background: var(--row);
-  border-radius: 11px;
-  padding: 12px 14px;
-}
-.admin-name { font-weight: 600; font-size: 14.5px; }
-.admin-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; word-break: break-all; }
-.admin-aktionen { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .admin-leer { color: var(--muted); font-size: 13.5px; margin: 2px 0; }
 .admin-hinweis {
   border: 1px solid var(--line);
@@ -1321,34 +1099,15 @@ input[type="date"]:focus {
 
 .btn.primaer { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.primaer:hover { filter: brightness(1.06); }
-.btn.still { color: var(--muted); }
-
-.admin-marke {
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 20px;
-  padding: 3px 10px;
-}
 
 /* Rechte-Gruppe (Admin/ToDo): reines Flex-Layout fuer die
    Schalter - die Abgrenzung sitzt an jedem Schalter selbst (siehe
    .admin-rechte .switch unten), nicht an einer gemeinsamen Box drumherum,
    sonst bleibt unklar, welches Label zu welchem Schalter gehoert. */
-.admin-rechte {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.admin-rechte .switch {
-  background: var(--chip);
-  border-radius: 14px;
-  padding: 4px 10px 4px 12px;
-}
 
 /* Rechte-Schalter (Admin/ToDo) in der Nutzerliste: Status und Aktion in
    einem Element, statt Badge + separatem Button. */
 .switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
-.switch.ist-gesperrt { cursor: not-allowed; opacity: .55; }
 .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
 .switch-track {
   flex: none;
@@ -1622,20 +1381,12 @@ input[type="date"]:focus {
 }
 .pille[hidden] { display: none; }
 .ein-hinweis { font-size: 12px; color: var(--muted); margin: 0; }
-.ein-konto-name { font-size: 15px; font-weight: 600; margin: 0; }
-.ein-konto-mail { font-size: 12.5px; color: var(--muted); margin: 0; word-break: break-all; }
 /* Konto: drei gleich breite Spalten - Wechseln, Abmelden, Loeschen. Loeschen
    steht immer in der rechten, auch wenn links "Konto wechseln" fehlt
    (normale Nutzer); bei Admins fehlt Loeschen, die Spalte bleibt leer.
    Versteckte Knoepfe fallen ueber .admin-popup-box .btn[hidden] ganz aus dem
    Raster. Kleinere Polster als sonst im Dialog, damit "Konto wechseln" auch
    am Handy in ein Drittel passt. */
-.ein-konto-knoepfe {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.ein-konto-knoepfe .btn { padding: 8px 6px; font-size: 13px; }
 #kontoLoeschenStart { grid-column: 3; }
 .ein-reihe { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 #neueListe:disabled { opacity: .5; cursor: not-allowed; }
@@ -1664,8 +1415,6 @@ input[type="date"]:focus {
    darin (Teilen, Umbenennen, 🗑️) behalten ihre eigene Aufgabe, das trennt
    der Klick-Handler. Die aktive Zeile traegt die Klasse nicht - sie ist ja
    schon da, wo der Tipp hinfuehren wuerde. */
-.listen-zeile.waehlbar { cursor: pointer; transition: border-color .12s, background .12s; }
-.listen-zeile.waehlbar:hover { border-color: var(--accent); background: var(--hover); }
 /* Nimmt den Platz links. flex-basis auto (nicht 0), damit ein langer Name die
    Knoepfe umbrechen laesst, statt sich selbst abzuschneiden - ein halber
    Listenname waere hier schlechter als eine zweite Zeile. */
@@ -1698,18 +1447,6 @@ button.lz-name:hover { color: var(--accent); }
    klebt. Frueher stand hier margin-left: auto - das ging, solange die
    Knopfgruppe die ganze Zeilenbreite einnahm; jetzt ist sie nur so breit wie
    ihr Inhalt, und auto haette gar nichts mehr zu verteilen. */
-.lz-loeschen { margin-left: 6px; }
-.lz-geteilt {
-  /* Eigene Zeile unter Name und Knoepfen: der Hinweis gehoert zur ganzen
-     Zeile, nicht neben einen der beiden. */
-  flex-basis: 100%;
-  align-self: flex-start;
-  background: none; border: 0; padding: 0;
-  font: inherit; font-size: 12px; font-weight: 600; color: var(--accent);
-  cursor: pointer; text-align: left;
-}
-.lz-geteilt:hover { text-decoration: underline; }
-.lz-geteilt-info { font-size: 12px; color: var(--muted); }
 #alleEntfernen { align-self: flex-start; }
 
 /* Leerer Board-Zustand ohne jede Liste. */
@@ -1745,8 +1482,6 @@ button.lz-name:hover { color: var(--accent); }
 .menue-eintrag:hover { background: var(--hover); }
 
 /* "＋ Bereich" ohne aktive Liste ausgrauen. */
-.btn.add-cat:disabled { opacity: .4; cursor: not-allowed; }
-.btn.add-cat:disabled:hover { color: var(--muted); background: transparent; border-color: transparent; }
 
 /* Ein- und Ausblenden der Ansichten im Einstellungs-Dialog. */
 #einstellungenPopup .btn { justify-content: center; }
@@ -1772,7 +1507,6 @@ button.lz-name:hover { color: var(--accent); }
 
 /* "Du" in der Nutzerliste - graugruen statt blau, damit es sich von der
    Admin-Marke daneben unterscheidet. */
-.admin-marke.du { background: var(--chip); color: var(--text); }
 
 /* ---------- Kalender (Panel am rechten Rand) ---------- */
 /* Aufruf per Wisch vom rechten Bildschirmrand oder ueber den 📅-Knopf,
@@ -1910,7 +1644,6 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   margin: 0;
   font-size: 16px; font-weight: 700;
 }
-.kal-popup-kopf .kal-schliessen { margin-left: auto; }
 /* Der gedrehte Stand in Worten, neben der Ueberschrift. Bewusst in der
    Akzentfarbe: er ist die Antwort auf "was habe ich hier gerade gewaehlt". */
 .kal-wahl-stand { color: var(--accent); font-weight: 700; }
@@ -1983,14 +1716,13 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   pointer-events: none;
 }
 
-.kal-pfeil, .kal-schliessen {
+.kal-pfeil {
   flex: none;
   border: 0; background: none; color: var(--muted);
   font: inherit; font-size: 20px; line-height: 1;
   padding: 4px 8px; border-radius: 8px; cursor: pointer;
 }
-.kal-schliessen { font-size: 15px; margin-left: 4px; }
-.kal-pfeil:hover, .kal-schliessen:hover { color: var(--accent); background: var(--hover); }
+.kal-pfeil:hover { color: var(--accent); background: var(--hover); }
 /* Monatspfeile am Rechner groesser (seit 19.10.2026: "zu klein"). Nur mit
    echtem Zeiger - am Handy wischt man, und die Kopfzeile ist dort eng. */
 @media (hover: hover) {
@@ -2580,7 +2312,6 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
 
 /* Dieselbe Form als Marke im Filter-Menue - dort bleibt sie satt (die Farbe
    kommt inline aus kalender.js), eine 13-px-Marke braucht die volle Farbe. */
-.kal-balken-marke { flex: none; width: 13px; height: 5px; border-radius: 3px; border-left: 0; z-index: auto; }
 
 /* Zwischenueberschriften in der Tagesliste.
    Seit 21.08.2026 trennen sie sichtbar: Linie darueber, Symbol davor und die
@@ -2987,7 +2718,6 @@ body.zieht, body.zieht .todo {
   text-align: left;
   cursor: pointer;
 }
-.kal-form-reihe-oben { align-items: flex-start; padding-top: 17px; padding-bottom: 14px; }
 .kal-form-symbol { flex: none; display: inline-flex; color: var(--muted); }
 .kal-form-reihe-text { flex: 1; min-width: 0; }
 .kal-form-notiz { resize: none; line-height: 1.4; }
@@ -3270,7 +3000,6 @@ body.zieht, body.zieht .todo {
    das Zahnrad (#einstellungenBtn). Zwei auto-Raender wuerden sich den freien
    Platz teilen - darum gibt das Zahnrad seinen ab, solange der Knopf da ist. */
 .topbar > .timer-knopf { margin-left: auto; }
-.topbar > .timer-knopf:not([hidden]) + #einstellungenBtn { margin-left: 0; }
 
 /* ---------- Fenster der Zeiterfassung ---------- */
 /* Oben fest wie die Einstellungen (siehe #timerPopup weiter oben): das Dropdown
@@ -3308,43 +3037,12 @@ body.zieht, body.zieht .todo {
 /* Ohne laufende Uhr: auswaehlen, dann starten. */
 .zt-start { display: flex; flex-direction: column; gap: 10px; }
 .zt-start[hidden] { display: none; }
-.zt-label { font-size: 15px; font-weight: 600; }
 .admin-popup-box .btn.zt-starten { min-height: 48px; font-size: 16px; font-weight: 600; }
 
 /* Die laufende Uhr: oben das ToDo (Dropdown), die Zeit, ein runder Stopp. */
 .zt-uhr { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
 .zt-uhr[hidden] { display: none; }
-.zt-uhr-zeit {
-  text-align: center;
-  font-size: 44px; font-weight: 600; line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-}
-.zt-stopp {
-  align-self: center;
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 2px 10px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit; font-size: 13px; font-weight: 600;
-  cursor: pointer;
-}
-.zt-stopp-kreis {
-  display: flex; align-items: center; justify-content: center;
-  width: 64px; height: 64px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
-  transition: transform .12s, filter .12s;
-}
 /* Das Stopp-Zeichen: ein weisses Quadrat mit runden Ecken. */
-.zt-stopp-kreis::before { content: ""; width: 20px; height: 20px; border-radius: 4px; background: #fff; }
-.zt-stopp:active .zt-stopp-kreis { transform: scale(.94); }
-@media (hover: hover) {
-  .zt-stopp:hover { color: var(--text); }
-  .zt-stopp:hover .zt-stopp-kreis { filter: brightness(1.08); }
-}
 /* "Ohne ToDo" ist kein ToDo-Name - grau, damit es sich nicht wie einer liest. */
 .zt-eintrag-name.ohne { color: var(--muted); }
 
@@ -3384,14 +3082,10 @@ body.zieht, body.zieht .todo {
 .zt-eintrag-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zt-eintrag-zeit { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .zt-eintrag-dauer { flex: none; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.zt-fuss { display: flex; justify-content: space-between; gap: 8px; }
-.admin-popup-box .zt-fuss .lock-link { font-size: 13.5px; }
 
 /* ---------- Eintrag-Dialog ---------- */
 /* Kopf wie die Fenster: Titel links, ✕ rechts, kein grosses Symbol. */
 .zt-dialog-box { gap: 14px; }
-.zt-dialog-kopf { justify-content: space-between; align-items: center; padding-bottom: 0; }
-.admin-popup-box .zt-dialog-kopf h2 { margin: 0; font-size: 18px; text-align: left; }
 .zt-chip {
   flex: none;
   border: 1px solid var(--line);
@@ -3447,8 +3141,6 @@ button.zt-knoten { cursor: pointer; }
 .zt-knoten-pfeil { flex: none; width: 14px; font-size: 12px; color: var(--muted); }
 .zt-knoten-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .zt-knoten-summe { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
-.zt-liste .zt-knoten-name { font-weight: 600; }
-.zt-frei .zt-knoten-name { color: var(--muted); }
 .zt-eintraege-kopf { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .zt-eintraege-kopf .gw-abschnitt-titel { margin: 0; }
 .admin-popup-box .lock-link.zt-mehr { align-self: center; margin-top: 6px; }
@@ -3856,17 +3548,6 @@ button.zt-knoten { cursor: pointer; }
 .gw-balken > i.wenig { background: var(--muted); }
 
 /* ---------- Fokuszeit ---------- */
-.gw-kacheln { display: flex; gap: 10px; }
-.gw-kachel {
-  flex: 1; min-width: 0;
-  padding: 12px 6px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--row);
-  text-align: center;
-}
-.gw-kachel-wert { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.gw-kachel-name { font-size: 11.5px; color: var(--muted); }
 .gw-diagramm { display: flex; align-items: flex-end; gap: 6px; height: 110px; padding: 0 2px; }
 .gw-diagramm-spalte {
   flex: 1; min-width: 0; height: 100%;
@@ -3966,8 +3647,6 @@ button.zt-knoten { cursor: pointer; }
    Fokus-Timer (Reiter "Gewohnheiten") ---------- */
 /* Eine Schalterzeile INNERHALB eines Abschnitts. .ein-zeile allein reicht
    dort nicht: ihr display:flex kommt von .ein-abschnitt. */
-.gw-ein-zeile { display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
-.gw-ein-zeile .switch { margin-left: auto; }
 
 /* ---------- Einstellungen: Reiter "ToDo", "Gewohnheiten" und "Timer" ---------- */
 /* Karteikarten-Reiter: der gewaehlte Reiter geht nahtlos in den Inhalt darunter
@@ -4075,11 +3754,6 @@ button.zt-knoten { cursor: pointer; }
 .hilfe-zeile dd { margin: 0; }
 /* Der hohle Farbpunkt am Bereichsnamen (siehe .farbe-punkt), klein im Fliesstext,
    damit man ihn in der App wiedererkennt. */
-.hilfe-punkt {
-  display: inline-block; width: 11px; height: 11px; box-sizing: border-box;
-  border: 2px solid var(--check-border); border-radius: 50%;
-  vertical-align: -1px;
-}
 /* Nur eine Zaehler-Pille links (Farben): schmale Spalte, damit die Erklaerung
    direkt daneben steht und nicht am anderen Ende der Zeile. */
 .hilfe-schmal .hilfe-zeile { grid-template-columns: 2.75rem minmax(0, 1fr); }
@@ -4094,13 +3768,6 @@ button.zt-knoten { cursor: pointer; }
 }
 
 /* Symbole als Pillen: ein Blick statt einer Liste mit Erklaertext. */
-.hilfe-text .hilfe-chips { list-style: none; padding: 0; flex-direction: row; flex-wrap: wrap; gap: 6px; }
-.hilfe-chips li {
-  border: 1px solid var(--line); border-radius: 999px;
-  padding: 4px 12px 4px 9px;
-  font-size: 13.5px; white-space: nowrap;
-}
-.hilfe-chips li span { margin-right: 5px; }
 
 /* "Mehr dazu": gleicher Pfeil wie das Akkordeon, nur leiser und in Akzentfarbe,
    damit er als Link zum Weiterlesen auffaellt und nicht als weiterer Abschnitt. */
@@ -4329,10 +3996,9 @@ html.seite-kurz { overscroll-behavior: none; }
   text-align: left;
 }
 /* Eigene display-Regeln schlagen [hidden] - dieselbe Falle wie ueberall. */
-.anlegen-reiter[hidden], .anlegen-reiter-knopf[hidden], .anlegen-zeile[hidden],
-.anlegen-link[hidden] { display: none; }
-.anlegen-ueberschrift { margin: 0; text-align: center; }
-.anlegen-ueberschrift[hidden] { display: none; }
+.anlegen-reiter[hidden],
+.anlegen-reiter-knopf[hidden],
+.anlegen-zeile[hidden] { display: none; }
 
 /* Umschalter wie die Pille 📋|📅: zwei Haelften, die gewaehlte liegt als
    hellere Karte obenauf. */
@@ -4429,31 +4095,13 @@ html.seite-kurz { overscroll-behavior: none; }
 .anlegen-box .btn.primary { margin-top: 4px; min-height: 44px; font-size: 15px; }
 .anlegen-box .btn.primary:disabled { opacity: .6; cursor: progress; }
 /* Abbrechen links, der Link (Neuer Bereich bzw. Mehr) rechts - beide leise. */
-.anlegen-fuss { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.admin-popup-box .anlegen-fuss .lock-link { font-size: 13px; padding: 6px 4px; }
-.admin-popup-box .anlegen-fuss .anlegen-link { color: var(--accent); }
 
 /* Termin: Ganztaegig als Schalter rechts, die Zeiten nebeneinander. */
 .anlegen-etikett-breit { width: auto; flex: 1 1 auto; }
-.anlegen-zeit {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 40px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-size: 16px;
-}
-.anlegen-zeit:focus { outline: none; border-color: var(--accent); }
-.anlegen-strich { flex: none; color: var(--muted); }
 /* iPhone: ein Datumsfeld ist dort sonst zentriert und traegt Safaris eigene
    Optik - linksbuendig passt es zum "kein Datum" darueber. */
 @media (pointer: coarse) {
-  .anlegen-datum input[type="date"],
-  .anlegen-zeit { -webkit-appearance: none; appearance: none; text-align: left; }
+  .anlegen-datum input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
   .anlegen-datum input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 }
 
@@ -4607,15 +4255,15 @@ input[type="text"]:focus, input[type="date"]:focus { box-shadow: none; border-co
   padding: 0;
 }
 .col-count.urgent { background: none; color: var(--red); font-family: var(--ios-rund); font-size: 15px; font-weight: 700; padding: 0; }
-.col-add-btn, .col-thema-btn {
+.col-add-btn {
   color: var(--accent);
   font-weight: 400;
   font-size: 16px;
   padding: 4px 4px;
   border: 0;
 }
-.col-add-btn:hover, .col-thema-btn:hover { background: none; color: var(--accent); border-color: transparent; }
-@media (hover: hover) { .col-add-btn:hover, .col-thema-btn:hover { opacity: .7; } }
+.col-add-btn:hover { background: none; color: var(--accent); border-color: transparent; }
+@media (hover: hover) { .col-add-btn:hover { opacity: .7; } }
 
 /* Der Koerper: eine Gruppe, mit Farbe zart getoent. --gruppe-grund braucht
    auch der Schleier der Hover-Knoepfe (.actions). */
@@ -4752,8 +4400,6 @@ input[type="text"]:focus, input[type="date"]:focus { box-shadow: none; border-co
   text-transform: none;
 }
 .empty { padding: 11px 15px; font-size: 14px; }
-.col-koerper > .col-add { padding: 10px 12px; }
-.thema-gruppe > .col-add { padding: 6px 12px 10px; }
 
 /* ===================== Leiste ===================== */
 .fuss-segment { display: contents; }
@@ -4892,7 +4538,6 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 .fok-oben .fok-gew.erledigt { border-left-color: var(--green); }
 .fok-oben .fok-gew.teilweise { border-left-color: var(--yellow); }
 .fok-oben .fok-gew.ueberschritten { border-left-color: var(--red); }
-.flamme-symbol { flex: none; color: #ff9500; fill: currentColor; }
 .fok-titel-pfeil { color: var(--text3); font-size: 18px; }
 
 /* Am Handy: Heute ist EIN Block ohne Zwischenkoepfe, wie im Entwurf. */
@@ -4924,27 +4569,9 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 .kal-pfeil { color: var(--accent); }
 .kal-pfeil:hover { color: var(--accent); }
 #kalHeute { background: none; padding: 6px 8px; font-size: 16px; font-weight: 400; color: var(--accent); }
-.kal-jahr-knopf { display: none; }
-.kal-jahr-knopf svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 @media (max-width: 560px) {
   .kal-kopf { row-gap: 0; }
-  .kal-jahr-knopf {
-    display: inline-flex;
-    align-items: center;
-    gap: 0;
-    order: -2;
-    margin-right: auto;
-    margin-left: -6px;
-    height: 40px;
-    padding: 0 6px 0 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    font: inherit;
-    font-size: 17px;
-    cursor: pointer;
-  }
   .kal-kopf #kalZurueck, .kal-kopf #kalVor { display: none; }
   .kal-monat {
     order: 10;
@@ -5013,8 +4640,7 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 .anlegen-etikett { width: 76px; font-size: 16px; font-weight: 400; color: var(--text); }
 .anlegen-etikett-breit { width: auto; }
 .anlegen-wahl,
-.anlegen-datum input[type="date"],
-.anlegen-zeit {
+.anlegen-datum input[type="date"] {
   min-height: 40px;
   padding: 6px 0;
   border: 0;
@@ -5024,19 +4650,15 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
   text-align: right;
   text-align-last: right;
 }
-.anlegen-wahl:focus, .anlegen-datum input[type="date"]:focus, .anlegen-zeit:focus { color: var(--accent); }
+.anlegen-wahl:focus, .anlegen-datum input[type="date"]:focus { color: var(--accent); }
 .anlegen-datum-leer { left: auto; right: 0; color: var(--muted); }
 /* Am Rechner zeigt Chrome rechts sein Kalender-Symbol - davor stehen. */
 @media (pointer: fine) { .anlegen-datum-leer { right: 32px; } }
 .anlegen-datum input[type="date"]::-webkit-date-and-time-value { text-align: right; }
 @media (pointer: coarse) {
-  .anlegen-datum input[type="date"], .anlegen-zeit { text-align: right; }
+  .anlegen-datum input[type="date"] { text-align: right; }
   .anlegen-datum input[type="date"]::-webkit-date-and-time-value { text-align: right; }
 }
-.anlegen-strich { color: var(--text3); }
-.anlegen-fuss { justify-content: center; gap: 22px; }
-.admin-popup-box .anlegen-fuss .lock-link,
-.admin-popup-box .anlegen-fuss .anlegen-link { font-size: 15px; color: var(--accent); }
 @media (max-width: 560px) {
   .anlegen-popup { padding-left: 8px; padding-right: 8px; }
 }
@@ -5084,7 +4706,6 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 .ein-kopf-pfeil { color: var(--text3); font-size: 12px; }
 .ein-kopf-weiter { font-size: 22px; line-height: 1; margin-left: auto; }
 .ein-inhalt { padding: 2px 15px 15px 59px; }
-.ein-konto-knoepfe .btn { padding: 9px 6px; font-size: 14px; }
 .pille { color: var(--muted); background: var(--fuellung3); font-size: 10.5px; }
 
 /* Kacheln mit weissem Symbol wie in den iOS-Einstellungen */
@@ -5108,7 +4729,6 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 .kachel-rot { background: #d70015; }
 .kachel-gruen { background: #248a3d; }
 .kachel-orange { background: #e06c00; }
-.kachel-tuerkis { background: #0b8a9c; }
 .kachel-lila { background: #8944ab; }
 .kachel-indigo { background: #5856d6; }
 
@@ -5207,7 +4827,7 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 }
 .col-title { font-size: 17px; }
 .col-count, .col-count.zero, .col-count.normal, .col-count.urgent { font-size: 14px; }
-.col-add-btn, .col-thema-btn { font-size: 15px; }
+.col-add-btn { font-size: 15px; }
 .col-koerper,
 .column[data-farbe] .col-koerper,
 :root[data-theme="dark"] .column[data-farbe] .col-koerper {
@@ -5289,7 +4909,6 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
   margin-top: 4px;
 }
 .anlegen-knoepfe .btn:disabled { opacity: .5; cursor: progress; }
-.anlegen-fuss:not(:has(> :not([hidden]))) { display: none; }
 
 /* ===================== Einstellungen: Symbole buendig ===================== */
 /* Die Haarlinie haengt bei aufklappbaren Zeilen an der Kopfzeile (summary):
@@ -5324,17 +4943,15 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 /* ===================== Alle Fenster ===================== */
 /* Schliessen heisst wie in iOS "Fertig" (blau, rechts oben). Das ✕ bleibt im
    HTML (Bildschirmleser, Tastatur), sichtbar ist nur das Wort. */
-.ein-schliessen,
-.kal-schliessen {
+.ein-schliessen {
   font-size: 0;
   color: var(--accent);
   padding: 8px 6px;
   margin-right: -6px;
 }
-.ein-schliessen::before,
-.kal-schliessen::before { content: "Fertig"; font-size: 17px; font-weight: 600; }
-.ein-schliessen:hover, .kal-schliessen:hover { background: none; color: var(--accent); }
-@media (hover: hover) { .ein-schliessen:hover, .kal-schliessen:hover { opacity: .7; } }
+.ein-schliessen::before { content: "Fertig"; font-size: 17px; font-weight: 600; }
+.ein-schliessen:hover { background: none; color: var(--accent); }
+@media (hover: hover) { .ein-schliessen:hover { opacity: .7; } }
 
 /* Fenster: grauer Grund, Inhalt in weissen Gruppen - wie die Einstellungen. */
 .admin-popup-box,
@@ -5366,9 +4983,8 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 .lock { background: var(--bg); }
 
 /* Kopf der Fenster: Titel fett links, "Fertig" rechts */
-.timer-kopfzeile, .gw-kopfzeile, .zt-dialog-kopf { align-items: center; }
-.admin-popup-box.timer-box h2.timer-titel,
-.admin-popup-box .zt-dialog-kopf h2 { font-size: 20px; }
+.timer-kopfzeile, .gw-kopfzeile { align-items: center; }
+.admin-popup-box.timer-box h2.timer-titel { font-size: 20px; }
 
 /* Listen in Fenstern (Gewohnheiten, Zeit, Mitglieder, Listen): Zeilen ohne
    Kasten, weiche Linie dazwischen */
@@ -5399,7 +5015,6 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 :root[data-theme="dark"] .snackbar { background: #2c2c2e; }
 
 /* Hilfe-Karten und Chips weicher */
-.hilfe-chips li { border: 0; background: var(--fuellung3); }
 .hilfe-zeile { border-top: .5px solid var(--line); }
 
 /* ===================== Verwaltung (admin.html) ===================== */
@@ -5434,24 +5049,7 @@ body.verwaltung .topbar h1 { font-size: 2rem; line-height: 1.15; flex: none; max
   overflow: hidden;
 }
 .admin-liste:empty { display: none; }
-.admin-zeile {
-  position: relative;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  padding: 12px 15px;
-}
-.admin-zeile + .admin-zeile::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 15px; right: 0;
-  border-top: .5px solid var(--line);
-}
-.admin-name { font-size: 16px; }
-.admin-meta { font-size: 13.5px; }
 .admin-leer { padding: 12px 15px; margin: 0; }
-.admin-rechte .switch { background: none; padding: 0; }
-.admin-marke { background: var(--fuellung3); color: var(--muted); }
 .admin-hinweis { border: 0; border-radius: 14px; }
 .btn.primaer { background: var(--accent); color: #fff; }
 /* Rueckfragen in den Einstellungen (Abmelden, Trennen, Loeschen): Text mittig wie der Titel. */
@@ -5459,7 +5057,6 @@ body.verwaltung .topbar h1 { font-size: 2rem; line-height: 1.15; flex: none; max
 /* Verwaltung: der Titel ist kein Listenname - am Handy nicht ausblenden. Die
    Knoepfe einer Zeile duerfen umbrechen statt rechts hinauszulaufen. */
 body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }
-.admin-aktionen { flex-shrink: 1; flex-wrap: wrap; }
 
 /* =====================================================================
    iOS-Look, Runde 3 (18.11.2026 spaet) - Hendrik: "wirklich alles in dem
@@ -5487,106 +5084,18 @@ body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }
 /* ===================== Bearbeiten (Zeile im Bereich) ===================== */
 /* Wie das Neu-Fenster: Titel und Notiz als EINE weisse Gruppe, darunter die
    Zusaetze als Pillen mit Symbol und Wort, ganz unten Abbrechen | Fertig. */
-.todo:has(.edit-row),
-.column[data-farbe] .col-koerper .todo:not(.is-done):has(.edit-row) { padding: 12px 12px 14px; background: var(--fuellung3); }
-.todo:has(.edit-row)::after { display: none; }
-.edit-row { gap: 10px; }
-.edit-felder {
-  display: flex;
-  flex-direction: column;
-  background: var(--row);
-  border-radius: 12px;
-  overflow: hidden;
-}
-:root[data-theme="dark"] .edit-felder { background: #2c2c2e; }
-.edit-felder input[type="text"],
-.edit-felder input[type="text"]:focus {
-  width: 100%;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  padding: 11px 13px;
-  font-size: 16px;
-  font-weight: 500;
-}
-.edit-row .edit-felder textarea,
-.edit-row .edit-felder textarea:focus {
-  border: 0;
-  border-top: .5px solid var(--line);
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  padding: 9px 13px 11px;
-  font-size: 14.5px;
-  min-height: 52px;
-}
-.edit-felder textarea::placeholder { color: var(--muted); }
-.edit-row .edit-buttons { gap: 6px; }
-.edit-row .add-icon,
-.col-add .add-icon {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 32px;
-  min-width: 32px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--row);
-  color: var(--accent);
-  font-size: 13.5px;
-  font-weight: 500;
-}
-:root[data-theme="dark"] .edit-row .add-icon,
-:root[data-theme="dark"] .col-add .add-icon { background: #2c2c2e; }
-.edit-row .add-icon .sym, .col-add .add-icon .sym { width: 16px; height: 16px; }
-.edit-row .add-icon.active, .col-add .add-icon.active { background: var(--accent); color: #fff; }
-.edit-row .add-icon:hover, .col-add .add-icon:hover { border: 0; color: var(--accent); }
-.edit-row .add-icon.active:hover, .col-add .add-icon.active:hover { color: #fff; }
-.edit-row .date-clear,
-.col-add .date-clear {
-  width: 32px; min-width: 32px; padding: 0;
-  justify-content: center;
-  background: none;
-  color: var(--muted);
-}
-.edit-row .date-clear:hover { color: var(--red); background: none; }
-.edit-row .edit-unterpunkt-neu {
-  height: 32px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--row);
-  padding: 0 12px;
-  font-size: 13.5px;
-}
-:root[data-theme="dark"] .edit-row .edit-unterpunkt-neu { background: #2c2c2e; }
-.edit-knoepfe { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
-.edit-row .edit-knoepfe .btn {
-  margin: 0;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 11px;
-  font-size: 15px;
-  justify-content: center;
-}
-.edit-row .edit-knoepfe .btn:not(.primary) { background: var(--row); }
-:root[data-theme="dark"] .edit-row .edit-knoepfe .btn:not(.primary) { background: #2c2c2e; }
-.edit-unterpunkte { gap: 0; }
-.edit-unterpunkt-zeile { padding: 2px 0; }
-.edit-unterpunkt-text { font-size: 14.5px; }
 
 /* Inline-Anlegen (Thema) und Namen bearbeiten: gleiche Felder */
-.col-add .add-text, .col-add .add-note, .cat-edit, .thema-edit {
+.thema-edit {
   border: 0;
   border-radius: 10px;
   background: var(--fuellung3);
   box-shadow: none;
 }
-.cat-edit:focus, .thema-edit:focus, .col-add .add-text:focus, .col-add .add-note:focus {
+.thema-edit:focus {
   box-shadow: 0 0 0 2px var(--accent);
 }
-.col-add-btn.open, .col-add.open { gap: 8px; }
+.col-add-btn.open { gap: 8px; }
 
 /* ===================== Kalenderkopf ===================== */
 /* Monat linksbuendig - auch am PC, und ohne Flaeche dahinter. */
@@ -5640,19 +5149,6 @@ body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }
 .kal-rad-wert { color: var(--muted); }
 /* Schliessen in Kalender-Fenstern: grauer Kreis mit ✕ wie in iOS-Blaettern
    (dort heisst es Abbrechen, nicht Fertig). */
-.kal-popup-kopf .kal-schliessen {
-  display: grid;
-  place-items: center;
-  width: 30px; height: 30px;
-  padding: 0;
-  margin: 0 -4px 0 auto;
-  border-radius: 15px;
-  background: var(--fuellung3);
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
-}
-.kal-popup-kopf .kal-schliessen::before { content: none; }
 .kal-wahl-fuss .btn, .kal-popup-box .btn { border-radius: 11px; min-height: 40px; }
 
 /* ===================== Gewohnheiten: Flamme als Symbol ===================== */
@@ -5686,14 +5182,8 @@ body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }
 .lock-icon:not(.lock-haken) { display: none; }
 
 /* Hilfe: Symbol-Pillen wie die Knoepfe beim Bearbeiten */
-.hilfe-chips li { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); }
-.hilfe-chips li .sym { width: 15px; height: 15px; }
 
 /* Offline-Hinweis ruhiger */
-.offline-banner { border: 0; border-radius: 12px; background: var(--row); }
-.offline-banner::before {
-  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--orange);
-}
 
 /* ===================== Dunkelmodus ===================== */
 /* Apple-Stil: schwarzer Grund, Gruppen #1c1c1e, Erhobenes (Fenster, Menues)
@@ -5719,10 +5209,7 @@ body.verwaltung .topbar h1:not(.titel-schaltbar) { display: block; }
 :root[data-theme="dark"] .kal-zahl { color: #fff; }
 :root[data-theme="dark"] .kal-tag.nachbar .kal-zahl { color: #8e8e93; }
 :root[data-theme="dark"] .kal-tag.gewaehlt:not(.heute) .kal-zahl { background: #fff; color: #000; }
-:root[data-theme="dark"] .hinweis,
-:root[data-theme="dark"] .offline-banner { background: #1c1c1e; }
-:root[data-theme="dark"] .todo:has(.edit-row),
-:root[data-theme="dark"] .column[data-farbe] .col-koerper .todo:not(.is-done):has(.edit-row) { background: rgba(118, 118, 128, .18); }
+:root[data-theme="dark"] .hinweis { background: #1c1c1e; }
 
 body.verwaltung .topbar > .save-status { position: static; }
 
@@ -5759,9 +5246,10 @@ body.verwaltung .topbar > .save-status { position: static; }
 .kal-form input.kal-form-titel { background: none; padding-left: 0; }
 
 /* Karten in Fenstern */
-.gw-karte, .gw-kachel,
+.gw-karte,
 .hilfe-karte,
-.kal-tagkarte .kal-eintrag, .kal-tagkarte .kal-todo-zeile {
+.kal-tagkarte .kal-eintrag,
+.kal-tagkarte .kal-todo-zeile {
   border: 0;
   border-radius: 12px;
   background: var(--fuellung3);
@@ -5789,7 +5277,6 @@ body.verwaltung .topbar > .save-status { position: static; }
 }
 .gw-kal-block + .gw-kal-block { border-top: .5px solid var(--line); }
 .kal-anlegen { border-top: .5px solid var(--line); }
-.ansicht-schalter { border: 0; background: var(--fuellung3); }
 
 /* Kalender: Abstand oben am Handy (und seit 19.11.2026 am iPad, wo die Zeile
    mit der Leiste darueber weggefallen ist) wie bei "Heute" */
@@ -6179,8 +5666,6 @@ html:has(.zeit-fokus:not([hidden])), body:has(.zeit-fokus:not([hidden])) { overf
   cursor: pointer;
 }
 .zf-knopf[hidden] { display: none; }
-.zf-stopp { background: var(--fuellung3); color: var(--red); }
-.zf-stopp-quadrat { width: 12px; height: 12px; border-radius: 2px; background: currentColor; }
 .zf-erledigt { background: var(--accent); color: #fff; }
 @media (hover: hover) { .zf-knopf:hover { opacity: .85; } }
 
@@ -6243,10 +5728,6 @@ html:has(.zeit-fokus:not([hidden])), body:has(.zeit-fokus:not([hidden])) { overf
 .zt-eintrag-name { font-size: 15px; }
 
 /* Laufende Uhr im Fenster (aus dem Fokus-Bildschirm geoeffnet). */
-.zt-uhr-zeit { font-size: 48px; font-weight: 300; color: var(--text); }
-.zt-stopp { color: var(--red); }
-.zt-stopp-kreis { background: var(--fuellung3); box-shadow: none; }
-.zt-stopp-kreis::before { background: var(--red); }
 
 /* Nebenbei (19.11.2026): als eigene Ansicht (unter 1000 px) nimmt der Kalender
    die ganze Breite. Zwischen 621 und 999 px (iPad hoch) stand er bisher 480 px
@@ -6618,7 +6099,6 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
 .zt-starten svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
 /* Stoppen | Erledigt im Fokus-Bildschirm: dieselbe Kapsel. */
 .zf-knopf { border-radius: 27px; }
-.zf-stopp { background: var(--fuellung); }
 
 /* ===================== Zeit: Auswahl als eigene Seite (seit 19.11.2026) =====================
    Hendriks Wahl nach Mockup: keine aufklappende Liste mit eigenem Balken mehr.
