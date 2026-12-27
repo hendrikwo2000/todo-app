@@ -134,55 +134,67 @@ export async function onRequestGet({ request, env }) {
       listen = await listenFuer(env, nutzerId);
     }
 
-    // 2) Mitgliederzahl je eigener Liste - fuer das "geteilt mit N"-Schild in
-    //    den Einstellungen. Nur echte Mitglieder, der owner zaehlt nicht mit.
-    const zaehlung = await env.DB.prepare(
-      `SELECT board_id, COUNT(*) AS n
-         FROM board_members
-        WHERE role = 'member'
-          AND board_id IN (SELECT id FROM boards WHERE owner_id = ?)
-        GROUP BY board_id`
-    ).bind(nutzerId).all();
+    // 2) Alles Weitere in EINEM Weg zur Datenbank (batch) statt fuenf
+    //    nacheinander. Die Listen oben muessen zuerst gelesen sein: ihr `stand`
+    //    darf nie neuer sein als der Inhalt, den die App dazu bekommt.
+    //    - Mitgliederzahl je eigener Liste, fuer "geteilt mit N" in den
+    //      Einstellungen (nur echte Mitglieder, der owner zaehlt nicht mit)
+    //    - Bereiche, Ueber-Themen, ToDos und Unterpunkte aller zugaenglichen
+    //      Listen in je einer Abfrage, danach in JS nach Liste gruppiert
+    const inhalt = env.DB.batch([
+      env.DB.prepare(
+        `SELECT board_id, COUNT(*) AS n
+           FROM board_members
+          WHERE role = 'member'
+            AND board_id IN (SELECT id FROM boards WHERE owner_id = ?)
+          GROUP BY board_id`
+      ).bind(nutzerId),
+      env.DB.prepare(
+        `SELECT l.id, l.board_id, l.name, l.farbe, l.prompt_vor, l.prompt_nach
+           FROM lists l
+           JOIN board_members m ON m.board_id = l.board_id
+          WHERE m.user_id = ?
+          ORDER BY l.board_id, l.position, l.name`
+      ).bind(nutzerId),
+      env.DB.prepare(
+        `SELECT th.id, th.list_id, th.name, th.prompt_vor, th.prompt_nach, l.board_id
+           FROM themen th
+           JOIN lists l ON l.id = th.list_id
+           JOIN board_members m ON m.board_id = l.board_id
+          WHERE m.user_id = ?
+          ORDER BY th.list_id, th.position, th.name`
+      ).bind(nutzerId),
+      env.DB.prepare(
+        `SELECT t.id, t.list_id, t.thema_id, t.text, t.note, t.due, t.done,
+                t.position, t.created_at, t.completed_at, t.vorlauf, l.board_id
+           FROM todos t
+           JOIN lists l ON l.id = t.list_id
+           JOIN board_members m ON m.board_id = l.board_id
+          WHERE m.user_id = ?`
+      ).bind(nutzerId),
+      env.DB.prepare(
+        `SELECT u.id, u.todo_id, u.text, u.done, u.erledigt_am, l.board_id
+           FROM unterpunkte u
+           JOIN todos t ON t.id = u.todo_id
+           JOIN lists l ON l.id = t.list_id
+           JOIN board_members m ON m.board_id = l.board_id
+          WHERE m.user_id = ?
+          ORDER BY u.todo_id, u.position`
+      ).bind(nutzerId),
+    ]);
+
+    // Farbe des Initialen-Kreises im Konto (seit 20.12.2026), gleichzeitig. Eigene Abfrage
+    // statt im batch oder in der Sitzungsabfrage: fehlt die Spalte noch (Migration nicht
+    // eingespielt), bleibt die Farbe automatisch, und nichts anderes bricht.
+    const farbeAbfrage = env.DB.prepare("SELECT avatar_farbe FROM users WHERE id = ?")
+      .bind(nutzerId).first().catch(() => null);
+
+    const [[zaehlung, bereiche, themen, todos, unterpunkte], farbZeile] =
+      await Promise.all([inhalt, farbeAbfrage]);
+    const avatarFarbe = farbZeile && farbZeile.avatar_farbe != null ? farbZeile.avatar_farbe : null;
+
     const mitglieder = {};
     for (const r of zaehlung.results) mitglieder[r.board_id] = r.n;
-
-    // 3) Alle Bereiche, Ueber-Themen und ToDos aller zugaenglichen Listen in je
-    //    einer Abfrage, danach in JS nach Liste gruppiert.
-    const bereiche = await env.DB.prepare(
-      `SELECT l.id, l.board_id, l.name, l.farbe, l.prompt_vor, l.prompt_nach
-         FROM lists l
-         JOIN board_members m ON m.board_id = l.board_id
-        WHERE m.user_id = ?
-        ORDER BY l.board_id, l.position, l.name`
-    ).bind(nutzerId).all();
-
-    const themen = await env.DB.prepare(
-      `SELECT th.id, th.list_id, th.name, th.prompt_vor, th.prompt_nach, l.board_id
-         FROM themen th
-         JOIN lists l ON l.id = th.list_id
-         JOIN board_members m ON m.board_id = l.board_id
-        WHERE m.user_id = ?
-        ORDER BY th.list_id, th.position, th.name`
-    ).bind(nutzerId).all();
-
-    const todos = await env.DB.prepare(
-      `SELECT t.id, t.list_id, t.thema_id, t.text, t.note, t.due, t.done,
-              t.position, t.created_at, t.completed_at, t.vorlauf, l.board_id
-         FROM todos t
-         JOIN lists l ON l.id = t.list_id
-         JOIN board_members m ON m.board_id = l.board_id
-        WHERE m.user_id = ?`
-    ).bind(nutzerId).all();
-
-    const unterpunkte = await env.DB.prepare(
-      `SELECT u.id, u.todo_id, u.text, u.done, u.erledigt_am, l.board_id
-         FROM unterpunkte u
-         JOIN todos t ON t.id = u.todo_id
-         JOIN lists l ON l.id = t.list_id
-         JOIN board_members m ON m.board_id = l.board_id
-        WHERE m.user_id = ?
-        ORDER BY u.todo_id, u.position`
-    ).bind(nutzerId).all();
 
     // Leere Huelle je Liste, damit auch eine Liste ohne Bereiche auftaucht.
     const daten = {};
@@ -206,15 +218,6 @@ export async function onRequestGet({ request, env }) {
       if (!eimer) continue;
       eimer.unterpunkte.push(unterpunktAus(u));
     }
-
-    // Farbe des Initialen-Kreises im Konto (seit 20.12.2026). Eigene Abfrage statt in der
-    // Sitzungsabfrage: fehlt die Spalte noch (Migration nicht eingespielt), bleibt die Farbe
-    // automatisch, und nichts anderes bricht.
-    let avatarFarbe = null;
-    try {
-      const z = await env.DB.prepare("SELECT avatar_farbe FROM users WHERE id = ?").bind(nutzerId).first();
-      if (z && z.avatar_farbe != null) avatarFarbe = z.avatar_farbe;
-    } catch (e) { /* Spalte fehlt noch */ }
 
     return json({
       // Optik: die App blendet den Verwaltungs-Zugang ein oder aus.
