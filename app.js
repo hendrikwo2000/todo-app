@@ -5316,6 +5316,13 @@ function kannSofortStarten() {
     && !sessionStorage.getItem(WEITER_SCHLUESSEL);
 }
 
+// Der gespeicherte Stand gehoert zu einer Sitzung, die es nicht mehr gibt: weg
+// damit, sonst saehe ihn beim naechsten Start, wer sich danach hier anmeldet.
+// Noch nicht Hochgeladenes liegt getrennt (PENDING_KEY) und bleibt.
+function vergissGespeichertenStand() {
+  try { localStorage.removeItem(CACHE_KEY); } catch (e) { /* kein Speicher */ }
+}
+
 async function starteSofort() {
   const zaehlerVorher = aenderungen;
   // Gilt als "gerade nachgeladen": focus/visibilitychange fragen nicht doppelt.
@@ -5339,13 +5346,17 @@ async function starteSofort() {
   }
   if (res && res.status === 401) {
     // Sitzung abgelaufen: anmelden, dann frisch starten. Ein Speichern aus dem
-    // Moment davor kommt vorher noch durch.
+    // Moment davor kommt vorher noch durch (und schreibt den Stand dabei neu -
+    // darum zweimal vergessen).
+    vergissGespeichertenStand();
     await login();
     while (saving || nachzuholen.size) await new Promise(ok => setTimeout(ok, 100));
+    vergissGespeichertenStand();
     location.reload();
     return;
   }
   if (res && res.status === 403) {
+    vergissGespeichertenStand();
     const d = await res.json().catch(() => ({}));
     zeigeGesperrt(d.error);
     return;

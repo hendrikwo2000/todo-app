@@ -5044,7 +5044,9 @@ Ziel: fluessiger, ohne dass sich an der Oberflaeche etwas aendert.
 * **Start:** liegt ein Stand auf dem Geraet (`todoCache`), steht er sofort da
   (`starteSofort()` in app.js), die Anfrage an den Server laeuft nebenher. Nicht bei
   `?beitreten` und nicht direkt nach einem Kontowechsel. Ist die Sitzung abgelaufen,
-  sieht man den alten Stand kurz, dann kommt die Anmeldemaske. Wird waehrend des
+  sieht man den alten Stand kurz, dann kommt die Anmeldemaske. Bei 401 und 403 wird
+  der Stand verworfen, damit ihn auf einem geteilten Geraet nicht die naechste Person
+  zu sehen bekommt. Wird waehrend des
   Ladens etwas geaendert oder ist ein Fenster offen, wird nichts ueberschrieben: der
   Serverstand kommt danach (`beschaeftigt()`, `ladeFrischNach()`).
 * **Zeichnen:** die Fensterbreite kommt aus `matchMedia` statt `innerWidth`, der
