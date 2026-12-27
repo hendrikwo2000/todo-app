@@ -2655,6 +2655,9 @@ function baueTerminFormular(tag, termin) {
   titel.type = "text";
   titel.className = "kal-form-titel anlegen-titel";
   titel.enterKeyHint = "done";   // Taste heisst "Fertig": schliesst nur die Tastatur
+  // Wie #anlegenTitel: sonst bietet iOS "Kontakt autom. ausfüllen" an und baut beim
+  // Wechsel ToDo | Termin die Leiste ueber der Tastatur um.
+  titel.autocomplete = "off";
   titel.placeholder = f.ausNeu ? "Was steht an?" : "Titel";
   titel.setAttribute("aria-label", "Titel des Termins");
   titel.value = f.titel;
