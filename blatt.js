@@ -7,21 +7,23 @@
    frei in der Hoehe, nahe oben rasten sie ein. Weit nach unten gezogen (oder
    ein Schubs nach unten, oder ein Tipp darueber) schliesst wie das ✕ - ohne
    zu speichern, bei geaenderten Feldern mit Rueckfrage.
-   Einstellungen, Hilfe und "Konto bearbeiten" bleiben, wie sie sind.
+   Einstellungen und Hilfe bleiben, wie sie sind.
    Das Aussehen steht am Ende von design-d.css.
    ==================================================================== */
 {
   const BLAETTER = "#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, "
-    + "#gewFenster, #zeitFenster, #timerPopup, .bereich-fenster:not(.konto-fenster), .thema-fenster";
+    + "#gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster";
   const SCHUBS = 0.5;       // px je ms
   const RASTE = 70;         // so nah an "ganz oben" rastet das Blatt ein
   const ZU_UNTER = 0.35;    // Anteil der Bildschirmhoehe, darunter schliesst es
 
   const amHandy = () => document.documentElement.classList.contains("d-klein");
   const kasten = f => f.querySelector(":scope > .admin-popup-box, :scope > .kal-popup-box");
+  // Mit offener Tastatur ist nur noch der Teil darueber zu sehen.
+  const sichtbar = () => window.visualViewport?.height || window.innerHeight;
   const maxHoehe = () => {
     const oben = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 0;
-    return window.innerHeight - Math.max(14, oben);
+    return sichtbar() - Math.max(14, oben);
   };
 
   // ---------- Schliessen ----------
@@ -157,7 +159,7 @@
     schluckeBis = Date.now() + 350;
     const tempo = e.timeStamp - z.zeit > 90 ? 0 : z.tempo;   // stillgehalten = kein Schubs
     const zu = e.type === "touchend"
-      && ((tempo > SCHUBS && z.hoehe - z.neu > 40) || z.neu < window.innerHeight * ZU_UNTER);
+      && ((tempo > SCHUBS && z.hoehe - z.neu > 40) || z.neu < sichtbar() * ZU_UNTER);
     if (zu) {
       z.box.style.setProperty("--blatt-h", z.hoehe + "px");
       schliesse(z.fenster);
@@ -207,19 +209,29 @@
   }, true);
 
   // ---------- Tastatur ----------
-  // Wer tippt, hat das Blatt ganz oben; unten bleibt Platz in Tastaturhoehe,
-  // damit auch die letzten Felder erreichbar sind.
+  // Wer tippt, hat das Blatt ganz oben. Die Fenster decken genau den sichtbaren
+  // Bereich ueber der Tastatur ab (--sicht-oben, --sicht-hoehe): so endet das
+  // Blatt an der Tastatur, der Kopf mit ✕ und ✓ bleibt stehen und nichts laesst
+  // sich hinausschieben.
+  const TIPPFELD = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=date]):not([type=time])";
   document.addEventListener("focusin", e => {
-    if (!amHandy() || !e.target.matches?.("textarea, input:not([type=checkbox]):not([type=radio]):not([type=button])")) return;
+    if (!amHandy() || !e.target.matches?.(TIPPFELD)) return;
     const fenster = e.target.closest(BLAETTER);
     const box = fenster && kasten(fenster);
     if (!box) return;
     box.classList.add("zieht");   // ohne Uebergang, sonst schiebt iOS die Seite
-    box.style.setProperty("--blatt-h", maxHoehe() + "px");
+    box.style.setProperty("--blatt-h", "100dvh");
     requestAnimationFrame(() => box.classList.remove("zieht"));
   });
-  window.visualViewport?.addEventListener("resize", () => {
-    const hoch = Math.max(0, window.innerHeight - window.visualViewport.height);
-    document.documentElement.style.setProperty("--tastatur", Math.round(hoch) + "px");
-  });
+  let groesste = 0;
+  function sichtfeld() {
+    const v = window.visualViewport, h = document.documentElement;
+    groesste = Math.max(groesste, v.height, window.innerHeight);
+    h.style.setProperty("--sicht-oben", Math.round(v.offsetTop) + "px");
+    h.style.setProperty("--sicht-hoehe", Math.round(v.height) + "px");
+    h.classList.toggle("tastatur-offen", groesste - v.height > 150);
+  }
+  window.visualViewport?.addEventListener("resize", sichtfeld);
+  window.visualViewport?.addEventListener("scroll", sichtfeld);
+  window.addEventListener("orientationchange", () => { groesste = 0; });
 }

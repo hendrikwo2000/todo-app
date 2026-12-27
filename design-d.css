@@ -1527,36 +1527,42 @@ html:root.d-klein #board .col-title { font-size: 18px; }
 html:root.d-klein .erledigt-alle .done-toggle { font: inherit; font-size: 14px; color: var(--muted); padding: 8px 4px; }
 
 /* ====================================================================
-   Fenster als Blatt von unten, nur am Handy (blatt.js). Einstellungen,
-   Hilfe und "Konto bearbeiten" sind ausgenommen.
+   Fenster als Blatt von unten, nur am Handy (blatt.js). Einstellungen
+   und Hilfe sind ausgenommen.
    ==================================================================== */
-html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster:not(.konto-fenster), .thema-fenster) {
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) {
   align-items: flex-end !important; justify-content: center !important; padding: 0 !important;
   background: rgba(0, 0, 0, .5) !important;
+  /* Genau der sichtbare Bereich - mit Tastatur endet das Blatt an ihr. */
+  top: var(--sicht-oben, 0px) !important; bottom: auto !important; height: var(--sicht-hoehe, 100dvh) !important;
 }
-html.d-klein :is(#gewFenster, #zeitFenster, #timerPopup) { top: 0 !important; bottom: 0 !important; z-index: 115 !important; }
-html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster:not(.konto-fenster), .thema-fenster) > :is(.admin-popup-box, .kal-popup-box) {
+html.d-klein :is(#gewFenster, #zeitFenster, #timerPopup) { z-index: 115 !important; }
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > :is(.admin-popup-box, .kal-popup-box) {
   position: relative !important; top: auto !important; left: auto !important; transform: none;
   flex: none !important; box-sizing: border-box !important;
   width: 100% !important; max-width: 100% !important; margin: 0 !important;
   height: var(--blatt-h, 58dvh) !important; min-height: 0 !important;
-  max-height: calc(100dvh - max(14px, var(--oben))) !important;
+  max-height: calc(100% - max(14px, var(--oben))) !important;
   border: 0 !important; border-radius: 34px 34px 0 0 !important;
   background: var(--bg) !important;
   box-shadow: 0 -10px 40px rgba(0, 0, 0, .35) !important;
-  padding: 22px 16px calc(max(16px, env(safe-area-inset-bottom)) + var(--tastatur, 0px)) !important;
+  padding: 22px 16px max(16px, env(safe-area-inset-bottom)) !important;
   overflow-x: hidden;
   transition: height .28s cubic-bezier(.2, .9, .3, 1) !important;
   animation: blatt-hoch .3s cubic-bezier(.2, .9, .3, 1) !important;
 }
-html.d-klein :is(#bearbeitenPopup, #anlegenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster:not(.konto-fenster), .thema-fenster) > .admin-popup-box { overflow-y: auto; }
-html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster:not(.konto-fenster), .thema-fenster) > .admin-popup-box > * { flex-shrink: 0; }
+html.d-klein :is(#bearbeitenPopup, #anlegenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) > .admin-popup-box { overflow-y: auto; }
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) > .admin-popup-box > * { flex-shrink: 0; }
 html.d-klein :is(#gewFenster, #zeitFenster, #timerPopup) > .admin-popup-box { height: var(--blatt-h, 100dvh) !important; }
 html.d-klein #timerPopup > .admin-popup-box { overflow-y: auto; }
 html.d-klein :is(#gewFenster, #zeitFenster) .gw-blaettern { padding-bottom: 24px !important; }
 html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > :is(.admin-popup-box, .kal-popup-box).zieht { transition: none !important; }
+/* Tastatur offen: unten etwas Luft, damit die letzte Zeile ueber die schwebende Leiste
+   von iOS (Pfeile, Haken) gescrollt werden kann. */
+html.d-klein.tastatur-offen :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) > .admin-popup-box { padding-bottom: 72px !important; }
+html.d-klein.tastatur-offen #kalTerminPopup .kal-form-inhalt { padding-bottom: 72px; }
 /* Griff */
-html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster:not(.konto-fenster), .thema-fenster) > :is(.admin-popup-box, .kal-popup-box)::before {
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster) > :is(.admin-popup-box, .kal-popup-box)::before {
   content: ""; position: absolute; top: 8px; left: 50%; margin-left: -19px;
   width: 38px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .45;
 }
@@ -1566,13 +1572,13 @@ html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #
 }
 
 /* Kopf: ✕ links, Titel in der Mitte, hoechstens zwei Knoepfe rechts. */
-html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster:not(.konto-fenster), .thema-fenster) .blatt-kopf { display: flex !important; flex: none; position: relative; margin: 0 0 4px !important; min-height: 44px; }
-html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster:not(.konto-fenster), .thema-fenster) .blatt-kopf .blatt-titel {
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) .blatt-kopf { display: flex !important; flex: none; position: relative; margin: 0 0 4px !important; min-height: 44px; }
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) .blatt-kopf .blatt-titel {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
   width: max-content; max-width: 50%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-size: 17px; font-weight: 600; pointer-events: none;
 }
-html.d-klein :is(.bereich-fenster:not(.konto-fenster), .thema-fenster) :is(h2, .admin-popup-icon, .knopfreihe) { display: none !important; }
+html.d-klein :is(.bereich-fenster, .thema-fenster) :is(h2, .admin-popup-icon, .knopfreihe) { display: none !important; }
 /* Termin: rechts hoechstens zwei. Ansehen = Teilen + Stift (geloescht wird beim
    Bearbeiten), Bearbeiten = Papierkorb + ✓ (geteilt wird aus der Ansicht). */
 html.d-klein #kalTerminPopup .blatt-rechts:has(.kopf-ok):has(.kopf-korb:not(.kopf-teilen)) .kopf-teilen,
@@ -1601,3 +1607,15 @@ html.d-klein :is(#gewFenster, #zeitFenster, #timerPopup) .ein-kopfzeile h2 {
 }
 html.d-klein #gewFenster .gw-titelzeile { position: static; display: flex; flex: 1; justify-content: flex-end; align-items: center; margin: 0; }
 html.d-klein #gewKopfNeu { flex: none; width: 40px !important; height: 40px !important; min-height: 40px; margin: 0; border-radius: 50%; background: var(--fuellung); }
+
+/* Der Kopf bleibt beim Scrollen stehen und traegt den Griff mit. */
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) > .admin-popup-box:has(> .blatt-kopf)::before { display: none; }
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) > .admin-popup-box > .blatt-kopf {
+  position: sticky !important; top: -22px; z-index: 6;
+  margin: -22px -16px 0 !important; padding: 22px 16px 4px !important; background: var(--bg);
+}
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) > .admin-popup-box > .blatt-kopf::after {
+  content: ""; position: absolute; top: 8px; left: 50%; margin-left: -19px;
+  width: 38px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .45;
+}
+html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #gewDialog, #gewTagDialog, #ztDialog, .bereich-fenster, .thema-fenster) .blatt-kopf .blatt-titel { top: calc(50% + 9px); }
