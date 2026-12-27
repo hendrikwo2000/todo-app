@@ -8113,7 +8113,7 @@ body.verwaltung .admin-popup-box .knopfreihe .btn {
   background: var(--row); box-shadow: var(--schatten-gross);
 }
 .vw-blatt-kopf { padding: 8px 12px 12px; text-align: center; }
-.vw-blatt-kopf strong, .vw-blatt-kopf small { display: block; }
+.vw-blatt-kopf strong-kopf small { display: block; }
 .vw-blatt-kopf small { color: var(--muted); font-size: 13px; }
 .vw-blatt .vw-punkt { padding: 15px 16px; border-radius: 0; border-top: .5px solid var(--line); }
 .vw-blatt .vw-trenner { margin: 6px 0; border-top-width: 0; }
@@ -8152,11 +8152,11 @@ body.verwaltung .admin-popup-box .knopfreihe .btn {
 }
 .kopf-korb.kopf-stift { color: var(--accent); }
 
-/* Offenes Blatt (ToDo, Neu, Termin): die Seite dahinter steht still. Am PC/iPad
-   (d-gross) stehen diese Fenster als Spalte daneben - dort scrollt sie weiter.
-   Den Rest (iOS) macht der touchmove-Waechter in bearbeiten.js. */
-html:not(.d-gross):has(:is(#bearbeitenPopup, #anlegenPopup, #kalTerminPopup):not([hidden])),
-html:not(.d-gross):has(:is(#bearbeitenPopup, #anlegenPopup, #kalTerminPopup):not([hidden])) body { overflow: hidden; }
+/* Offenes Fenster oder Schublade: die Seite dahinter steht still. Am PC/iPad
+   (d-gross) stehen manche Fenster als Spalte daneben - dort scrollt sie weiter.
+   Den Rest (iOS) macht der touchmove-Waechter in navigation.js. */
+html:not(.d-gross):has(.d-fenster.offen, .admin-popup:not([hidden]), .kal-popup:not([hidden]), .lw-huelle),
+html:not(.d-gross):has(.d-fenster.offen, .admin-popup:not([hidden]), .kal-popup:not([hidden]), .lw-huelle) body { overflow: hidden; }
 
 /* Termin: Titelzeile in Ansicht und Bearbeiten gleich hoch, damit Titel und
    Farbpunkt beim Wechsel nicht rutschen. */

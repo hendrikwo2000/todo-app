@@ -606,27 +606,6 @@ document.addEventListener("keydown", e => {
   }
 }, true);
 
-// Ein Wisch ueber ein offenes Blatt (ToDo, Neu, Termin) darf die Liste dahinter
-// nicht verschieben. overflow: hidden (style.css) reicht Safari nicht immer:
-// senkrechte Zuege, fuer die es im Blatt nichts zu scrollen gibt, werden verworfen.
-let fensterZug = null;
-document.addEventListener("touchstart", e => {
-  fensterZug = null;
-  if (e.touches.length !== 1 || document.documentElement.classList.contains("d-gross")) return;
-  const blatt = e.target.closest?.("#bearbeitenPopup, #anlegenPopup, #kalTerminPopup");
-  if (!blatt) return;
-  let scrollt = false;
-  for (let el = e.target; el && el !== blatt.parentElement; el = el.parentElement) {
-    if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) scrollt = true;
-  }
-  if (!scrollt) fensterZug = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-}, { passive: true });
-document.addEventListener("touchmove", e => {
-  if (!fensterZug || e.touches.length !== 1 || !e.cancelable) return;
-  const t = e.touches[0];
-  if (Math.abs(t.clientY - fensterZug.y) > Math.abs(t.clientX - fensterZug.x)) e.preventDefault();
-}, { passive: false });
-
 // Fuer kalender.js: die Zurueck-Taste am Handy schliesst zuerst dieses Fenster.
 window.bearbeitenSchliesseOberste = () => {
   if (bearbeitenOffen() && bearbeitenDetail) { verwirfDetail(); return true; }

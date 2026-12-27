@@ -72,3 +72,37 @@ document.addEventListener("click", e => {
   navSchliesseEinstellungen(!einstellungen);
   navSchliesseZeit(!zeit);
 }, true);
+
+// ---------- Offene Fenster: die Seite dahinter steht still ----------
+// Ein senkrechter Wisch darf nur das bewegen, was IM obersten Fenster noch
+// scrollen kann. Alles andere (Schleier, Fenster ohne Ueberlaenge, Liste am
+// Anschlag) wird verworfen - overflow: hidden und overscroll-behavior reichen
+// Safari dafuer nicht.
+const FENSTER = ".d-fenster.offen, .admin-popup:not([hidden]), .kal-popup:not([hidden]), .lw-huelle";
+// Was als Spalte NEBEN der Liste steht (PC/iPad), sperrt nichts.
+function fensterSperrt(f) {
+  if (f.matches(".d-detail")) return false;
+  return !(document.documentElement.classList.contains("d-gross")
+    && f.matches("#anlegenPopup, #kalTerminPopup, #kalTagPopup"));
+}
+let fensterZug = null;
+document.addEventListener("touchstart", e => {
+  const t = e.touches[0];
+  fensterZug = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+}, { passive: true, capture: true });
+document.addEventListener("touchmove", e => {
+  if (!fensterZug || e.touches.length !== 1 || !e.cancelable) return;
+  const t = e.touches[0];
+  const dx = t.clientX - fensterZug.x, dy = t.clientY - fensterZug.y;
+  fensterZug.x = t.clientX;
+  fensterZug.y = t.clientY;
+  if (Math.abs(dy) <= Math.abs(dx)) return;
+  if (![...document.querySelectorAll(FENSTER)].some(fensterSperrt)) return;
+  const fenster = e.target.closest?.(FENSTER);
+  // Unter dem Finger etwas, das in DIESE Richtung noch scrollen kann?
+  for (let el = fenster && e.target; el && el !== fenster.parentElement; el = el.parentElement) {
+    const rest = dy > 0 ? el.scrollTop : el.scrollHeight - el.clientHeight - el.scrollTop;
+    if (rest > 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return;
+  }
+  e.preventDefault();
+}, { passive: false });
