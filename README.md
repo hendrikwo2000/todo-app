@@ -35,6 +35,10 @@ Angemeldet bleibst du dauerhaft, auch nach dem Schließen des Browsers.
 Steht deine Adresse noch nicht auf der Liste, wechselt die Anmeldung von
 selbst zum Eintragen.
 
+Beim Öffnen steht sofort der Stand da, den dieses Gerät zuletzt gespeichert
+hat. Sobald der Server geantwortet hat, rücken Änderungen von anderen Geräten
+nach.
+
 ## Listen
 
 Du kannst bis zu **zwei eigene Listen** führen — etwa „Privat" und „Arbeit" —
@@ -132,11 +136,8 @@ Mengen **− Zahl +**), mit der **Flamme** (wie viele Tage erledigt sind). Der *
 hinter dem Namen öffnet die Gewohnheit zum Bearbeiten. Abhaken geht auch ohne Netz;
 es wird nachgetragen, sobald du wieder online bist.
 
-- **Am PC** (ab 1380 px Fensterbreite) als Abschnitt **ganz unten in der
-  Heute-Spalte**, neben dem Kalender.
-- **Am Tablet und Handy** als Abschnitt **unten in der Kachel „heute"** über den
-  ToDos, einklappbar - er startet zu und zeigt im Kopf, wie viele heute erledigt
-  sind („2 von 5").
+Auf jedem Gerät ist das ein Abschnitt **unten unter „Heute"**, die Überschrift
+zeigt, wie viele heute erledigt sind („2 von 5").
 
 **„Verlauf & Statistik“** in den Einstellungen (⚙️, Reiter „Gewohnheiten") öffnet
 das Fenster **Gewohnheiten**:
@@ -255,8 +256,8 @@ und Hilfe sind keine Blätter.
 
 **Bereiche**
 
-- **＋ Bereich** oben anlegen
-- Doppelklick auf den Titel zum Umbenennen, 🗑️ zum Löschen
+- Neuen Bereich anlegen: im Fenster „Neu" (**＋**) das kleine **＋** bei „Bereich"
+- Klick auf den Titel öffnet das Fenster **„Bereich"**: Name, Farbe, Löschen
 - Titel ziehen, um die Spalten umzusortieren
 
 **ToDos verschieben:** am Rechner einfach ziehen. **Auf dem Handy** die Karte

@@ -5036,3 +5036,27 @@ Leere Abschnitte stehen am Handy nicht da (keine "Keine Termine." / "Nichts fael
 ## Tagesplan ruhiger, Ganztaegige gefuellt (25.12.2026, sw v159)
 
 Hendriks Wahl aus dem Vergleich ("Neuer Versuch"). Nur CSS (design-d.css, bei `.gz`), fuer `#tagOben` und `.kal-tagkarte`: bei Ganztaegigen ist der Fortschritt eine Fuellung in der Terminfarbe (45 %) statt Strich unten; die Zeitleiste hat keinen Kasten, je Termin einen 6-px-Strich statt Punkt und Linie, und nur der laufende Termin ist in seiner Farbe hinterlegt. Die Spalte im Kalender am Rechner behaelt die Punkte.
+
+## Aufraeumen und schnellerer Start (27.12.2026, sw v189)
+
+Ziel: fluessiger, ohne dass sich an der Oberflaeche etwas aendert.
+
+* **Start:** liegt ein Stand auf dem Geraet (`todoCache`), steht er sofort da
+  (`starteSofort()` in app.js), die Anfrage an den Server laeuft nebenher. Nicht bei
+  `?beitreten` und nicht direkt nach einem Kontowechsel. Ist die Sitzung abgelaufen,
+  sieht man den alten Stand kurz, dann kommt die Anmeldemaske. Wird waehrend des
+  Ladens etwas geaendert oder ist ein Fenster offen, wird nichts ueberschrieben: der
+  Serverstand kommt danach (`beschaeftigt()`, `ladeFrischNach()`).
+* **Zeichnen:** die Fensterbreite kommt aus `matchMedia` statt `innerWidth`, der
+  Filterstil wird nur bei Aenderung geschrieben, und `render()` zieht die
+  Tagesansicht nicht mehr ein zweites Mal nach. Vorher rechnete der Browser die
+  Stile je Zeichnen 8 bis 10 Mal neu, jetzt 2 Mal.
+* **Entfernt:** die ausgeblendete Heute-Spalte im Kalender-Panel samt dem Zuklappen
+  des Tages; das Eingabefeld direkt im Bereich und das Umbenennen eines Bereichs per
+  Doppelklick (beides ohne Aufrufer); unbenutzte Symbole und Google-Helfer; 170
+  CSS-Regeln, zu denen es kein Element gab.
+* **Falle:** ausserhalb von "Heute" ist `#geschafftHeute` nicht im Dokument. Wer ihn
+  braucht, nimmt `geschafftEl` bzw. `dGeschafft`, nicht `getElementById`.
+* **Server:** `GET /api/todos` liest in einem `batch`. Die Listen mit ihrem `stand`
+  muessen davor gelesen werden: ein Stand, der neuer ist als der Inhalt, liesse beim
+  Speichern fremde Aenderungen unbemerkt ueberschreiben.
