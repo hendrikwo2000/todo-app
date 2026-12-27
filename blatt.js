@@ -4,12 +4,32 @@
    Fenster als Blatt von unten - nur am Handy (html.d-klein).
    Drei Stufen wie bei iOS: Mitte, oben, zu. Die kleinen Fenster oeffnen in
    der Mitte, die grossen (Gewohnheiten, Zeiterfassung, Statistik) oben. Ein
-   Wisch geht immer nur eine Stufe weiter - von oben also nie gleich zu. Aus der
-   Mitte nach unten (oder ein Tipp darueber) schliesst wie das ✕ - ohne zu
-   speichern, bei geaenderten Feldern mit Rueckfrage.
+   kurzer Wisch geht eine Stufe weiter; ein kraeftiger oder weiter Zug nach
+   unten schliesst auch von ganz oben (siehe blattGanzZu). Zu (auch durch einen
+   Tipp darueber) ist wie das ✕ - ohne zu speichern, bei geaenderten Feldern mit
+   Rueckfrage.
    Einstellungen und Hilfe bleiben, wie sie sind.
    Das Aussehen steht am Ende von design-d.css.
    ==================================================================== */
+
+// Die beiden gelten auch fuer die Tageskarte (kalender.js), damit sich alle
+// Blaetter gleich anfuehlen.
+
+// Tempo des Fingers ueber die letzten 100 ms: px je ms, nach unten positiv.
+function blattTempo(spur, y, zeit) {
+  spur.push({ y, zeit });
+  while (spur.length > 2 && zeit - spur[0].zeit > 100) spur.shift();
+  return (y - spur[0].y) / Math.max(1, zeit - spur[0].zeit);
+}
+
+// Von ganz oben gleich zu, wie bei iOS: es zaehlt, wo das Blatt mit seinem Tempo
+// noch hinliefe. So reicht ein weiter Zug, ein kraeftiger Wisch oder beides
+// zusammen. zuUnter = unter dieser Hoehe waere es auch aus der Mitte zu.
+const BLATT_AUSLAUF = 200;   // ms; groesser = geht leichter ganz zu
+function blattGanzZu(hoehe, tempo, zuUnter) {
+  return hoehe - tempo * BLATT_AUSLAUF < zuUnter;
+}
+
 {
   const BLAETTER = "#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, "
     + "#gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster";
@@ -311,13 +331,9 @@
     }
     if (z.achse !== "blatt") return;
     if (e.cancelable) e.preventDefault();
-    z.tempo = (y - z.letztesY) / Math.max(1, e.timeStamp - z.zeit);
-    z.letztesY = y;
+    z.tempo = blattTempo(z.spur, y, e.timeStamp);
     z.zeit = e.timeStamp;
-    let h = z.hoehe - dy;
-    // Von oben geht es nur bis zur Mitte; darunter gibt das Blatt kaum noch nach.
-    if (z.vonOben && h < mitte()) h = mitte() - (mitte() - h) * 0.12;
-    z.neu = Math.round(Math.min(maxHoehe(), Math.max(80, h)));
+    z.neu = Math.round(Math.min(maxHoehe(), Math.max(80, z.hoehe - dy)));
     z.box.style.setProperty("--blatt-h", z.neu + "px");
   }
 
@@ -329,7 +345,6 @@
     z.ziel.removeEventListener("touchend", beende);
     z.ziel.removeEventListener("touchcancel", beende);
     if (!z || z.achse !== "blatt") return;
-    z.box.classList.remove("zieht");
     schluckeBis = Date.now() + 350;
     const tempo = e.timeStamp - z.zeit > 90 ? 0 : z.tempo;   // stillgehalten = kein Schubs
     const ende = e.type === "touchend";
@@ -337,16 +352,23 @@
     const runter = ende && tempo > SCHUBS && z.hoehe - z.neu > 30;
     const halb = (mitte() + maxHoehe()) / 2;
     let ziel;
-    if (z.vonOben) ziel = runter || z.neu < halb ? "mitte" : "oben";
+    const ganz = ende && z.hoehe - z.neu > 30 && blattGanzZu(z.neu, tempo, mitte() * (1 - WEG));
+    if (z.vonOben) ziel = ganz ? "zu" : runter || z.neu < halb ? "mitte" : "oben";
     else if (hoch || z.neu > halb) ziel = "oben";
     else ziel = runter || z.neu < mitte() * (1 - WEG) ? "zu" : "mitte";
 
     if (ziel === "zu") {
-      // Ohne Rueckfrage gleitet es von dort hinaus, wo der Finger es gelassen hat.
-      if (geaendert(z.fenster)) z.box.style.setProperty("--blatt-h", z.hoehe + "px");
+      // Ohne Rueckfrage gleitet es von dort hinaus, wo der Finger es gelassen hat -
+      // "zieht" bleibt dafuer stehen, sonst spraenge es mit offener Tastatur erst
+      // wieder hoch.
+      if (geaendert(z.fenster)) {
+        z.box.classList.remove("zieht");
+        z.box.style.setProperty("--blatt-h", z.hoehe + "px");
+      }
       schliesse(z.fenster);
       return;
     }
+    z.box.classList.remove("zieht");
     // Zurueck in die Mitte heisst: fertig getippt, die Tastatur geht mit.
     if (ziel === "mitte" && z.vonOben) gibFokusAb(z.fenster);
     z.box.style.setProperty("--blatt-h", ziel === "oben" ? "100dvh" : mitte() + "px");
@@ -364,7 +386,7 @@
     const t = e.touches[0];
     zug = { fenster, box, ziel: e.target, x: t.clientX, y: t.clientY, hoehe: box.offsetHeight,
       vonOben: box.offsetHeight > (mitte() + maxHoehe()) / 2,
-      neu: box.offsetHeight, achse: null, letztesY: t.clientY, zeit: e.timeStamp, tempo: 0 };
+      neu: box.offsetHeight, achse: null, spur: [{ y: t.clientY, zeit: e.timeStamp }], zeit: e.timeStamp, tempo: 0 };
     zug.ziel.addEventListener("touchmove", bewege, { passive: false });
     zug.ziel.addEventListener("touchend", beende);
     zug.ziel.addEventListener("touchcancel", beende);

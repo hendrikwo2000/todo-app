@@ -246,11 +246,12 @@ Eintragen kannst du dich danach wieder.
 
 Die Fenster zum Ansehen, Anlegen und Bearbeiten kommen als Blatt von unten und
 haben wie bei iOS drei Stufen: Mitte, oben und zu. Die kleinen öffnen in der
-Mitte, Gewohnheiten, Zeiterfassung und Statistik oben. Ein Wisch geht immer nur
-eine Stufe weiter, von oben also erst in die Mitte. Mit offener Tastatur ist das
-Blatt oben; wischt man es in die Mitte, geht die Tastatur zu. Aus der Mitte nach
-unten wischen oder darüber tippen schließt wie das ✕, also ohne zu speichern.
-Sind Felder geändert, fragt die App vorher. Die Karte eines Tages im Kalender hat
+Mitte, Gewohnheiten, Zeiterfassung und Statistik oben. Ein kurzer Wisch geht
+eine Stufe weiter. Ein kräftiger Wisch oder ein weiter Zug nach unten schließt
+auch von ganz oben in einem Rutsch. Mit offener Tastatur ist das Blatt oben;
+wischt man es in die Mitte, geht die Tastatur zu. Schließen durch Wischen oder
+Tippen über das Blatt wirkt wie das ✕, also ohne zu speichern. Sind Felder
+geändert, fragt die App vorher. Die Karte eines Tages im Kalender hat
 dieselben drei Stufen. Einstellungen
 und Hilfe sind keine Blätter.
 

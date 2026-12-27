@@ -5062,3 +5062,19 @@ Ziel: fluessiger, ohne dass sich an der Oberflaeche etwas aendert.
 * **Server:** `GET /api/todos` liest in einem `batch`. Die Listen mit ihrem `stand`
   muessen davor gelesen werden: ein Stand, der neuer ist als der Inhalt, liesse beim
   Speichern fremde Aenderungen unbemerkt ueberschreiben.
+
+## Von oben in einem Wisch zu (27.12.2026, sw v190)
+
+Hendrik: von ganz oben soll ein kraeftiger oder weiter Zug das Blatt direkt
+schliessen, wie bei iOS. Die Regel "ein Wisch nur eine Stufe" vom selben Tag gilt
+damit nur noch fuer kurze Wische.
+
+* `blattGanzZu` (blatt.js, auch fuer die Tageskarte): Hoehe beim Loslassen minus
+  Tempo mal `BLATT_AUSLAUF` (200 ms) unter der Zu-Grenze der Mitte = zu. Fuehlt es
+  sich zu leicht oder zu schwer an, diese Zahl aendern.
+* Das Tempo ist jetzt der Schnitt der letzten 100 ms (`blattTempo`), nicht mehr
+  der Abstand der letzten zwei Ereignisse.
+* Beim Schliessen ohne Rueckfrage bleibt `zieht` am Kasten, sonst spraenge das
+  Blatt mit offener Tastatur erst hoch und glitte dann hinaus.
+* **Getestet** mit nachgestellten Wischern (Playwright, Chromium 390x844, lokale
+  D1). Auf einem iPhone noch nicht.
