@@ -1,0 +1,225 @@
+"use strict";
+
+/* ====================================================================
+   Fenster als Blatt von unten - nur am Handy (html.d-klein).
+   Variante C: die kleinen Fenster oeffnen halb hoch, die grossen
+   (Gewohnheiten, Zeiterfassung, Statistik) gleich ganz oben. Man zieht sie
+   frei in der Hoehe, nahe oben rasten sie ein. Weit nach unten gezogen (oder
+   ein Schubs nach unten, oder ein Tipp darueber) schliesst wie das ✕ - ohne
+   zu speichern, bei geaenderten Feldern mit Rueckfrage.
+   Einstellungen, Hilfe und "Konto bearbeiten" bleiben, wie sie sind.
+   Das Aussehen steht am Ende von design-d.css.
+   ==================================================================== */
+{
+  const BLAETTER = "#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, "
+    + "#gewFenster, #zeitFenster, #timerPopup, .bereich-fenster:not(.konto-fenster), .thema-fenster";
+  const SCHUBS = 0.5;       // px je ms
+  const RASTE = 70;         // so nah an "ganz oben" rastet das Blatt ein
+  const ZU_UNTER = 0.35;    // Anteil der Bildschirmhoehe, darunter schliesst es
+
+  const amHandy = () => document.documentElement.classList.contains("d-klein");
+  const kasten = f => f.querySelector(":scope > .admin-popup-box, :scope > .kal-popup-box");
+  const maxHoehe = () => {
+    const oben = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 0;
+    return window.innerHeight - Math.max(14, oben);
+  };
+
+  // ---------- Schliessen ----------
+  const ZU = {
+    anlegenPopup: () => schliesseAnlegen(),
+    bearbeitenPopup: () => document.getElementById("bearbeitenKopfZu").click(),
+    kalTerminPopup: () => schliesseTerminFormular(),
+    gewDialog: f => { f.hidden = true; },
+    gewTagDialog: f => { f.hidden = true; },
+    ztDialog: () => ztSchliesseDialog(),
+    // Der sichtbare Knopf oben links: ✕, oder der Rueckweg in die Einstellungen.
+    gewFenster: f => f.querySelector(".ein-zurueck:not([hidden]), .ein-schliessen").click(),
+    zeitFenster: f => f.querySelector(".ein-zurueck:not([hidden]), .ein-schliessen").click(),
+    timerPopup: () => ztSchliesse(),
+  };
+
+  // Stand der Felder beim Oeffnen - fuer die Fenster ohne eigene Pruefung.
+  const ausgang = new WeakMap();
+  const stand = f => JSON.stringify([
+    [...f.querySelectorAll("input, textarea, select")].map(e => e.type === "checkbox" || e.type === "radio" ? e.checked : e.value),
+    [...f.querySelectorAll("[aria-pressed], [aria-selected]")].map(e => e.getAttribute("aria-pressed") || e.getAttribute("aria-selected")),
+    [...f.querySelectorAll(".bereich-farbe-zeile, .zt-dd")].map(e => e.textContent),
+  ]);
+
+  function geaendert(f) {
+    if (f.id === "gewFenster" || f.id === "zeitFenster" || f.id === "timerPopup") return false;
+    if (f.id === "kalTerminPopup") {
+      const t = formularFelder;
+      if (!t || (t.modus !== "neu" && t.modus !== "bearbeiten")) return false;
+      return terminGeaendert(t) || (t.modus === "neu" && !!(t.titel.trim() || t.notiz.trim()));
+    }
+    if (f.id === "bearbeitenPopup") {
+      // Abgehakte Unterpunkte sind schon gespeichert - nur Felder und Getipptes zaehlen.
+      return bearbeitenStandFelder() !== bearbeitenAusgang || JSON.parse(bearbeitenStandUp())[1] !== "";
+    }
+    if (f.id === "anlegenPopup") {
+      return !!(anlegenTitel.value.trim() || anlegenNotiz.value.trim() || anlegenUpNeu.value.trim() || anlegenPunkte.length);
+    }
+    return ausgang.has(f) && ausgang.get(f) !== stand(f);
+  }
+
+  // Ein getippter Unterpunkt wird beim Verlassen seines Felds gespeichert - und die
+  // Rueckfrage nimmt den Fokus. Deshalb vorher beiseitelegen; zurueck gibt's die
+  // Felder nur, wenn man doch bleibt.
+  function legeGetipptesBeiseite(f) {
+    if (f.id !== "bearbeitenPopup") return () => {};
+    const felder = [bearbeitenUpNeu, ...bearbeitenUpListe.querySelectorAll(".bearbeiten-up-text")];
+    const werte = felder.map(x => x.value);
+    for (const feld of felder) {
+      const echt = state.unterpunkte.find(u => u.id === feld.dataset.upId);
+      feld.value = echt ? echt.text : "";
+    }
+    return () => felder.forEach((feld, i) => { feld.value = werte[i]; });
+  }
+
+  let fragt = false;
+  async function schliesse(f) {
+    if (fragt) return false;
+    if (geaendert(f)) {
+      fragt = true;
+      const zurueck = legeGetipptesBeiseite(f);
+      const ja = await bestaetigen({ titel: "Änderungen verwerfen?", okText: "Verwerfen", icon: "✏️" });
+      fragt = false;
+      if (!ja) { zurueck(); return false; }
+    }
+    if (ZU[f.id]) ZU[f.id](f);
+    else f.querySelector(".kopf-abbrechen")?.click();
+    return true;
+  }
+
+  // ---------- Oeffnen und Schliessen beobachten ----------
+  const zuruecksetzen = f => { kasten(f)?.style.removeProperty("--blatt-h"); };
+  const merke = f => {
+    if (f.hidden) zuruecksetzen(f);
+    else ausgang.set(f, stand(f));
+  };
+  const beobachter = new MutationObserver(liste => {
+    for (const m of liste) {
+      if (m.type === "attributes") merke(m.target);
+      else for (const n of m.addedNodes) if (n.nodeType === 1 && n.matches(BLAETTER)) merke(n);
+    }
+  });
+  for (const f of document.querySelectorAll(BLAETTER)) {
+    beobachter.observe(f, { attributes: true, attributeFilter: ["hidden"] });
+  }
+  beobachter.observe(document.body, { childList: true });
+
+  // ---------- Ziehen ----------
+  let zug = null, schluckeBis = 0;
+
+  // Der naechste Vorfahr unter dem Finger, der selbst senkrecht scrollen kann.
+  function scroller(ziel, box) {
+    for (let el = ziel; el && el !== box.parentElement; el = el.parentElement) {
+      if (el.scrollHeight - el.clientHeight > 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+    }
+    return null;
+  }
+
+  function bewege(e) {
+    const z = zug;
+    if (!z || e.touches.length !== 1) return;
+    const x = e.touches[0].clientX, y = e.touches[0].clientY;
+    const dx = x - z.x, dy = y - z.y;
+    if (!z.achse) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      const s = scroller(z.ziel, z.box);
+      if (Math.abs(dx) > Math.abs(dy)) z.achse = "x";
+      else if (s && !(dy < 0 && z.hoehe < maxHoehe() - 1) && !(dy > 0 && s.scrollTop <= 0)) z.achse = "scrollt";
+      else if (!s && dy < 0 && z.hoehe >= maxHoehe() - 1) z.achse = "scrollt";
+      else {
+        z.achse = "blatt";
+        z.box.classList.add("zieht");
+      }
+    }
+    if (z.achse !== "blatt") return;
+    if (e.cancelable) e.preventDefault();
+    z.tempo = (y - z.letztesY) / Math.max(1, e.timeStamp - z.zeit);
+    z.letztesY = y;
+    z.zeit = e.timeStamp;
+    z.neu = Math.round(Math.min(maxHoehe(), Math.max(80, z.hoehe - dy)));
+    z.box.style.setProperty("--blatt-h", z.neu + "px");
+  }
+
+  function beende(e) {
+    const z = zug;
+    zug = null;
+    if (!z) return;
+    z.ziel.removeEventListener("touchmove", bewege);
+    z.ziel.removeEventListener("touchend", beende);
+    z.ziel.removeEventListener("touchcancel", beende);
+    if (!z || z.achse !== "blatt") return;
+    z.box.classList.remove("zieht");
+    schluckeBis = Date.now() + 350;
+    const tempo = e.timeStamp - z.zeit > 90 ? 0 : z.tempo;   // stillgehalten = kein Schubs
+    const zu = e.type === "touchend"
+      && ((tempo > SCHUBS && z.hoehe - z.neu > 40) || z.neu < window.innerHeight * ZU_UNTER);
+    if (zu) {
+      z.box.style.setProperty("--blatt-h", z.hoehe + "px");
+      schliesse(z.fenster);
+    } else if (z.neu > maxHoehe() - RASTE) {
+      z.box.style.setProperty("--blatt-h", maxHoehe() + "px");
+    }
+  }
+
+  // Die Folge-Ereignisse haengen am beruehrten Element: baut sich das Fenster
+  // mitten in der Geste neu, kaemen sie am document nicht mehr an.
+  document.addEventListener("touchstart", e => {
+    if (zug) beende(e);
+    if (!amHandy() || e.touches.length !== 1 || !(e.target instanceof Element)) return;
+    const fenster = e.target.closest(BLAETTER);
+    const box = fenster && kasten(fenster);
+    if (!box || !box.contains(e.target)) return;
+    if (e.target.closest(".gw-griff, .kal-rad, input[type=range]")) return;
+    const t = e.touches[0];
+    zug = { fenster, box, ziel: e.target, x: t.clientX, y: t.clientY, hoehe: box.offsetHeight,
+      neu: box.offsetHeight, achse: null, letztesY: t.clientY, zeit: e.timeStamp, tempo: 0 };
+    zug.ziel.addEventListener("touchmove", bewege, { passive: false });
+    zug.ziel.addEventListener("touchend", beende);
+    zug.ziel.addEventListener("touchcancel", beende);
+  }, { passive: true, capture: true });
+
+  // ---------- Tipp ueber das Blatt ----------
+  // Vor allen anderen Klick-Regeln: am Handy speichert er nichts mehr, er
+  // schliesst wie das Runterwischen.
+  window.addEventListener("click", e => {
+    if (!amHandy() || !(e.target instanceof Element)) return;
+    if (e.isTrusted && Date.now() < schluckeBis && e.target.closest(BLAETTER)) {
+      schluckeBis = 0;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (!e.target.matches(BLAETTER)) return;
+    if (e.target.id === "kalTerminPopup" && formularFelder?.farbWahl) return;
+    e.stopImmediatePropagation();
+    schliesse(e.target);
+  }, true);
+
+  // Der Tipp darueber soll das Feld nicht verlassen (sonst speicherte er einen
+  // getippten Unterpunkt, bevor die Rueckfrage kommt).
+  window.addEventListener("mousedown", e => {
+    if (amHandy() && e.target instanceof Element && e.target.matches(BLAETTER)) e.preventDefault();
+  }, true);
+
+  // ---------- Tastatur ----------
+  // Wer tippt, hat das Blatt ganz oben; unten bleibt Platz in Tastaturhoehe,
+  // damit auch die letzten Felder erreichbar sind.
+  document.addEventListener("focusin", e => {
+    if (!amHandy() || !e.target.matches?.("textarea, input:not([type=checkbox]):not([type=radio]):not([type=button])")) return;
+    const fenster = e.target.closest(BLAETTER);
+    const box = fenster && kasten(fenster);
+    if (!box) return;
+    box.classList.add("zieht");   // ohne Uebergang, sonst schiebt iOS die Seite
+    box.style.setProperty("--blatt-h", maxHoehe() + "px");
+    requestAnimationFrame(() => box.classList.remove("zieht"));
+  });
+  window.visualViewport?.addEventListener("resize", () => {
+    const hoch = Math.max(0, window.innerHeight - window.visualViewport.height);
+    document.documentElement.style.setProperty("--tastatur", Math.round(hoch) + "px");
+  });
+}

@@ -2621,6 +2621,7 @@ function baueTerminFormular(tag, termin) {
     // (neu: "Anlegen"), unten nichts. ✕ verwirft.
     const neuTermin = !termin;
     const k = blattKopf({
+      titel: istKlein() ? (neuTermin ? "Neu" : "Termin") : "",
       zu: schliesseTerminFormular,
       ok: () => speichereTermin(termin),
       okText: neuTermin ? "Anlegen" : "Speichern",
@@ -2886,6 +2887,7 @@ function baueTerminAnsicht(f, termin) {
   // (siehe zumBearbeiten unten). Der Kopf: ✕, Teilen, Papierkorb, Stift.
   const schreibt = f.modus === "ansicht";
   inhalt.appendChild(blattKopf({
+    titel: istKlein() ? "Termin" : "",
     zu: schliesseTerminFormular,
     zuText: "Schließen",
     teilen: () => teileTermin(f),
