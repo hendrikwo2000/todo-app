@@ -159,10 +159,12 @@ function lwInhaltHtml() {
     ? '<div class="lw-spalten"><span class="lw-sp-sw">In Heute</span><span class="lw-sp-mehr"></span></div>'
     : "";
   if (lwOffen === "blatt") {
-    const kopf = lwBearb
-      ? '<span></span><span>Listen bearbeiten</span><button type="button" class="lw-text-knopf fett lw-bk-r" data-a="bearb-ende">Fertig</button>'
-      : '<button type="button" class="lw-text-knopf" data-a="bearb">Bearbeiten</button><span>Liste wählen</span><button type="button" class="lw-text-knopf fett lw-bk-r" data-a="zu">Fertig</button>';
-    return `<div class="lw-blatt-kopf">${kopf}</div>${spalten}<div class="lw-karte lw-liste">${zeilen}</div><div class="lw-karte">${lwNeuHtml()}</div>`;
+    // Kopf wie in den anderen Blaettern: ✕ links, Titel mittig, rechts die Aktion.
+    const [titel, a, text] = lwBearb ? ["Listen bearbeiten", "bearb-ende", "Fertig"] : ["Liste wählen", "bearb", "Bearbeiten"];
+    const kopf = `<div class="blatt-kopf"><div class="blatt-links"><button type="button" class="kopf-rund kopf-abbrechen" aria-label="Schließen" data-a="zu">${BLATT_KREUZ}</button></div>`
+      + `<span class="blatt-titel">${titel}</span>`
+      + `<div class="blatt-rechts"><button type="button" class="kopf-text" data-a="${a}">${text}</button></div></div>`;
+    return `${kopf}${spalten}<div class="lw-karte lw-liste">${zeilen}</div><div class="lw-karte">${lwNeuHtml()}</div>`;
   }
   const kopf = lwBearb
     ? '<span>Listen bearbeiten</span><button type="button" class="lw-text-knopf fett" data-a="bearb-ende">Fertig</button>'
@@ -174,6 +176,13 @@ function lwZeichnen() {
   if (!lwHuelle) return;
   const inhalt = lwHuelle.querySelector(".lw-inhalt");
   inhalt.innerHTML = lwInhaltHtml();
+  // Am Handy sitzt der Kopf wie in den anderen Blaettern direkt im Kasten:
+  // so bleibt er beim Scrollen stehen und traegt den Griff.
+  const kopf = inhalt.querySelector(":scope > .blatt-kopf");
+  if (kopf) {
+    inhalt.parentElement.querySelector(":scope > .blatt-kopf")?.remove();
+    inhalt.before(kopf);
+  }
   const feld = inhalt.querySelector("input.lw-feld");
   if (feld) { feld.focus(); feld.select(); }
   // Ein Menue am unteren Rand klappt nach oben, sonst waere es abgeschnitten.
@@ -205,36 +214,28 @@ function lwOeffnen(anker) {
   const klein = dKlein();
   lwOffen = klein ? "blatt" : "pop";
   const huelle = document.createElement("div");
-  huelle.className = "lw-huelle";
+  // Am Handy ein Blatt wie die anderen: Griff, Stufen, Wischen und das Hinausgleiten
+  // macht blatt.js.
+  huelle.className = klein ? "lw-huelle admin-popup blatt-fenster lw-fenster" : "lw-huelle";
   huelle.innerHTML = klein
-    ? '<div class="lw-schleier" data-a="zu"></div><div class="lw-blatt" role="dialog" aria-label="Liste wählen"><div class="lw-blatt-griff"></div><div class="lw-inhalt"></div></div>'
+    ? '<div class="admin-popup-box lw-blatt" role="dialog" aria-label="Liste wählen"><div class="lw-inhalt"></div></div>'
     : '<div class="lw-pop" role="dialog" aria-label="Liste wählen"><div class="lw-inhalt"></div></div>';
   document.body.appendChild(huelle);
   lwHuelle = huelle;
   huelle.addEventListener("click", lwKlick);
   huelle.addEventListener("keydown", lwTaste);
   lwZeichnen();
-  if (klein) {
-    // Zwei Bilder warten, sonst faehrt das Blatt nicht von unten herein, sondern steht gleich da.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      huelle.querySelector(".lw-schleier")?.classList.add("offen");
-      huelle.querySelector(".lw-blatt")?.classList.add("offen");
-    }));
-  } else lwPlatzieren();
+  if (!klein) lwPlatzieren();
   lwAriaSetzen(true);
 }
 
 function lwSchliessen() {
   if (!lwOffen) return;
-  const huelle = lwHuelle, blatt = lwOffen === "blatt";
+  const huelle = lwHuelle;
   lwOffen = false; lwHuelle = null; lwBearb = false;
   lwMenue = lwUmb = lwLoesch = null; lwNeu = false; lwZieht = null;
   lwAriaSetzen(false);
-  if (blatt) {
-    huelle.querySelector(".lw-blatt")?.classList.remove("offen");
-    huelle.querySelector(".lw-schleier")?.classList.remove("offen");
-    setTimeout(() => huelle.remove(), 340);
-  } else huelle.remove();
+  huelle.remove();
 }
 
 // Nach Umbenennen, Loeschen, Anlegen: Titel, Seitenleiste und das Fenster selbst nachziehen.
@@ -274,7 +275,8 @@ async function lwKlick(e) {
       break;
     case "zugriff":
       lwSchliessen();
-      if (b) { oeffneEinstellungen(); oeffneMitglieder(b); }
+      // Am Handy kommt "Zugriff" als eigenes Blatt, ohne die Einstellungen darunter.
+      if (b) { if (!dKlein()) oeffneEinstellungen(); oeffneMitglieder(b); }
       return;
     case "umb": lwMenue = null; lwUmb = id; break;
     case "umb-nein": lwUmb = null; break;

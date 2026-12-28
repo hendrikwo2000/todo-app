@@ -1486,7 +1486,8 @@ button.lz-name:hover { color: var(--accent); }
 /* Ein- und Ausblenden der Ansichten im Einstellungs-Dialog. */
 #einstellungenPopup .btn { justify-content: center; }
 #kontoAdresse { word-break: break-all; }
-#kontoLoeschenEmail {
+#kontoLoeschenEmail,
+#datenLoeschenEmail {
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--text);
@@ -1496,7 +1497,8 @@ button.lz-name:hover { color: var(--accent); }
   text-align: center;
   outline: none;
 }
-#kontoLoeschenEmail:focus { border-color: var(--red); box-shadow: 0 0 0 3px var(--del-soft); }
+#kontoLoeschenEmail:focus,
+#datenLoeschenEmail:focus { border-color: var(--red); box-shadow: 0 0 0 3px var(--del-soft); }
 
 /* Turnstile-Kasten in der Anmeldemaske. Kein Mindestmass mehr: das Widget
    laeuft unsichtbar (appearance "interaction-only"), reservierter Platz waere
@@ -5228,7 +5230,8 @@ body.verwaltung .topbar > .save-status { position: static; }
 .kal-gruppe-plus,
 .lock-box .lock-konto,
 .kal-form input[type="text"], .kal-form textarea,
-#kontoLoeschenEmail {
+#kontoLoeschenEmail,
+#datenLoeschenEmail {
   border: 0;
   border-radius: 9px;
   background: var(--fuellung3);

@@ -995,8 +995,43 @@ const einAnsichten = {
   loeschen:       document.getElementById("kontoLoeschenFrage"),
   datenLoeschen:  document.getElementById("datenLoeschenFrage"),
 };
+// Am Handy kommen diese Ansichten als Blatt von unten (blatt.js); am PC und iPad
+// bleiben sie im Fenster der Einstellungen.
+const EIN_BLAETTER = { loeschen: "Konto löschen", datenLoeschen: "Daten löschen", mitglieder: "Zugriff" };
+const amHandyBlatt = () => document.documentElement.classList.contains("d-klein");
+let einBlatt = null;   // { name, overlay, platz }
+
+// Die Ansicht wandert fuer die Zeit ins Blatt - so bleiben Felder, Knoepfe und
+// ihre Zuhoerer dieselben. platz merkt sich die Stelle in den Einstellungen.
+function oeffneEinBlatt(name) {
+  const ansicht = einAnsichten[name];
+  const platz = document.createComment(name);
+  ansicht.replaceWith(platz);
+  const overlay = document.createElement("div");
+  overlay.className = `admin-popup eingabe-popup blatt-fenster ein-blatt ein-${name}`;
+  const box = document.createElement("div");
+  box.className = "admin-popup-box";
+  box.append(blattKopf({ titel: EIN_BLAETTER[name], zu: () => zeigeEinAnsicht("haupt") }).kopf, ansicht);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  einBlatt = { name, overlay, platz };
+}
+
+function schliesseEinBlatt() {
+  const { name, overlay, platz } = einBlatt;
+  einBlatt = null;
+  if (overlay.contains(document.activeElement)) document.activeElement.blur();
+  overlay.remove();   // zuerst: blatt.js kopiert den Inhalt fuers Hinausgleiten
+  einAnsichten[name].hidden = true;
+  platz.replaceWith(einAnsichten[name]);
+}
+
 function zeigeEinAnsicht(name) {
-  for (const [k, el] of Object.entries(einAnsichten)) el.hidden = k !== name;
+  const alsBlatt = name in EIN_BLAETTER && amHandyBlatt();
+  if (einBlatt && (!alsBlatt || einBlatt.name !== name)) schliesseEinBlatt();
+  const darunter = alsBlatt ? "haupt" : name;
+  for (const [k, el] of Object.entries(einAnsichten)) el.hidden = k !== darunter && !(alsBlatt && k === name);
+  if (alsBlatt && !einBlatt) oeffneEinBlatt(name);
 }
 
 // Akkordeon der Hauptansicht: je Oeffnen klappen die anderen Abschnitte zu -
@@ -1536,7 +1571,7 @@ let mitgliederListeId = null;
 
 async function oeffneMitglieder(b) {
   mitgliederListeId = b.id;
-  document.getElementById("mitgliederTitel").textContent = `„${b.name}“ – Zugriff`;
+  document.getElementById("mitgliederTitel").textContent = amHandyBlatt() ? `„${b.name}“` : `„${b.name}“ – Zugriff`;
   document.getElementById("mitgliederListe").innerHTML = "";
   document.getElementById("mitgliederLeer").hidden = true;
   document.getElementById("alleEntfernen").hidden = true;
@@ -1875,6 +1910,13 @@ function textEingabe(optionen) {
     ok.addEventListener("click", nimm);
     if (ab) ab.addEventListener("click", () => schliess(null));
     overlay.addEventListener("click", e => { if (e.target === overlay) schliess(null); });
+
+    // Am Handy ein Blatt: ✕ und ✓ im Kopf, die Knoepfe unten fallen dort weg.
+    if (amHandyBlatt()) {
+      overlay.classList.add("blatt-fenster", "eingabe-blatt");
+      reihe.classList.add("blatt-fuss");
+      box.prepend(blattKopf({ titel: o.titel || "", zu: () => schliess(null), ok: readonly ? null : nimm, okText }).kopf);
+    }
 
     document.body.appendChild(overlay);
     feld.focus();
@@ -2217,6 +2259,8 @@ function themaNameFenster() {
 // Gibt ein Promise<boolean> zurueck. Selber Kasten wie textEingabe(), nur ohne
 // Eingabefeld und mit "gefahr"-Knopf statt "primary" (`neutral: true` nimmt
 // "primary", fuer eine Rueckfrage ohne etwas Zerstoerendes, z. B. Umbuchen).
+// `blatt: true` macht daraus am Handy ein Blatt mit ✕ (Abmelden, Trennen); ein Text
+// statt true ist der kuerzere Titel dafuer.
 function bestaetigen(optionen) {
   const o = optionen || {};
   const okText = o.okText || "Löschen";
@@ -2276,6 +2320,13 @@ function bestaetigen(optionen) {
     ok.addEventListener("click", () => schliess(true));
     ab.addEventListener("click", () => schliess(o.abText ? "ab" : false));
     overlay.addEventListener("click", e => { if (e.target === overlay) schliess(false); });
+
+    if (o.blatt && amHandyBlatt()) {
+      overlay.classList.add("blatt-fenster");
+      ab.classList.add("blatt-fuss");
+      const titel = typeof o.blatt === "string" ? o.blatt : o.titel || "";
+      box.prepend(blattKopf({ titel, zu: () => schliess(false) }).kopf);
+    }
 
     document.body.appendChild(overlay);
     ok.focus();
@@ -4388,7 +4439,7 @@ for (const b of einKnoepfe) b.addEventListener("click", oeffneEinstellungen);
 document.getElementById("neueListe").addEventListener("click", neueListeAnlegen);
 
 document.getElementById("kontoAbmelden").addEventListener("click", async () => {
-  if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true })) logout();
+  if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true, blatt: true })) logout();
 });
 document.getElementById("kontoWechseln").addEventListener("click", () => {
   einstellungenPopup.hidden = true;
@@ -4552,7 +4603,7 @@ document.getElementById("datenLoeschenStart").addEventListener("click", () => {
   document.getElementById("datenMsg").textContent = "";
   document.getElementById("datenLoeschenJa").disabled = false;
   zeigeEinAnsicht("datenLoeschen");
-  feld.focus();
+  if (!amHandyBlatt()) feld.focus();
 });
 document.getElementById("datenLoeschenJa").addEventListener("click", datenLoeschen);
 document.getElementById("datenLoeschenZurueck")
@@ -4566,7 +4617,7 @@ document.getElementById("kontoLoeschenStart").addEventListener("click", () => {
   feld.value = "";
   document.getElementById("kontoMsg").textContent = "";
   zeigeEinAnsicht("loeschen");
-  feld.focus();
+  if (!amHandyBlatt()) feld.focus();
 });
 document.getElementById("kontoLoeschenJa").addEventListener("click", kontoLoeschen);
 document.getElementById("kontoLoeschenZurueck")
@@ -5168,7 +5219,7 @@ document.getElementById("googleTrennen").addEventListener("click", async () => {
     titel: "Google-Kalender trennen?",
     text: "Deine Termine verschwinden aus dem Kalender, und die App verliert den Zugriff auch bei Google. "
       + "Deine ToDos bleiben unberührt. Neu verbinden kannst du jederzeit.",
-    okText: "Trennen", icon: "📆",
+    okText: "Trennen", icon: "📆", blatt: "Kalender trennen?",
   });
   if (!ja) return;
   try {

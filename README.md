@@ -252,8 +252,10 @@ auch von ganz oben in einem Rutsch. Mit offener Tastatur ist das Blatt oben;
 wischt man es in die Mitte, geht die Tastatur zu. Schließen durch Wischen oder
 Tippen über das Blatt wirkt wie das ✕, also ohne zu speichern. Sind Felder
 geändert, fragt die App vorher. Die Karte eines Tages im Kalender hat
-dieselben drei Stufen. Einstellungen
-und Hilfe sind keine Blätter.
+dieselben drei Stufen, ebenso „Liste wählen“, die Fenster zum Löschen von Daten
+und Konto, „Zugriff verwalten“, die Fenster mit Texteingabe und die Fragen
+„Abmelden?“ und „Google-Kalender trennen?“. Einstellungen und Hilfe sind keine
+Blätter, kurze Rückfragen wie „Löschen?“ bleiben klein in der Mitte.
 
 **Bereiche**
 

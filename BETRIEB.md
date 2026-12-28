@@ -5084,3 +5084,20 @@ damit nur noch fuer kurze Wische.
 Beide waren eine ganze Ansicht in den Einstellungen fuer einen Satz und einen
 Knopf. Jetzt `bestaetigen()` wie beim Loeschen und Verwerfen. "Daten loeschen"
 und "Konto loeschen" bleiben eigene Ansichten (Adresse tippen, nicht umkehrbar).
+
+## Alle Fenster am Handy als Blatt (28.12.2026, sw v192)
+
+Hendrik: die Fenster sollen alle so aussehen wie "Neu", mit derselben Mechanik.
+Die kurze Rueckfrage fuer Abmelden und Trennen (v191) war ein Missverstaendnis.
+
+* **Neu als Blatt** (nur Handy): Abmelden, Google trennen, Daten loeschen, Konto
+  loeschen, Zugriff verwalten, `textEingabe` (Neue Liste, Umbenennen, Link) und
+  "Liste waehlen". Ein weiteres Fenster wird eines durch die Klasse
+  `blatt-fenster` am Overlay und einen Kopf aus `blattKopf`.
+* **Die Ansichten der Einstellungen** wandern am Handy ins Blatt und zurueck
+  (`oeffneEinBlatt`), Felder und Zuhoerer bleiben dieselben. Am PC/iPad unveraendert.
+* **Bewusst nicht:** Einstellungen, Hilfe, kurze Rueckfragen (`bestaetigen`).
+* **Daten/Konto loeschen** holen am Handy die Tastatur nicht mehr von selbst.
+* **Nebenbei:** das Adressfeld bei "Daten loeschen" sieht jetzt aus wie das bei
+  "Konto loeschen" (auch am PC); am Handy heisst der Titel "Kalender trennen?",
+  weil der lange abgeschnitten wurde.

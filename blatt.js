@@ -8,7 +8,10 @@
    unten schliesst auch von ganz oben (siehe blattGanzZu). Zu (auch durch einen
    Tipp darueber) ist wie das ✕ - ohne zu speichern, bei geaenderten Feldern mit
    Rueckfrage.
-   Einstellungen und Hilfe bleiben, wie sie sind.
+   Dazu jedes Fenster mit der Klasse "blatt-fenster": Loeschen, Zugriff, die
+   Rueckfragen Abmelden/Trennen, Texteingaben und "Liste waehlen".
+   Einstellungen, Hilfe und die kurzen Rueckfragen (Loeschen?, Verwerfen?)
+   bleiben, wie sie sind.
    Das Aussehen steht am Ende von design-d.css.
    ==================================================================== */
 
@@ -32,7 +35,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
 
 {
   const BLAETTER = "#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, "
-    + "#gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster";
+    + "#gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster, .blatt-fenster";
   const SCHUBS = 0.5;       // px je ms
   const MITTE = 0.58;       // Anteil der Bildschirmhoehe (wie in design-d.css)
   const WEG = 0.3;          // so weit (Anteil von MITTE) unter die Mitte = zu
@@ -73,6 +76,13 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
 
   function geaendert(f) {
     if (f.id === "gewFenster" || f.id === "zeitFenster" || f.id === "timerPopup") return false;
+    // Die abgetippte Adresse vor dem Loeschen ist nichts, was man verlieren kann.
+    if (f.matches(".ein-blatt")) return false;
+    // Liste waehlen speichert alles sofort - nur ein getippter Name zaehlt.
+    if (f.matches(".lw-fenster")) {
+      const feld = f.querySelector("input.lw-feld");
+      return !!feld && feld.value.trim() !== feld.defaultValue.trim();
+    }
     if (f.id === "kalTerminPopup") {
       const t = formularFelder;
       if (!t || (t.modus !== "neu" && t.modus !== "bearbeiten")) return false;
@@ -273,6 +283,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
       case f.id === "gewDialog": return leer("#gewName") || (/bearbeiten/i.test(f.querySelector(".blatt-titel")?.textContent) && gleich());
       case f.id === "ztDialog": return !document.getElementById("ztDialogLoeschen").hidden && gleich();
       case f.matches(".konto-fenster"): return gleich();
+      case f.matches(".eingabe-blatt"): return leer(".eingabe-feld") || gleich();
       case f.matches(".thema-fenster"): return leer(".eingabe-feld");
       case f.matches(".bereich-fenster"):
         return leer(".eingabe-feld") || (/bearbeiten/i.test(f.querySelector(".blatt-titel")?.textContent) && gleich());
@@ -382,7 +393,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
     const fenster = e.target.closest(BLAETTER);
     const box = fenster && kasten(fenster);
     if (!box || !box.contains(e.target)) return;
-    if (e.target.closest(".gw-griff, .kal-rad, input[type=range]")) return;
+    if (e.target.closest(".gw-griff, .lw-griff, .kal-rad, input[type=range]")) return;
     const t = e.touches[0];
     zug = { fenster, box, ziel: e.target, x: t.clientX, y: t.clientY, hoehe: box.offsetHeight,
       vonOben: box.offsetHeight > (mitte() + maxHoehe()) / 2,
@@ -440,6 +451,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
   const TIPPFELD = "textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=date]):not([type=time])";
   document.addEventListener("focusin", e => {
     if (!amHandy() || !e.target.matches?.(TIPPFELD)) return;
+    if (e.target.matches(".eingabe-blatt [readonly]")) return;   // Link teilen: keine Tastatur
     const fenster = e.target.closest(BLAETTER);
     const box = fenster && kasten(fenster);
     if (!box) return;
