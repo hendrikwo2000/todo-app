@@ -2259,8 +2259,7 @@ function themaNameFenster() {
 // Gibt ein Promise<boolean> zurueck. Selber Kasten wie textEingabe(), nur ohne
 // Eingabefeld und mit "gefahr"-Knopf statt "primary" (`neutral: true` nimmt
 // "primary", fuer eine Rueckfrage ohne etwas Zerstoerendes, z. B. Umbuchen).
-// `blatt: true` macht daraus am Handy ein Blatt mit ✕ (Abmelden, Trennen); ein Text
-// statt true ist der kuerzere Titel dafuer.
+// Am Handy ist jede Rueckfrage ein Blatt mit ✕ (blatt.js).
 function bestaetigen(optionen) {
   const o = optionen || {};
   const okText = o.okText || "Löschen";
@@ -2321,11 +2320,11 @@ function bestaetigen(optionen) {
     ab.addEventListener("click", () => schliess(o.abText ? "ab" : false));
     overlay.addEventListener("click", e => { if (e.target === overlay) schliess(false); });
 
-    if (o.blatt && amHandyBlatt()) {
-      overlay.classList.add("blatt-fenster");
-      ab.classList.add("blatt-fuss");
-      const titel = typeof o.blatt === "string" ? o.blatt : o.titel || "";
-      box.prepend(blattKopf({ titel, zu: () => schliess(false) }).kopf);
+    if (amHandyBlatt()) {
+      overlay.classList.add("blatt-fenster", "rueckfrage-blatt");
+      // Das ✕ oben ist das "Abbrechen". Ein eigener zweiter Weg (abText) bleibt.
+      if (!o.abText) ab.classList.add("blatt-fuss");
+      box.prepend(blattKopf({ titel: o.titel || "", zu: () => schliess(false) }).kopf);
     }
 
     document.body.appendChild(overlay);
@@ -4439,7 +4438,7 @@ for (const b of einKnoepfe) b.addEventListener("click", oeffneEinstellungen);
 document.getElementById("neueListe").addEventListener("click", neueListeAnlegen);
 
 document.getElementById("kontoAbmelden").addEventListener("click", async () => {
-  if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true, blatt: true })) logout();
+  if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true })) logout();
 });
 document.getElementById("kontoWechseln").addEventListener("click", () => {
   einstellungenPopup.hidden = true;
@@ -5219,7 +5218,7 @@ document.getElementById("googleTrennen").addEventListener("click", async () => {
     titel: "Google-Kalender trennen?",
     text: "Deine Termine verschwinden aus dem Kalender, und die App verliert den Zugriff auch bei Google. "
       + "Deine ToDos bleiben unberührt. Neu verbinden kannst du jederzeit.",
-    okText: "Trennen", icon: "📆", blatt: "Kalender trennen?",
+    okText: "Trennen", icon: "📆",
   });
   if (!ja) return;
   try {

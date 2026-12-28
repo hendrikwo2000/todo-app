@@ -8,10 +8,9 @@
    unten schliesst auch von ganz oben (siehe blattGanzZu). Zu (auch durch einen
    Tipp darueber) ist wie das ✕ - ohne zu speichern, bei geaenderten Feldern mit
    Rueckfrage.
-   Dazu jedes Fenster mit der Klasse "blatt-fenster": Loeschen, Zugriff, die
-   Rueckfragen Abmelden/Trennen, Texteingaben und "Liste waehlen".
-   Einstellungen, Hilfe und die kurzen Rueckfragen (Loeschen?, Verwerfen?)
-   bleiben, wie sie sind.
+   Dazu jedes Fenster mit der Klasse "blatt-fenster": Loeschen, Zugriff, alle
+   Rueckfragen, Texteingaben, "Liste waehlen", je Liste ihr Blatt, im Kalender
+   Monatswahl und Filter. Einstellungen und Hilfe bleiben Seiten.
    Das Aussehen steht am Ende von design-d.css.
    ==================================================================== */
 
@@ -78,11 +77,6 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
     if (f.id === "gewFenster" || f.id === "zeitFenster" || f.id === "timerPopup") return false;
     // Die abgetippte Adresse vor dem Loeschen ist nichts, was man verlieren kann.
     if (f.matches(".ein-blatt")) return false;
-    // Liste waehlen speichert alles sofort - nur ein getippter Name zaehlt.
-    if (f.matches(".lw-fenster")) {
-      const feld = f.querySelector("input.lw-feld");
-      return !!feld && feld.value.trim() !== feld.defaultValue.trim();
-    }
     if (f.id === "kalTerminPopup") {
       const t = formularFelder;
       if (!t || (t.modus !== "neu" && t.modus !== "bearbeiten")) return false;
@@ -114,7 +108,8 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
 
   let fragt = false;
   async function schliesse(f) {
-    if (fragt) return false;
+    // Waehrend "Verwerfen?" offen ist, bewegt sich nur noch diese Rueckfrage selbst.
+    if (fragt && !f.matches(".rueckfrage-blatt")) return false;
     if (geaendert(f)) {
       fragt = true;
       const zurueck = legeGetipptesBeiseite(f);
@@ -285,6 +280,8 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
       case f.matches(".konto-fenster"): return gleich();
       case f.matches(".eingabe-blatt"): return leer(".eingabe-feld") || gleich();
       case f.matches(".thema-fenster"): return leer(".eingabe-feld");
+      // Bei einer fremden Liste gibt es kein Namensfeld, nur den Schalter.
+      case f.matches(".listen-blatt"): return (!!f.querySelector(".eingabe-feld") && leer(".eingabe-feld")) || gleich();
       case f.matches(".bereich-fenster"):
         return leer(".eingabe-feld") || (/bearbeiten/i.test(f.querySelector(".blatt-titel")?.textContent) && gleich());
       default: return false;

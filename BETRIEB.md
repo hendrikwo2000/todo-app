@@ -5101,3 +5101,26 @@ Die kurze Rueckfrage fuer Abmelden und Trennen (v191) war ein Missverstaendnis.
 * **Nebenbei:** das Adressfeld bei "Daten loeschen" sieht jetzt aus wie das bei
   "Konto loeschen" (auch am PC); am Handy heisst der Titel "Kalender trennen?",
   weil der lange abgeschnitten wurde.
+
+## Alles am Handy als Blatt, je Liste ein eigenes (28.12.2026, sw v193)
+
+Hendrik: "Das neue Menue konsequent durchziehen", auch beim Bearbeiten der
+Listen und in den Einstellungen; keine Pop-ups mehr; statt "Bearbeiten" der
+Stift, statt "Fertig" der Haken. Nur Handy; PC und iPad wie vorher.
+
+* **Rueckfragen:** `bestaetigen()` und die Kalender-Rueckfrage (`frage`) sind am
+  Handy immer ein Blatt (`rueckfrage-blatt`, z-index ueber den anderen). Das ✕
+  ersetzt "Abbrechen"; ein eigener zweiter Knopf (`abText`) bleibt stehen.
+  Hendriks Wahl: drei Stufen wie "Neu", nicht nur so hoch wie der Inhalt.
+  Waehrend "Aenderungen verwerfen?" offen ist, laesst sich nur noch diese
+  Rueckfrage selbst bewegen.
+* **Listen:** im Bearbeiten-Modus nur noch Griff, Name, "›". `listeBlatt`
+  (listenwahl.js) zeigt Name, "In Heute zeigen", Teilen, Zugriff, Loeschen. ✓
+  sichert Name und Schalter, der Rest wirkt sofort. "Neue Liste" oeffnet ein
+  Blatt statt eines Felds in der Zeile. Kein ···-Menue mehr am Handy.
+* **Einstellungen > Listen** ist am Handy eine Zeile, die dasselbe Blatt
+  oeffnet; Karten, Erklaertext und Knopf sind dort ausgeblendet.
+* **Kalender:** Monatswahl und Filter als Blatt (`#kalFilterBlatt`).
+* **Verwaltung** (admin.js) hat eigene Rueckfragen und ist nicht umgestellt.
+* **Getestet** mit Playwright (Chromium 390x844 mit nachgestellten Wischern, PC
+  1280x800, iPad 820x1100, lokale D1). Auf einem iPhone noch nicht.

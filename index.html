@@ -535,18 +535,22 @@
       </div>
     </div>
   </div>
-  <div id="kalWahl" class="kal-popup" hidden>
+  <div id="kalWahl" class="kal-popup blatt-fenster" hidden>
     <div class="kal-popup-box kal-wahl-box"></div>
   </div>
   <div id="kalTerminPopup" class="kal-popup kal-popup-voll" hidden>
     <div class="kal-popup-box kal-termin-popup-box" role="dialog"></div>
+  </div>
+  <!-- Nur am Handy: die Quellen des Kalenders als Blatt (kalender.js, zeichneFilter). -->
+  <div id="kalFilterBlatt" class="admin-popup blatt-fenster" hidden>
+    <div class="admin-popup-box"></div>
   </div>
   <!-- Die fruehere Zwischenmaske (#kalDetailPopup) ist am 25.09.2026 im
        Formular aufgegangen: ein Tipp auf einen Termin oeffnet ihn dort als
        Ansicht, in der sich das meiste gleich aendern laesst. -->
   <!-- Rueckfrage (Serientermin: welche Termine? / wirklich loeschen?). Ganz
        oben, weil sie sich ueber das Formular legt. -->
-  <div id="kalFrage" class="kal-popup kal-frage" hidden>
+  <div id="kalFrage" class="kal-popup kal-frage blatt-fenster rueckfrage-blatt" hidden>
     <div class="kal-popup-box kal-frage-box" role="alertdialog" aria-label="Rückfrage"></div>
   </div>
 
@@ -1225,9 +1229,9 @@
             <dl class="hilfe-zeilen">
               <div class="hilfe-zeile"><dt>Wechseln</dt><dd>Auf den Listennamen oben tippen (im Bereich ToDos); am PC auch auf „Bereiche · Liste“ links</dd></div>
               <div class="hilfe-zeile"><dt>Neue Liste</dt><dd>Dort unten „Neue Liste …“</dd></div>
-              <div class="hilfe-zeile"><dt>Umbenennen, Teilen, Löschen</dt><dd>Dort oben „Bearbeiten“, dann bei der Liste auf ··· tippen (geht auch in Einstellungen › ToDo › Listen)</dd></div>
-              <div class="hilfe-zeile"><dt>Reihenfolge</dt><dd>Dort „Bearbeiten“, dann die Liste am Griff ziehen</dd></div>
-              <div class="hilfe-zeile"><dt>Nicht unter Heute</dt><dd>Dort „Bearbeiten“, dann den Schalter „In Heute“ ausschalten</dd></div>
+              <div class="hilfe-zeile"><dt>Umbenennen, Teilen, Löschen</dt><dd>Am Handy dort oben der Stift, dann die Liste antippen. Am PC „Bearbeiten“, dann ···. Geht auch über Einstellungen › ToDo › Listen</dd></div>
+              <div class="hilfe-zeile"><dt>Reihenfolge</dt><dd>Dort beim Bearbeiten die Liste am Griff ziehen</dd></div>
+              <div class="hilfe-zeile"><dt>Nicht unter Heute</dt><dd>Den Schalter „In Heute“ ausschalten: am Handy im Blatt der Liste, am PC beim Bearbeiten</dd></div>
             </dl>
             <details class="hilfe-mehr">
               <summary>Mehr dazu</summary>

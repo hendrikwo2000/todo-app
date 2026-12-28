@@ -10,11 +10,15 @@
    Bearbeiten-Modus):
    - normal: Haken an der offenen Liste, Name, Zahl der offenen ToDos;
      "Bearbeiten" oben, "Neue Liste ..." unten;
-   - Bearbeiten: je Zeile ein Griff (Reihenfolge per Ziehen), der Schalter
-     "In Heute" und das ···-Menue (Teilen, Zugriff, Umbenennen, Loeschen -
-     bei fremden Listen nur "Verknuepfung loesen").
-   Rueckfragen (Loeschen, Verknuepfung loesen) und Eingaben (Umbenennen, Neue
-   Liste) stehen in der Zeile selbst, es oeffnet sich kein zweites Fenster.
+   - Bearbeiten am PC/iPad: je Zeile ein Griff (Reihenfolge per Ziehen), der
+     Schalter "In Heute" und das ···-Menue (Teilen, Zugriff, Umbenennen,
+     Loeschen - bei fremden Listen nur "Verknuepfung loesen"). Rueckfragen und
+     Eingaben stehen dort in der Zeile selbst.
+
+   Am Handy (seit 28.12.2026, sw v193) ist alles ein Blatt: Stift und Haken im
+   Kopf, je Zeile nur Griff, Name und "›". Ein Tipp auf die Zeile oeffnet das
+   Blatt DIESER Liste (listeBlatt): Name, "In Heute zeigen", Teilen, Zugriff,
+   Loeschen. Einstellungen > Listen oeffnet dort dasselbe Blatt.
 
    Die Logik zu den einzelnen Aktionen steht weiter in app.js (teileListe,
    benenneListeMit, loescheListe, verlasseListe, neueListeAnlegen,
@@ -51,6 +55,7 @@ let lwUmb = null;             // id der Liste, die gerade umbenannt wird
 let lwLoesch = null;          // id der Liste mit offener Rueckfrage
 let lwNeu = false;            // Namensfeld fuer eine neue Liste
 let lwZieht = null;           // laufender Zug am Griff
+let lwNurBearb = false;       // Handy, aus den Einstellungen: ✓ schliesst, es gibt nichts zu waehlen
 
 function lwEsc(t) {
   return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -126,7 +131,10 @@ function lwZeile(b) {
   const sub = lwSub(b);
   const text = `<span class="lw-text"><span class="lw-name">${lwEsc(b.name)}</span>${sub ? `<small class="lw-sub">${lwEsc(sub)}</small>` : ""}</span>`;
   let h = `<div class="lw-zeile" data-id="${id}">`;
-  if (lwBearb) {
+  if (lwBearb && lwOffen === "blatt") {
+    h += `<span class="lw-griff" aria-label="Reihenfolge ändern">${LW_SYM.griff}</span>`
+      + `<button type="button" class="lw-zk" data-a="detail" data-id="${id}">${text}<span class="lw-weiter" aria-hidden="true">›</span></button>`;
+  } else if (lwBearb) {
     const inHeute = !!window.listeInHeute?.(b.id);
     h += `<span class="lw-griff" aria-label="Reihenfolge ändern">${LW_SYM.griff}</span>`
       + `<span class="lw-zk aus">${text}</span>`
@@ -155,15 +163,17 @@ function lwNeuHtml() {
 
 function lwInhaltHtml() {
   const zeilen = listen.map(lwZeile).join("");
-  const spalten = lwBearb
+  const spalten = lwBearb && lwOffen === "pop"
     ? '<div class="lw-spalten"><span class="lw-sp-sw">In Heute</span><span class="lw-sp-mehr"></span></div>'
     : "";
   if (lwOffen === "blatt") {
-    // Kopf wie in den anderen Blaettern: ✕ links, Titel mittig, rechts die Aktion.
-    const [titel, a, text] = lwBearb ? ["Listen bearbeiten", "bearb-ende", "Fertig"] : ["Liste wählen", "bearb", "Bearbeiten"];
+    // Kopf wie in den anderen Blaettern: ✕ links, Titel mittig, rechts Stift oder ✓.
+    const rechts = lwBearb
+      ? `<button type="button" class="kopf-rund kopf-ok" aria-label="Fertig" title="Fertig" data-a="bearb-ende">${BLATT_HAKEN}</button>`
+      : `<button type="button" class="kopf-rund" aria-label="Bearbeiten" title="Bearbeiten" data-a="bearb">${symbolSvg("stift")}</button>`;
     const kopf = `<div class="blatt-kopf"><div class="blatt-links"><button type="button" class="kopf-rund kopf-abbrechen" aria-label="Schließen" data-a="zu">${BLATT_KREUZ}</button></div>`
-      + `<span class="blatt-titel">${titel}</span>`
-      + `<div class="blatt-rechts"><button type="button" class="kopf-text" data-a="${a}">${text}</button></div></div>`;
+      + `<span class="blatt-titel">${lwBearb ? "Listen bearbeiten" : "Liste wählen"}</span>`
+      + `<div class="blatt-rechts">${rechts}</div></div>`;
     return `${kopf}${spalten}<div class="lw-karte lw-liste">${zeilen}</div><div class="lw-karte">${lwNeuHtml()}</div>`;
   }
   const kopf = lwBearb
@@ -207,9 +217,9 @@ function lwPlatzieren() {
   pop.style.top = (r.bottom + 8 - o.top) + "px";
 }
 
-function lwOeffnen(anker) {
+function lwOeffnen(anker, nurBearb) {
   if (lwOffen) { lwSchliessen(); return; }
-  lwBearb = false; lwMenue = lwUmb = lwLoesch = null; lwNeu = false;
+  lwBearb = lwNurBearb = !!nurBearb; lwMenue = lwUmb = lwLoesch = null; lwNeu = false;
   lwAnker = anker;
   const klein = dKlein();
   lwOffen = klein ? "blatt" : "pop";
@@ -259,7 +269,11 @@ async function lwKlick(e) {
   switch (a) {
     case "zu": lwSchliessen(); return;
     case "bearb": lwBearb = true; lwMenue = null; break;
-    case "bearb-ende": lwBearb = false; lwMenue = lwUmb = lwLoesch = null; break;
+    case "bearb-ende":
+      if (lwNurBearb) { lwSchliessen(); return; }
+      lwBearb = false; lwMenue = lwUmb = lwLoesch = null;
+      break;
+    case "detail": if (b) listeBlatt(b); return;
     case "liste":
       if (b && b.id !== aktiveListe) wechsleListe(b.id);
       lwSchliessen();
@@ -275,8 +289,7 @@ async function lwKlick(e) {
       break;
     case "zugriff":
       lwSchliessen();
-      // Am Handy kommt "Zugriff" als eigenes Blatt, ohne die Einstellungen darunter.
-      if (b) { if (!dKlein()) oeffneEinstellungen(); oeffneMitglieder(b); }
+      if (b) { oeffneEinstellungen(); oeffneMitglieder(b); }
       return;
     case "umb": lwMenue = null; lwUmb = id; break;
     case "umb-nein": lwUmb = null; break;
@@ -295,7 +308,15 @@ async function lwKlick(e) {
       if (b) { if (b.istEigen) await loescheListe(b, false); else await verlasseListe(b, false); }
       lwNachAenderung();
       return;
-    case "neu": lwNeu = true; break;
+    case "neu": {
+      if (lwOffen !== "blatt") { lwNeu = true; break; }
+      // Am Handy ein eigenes Blatt statt eines Felds in der Zeile.
+      const vorher = listen.length;
+      await neueListeAnlegen();
+      if (listen.length <= vorher) break;
+      if (lwBearb) lwNachAenderung(); else lwSchliessen();
+      return;
+    }
     case "neu-nein": lwNeu = false; break;
     case "neu-ja": {
       const f = lwHuelle && lwHuelle.querySelector("input.lw-feld");
@@ -313,6 +334,117 @@ async function lwKlick(e) {
   }
   lwZeichnen();
 }
+
+// ---------- Handy: das Blatt EINER Liste ----------
+// ✓ sichert Name und Schalter; Teilen, Zugriff und Loeschen wirken sofort.
+function listeBlatt(liste) {
+  const id = liste.id;
+  const aktuell = () => listen.find(x => x.id === id);
+  const vorherHeute = !!window.listeInHeute?.(id);
+  const neu = (art, klasse, text) => {
+    const el = document.createElement(art);
+    if (klasse) el.className = klasse;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const overlay = neu("div", "admin-popup eingabe-popup blatt-fenster listen-blatt");
+  const box = neu("div", "admin-popup-box");
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", "Liste bearbeiten");
+
+  let feld = null, waechter = null;
+  const zu = () => {
+    waechter?.disconnect();
+    if (overlay.contains(document.activeElement)) document.activeElement.blur();
+    overlay.remove();
+  };
+  const heute = neu("input");
+  heute.type = "checkbox";
+  heute.checked = vorherHeute;
+  const sichern = async () => {
+    const b = aktuell();
+    const name = feld ? feld.value.trim() : b?.name;
+    if (!name) return;
+    const an = heute.checked;
+    zu();
+    if (!b) return;
+    if (an !== vorherHeute) window.setzeListeInHeute?.(id, an);
+    if (name !== b.name) await benenneListeMit(b, name);
+    lwNachAenderung();
+  };
+  box.append(blattKopf({ titel: "Liste", zu, ok: sichern, okText: "Sichern" }).kopf);
+
+  if (liste.istEigen) {
+    feld = neu("input", "eingabe-feld");
+    feld.type = "text";
+    feld.value = liste.name;
+    feld.maxLength = 80;
+    feld.setAttribute("autocomplete", "off");
+    feld.setAttribute("enterkeyhint", "done");
+    // Ohne das Wort "Name", damit iOS hoffentlich keinen Kontakt zum Einsetzen
+    // anbietet (am Geraet noch nicht geprueft).
+    feld.setAttribute("aria-label", "Titel der Liste");
+    feld.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sichern(); } });
+    box.append(feld);
+  } else box.append(neu("p", "listen-titel", liste.name));
+  const info = neu("p", "listen-hinweis", lwSub(liste));
+  box.append(info);
+
+  const schalter = neu("label", "lw-karte listen-schalter");
+  const spur = neu("span", "switch-track");
+  spur.append(neu("span", "switch-thumb"));
+  const huelle = neu("span", "switch");
+  huelle.append(heute, spur);
+  schalter.append(neu("span", "", "In Heute zeigen"), huelle);
+  box.append(schalter, neu("p", "listen-hinweis", "Ihre ToDos stehen dann unter Heute und Überfällig. Gilt nur auf diesem Gerät."));
+
+  const knopf = (text, tun, klasse) => {
+    const k = neu("button", "listen-aktion" + (klasse ? " " + klasse : ""), text);
+    k.type = "button";
+    k.addEventListener("click", tun);
+    return k;
+  };
+  const aktionen = neu("div", "lw-karte listen-aktionen");
+  box.append(aktionen);
+  // Neu zeichnen, was sich durch Teilen oder Zugriff aendert.
+  const zeichne = () => {
+    const b = aktuell();
+    if (!b) return;
+    info.textContent = lwSub(b);
+    info.hidden = !info.textContent;
+    aktionen.replaceChildren();
+    if (b.istEigen) {
+      aktionen.append(knopf(b.geteilt ? "Link kopieren" : "Teilen", async () => { await teileListe(b); zeichne(); }));
+      if (b.mitglieder > 0 || b.geteilt) aktionen.append(knopf("Zugriff verwalten", () => oeffneMitglieder(b)));
+    }
+    aktionen.hidden = !aktionen.childElementCount;
+  };
+  zeichne();
+
+  const weg = neu("div", "lw-karte listen-aktionen");
+  weg.append(knopf(liste.istEigen ? "Liste löschen" : "Verknüpfung lösen", async () => {
+    const b = aktuell();
+    if (!b) return;
+    if (b.istEigen) await loescheListe(b); else await verlasseListe(b);
+    if (aktuell()) return;   // abgebrochen oder nicht geklappt
+    zu();
+    lwNachAenderung();
+  }, "rot"));
+  box.append(weg);
+
+  overlay.append(box);
+  document.body.append(overlay);
+  // Kommt das Blatt nach "Zugriff" wieder nach vorn, stimmen die Zeilen wieder.
+  waechter = new MutationObserver(() => { if (!overlay.classList.contains("blatt-darunter")) zeichne(); });
+  waechter.observe(overlay, { attributes: true, attributeFilter: ["class"] });
+}
+
+// Am Handy ist "Listen" in den Einstellungen nur noch die Tuer zum Blatt.
+document.getElementById("listenKarten").closest("details").querySelector("summary").addEventListener("click", e => {
+  if (!dKlein()) return;
+  e.preventDefault();
+  lwOeffnen(null, true);
+});
 
 // Enter im Namensfeld = der Knopf daneben; Escape macht erst die Eingabe, dann das Menue,
 // dann das ganze Fenster zu.

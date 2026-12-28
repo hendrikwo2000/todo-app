@@ -52,6 +52,15 @@ und jede beliebig oft mit anderen teilen.
   in den Einstellungen über **„Umbenennen"**
 - **„Löschen"** entfernt eine ganze Liste — dein Konto bleibt
 
+**Am Handy** steht in den Einstellungen nur die Zeile **„Listen“**. Sie öffnet
+dasselbe Blatt wie der **Stift** in „Liste wählen“. Dort lassen sich die Listen
+am Griff umsortieren und neue anlegen (**„Neue Liste …“**). Ein Tipp auf eine
+Liste öffnet ihr eigenes Blatt: Name, **„In Heute zeigen“**, **„Teilen“**,
+**„Zugriff verwalten“** und **„Liste löschen“** bzw. **„Verknüpfung lösen“**.
+Im Blatt einer Liste sichert der Haken oben rechts Name und Schalter, alles
+andere wirkt sofort. Was unten über die Einstellungen
+steht, findest du am Handy also in diesem Blatt.
+
 **Teilen**
 
 - In den Einstellungen bei der Liste auf **„Teilen"** — der Link ist kopiert
@@ -252,10 +261,11 @@ auch von ganz oben in einem Rutsch. Mit offener Tastatur ist das Blatt oben;
 wischt man es in die Mitte, geht die Tastatur zu. Schließen durch Wischen oder
 Tippen über das Blatt wirkt wie das ✕, also ohne zu speichern. Sind Felder
 geändert, fragt die App vorher. Die Karte eines Tages im Kalender hat
-dieselben drei Stufen, ebenso „Liste wählen“, die Fenster zum Löschen von Daten
-und Konto, „Zugriff verwalten“, die Fenster mit Texteingabe und die Fragen
-„Abmelden?“ und „Google-Kalender trennen?“. Einstellungen und Hilfe sind keine
-Blätter, kurze Rückfragen wie „Löschen?“ bleiben klein in der Mitte.
+dieselben drei Stufen, ebenso „Liste wählen“ und das Blatt einer Liste, die
+Fenster zum Löschen von Daten und Konto, „Zugriff verwalten“, die Fenster mit
+Texteingabe, alle Rückfragen (etwa „Löschen?“ oder „Abmelden?“) und im Kalender
+die Monatswahl und der Filter. Bei Rückfragen ist das ✕ das „Abbrechen“.
+Einstellungen und Hilfe sind keine Blätter.
 
 **Bereiche**
 

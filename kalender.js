@@ -38,6 +38,7 @@ const kalMonatName   = document.getElementById("kalMonatName");
 const kalWochentage  = document.getElementById("kalWochentage");
 const kalRaster      = document.getElementById("kalRaster");
 const kalFilter      = document.getElementById("kalFilter");
+const kalFilterBlatt = document.getElementById("kalFilterBlatt");
 const kalFilterKnopf = document.getElementById("kalFilterKnopf");
 const kalLock        = document.getElementById("lock");
 
@@ -508,7 +509,7 @@ async function liefereTermineNach() {
       if (stehtSchonDa(d.google, e)) { erfolg++; warteEntfernen(id); continue; }
       const wahl = await frage("Termin auch bei Google geändert",
         `Bei Google: ${terminKurz(d.google)}. Deine Änderung: ${terminKurz(wartendAlsTermin(e))}.`,
-        [{ wert: "meine", text: "Meine Version" }, { wert: "google", text: "Google-Version" }]);
+        [{ wert: "meine", text: "Meine Version" }, { wert: "google", text: "Google-Version" }], "Termin geändert");
       if (wahl === "google") { verworfen = true; warteEntfernen(id); }
       else if (wahl === "meine") {
         // Der jetzige Google-Stand ist ab hier bekannt - noch einmal senden.
@@ -518,7 +519,7 @@ async function liefereTermineNach() {
       // Abgebrochen: bleibt liegen, die Frage kommt beim naechsten Mal wieder.
     } else if (d.weg) {
       const wahl = await frage(`„${e.rumpf.titel}“ wurde bei Google gelöscht`, "Deine Änderung wartet noch.",
-        [{ wert: "neu", text: "Neu anlegen" }, { wert: "weg", text: "Verwerfen", gefahr: true }]);
+        [{ wert: "neu", text: "Neu anlegen" }, { wert: "weg", text: "Verwerfen", gefahr: true }], "Termin gelöscht");
       if (wahl === "weg") { verworfen = true; warteEntfernen(id); }
       else if (wahl === "neu") {
         const { id: alt, ...rest } = e.rumpf;
@@ -1014,9 +1015,21 @@ function zeichneFilter() {
   kalFilterKnopf.setAttribute("aria-expanded", String(filterOffen && gibtsWas));
 
   const zeigen = gibtsWas && filterOffen;
-  kalFilter.hidden = !zeigen;
+  const alsBlatt = amHandyBlatt();
+  kalFilter.hidden = !zeigen || alsBlatt;
+  // Nur umschalten, wenn sich etwas aendert: blatt.js hoert auf "hidden".
+  if (kalFilterBlatt.hidden !== !(zeigen && alsBlatt)) kalFilterBlatt.hidden = !(zeigen && alsBlatt);
   kalFilter.innerHTML = "";
+  const box = kalFilterBlatt.firstElementChild;
+  box.replaceChildren();
   if (!zeigen) return;
+  let ziel = kalFilter;
+  if (alsBlatt) {
+    ziel = document.createElement("div");
+    ziel.className = "kal-filter-liste";
+    ziel.setAttribute("role", "menu");
+    box.append(blattKopf({ titel: "Filter", zu: () => { filterOffen = false; zeichneFilter(); } }).kopf, ziel);
+  }
 
   for (const q of quellen) {
     const an = quelleAn(q.schluessel);
@@ -1053,7 +1066,7 @@ function zeichneFilter() {
     haken.setAttribute("aria-hidden", "true");
     haken.textContent = an ? "✓" : "";
     zeile.appendChild(haken);
-    kalFilter.appendChild(zeile);
+    ziel.appendChild(zeile);
   }
   setzeFilterPosition();
 }
@@ -1069,7 +1082,7 @@ function setzeFilterPosition() {
   kalFilter.style.right = "auto";
   kalFilter.style.left = Math.max(0, rechts - kalFilter.offsetWidth) + "px";
 }
-window.addEventListener("resize", () => { if (filterOffen) setzeFilterPosition(); });
+window.addEventListener("resize", () => { if (filterOffen) zeichneFilter(); });
 
 /**
  * Kalenderwoche nach ISO 8601 (in Deutschland die uebliche Zaehlung):
@@ -3269,7 +3282,7 @@ async function speichereTermin(termin, fAuftrag, danachAnsicht = false) {
 async function loescheTerminBeiGoogle(termin) {
   if (termin.wartet === "neu") {
     const ja = await frage(`„${termin.titel}“ löschen?`, "Der Termin wurde noch nicht an Google gesendet.",
-      [{ wert: "ja", text: "Löschen", gefahr: true }]);
+      [{ wert: "ja", text: "Löschen", gefahr: true }], "Termin löschen?");
     if (!ja) return;
     if (termineLiefernNach) { snackInfo("Wird gerade gesendet – gleich noch einmal."); return; }
     warteEntfernen(termin.id);
@@ -3285,7 +3298,7 @@ async function loescheTerminBeiGoogle(termin) {
     rumpf.umfang = umfang;
   } else {
     const ja = await frage(`„${termin.titel}“ löschen?`, "Der Termin wird auch bei Google gelöscht.",
-      [{ wert: "ja", text: "Löschen", gefahr: true }]);
+      [{ wert: "ja", text: "Löschen", gefahr: true }], "Termin löschen?");
     if (!ja) return;
   }
   const ok = await terminAnfrage("DELETE", rumpf);
@@ -3396,12 +3409,14 @@ async function teileTermin(f) {
  */
 let frageAufloesen = null;
 
-function frage(titel, text, optionen) {
+// kurz = der Titel im Kopf des Blatts (Handy); der ganze Satz steht darunter.
+function frage(titel, text, optionen, kurz) {
   // Eine noch offene Frage gilt als abgebrochen, bevor die naechste kommt.
   if (frageAufloesen) beantworteFrage(null);
   return new Promise(aufloesen => {
     frageAufloesen = aufloesen;
     kalFrageBox.replaceChildren();
+    if (amHandyBlatt()) kalFrageBox.appendChild(blattKopf({ titel: kurz || "Rückfrage", zu: () => beantworteFrage(null) }).kopf);
     const kopf = document.createElement("p");
     kopf.className = "kal-frage-titel";
     kopf.textContent = titel;
@@ -3420,7 +3435,7 @@ function frage(titel, text, optionen) {
     knoepfe.className = einzeln ? "kal-frage-knoepfe knopfreihe" : "kal-frage-knoepfe";
     const abbrechen = document.createElement("button");
     abbrechen.type = "button";
-    abbrechen.className = "btn";
+    abbrechen.className = amHandyBlatt() ? "btn blatt-fuss" : "btn";   // am Handy das ✕ oben
     abbrechen.textContent = "Abbrechen";
     abbrechen.addEventListener("click", () => beantworteFrage(null));
     if (einzeln) knoepfe.appendChild(abbrechen);
@@ -3453,7 +3468,7 @@ function frageUmfang(titel, mitDiesem, gefahr) {
   if (mitDiesem) optionen.push({ wert: "dieser", text: "Nur diesen Termin", gefahr });
   optionen.push({ wert: "folgende", text: "Diesen und alle folgenden", gefahr },
                 { wert: "alle", text: "Alle Termine der Serie", gefahr });
-  return frage(titel, "Dieser Termin gehört zu einer Serie.", optionen);
+  return frage(titel, "Dieser Termin gehört zu einer Serie.", optionen, "Serientermin");
 }
 
 /**
@@ -5011,7 +5026,7 @@ kalFilterKnopf.addEventListener("click", () => {
 // Einfangphase, damit das Menue schon zu ist, wenn der Tag reagiert.
 document.addEventListener("click", e => {
   if (!filterOffen) return;
-  if (kalFilter.contains(e.target) || kalFilterKnopf.contains(e.target)) return;
+  if (kalFilter.contains(e.target) || kalFilterKnopf.contains(e.target) || kalFilterBlatt.contains(e.target)) return;
   filterOffen = false;
   zeichneFilter();
 }, true);
