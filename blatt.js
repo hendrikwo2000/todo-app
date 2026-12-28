@@ -2,12 +2,11 @@
 
 /* ====================================================================
    Fenster als Blatt von unten - nur am Handy (html.d-klein).
-   Drei Stufen wie bei iOS: Mitte, oben, zu. Neu, Bearbeiten und Termin oeffnen
-   in der Mitte, die grossen (Gewohnheiten, Zeiterfassung, Statistik) oben. Ein
+   Drei Stufen wie bei iOS: Mitte, oben, zu. Die kleinen Fenster oeffnen in
+   der Mitte, die grossen (Gewohnheiten, Zeiterfassung, Statistik) oben. Ein
    kurzer Wisch geht eine Stufe weiter; ein kraeftiger oder weiter Zug nach
    unten schliesst auch von ganz oben (siehe blattGanzZu).
-   Die kurzen Fenster (KURZ) sind nur so hoch wie ihr Inhalt: offen oder zu,
-   ein Wisch nach unten schliesst.
+   Ausnahme ist die Monatswahl im Kalender: so hoch wie ihr Inhalt, offen oder zu.
    Zu (auch durch einen Tipp darueber) ist wie das ✕ - ohne zu speichern, bei
    geaenderten Feldern mit Rueckfrage.
    Dazu jedes Fenster mit der Klasse "blatt-fenster": Loeschen, Zugriff, alle
@@ -41,7 +40,6 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
   const MITTE = 0.58;       // Anteil der Bildschirmhoehe (wie in design-d.css)
   const WEG = 0.3;          // so weit (Anteil von MITTE) unter die Mitte = zu
 
-  const KURZ = ".blatt-fenster, .bereich-fenster, .thema-fenster";   // so hoch wie der Inhalt
   const amHandy = () => document.documentElement.classList.contains("d-klein");
   const kasten = f => f.querySelector(":scope > .admin-popup-box, :scope > .kal-popup-box");
   // Mit offener Tastatur fuellt das Blatt den ganzen Bildschirm, auch hinter ihr.
@@ -207,22 +205,6 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
     else box.style.removeProperty("--blatt-h");
   }
 
-  // Ein kurzes Blatt tritt an die Stelle eines anderen: weich auf die eigene Hoehe.
-  function gleiteVon(box, vorher) {
-    const eigene = box.style.getPropertyValue("--blatt-h");
-    const ziel = box.offsetHeight;
-    if (Math.abs(ziel - vorher) < 2 || mitTastatur()) return;
-    setzeOhneUebergang(box, vorher + "px");
-    box.offsetHeight;   // Zwischenstand anwenden
-    box.classList.remove("zieht");
-    box.style.setProperty("--blatt-h", ziel + "px");
-    setTimeout(() => {
-      if (box.style.getPropertyValue("--blatt-h") !== ziel + "px") return;   // inzwischen anders
-      if (eigene) box.style.setProperty("--blatt-h", eigene);
-      else box.style.removeProperty("--blatt-h");
-    }, 300);
-  }
-
   function ordne() {
     const offen = alle().filter(f => !f.hidden)
       .map((f, i) => ({ f, i, z: Number(getComputedStyle(f).zIndex) || 0 }))
@@ -233,16 +215,10 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
       const box = kasten(neu), vorher = hoehe.get(oben);
       if (box && vorher) {
         if (!offenVorher.includes(neu)) {
-          // Es kommt etwas darueber (oder an die Stelle): ohne Hereinfahren, ein
-          // grosses Blatt behaelt dabei die Hoehe.
+          // Es kommt etwas darueber (oder an die Stelle): gleiche Hoehe, ohne Hereinfahren.
           box.classList.add("ohne-anim");
-          if (neu.matches(KURZ)) gleiteVon(box, vorher);
-          else {
-            if (vorher > box.offsetHeight) setzeOhneUebergang(box, vorher + "px");
-            requestAnimationFrame(() => box.classList.remove("zieht"));
-          }
-        } else if (neu.matches(KURZ)) {
-          gleiteVon(box, vorher);
+          if (vorher > box.offsetHeight) setzeOhneUebergang(box, vorher + "px");
+          requestAnimationFrame(() => box.classList.remove("zieht"));
         } else {
           // Zurueck nach unten: von der Hoehe des oberen sanft auf die eigene.
           const eigene = box.style.getPropertyValue("--blatt-h");
@@ -387,12 +363,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
     const halb = (mitte() + maxHoehe()) / 2;
     let ziel;
     const ganz = ende && z.hoehe - z.neu > 30 && blattGanzZu(z.neu, tempo, (z.kurz ? z.hoehe : mitte()) * (1 - WEG));
-    // Kurze Fenster: zu oder zurueck auf die Hoehe des Inhalts. Hat die Tastatur
-    // eines aufgezogen, nimmt ein kleiner Zug erst sie wieder weg.
-    if (z.kurz) {
-      const weit = runter || z.neu < z.hoehe * (1 - WEG);
-      ziel = ganz || (weit && !z.gestreckt) ? "zu" : weit ? "inhalt" : "bleibt";
-    }
+    if (z.kurz) ziel = ganz || runter ? "zu" : "inhalt";
     else if (z.vonOben) ziel = ganz ? "zu" : runter || z.neu < halb ? "mitte" : "oben";
     else if (hoch || z.neu > halb) ziel = "oben";
     else ziel = runter || z.neu < mitte() * (1 - WEG) ? "zu" : "mitte";
@@ -403,19 +374,13 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
       // wieder hoch.
       if (geaendert(z.fenster)) {
         z.box.classList.remove("zieht");
-        if (z.kurz && !z.gestreckt) z.box.style.removeProperty("--blatt-h");
-        else z.box.style.setProperty("--blatt-h", z.kurz ? "100dvh" : z.hoehe + "px");
+        z.box.style.setProperty("--blatt-h", z.hoehe + "px");
       }
       schliesse(z.fenster);
       return;
     }
     z.box.classList.remove("zieht");
-    if (z.kurz) {
-      if (ziel === "inhalt") gibFokusAb(z.fenster);
-      if (ziel === "bleibt" && z.gestreckt) z.box.style.setProperty("--blatt-h", "100dvh");
-      else z.box.style.removeProperty("--blatt-h");
-      return;
-    }
+    if (z.kurz) { z.box.style.removeProperty("--blatt-h"); return; }
     // Zurueck in die Mitte heisst: fertig getippt, die Tastatur geht mit.
     if (ziel === "mitte" && z.vonOben) gibFokusAb(z.fenster);
     z.box.style.setProperty("--blatt-h", ziel === "oben" ? "100dvh" : mitte() + "px");
@@ -432,7 +397,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
     if (e.target.closest(".gw-griff, .lw-griff, .kal-rad, input[type=range]")) return;
     const t = e.touches[0];
     zug = { fenster, box, ziel: e.target, x: t.clientX, y: t.clientY, hoehe: box.offsetHeight,
-      kurz: fenster.matches(KURZ), gestreckt: mitTastatur() || box.style.getPropertyValue("--blatt-h") === "100dvh",
+      kurz: fenster.id === "kalWahl",
       vonOben: box.offsetHeight > (mitte() + maxHoehe()) / 2,
       neu: box.offsetHeight, achse: null, spur: [{ y: t.clientY, zeit: e.timeStamp }], zeit: e.timeStamp, tempo: 0 };
     zug.ziel.addEventListener("touchmove", bewege, { passive: false });
@@ -498,17 +463,6 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
     if (box.getAnimations?.().some(a => a.animationName === "blatt-hoch")) box.classList.add("mit-tastatur");
     setzeOhneUebergang(box, "100dvh");   // ohne Uebergang, sonst schiebt iOS die Seite
     requestAnimationFrame(() => box.classList.remove("zieht"));
-  });
-  // Fertig getippt: ein kurzes Fenster geht wieder auf die Hoehe seines Inhalts.
-  // Etwas spaeter, damit ein Tipp auf einen Knopf noch dort ankommt, wo er stand.
-  document.addEventListener("focusout", e => {
-    const fenster = amHandy() && e.target.closest?.(BLAETTER);
-    if (!fenster || !fenster.matches(KURZ)) return;
-    setTimeout(() => {
-      const feld = document.activeElement;
-      if (feld && fenster.contains(feld) && feld.matches(TIPPFELD)) return;
-      kasten(fenster)?.style.removeProperty("--blatt-h");
-    }, 300);
   });
   function sichtfeld() {
     const v = window.visualViewport, h = document.documentElement;

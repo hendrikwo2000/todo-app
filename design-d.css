@@ -653,7 +653,6 @@ input.lw-feld { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border: 0;
 .admin-popup-box.lw-blatt { text-align: left; }
 .lw-weiter { flex: none; margin-left: auto; color: var(--muted); font-size: 22px; line-height: 1; }
 .lw-blatt > .lw-inhalt { flex-shrink: 0; }
-.lw-blatt .lw-inhalt > .lw-karte:last-child { margin-bottom: 0; }
 .lw-blatt .lw-spalten { padding-right: 12px; }
 .lw-karte { margin-bottom: 12px; border-radius: 14px; background: var(--row); }
 .lw-karte.lw-liste { padding: 2px 0; }
@@ -1645,9 +1644,6 @@ html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #
 /* Wechsel ToDo | Termin: nichts faehrt oder blendet neu ein. */
 html.d-klein.d-wechsel :is(#anlegenPopup, #kalTerminPopup) > :is(.admin-popup-box, .kal-popup-box) { animation: none !important; }
 
-/* ---------- Kurze Fenster: nur so hoch wie der Inhalt (seit sw v194) ---------- */
-html.d-klein :is(.blatt-fenster, .bereich-fenster, .thema-fenster) { --blatt-standard: auto; --blatt-unten: 28px; }
-
 /* ---------- Seit sw v193: auch Rueckfragen, Kalender-Fenster und je Liste ein Blatt ---------- */
 /* Eine Frage liegt immer obenauf; ohne Knopf rechts hat ihr Titel mehr Platz. */
 html.d-klein .rueckfrage-blatt { z-index: 125 !important; }
@@ -1674,3 +1670,6 @@ html.d-klein .listen-blatt .lw-karte { margin: 0; }
 html.d-klein #einstellungenPopup details[data-abschnitt="listen"] > .ein-inhalt { display: none; }
 html.d-klein #einstellungenPopup details[data-abschnitt="listen"] .ein-kopf-pfeil { font-size: 0; transform: none; }
 html.d-klein #einstellungenPopup details[data-abschnitt="listen"] .ein-kopf-pfeil::after { content: "›"; font-size: 22px; line-height: 1; }
+
+/* Die Monatswahl ist nur so hoch wie ihr Inhalt (sw v195). */
+html.d-klein #kalWahl { --blatt-standard: auto; --blatt-unten: 28px; }
