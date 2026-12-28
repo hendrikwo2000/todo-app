@@ -653,6 +653,7 @@ input.lw-feld { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border: 0;
 .admin-popup-box.lw-blatt { text-align: left; }
 .lw-weiter { flex: none; margin-left: auto; color: var(--muted); font-size: 22px; line-height: 1; }
 .lw-blatt > .lw-inhalt { flex-shrink: 0; }
+.lw-blatt .lw-inhalt > .lw-karte:last-child { margin-bottom: 0; }
 .lw-blatt .lw-spalten { padding-right: 12px; }
 .lw-karte { margin-bottom: 12px; border-radius: 14px; background: var(--row); }
 .lw-karte.lw-liste { padding: 2px 0; }
@@ -1530,12 +1531,12 @@ html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #
   position: relative !important; top: auto !important; left: auto !important; transform: none;
   flex: none !important; box-sizing: border-box !important;
   width: 100% !important; max-width: 100% !important; margin: 0 !important;
-  height: var(--blatt-h, 58dvh) !important; min-height: 0 !important;
+  height: var(--blatt-h, var(--blatt-standard, 58dvh)) !important; min-height: 0 !important;
   max-height: calc(100% - max(14px, var(--oben))) !important;
   border: 0 !important; border-radius: 34px 34px 0 0 !important;
   background: var(--bg) !important;
   box-shadow: 0 -10px 40px rgba(0, 0, 0, .35) !important;
-  padding: 22px 16px max(16px, env(safe-area-inset-bottom)) !important;
+  padding: 22px 16px max(var(--blatt-unten, 16px), env(safe-area-inset-bottom)) !important;
   overflow-x: hidden;
   transition: height .28s cubic-bezier(.2, .9, .3, 1) !important;
   animation: blatt-hoch .3s cubic-bezier(.2, .9, .3, 1) !important;
@@ -1643,6 +1644,9 @@ html.d-klein #kalTerminPopup .kal-form-inhalt > .blatt-kopf .blatt-titel { top: 
 html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster, .blatt-fenster) > :is(.admin-popup-box, .kal-popup-box).mit-tastatur:not(.ohne-anim) { animation: blatt-einblenden .18s ease-out !important; }
 /* Wechsel ToDo | Termin: nichts faehrt oder blendet neu ein. */
 html.d-klein.d-wechsel :is(#anlegenPopup, #kalTerminPopup) > :is(.admin-popup-box, .kal-popup-box) { animation: none !important; }
+
+/* ---------- Kurze Fenster: nur so hoch wie der Inhalt (seit sw v194) ---------- */
+html.d-klein :is(.blatt-fenster, .bereich-fenster, .thema-fenster) { --blatt-standard: auto; --blatt-unten: 28px; }
 
 /* ---------- Seit sw v193: auch Rueckfragen, Kalender-Fenster und je Liste ein Blatt ---------- */
 /* Eine Frage liegt immer obenauf; ohne Knopf rechts hat ihr Titel mehr Platz. */

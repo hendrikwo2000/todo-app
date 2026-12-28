@@ -253,18 +253,21 @@ Eintragen kannst du dich danach wieder.
 
 **Fenster am Handy**
 
-Die Fenster zum Ansehen, Anlegen und Bearbeiten kommen als Blatt von unten und
-haben wie bei iOS drei Stufen: Mitte, oben und zu. Die kleinen öffnen in der
-Mitte, Gewohnheiten, Zeiterfassung und Statistik oben. Ein kurzer Wisch geht
-eine Stufe weiter. Ein kräftiger Wisch oder ein weiter Zug nach unten schließt
-auch von ganz oben in einem Rutsch. Mit offener Tastatur ist das Blatt oben;
-wischt man es in die Mitte, geht die Tastatur zu. Schließen durch Wischen oder
-Tippen über das Blatt wirkt wie das ✕, also ohne zu speichern. Sind Felder
-geändert, fragt die App vorher. Die Karte eines Tages im Kalender hat
-dieselben drei Stufen, ebenso „Liste wählen“ und das Blatt einer Liste, die
-Fenster zum Löschen von Daten und Konto, „Zugriff verwalten“, die Fenster mit
-Texteingabe, alle Rückfragen (etwa „Löschen?“ oder „Abmelden?“) und im Kalender
-die Monatswahl und der Filter. Bei Rückfragen ist das ✕ das „Abbrechen“.
+Die Fenster kommen als Blatt von unten. Die kurzen sind nur so hoch wie ihr
+Inhalt: „Liste wählen“ und das Blatt einer Liste, alle Rückfragen (etwa
+„Löschen?“ oder „Abmelden?“), Daten und Konto löschen, „Zugriff“, Texteingaben,
+Bereich, Thema, Profil und im Kalender Monatswahl und Filter. Ein Wisch nach
+unten schließt sie. Bei Rückfragen ist das ✕ das „Abbrechen“.
+
+Die großen Fenster haben wie bei iOS drei Stufen: Mitte, oben und zu. „Neu“,
+Bearbeiten und Termin öffnen in der Mitte, Gewohnheiten, Zeiterfassung und
+Statistik oben, ebenso hat die Karte eines Tages im Kalender diese Stufen. Ein
+kurzer Wisch geht eine Stufe weiter. Ein kräftiger Wisch oder ein weiter Zug
+nach unten schließt auch von ganz oben in einem Rutsch.
+
+Mit offener Tastatur ist jedes Blatt oben; wischt man es nach unten, geht die
+Tastatur zu. Schließen durch Wischen oder Tippen über das Blatt wirkt wie das
+✕, also ohne zu speichern. Sind Felder geändert, fragt die App vorher.
 Einstellungen und Hilfe sind keine Blätter.
 
 **Bereiche**

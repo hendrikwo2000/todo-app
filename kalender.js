@@ -1189,8 +1189,9 @@ function jahrBereich() {
  * einrastet (scroll-snap). Ober- und unterhalb steht Luft von zwei Zeilen,
  * sonst kaeme der erste und letzte Wert nie in die Mitte.
  *
- * Gerechnet wird beim Anhalten, nicht bei jedem Scroll-Ereignis: waehrend des
- * Schwungs stuende sonst jeder durchlaufende Monat kurz im Kalender.
+ * Gerechnet wird bei jedem Scroll-Ereignis (seit 28.12.2026): der Wert in der
+ * Mitte ist sofort fett, nicht erst, wenn das Rad stillsteht. Der Kalender
+ * selbst folgt ohnehin erst mit "Uebernehmen".
  */
 function baueWalze(werte, aktiv, beiWahl) {
   const spalte = document.createElement("div");
@@ -1202,6 +1203,7 @@ function baueWalze(werte, aktiv, beiWahl) {
     return d;
   };
   spalte.appendChild(luft());
+  let hin = null;   // nach einem Tipp: dorthin rollt es gerade
 
   werte.forEach((w, i) => {
     const b = document.createElement("button");
@@ -1215,6 +1217,7 @@ function baueWalze(werte, aktiv, beiWahl) {
     // Scroll-Ereignis passierte dann auch nichts. Der Scroll-Handler unten
     // rechnet dasselbe Ergebnis noch einmal aus, das schadet nicht.
     b.addEventListener("click", () => {
+      hin = i;
       markiereWalze(spalte, i);
       beiWahl(werte[i].wert);
       spalte.scrollTo({ top: i * RAD_ZEILE, behavior: "smooth" });
@@ -1224,15 +1227,18 @@ function baueWalze(werte, aktiv, beiWahl) {
 
   spalte.appendChild(luft());
 
-  let ruhe = null;
+  // Greift man selbst wieder ins Rad, zaehlt nur noch die Stelle.
+  for (const art of ["pointerdown", "touchstart", "wheel", "keydown"]) {
+    spalte.addEventListener(art, () => { hin = null; }, { passive: true });
+  }
   spalte.addEventListener("scroll", () => {
-    clearTimeout(ruhe);
-    ruhe = setTimeout(() => {
-      const i = Math.max(0, Math.min(werte.length - 1,
-        Math.round(spalte.scrollTop / RAD_ZEILE)));
-      markiereWalze(spalte, i);
-      beiWahl(werte[i].wert);
-    }, 120);
+    const i = Math.max(0, Math.min(werte.length - 1,
+      Math.round(spalte.scrollTop / RAD_ZEILE)));
+    // Unterwegs zum angetippten Wert bleibt der markiert - sonst flackerte es,
+    // und ein schnelles ✓ uebernaehme einen Zwischenwert.
+    if (hin !== null) { if (i === hin) hin = null; return; }
+    markiereWalze(spalte, i);
+    beiWahl(werte[i].wert);
   });
 
   // Die Startposition kann hier noch nicht gesetzt werden: die Spalte haengt

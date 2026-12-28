@@ -1698,7 +1698,6 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   font: inherit;
   font-size: 15px;
   cursor: pointer;
-  transition: color .12s, transform .12s;
 }
 .kal-rad-wert.gewaehlt {
   color: var(--text);

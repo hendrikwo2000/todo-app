@@ -5124,3 +5124,20 @@ Stift, statt "Fertig" der Haken. Nur Handy; PC und iPad wie vorher.
 * **Verwaltung** (admin.js) hat eigene Rueckfragen und ist nicht umgestellt.
 * **Getestet** mit Playwright (Chromium 390x844 mit nachgestellten Wischern, PC
   1280x800, iPad 820x1100, lokale D1). Auf einem iPhone noch nicht.
+
+## Kurze Fenster nur so hoch wie der Inhalt, Drehrad sofort fett (28.12.2026, sw v194)
+
+Hendrik: Monat und Jahr sollen beim Drehen sofort fett sein, die kurzen Fenster
+nur so gross wie noetig, und bei Daten/Konto loeschen weniger Text.
+
+* **Hoehe:** `.blatt-fenster`, `.bereich-fenster`, `.thema-fenster` (`KURZ` in
+  blatt.js) sind so hoch wie ihr Inhalt und haben keine Stufen: offen oder zu.
+  Damit ist die Wahl "drei Stufen wie Neu" fuer Rueckfragen (v193) ueberholt.
+  CSS ueber `--blatt-standard: auto`; `--blatt-h` setzen dort nur noch ein
+  laufender Zug und ein Tippfeld (voll, danach zurueck).
+* **Uebereinander:** ein kurzes Blatt uebernimmt nicht die Hoehe des unteren,
+  sondern gleitet von dort auf die eigene (`gleiteVon`).
+* **Drehrad:** vorher erst 120 ms nach dem letzten Scroll-Ereignis. Jetzt bei
+  jedem. Nach einem Tipp auf einen Wert bleibt der markiert, bis das Rad dort ist.
+* **Loeschtexte** auf zwei Saetze bzw. einen gekuerzt (gilt auch am PC).
+* **Getestet** mit Playwright wie bei v193. Auf einem iPhone noch nicht.
