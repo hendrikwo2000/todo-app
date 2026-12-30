@@ -16,6 +16,131 @@ des Bereichs) → **ToDo** (`todos`, `thema_id` NULL = frei im Bereich). Wer
 eine Liste sehen und bearbeiten darf, steht in `board_members`. Siehe
 [Listen und Teilen](#listen-und-teilen).
 
+## Stand heute (30.12.2026) — zuerst lesen
+
+Dieser Abschnitt ist der Einstieg. Alles darunter ist die Begründung zu
+einzelnen Entscheidungen, grob nach Datum gewachsen: **ältere Abschnitte
+beschreiben teils den Stand davor. Bei Widerspruch gelten dieser Abschnitt,
+dann der Code.** Die Datei ist zu groß zum Ganzlesen — erst suchen
+(`grep -n "^## " BETRIEB.md`), dann den Bereich lesen.
+
+Diese Datei ist **öffentlich** (Repo public, außerdem unter
+`todo.it-wolf.org/BETRIEB.md` abrufbar): keine Geheimnisse, keine Adressen
+oder Telefonnummern hineinschreiben.
+
+### Projekt in Kürze
+
+| Was | Wert |
+| --- | --- |
+| Ordner auf dem PC | `Documents/Claude-Code/ToDo/web` (Repo `hendrikwo2000/todo-app`) |
+| Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
+| Datenbank | D1 `todo`, Bindung `DB` |
+| Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v195`) |
+| Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
+| Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
+
+Gearbeitet wird am PC **und** vom Handy aus (Cloud-Sitzungen, Branches
+`claude/*`). Vor jeder Änderung `git fetch` und `git pull --ff-only`.
+
+### Ändern, testen, ausliefern
+
+1. `git pull --ff-only`.
+2. Ändern. Deutsche Bezeichner, Commit-Nachrichten deutsch mit ASCII-Umlauten.
+3. Bei jeder Änderung an einer Datei aus `SHELL_FILES` (sw.js): `CACHE_NAME`
+   hochzählen. Neue Skriptdatei: in `index.html` **und** in `SHELL_FILES`.
+4. Lokal prüfen: `npx wrangler pages dev . --d1 DB=todo` (siehe
+   [Lokal testen](#lokal-testen)).
+5. Ansehen am Handy (390×844), iPad (820×1100) und PC (1280×800), hell und
+   dunkel. Was nur am echten iPhone zu prüfen ist (Tastatur, Wischgefühl,
+   Home-Bildschirm), als ungeprüft benennen.
+6. Commit, Push.
+
+**Angemeldet testen** (ohne Mailversand): In die lokale D1
+(`.wrangler/state/v3/d1/miniflare-D1DatabaseObject/<hash>.sqlite`, nicht
+`metadata.sqlite`) eine Zeile in `sessions` schreiben: `token_hash` =
+SHA-256-hex eines frei gewählten Tokens, `user_id` 1, `expires_at` weit in der
+Zukunft. Dann im Browser `document.cookie = "todo_session=<token>; path=/"`
+und neu laden. Liegt schon ein HttpOnly-Cookie, vorher
+`/api/auth/logout` (POST) aufrufen — das löscht auch diese Sitzung, also erst
+abmelden, dann die Zeile schreiben. `testdaten-lokal.js` (nur auf dem PC, nicht
+im Repo) meldet an und spielt nachgebaute Google-Termine ein.
+
+### Welche Datei macht was
+
+Ladereihenfolge wie in `index.html` (gemeinsamer globaler Namensraum, keine
+Module):
+
+| Datei | Zuständig für |
+| --- | --- |
+| `konto.js`, `avatar.js` | Mehrere Konten je Tab; Initialen-Kreis |
+| `app.js` | Zustand, Laden/Speichern, Offline-Stand, Liste/Bereich/Thema/ToDo, Anmeldung, Einstellungen (größte Skriptdatei) |
+| `kalender.js` | Kalender, Heute, Zeitleiste, Google-Termine, Termin-Warteschlange |
+| `gewohnheiten-daten.js`, `fokus.js`, `gewohnheiten.js`, `gewohnheiten-dialoge.js` | Gewohnheiten: Daten, Abschnitt unter Heute, Verlauf/Statistik, Dialoge |
+| `zeiterfassung.js` | Stoppuhr, Nachtragen, Statistik, CSV |
+| `geschafft.js`, `hilfe.js`, `start.js` | „Heute geschafft“, Hilfe, Erststart |
+| `anlegen.js`, `bearbeiten.js` | Fenster „Neu“ und „Bearbeiten“ |
+| `navigation.js` | Leiste ToDos · Kalender · ＋ · Zeit · Einstellungen |
+| `blatt.js` | Handy-Fenster als Blatt von unten (drei Stufen) |
+| `ansichten.js` | Gerätestufen, Seitenleiste, Titel, Ansichten Heute/ToDos/Überfällig |
+| `listenwahl.js` | Listen wechseln und verwalten |
+| `schalter.js`, `glas.js` | Gleitende Schalter-Linse; Druck-Rückmeldung |
+| `style.css`, `design-d.css` | Grundstile; Entwurf D darüber (Handy-Regeln unter `html.d-klein`) |
+| `admin.*`, `freischalten.*`, `datenschutz.html` | Verwaltung, Freischalt-Link, Datenschutz |
+| `functions/api/**` | Endpunkte: `todos`, `listen`, `auth`, `admin`, `google`, `push`, `gewohnheiten`, `fokus`, `zeit`, `waitlist` |
+| `functions/_lib/**` | Sitzung, Zugang, Mail, Löschen, Google, Serien, Push, WhatsApp, Erinnerung, Tag/Zeit |
+
+`html.d-klein` = Handy (unter 700 px Breite), `html.d-gross` = iPad und PC (`dKlein()` in
+`ansichten.js`). Änderungen „nur am Handy“ hängen an `d-klein`.
+
+### Datenmodell
+
+Schema: `schema.sql`, `schema-fokus.sql`, dazu `migration-*.sql`.
+
+| Tabelle | Spalten |
+| --- | --- |
+| `users` | id, email, name, role, todo_zugang, avatar_farbe, created_at (dazu `fokus_zugang` aus einer Migration) |
+| `boards` (Liste) | id, owner_id, name, share_token, stand, created_at |
+| `board_members` | board_id, user_id, role, position, joined_at |
+| `lists` (Bereich) | id, board_id, name, farbe, position, prompt_vor, prompt_nach, created_at |
+| `themen` | id, list_id, name, position, prompt_vor, prompt_nach, created_at |
+| `todos` | id, list_id, thema_id, text, note, due, done, position, vorlauf, created_at, completed_at (`wiederholung` ungenutzt) |
+| `unterpunkte` | id, todo_id, text, done, position, erledigt_am |
+| `gewohnheiten`, `gewohnheit_logs` | Gewohnheit und Tageseinträge |
+| `zeiteintraege` | id, user_id, start, ende, datum, todo_id, todo_text, liste_name, bereich_name, gekappt, nachgetragen |
+| `fokus_einstellungen`, `fokus_sitzungen` | Flammen-Zählweise; alte Countdown-Sitzungen |
+| `google_konten`, `push_subscriptions` | Google-Verknüpfung; Push-Abos |
+| `sessions`, `login_codes`, `admin_tokens`, `waitlist` | Anmeldung und Warteliste |
+
+Grenzen: 2 eigene Listen (`MAX_EIGENE_LISTEN`), 5 Konten je Browser
+(`MAX_KONTEN`).
+
+**Migrationen** sind möglichst rein additiv. `schema.sql` und
+`migration-boards.sql`-artige Neuaufbauten niemals ungeprüft gegen die
+Live-Datenbank laufen lassen: Tabellen neu anzulegen kann per Cascade Daten
+mitnehmen.
+
+### Fallen
+
+- `[hidden]` verliert gegen jede eigene `display`-Regel — dann eine eigene
+  `…[hidden]{display:none}`-Zeile.
+- `:hover` frisst am Touchscreen den ersten Tipp: nur in
+  `@media (hover: hover)`.
+- Zeilenenden im Arbeitsverzeichnis sind gemischt (CRLF und LF): nur die
+  Zielstelle ändern, Dateien nicht komplett neu schreiben.
+- Neue Variablen im Pages-Projekt wirken erst nach einem neuen Deploy.
+- `GET /api/todos` muss die Listen samt `stand` **vor** dem Inhalt lesen.
+- `#geschafftHeute` hängt außerhalb von „Heute“ nicht im Dokument.
+- Turnstile liefert lokal nie ein Token.
+- `#tagOben .kal-gruppe:has(… :not(:has(…)))` in `style.css` ist ungültig
+  (verschachteltes `:has`) und wirkt nicht — am 19.12. notiert, seither nicht
+  erneut geprüft.
+
+### Noch nicht am echten iPhone bestätigt
+
+Die Blatt-Fenster vom 27./28.12. (v190–v195) wurden mit Playwright/Chromium
+geprüft, nicht auf einem iPhone.
+
 ## Login
 
 Anmeldelink statt Passwort: wer sich anmelden darf, steht in der Tabelle
@@ -95,6 +220,9 @@ Unter *Pages → Settings → Environment variables*:
 | `PUSH_CRON_SECRET` | Geteiltes Geheimnis für `/api/push/pruefen` — ohne korrekten Header antwortet der Endpunkt mit 403 |
 | `GOOGLE_CLIENT_ID` | OAuth-Client-ID für die Google-Kalender-Verknüpfung. Fehlt sie, bleibt der ganze Abschnitt in den Einstellungen unsichtbar |
 | `GOOGLE_CLIENT_SECRET` | Zugehöriger geheimer Schlüssel — verlässt den Worker nie. Siehe [Google Kalender](#google-kalender) |
+
+Für die [WhatsApp-Morgenliste](#whatsapp-morgenliste) zusätzlich die Secrets
+`WHATSAPP_NUTZER`, `TELEFON` und `CALLMEBOT_KEY`.
 
 Absenderadresse ist `login@mail.it-wolf.org` (fest im Code, keine Mailbox
 nötig — Resend verschickt nur, empfängt nichts). Die DNS-Einträge
@@ -5036,6 +5164,37 @@ Leere Abschnitte stehen am Handy nicht da (keine "Keine Termine." / "Nichts fael
 ## Tagesplan ruhiger, Ganztaegige gefuellt (25.12.2026, sw v159)
 
 Hendriks Wahl aus dem Vergleich ("Neuer Versuch"). Nur CSS (design-d.css, bei `.gz`), fuer `#tagOben` und `.kal-tagkarte`: bei Ganztaegigen ist der Fortschritt eine Fuellung in der Terminfarbe (45 %) statt Strich unten; die Zeitleiste hat keinen Kasten, je Termin einen 6-px-Strich statt Punkt und Linie, und nur der laufende Termin ist in seiner Farbe hinterlegt. Die Spalte im Kalender am Rechner behaelt die Punkte.
+
+## Heute entschlackt, Handy-Fenster als Blatt (26./27.12.2026, sw v160–v188)
+
+Nachgetragen am 30.12. aus den Commit-Nachrichten.
+
+**Heute und ToDos (26.12.)**
+
+- Vergangene Termine sind ausgeblendet und aufklappbar; „Als Nächstes“ tritt
+  nur zurück, solange heute noch ein Termin ansteht, und zeigt auch ToDos.
+- Überfällige lassen sich verschieben (Heute, Morgen, Datum, alle auf heute).
+  Ist nichts mehr offen, steht „Nichts mehr zu tun“.
+- Am Handy kein „Geschafft“-Block mehr; unter „Alle ToDos“ ein gemeinsames
+  „Erledigt“, leere Bereiche rutschen mit ihrem ＋ nach unten.
+- Enter legt im Fenster „Neu“ weder ToDo noch Termin an.
+- Termine lassen sich ohne Netz anlegen und einzelne ändern (Warteschlange in
+  `kalender.js`; jeder neue Termin bringt seine Google-Kennung mit, damit
+  nichts doppelt entsteht). Bei einem Konflikt fragt die App nach. Serien
+  ändern und Löschen brauchen Netz.
+
+**Blätter (27.12., `blatt.js`)**
+
+- Termin, ToDo, Neu, Bereich, Thema, Gewohnheit, Zeit-Eintrag und Konto
+  öffnen am Handy als Blatt mit drei Stufen (Mitte, oben, zu); mit Tastatur
+  immer oben. Wegwischen wirkt wie ✕, bei Änderungen mit Rückfrage.
+- Es ist immer nur ein Blatt sichtbar; der Haken ist grau, solange nichts zu
+  sichern ist.
+- iOS-Fallen: Fokus abgeben, **bevor** ein Feld aus der Seite verschwindet;
+  beim Wechsel ToDo | Termin den Fokus direkt weitergeben; nichts
+  fokussieren, während das Blatt noch hereinfährt; `autocomplete=off` reicht
+  nicht gegen „Kontakt autom. ausfüllen“ — das Titelfeld muss beim Termin so
+  heißen wie beim ToDo.
 
 ## Aufraeumen und schnellerer Start (27.12.2026, sw v189)
 
