@@ -44,15 +44,18 @@ nach.
 Du kannst bis zu **zwei eigene Listen** führen — etwa „Privat" und „Arbeit" —
 und jede beliebig oft mit anderen teilen.
 
-- **⚙️** oben rechts öffnet die Einstellungen mit allen Listen
-- **„＋ neue Liste"** (in den Einstellungen) legt eine zweite an; ab zwei
+- Das **Zahnrad** öffnet die Einstellungen. Am PC und iPad sind sie eine Seite
+  neben der Seitenleiste; ein zweiter Tipp aufs Zahnrad führt zurück. Listen,
+  Gewohnheiten, Zugriff, Abmelden und die Lösch-Fragen öffnen sich rechts
+  daneben, am Handy als Blatt von unten
+- **„＋ neue Liste"** (Einstellungen › „Listen“) legt eine zweite an; ab zwei
   Listen zeigt der Titel oben ein kleines **▾** — ein Klick darauf schaltet
   zwischen den Listen um
 - **Umbenennen** per Doppelklick direkt auf den Titel (nur eigene Listen) oder
   in den Einstellungen über **„Umbenennen"**
 - **„Löschen"** entfernt eine ganze Liste — dein Konto bleibt
 
-**Am Handy** steht in den Einstellungen nur die Zeile **„Listen“**. Sie öffnet
+**Am Handy** öffnet die Zeile **„Listen“** in den Einstellungen
 dasselbe Blatt wie der **Stift** in „Liste wählen“. Dort lassen sich die Listen
 am Griff umsortieren und neue anlegen (**„Neue Liste …“**). Ein Tipp auf eine
 Liste öffnet ihr eigenes Blatt: Name, **„In Heute zeigen“**, **„Teilen“**,
@@ -63,7 +66,7 @@ steht, findest du am Handy also in diesem Blatt.
 
 **Teilen**
 
-- In den Einstellungen bei der Liste auf **„Teilen"** — der Link ist kopiert
+- In den Einstellungen unter „Listen“ bei der Liste auf **„Teilen"** — der Link ist kopiert
 - Schick ihn der Person; sie muss angemeldet sein
 - Öffnet sie den Link, taucht die Liste bei ihr auf (als „… von deinem Namen"),
   und ihr bearbeitet sie gemeinsam
@@ -159,9 +162,9 @@ das Fenster **Gewohnheiten**:
 
 - **Anzeige:** Gewohnheiten ein- oder ausblenden (gilt für dieses Gerät)
 - **Flamme zählt:** alle erledigten Tage oder nur die am Stück
-- **Gewohnheiten:** neue Gewohnheit anlegen (abhaken oder mit Zielmenge,
-  mindestens oder höchstens, täglich / feste Wochentage / X Mal die Woche),
-  bearbeiten, Reihenfolge ändern, archivieren und löschen
+- **Gewohnheiten:** öffnet ein Fenster (rechts bzw. als Blatt) zum Anlegen
+  (abhaken oder mit Zielmenge, mindestens oder höchstens, täglich / feste
+  Wochentage / X Mal die Woche), Bearbeiten, Sortieren, Archivieren und Löschen
 - **Verlauf & Statistik:** öffnet das Fenster mit Verlauf und Statistik
 
 Mit eingeschalteten Benachrichtigungen erinnert dich die App um 17 Uhr auch
@@ -189,6 +192,7 @@ hinter dem Knopf.
 - **„+ Zeit nachtragen“** bucht Zeit ohne Uhr: ToDo wählen, Tag (Heute, Gestern
   oder Kalender), Von und Bis. Die Knöpfe 15 min, 30 min, 1 h und 2 h setzen
   „Bis“ passend zu „Von“. Über Mitternacht geht: 23:30 bis 0:30 ist eine Stunde.
+  Dasselbe Fenster öffnet Einstellungen, Reiter „Zeit“, **„Zeit nachtragen“**.
 - **Vergessen zu stoppen?** Nach 4 Stunden hält die Uhr von selbst an. Am Knopf
   erscheint ein gelber Punkt, im Fenster ein Hinweis mit **Korrigieren** oder
   **Passt so**.
@@ -196,7 +200,7 @@ hinter dem Knopf.
   wieder gestoppt), wird nicht gebucht.
 
 **„Statistik ›“** (im Fenster hinter ⏱ oder in den Einstellungen, Reiter
-„Timer") zeigt eine Woche, einen Monat, ein Jahr oder **Gesamt** (alles seit dem
+„Zeit") zeigt eine Woche, einen Monat, ein Jahr oder **Gesamt** (alles seit dem
 ersten Eintrag): Balken pro Tag bzw. Monat, die Summe, darunter aufklappbar
 **Liste › Bereich › ToDo**. ToDos mit gleichem Namen im selben Bereich zählen
 zusammen. Ganz

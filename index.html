@@ -759,24 +759,14 @@
               </div>
             </details>
 
-            <details class="ein-abschnitt" data-abschnitt="listen">
-              <summary class="ein-kopf">
-                <span class="ein-kopf-icon kachel kachel-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="voll" cx="5.5" cy="7" r="1.4"/><circle class="voll" cx="5.5" cy="12" r="1.4"/><circle class="voll" cx="5.5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></span>
-                <span class="ein-kopf-text">Listen</span>
-                <span class="ein-kopf-sub" id="subListen"></span>
-                <span class="ein-kopf-pfeil">▾</span>
-              </summary>
-              <div class="ein-inhalt">
-                <!-- Eine Karte je Liste (eigene zuerst, dann die mit dir geteilten) - app.js, zeichneListen. -->
-                <div id="listenKarten" class="lz-karten"></div>
-                <p class="ein-hinweis">„In Heute zeigen“ legt fest, ob die ToDos einer Liste unter Heute und Überfällig stehen.
-                   Im Kalender und in der Liste selbst bleiben sie immer sichtbar. Die Einstellung gilt nur auf diesem Gerät.</p>
-                <div class="ein-reihe">
-                  <button type="button" id="neueListe" class="btn klein">＋ neue Liste</button>
-                  <p id="neueListeHinweis" class="ein-hinweis" hidden></p>
-                </div>
-              </div>
-            </details>
+            <!-- Seit 31.12.2026 eine Zeile: am PC/iPad oeffnet sie das Seitenfenster mit #listenAnsicht
+                 (app.js, oeffneEinBlatt), am Handy das Blatt aus listenwahl.js. -->
+            <button type="button" id="listenZeile" class="ein-abschnitt ein-zeile ein-zeile-knopf" data-abschnitt="listen">
+              <span class="ein-kopf-icon kachel kachel-orange" aria-hidden="true"><svg viewBox="0 0 24 24"><circle class="voll" cx="5.5" cy="7" r="1.4"/><circle class="voll" cx="5.5" cy="12" r="1.4"/><circle class="voll" cx="5.5" cy="17" r="1.4"/><path d="M10 7h10M10 12h10M10 17h10"/></svg></span>
+              <span class="ein-kopf-text">Listen</span>
+              <span class="ein-kopf-sub" id="subListen"></span>
+              <span class="ein-kopf-pfeil ein-kopf-weiter" aria-hidden="true">›</span>
+            </button>
           </div>
 
           <!-- Seit Oktober 2026 gibt es keinen Link mehr zur eigenen Fokus-App:
@@ -815,28 +805,14 @@
               </label>
             </div>
 
-            <!-- Anlegen, bearbeiten, ordnen, archivieren, loeschen. Hiess bis
-                 18.10.2026 "Verwalten", daneben stand ein Abschnitt
-                 "Gewohnheiten" mit Flamme und JSON-Export - Hendrik erwartete
-                 unter "Gewohnheiten" aber genau das hier. Gefuellt aus
-                 gewohnheiten.js (gewZeichneVerwalten). -->
-            <details class="ein-abschnitt" data-abschnitt="verwalten">
-              <summary class="ein-kopf">
-                <span class="ein-kopf-icon kachel kachel-gruen" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg></span>
-                <span class="ein-kopf-text">Gewohnheiten</span>
-                <span class="ein-kopf-sub" id="subGewVerwalten"></span>
-                <!-- Seit 19.12.2026 hier statt unter der Liste. Ein Knopf in der summary: das
-                     Aufklappen geht dabei nicht mit (gewohnheiten.js haelt den Klick an). -->
-                <button type="button" id="gewNeuKnopf" class="ein-kopf-neu" aria-label="Neue Gewohnheit">＋ Neu</button>
-                <span class="ein-kopf-pfeil">▾</span>
-              </summary>
-              <div class="ein-inhalt">
-                <div id="gewVerwaltenListe" class="gw-liste"></div>
-                <div class="gw-abschnitt-titel">Archiv</div>
-                <div id="gewArchivListe" class="gw-liste"></div>
-                <p id="gewArchivLeer" class="ein-hinweis">Noch nichts archiviert. Archivieren geht über den Stift einer Gewohnheit.</p>
-              </div>
-            </details>
+            <!-- Anlegen, bearbeiten, ordnen: seit 31.12.2026 eine Zeile wie "Listen", die
+                 #gewohnheitenAnsicht oeffnet (rechts bzw. als Blatt). -->
+            <button type="button" id="gewZeile" class="ein-abschnitt ein-zeile ein-zeile-knopf" data-abschnitt="verwalten">
+              <span class="ein-kopf-icon kachel kachel-gruen" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg></span>
+              <span class="ein-kopf-text">Gewohnheiten</span>
+              <span class="ein-kopf-sub" id="subGewVerwalten"></span>
+              <span class="ein-kopf-pfeil ein-kopf-weiter" aria-hidden="true">›</span>
+            </button>
 
             <!-- Der Weg zum Fenster "Gewohnheiten" (Verlauf, Statistik): ein
                  Eintrag wie die Klappzeilen, aber mit Pfeil nach rechts, weil er
@@ -870,6 +846,13 @@
               </label>
             </div>
 
+            <!-- Oeffnet das Nachtragen-Fenster der Zeiterfassung (#ztDialog). -->
+            <button type="button" id="ztNachtragenEinstellungen" class="ein-abschnitt ein-zeile ein-zeile-knopf" data-abschnitt="timer-nachtragen">
+              <span class="ein-kopf-icon kachel kachel-indigo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" stroke-width="2.6"/></svg></span>
+              <span class="ein-kopf-text">Zeit nachtragen</span>
+              <span class="ein-kopf-pfeil ein-kopf-weiter" aria-hidden="true">›</span>
+            </button>
+
             <!-- Oeffnet das Fenster "Statistik" der Zeiterfassung (#zeitFenster). -->
             <button type="button" id="ztStatistikEinstellungen" class="ein-abschnitt ein-zeile ein-zeile-knopf">
               <span class="ein-kopf-icon kachel kachel-indigo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 19.5v-6M10 19.5V6M14.5 19.5v-9M19 19.5V9" stroke-width="2.6"/></svg></span>
@@ -897,6 +880,26 @@
            Link und Zugriffe sind zwei getrennte Knoepfe: den Link totlegen
            und Leuten den Zugriff nehmen sind zwei verschiedene
            Entscheidungen (siehe functions/api/listen/teilen.js). -->
+      <!-- Inhalt von "Listen" und "Gewohnheiten": wandert beim Oeffnen ins Seitenfenster bzw. Blatt. -->
+      <div id="listenAnsicht" hidden>
+        <!-- Eine Karte je Liste (eigene zuerst, dann die mit dir geteilten) - app.js, zeichneListen. -->
+        <div id="listenKarten" class="lz-karten"></div>
+        <p class="ein-hinweis">„In Heute zeigen“ legt fest, ob die ToDos einer Liste unter Heute und Überfällig stehen.
+           Im Kalender und in der Liste selbst bleiben sie immer sichtbar. Die Einstellung gilt nur auf diesem Gerät.</p>
+        <div class="ein-reihe">
+          <button type="button" id="neueListe" class="btn klein">＋ neue Liste</button>
+          <p id="neueListeHinweis" class="ein-hinweis" hidden></p>
+        </div>
+      </div>
+
+      <div id="gewohnheitenAnsicht" hidden>
+        <div id="gewVerwaltenListe" class="gw-liste"></div>
+        <button type="button" id="gewNeuKnopf" class="btn klein">＋ neue Gewohnheit</button>
+        <div class="gw-abschnitt-titel">Archiv</div>
+        <div id="gewArchivListe" class="gw-liste"></div>
+        <p id="gewArchivLeer" class="ein-hinweis">Noch nichts archiviert. Archivieren geht über den Stift einer Gewohnheit.</p>
+      </div>
+
       <div id="mitgliederAnsicht" hidden>
         <div class="admin-popup-icon">👥</div>
         <h2 id="mitgliederTitel">Zugriff verwalten</h2>
@@ -1144,14 +1147,14 @@
             <details class="hilfe-mehr">
               <summary>Mehr dazu</summary>
               <ul>
-                <li>Weitere Listen gibt es unter Einstellungen › ToDo › Meine Listen.</li>
+                <li>Weitere Listen gibt es unter Einstellungen › ToDo › Listen.</li>
                 <li>Ein Datum setzt du über „Datum“, eine Notiz kommt ins Feld darunter. Das Datum heißt „bis“: schon 2 Wochen vorher steht das ToDo unter Heute.</li>
                 <li>Im Fenster für ein neues ToDo wählst du gleich Bereich, Thema und ein „bis“-Datum. Ohne Auswahl landet es ohne Bereich, von dort ziehst du es später in einen Bereich.</li>
                 <li>Erledigtes sammelt sich zugeklappt unter „Erledigt“ am Ende des Bereichs. Dort lässt es sich auch wieder aufhaken.</li>
                 <li>Die Tagesansicht zeigt zusätzlich deine Termine und Gewohnheiten.</li>
               </ul>
             </details>
-            <p class="ein-hinweis">Diese Hilfe findest du jederzeit wieder unter Einstellungen › Hilfe.</p>
+            <p class="ein-hinweis">Diese Hilfe findest du jederzeit wieder unter Einstellungen › Hilfe. Am PC und iPad führt ein zweiter Tipp aufs Zahnrad aus den Einstellungen zurück.</p>
           </div>
         </details>
 
@@ -1318,7 +1321,7 @@
               <div class="hilfe-zeile"><dt>Flamme</dt><dd>Zählt deine erledigten Tage</dd></div>
               <div class="hilfe-zeile"><dt>Tag nachtragen</dt><dd>Überschrift „Gewohnheiten ›“ oder den Namen antippen, dann den Tag</dd></div>
               <div class="hilfe-zeile"><dt>Ändern</dt><dd>Namen antippen, dann den Stift</dd></div>
-              <div class="hilfe-zeile"><dt>Anlegen, ordnen</dt><dd>Einstellungen › Gewohnheiten</dd></div>
+              <div class="hilfe-zeile"><dt>Anlegen, ordnen</dt><dd>Einstellungen › Gewohnheiten › „Gewohnheiten“</dd></div>
               <div class="hilfe-zeile"><dt>Zeit messen</dt><dd>Am ToDo die Uhr (wischen bzw. Maus darüber)</dd></div>
               <div class="hilfe-zeile"><dt>Fokus</dt><dd>Läuft die Uhr: Zeit und ToDo groß, „Ausblenden“ oben links</dd></div>
               <div class="hilfe-zeile"><dt>Auswertung</dt><dd>Einstellungen › Zeit › Statistik</dd></div>
@@ -1330,7 +1333,7 @@
                 <li><b>Flamme:</b> Unter Einstellungen › Gewohnheiten › „Flamme zählt“ wählst du <i>Insgesamt</i> (alle erledigten Tage, ein ausgelassener Tag kostet nichts) oder <i>In Reihe</i> (Tage am Stück, ein ausgelassener Tag setzt sie auf null).</li>
                 <li><b>Fokus-Bildschirm:</b> zeigt die laufende Zeit, das ToDo mit Notiz und Unterpunkten, dazu „Stoppen“ und „Erledigt“. Ausgeblendet läuft die Uhr weiter; ein Tipp auf die Zeit <span class="ohne-fuss">neben dem ＋</span><span class="mit-fuss">unten</span> holt ihn zurück.</li>
                 <li><b>Startest du ein anderes ToDo</b>, während die Uhr läuft, bleibt die bisherige Zeit beim alten, ab jetzt zählt das neue. Am Rechner kannst du die Uhr auch auf eine Karte ziehen.</li>
-                <li><b>Ohne ToDo</b> startest du über die Uhr <span class="ohne-fuss">neben dem ＋</span><span class="mit-fuss">unten</span>. Hakst du das ToDo ab, stoppt die Uhr. Vergessenes trägst du über „Zeit nachtragen“ nach.</li>
+                <li><b>Ohne ToDo</b> startest du über die Uhr <span class="ohne-fuss">neben dem ＋</span><span class="mit-fuss">unten</span>. Hakst du das ToDo ab, stoppt die Uhr. Vergessenes trägst du über „Zeit nachtragen“ nach (im Fenster der Uhr oder unter Einstellungen › Zeit).</li>
                 <li><b>Verlauf:</b> Alle Gewohnheiten stehen untereinander, je mit einem Monatskalender, auch die, die heute nicht dran sind. Ein Tipp auf einen Tag hakt ihn ab oder öffnet ihn wieder, „Rückgängig“ steht danach unten. Bei Zielmengen trägst du die Zahl ein. Daneben steht der Reiter Statistik.</li>
                 <li>Den Verlauf öffnest du auch über Einstellungen › Gewohnheiten › „Verlauf &amp; Statistik“.</li>
                 <li>Die Zeiterfassung (samt Uhr an den ToDos) und die Gewohnheiten lassen sich unter Einstellungen mit „Anzeige“ ausblenden.</li>

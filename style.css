@@ -4760,6 +4760,7 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 }
 .ein-reiterinhalt,
 #einReiterTodo,
+#einReiterGewohnheiten,
 #einReiterTimer {
   margin-top: 14px;
   padding: 0;

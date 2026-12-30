@@ -907,6 +907,7 @@ document.getElementById("ztStatistikOeffnen").addEventListener("click", () => {
   setzeZurueck(ztFenster, "Zeit");
   ztOeffneStatistik();
 });
+document.getElementById("ztNachtragenEinstellungen").addEventListener("click", () => ztOeffneDialog(null));
 document.getElementById("ztStatistikEinstellungen").addEventListener("click", () => {
   // Aus den Einstellungen heraus: die schliessen, wie beim Fenster Gewohnheiten.
   einstellungenVerlassenFuer(document.getElementById("zeitFenster"));
@@ -1468,7 +1469,7 @@ function ztSchliesseOberste() {
 // Rueckfrage (bestaetigen()) hat Vorrang, sie faengt Escape selbst ab.
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (document.querySelector(".eingabe-popup")) return;
+  if (document.querySelector(".eingabe-popup:not(.ein-blatt)")) return;
   if (ztSchliesseOberste()) {
     e.preventDefault();
     e.stopImmediatePropagation();

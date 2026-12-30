@@ -722,15 +722,9 @@ document.getElementById("gewFensterZu").addEventListener("click", gewFensterSchl
 // Klick neben den Kasten schliesst, wie bei den Einstellungen. Am Handy fuellt
 // das Fenster den Bildschirm, dort bleibt das ✕.
 gewFenster.addEventListener("click", e => { if (e.target === gewFenster) gewFensterSchliessen(); });
-// "＋ Neu" steht in der Ueberschriftzeile (summary) des Abschnitts: der Klick darf das Aufklappen
-// nicht mitnehmen.
 // Das ＋ im Kopf des Fensters (Verlauf und Statistik): gleich eine neue Gewohnheit anlegen.
 document.getElementById("gewKopfNeu").addEventListener("click", () => gewOeffneDialog(null));
-document.getElementById("gewNeuKnopf").addEventListener("click", e => {
-  e.preventDefault();
-  e.stopPropagation();
-  gewOeffneDialog(null);
-});
+document.getElementById("gewNeuKnopf").addEventListener("click", () => gewOeffneDialog(null));
 
 /**
  * Schliesst die oberste offene Ebene der Gewohnheiten und sagt, ob es eine
@@ -753,7 +747,7 @@ function gewSchliesseOberste() {
 // die Vorrang - sie faengt Escape selbst ab.
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (document.querySelector(".eingabe-popup")) return;
+  if (document.querySelector(".eingabe-popup:not(.ein-blatt)")) return;
   if (gewSchliesseOberste()) {
     e.preventDefault();
     e.stopImmediatePropagation();

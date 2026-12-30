@@ -439,11 +439,9 @@ function listeBlatt(liste) {
   waechter.observe(overlay, { attributes: true, attributeFilter: ["class"] });
 }
 
-// Am Handy ist "Listen" in den Einstellungen nur noch die Tuer zum Blatt.
-document.getElementById("listenKarten").closest("details").querySelector("summary").addEventListener("click", e => {
-  if (!dKlein()) return;
-  e.preventDefault();
-  lwOeffnen(null, true);
+// Am Handy ist "Listen" in den Einstellungen die Tuer zum Blatt (PC/iPad: app.js).
+document.getElementById("listenZeile").addEventListener("click", () => {
+  if (dKlein()) lwOeffnen(null, true);
 });
 
 // Enter im Namensfeld = der Knopf daneben; Escape macht erst die Eingabe, dann das Menue,

@@ -16,7 +16,7 @@ des Bereichs) → **ToDo** (`todos`, `thema_id` NULL = frei im Bereich). Wer
 eine Liste sehen und bearbeiten darf, steht in `board_members`. Siehe
 [Listen und Teilen](#listen-und-teilen).
 
-## Stand heute (30.12.2026) — zuerst lesen
+## Stand heute (31.12.2026) — zuerst lesen
 
 Dieser Abschnitt ist der Einstieg. Alles darunter ist die Begründung zu
 einzelnen Entscheidungen, grob nach Datum gewachsen: **ältere Abschnitte
@@ -36,7 +36,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v197`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v198`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -137,6 +137,9 @@ mitnehmen.
   erneut geprüft.
 
 ### Noch nicht am echten iPhone bestätigt
+
+Der Einstellungs-Umbau vom 31.12. (v198) wurde nur im Browser in PC-, iPad- und
+Handy-Größe geprüft.
 
 Die Blatt-Fenster vom 27./28.12. (v190–v195) wurden mit Playwright/Chromium
 geprüft, nicht auf einem iPhone.
@@ -725,6 +728,36 @@ Die Zeile selbst bekommt bewusst **kein** `role="button"`: sie enthält weitere
 Knöpfe, und ein Knopf im Knopf macht die inneren für Vorleseprogramme
 unerreichbar. Stattdessen ist der **Name** bei wählbaren Zeilen ein echter
 `<button>` — große Fläche für den Finger, sauberer Weg mit der Tastatur.
+
+### Umbau 31.12.2026: Seite am PC/iPad, Fenster rechts (v198)
+
+Mockup von Hendrik abgenommen (`ToDo/entwuerfe/PC-Runde-3012/einstellungen-voll-*`).
+Was darüber steht (Akkordeon „Listen“/„Gewohnheiten“, mittiger Kasten am
+Rechner), ist damit überholt.
+
+- **PC/iPad (`html.d-gross`):** `#einstellungenPopup` beginnt rechts der
+  Seitenleiste und füllt den Rest, eine Spalte (598 px). „Fertig“ ist weg
+  (`visibility: hidden`, der Platz bleibt); zurück geht es mit einem zweiten
+  Tipp aufs Zahnrad, mit Escape oder über die Seitenleiste (auch den
+  Listennamen dort, deshalb `#dSeite .lw-anker` in `NAV_KNOEPFE`).
+- **Rechts bzw. als Blatt:** Listen, Gewohnheiten, Zugriff, Daten löschen,
+  Konto löschen (`EIN_BLAETTER` / `oeffneEinBlatt` in `app.js`, Klasse
+  `seiten-fenster`), dazu Abmelden (`bestaetigen({ seite: true })`). Die
+  Ansicht wandert samt Zuhörern ins Fenster und zurück. „Listen“ am Handy
+  bleibt das Blatt aus `listenwahl.js`.
+- **Zur Seite rücken:** Die Einstellungen sind für die Regel „Seitenfenster
+  rechts schieben den Inhalt“ keine Ausnahme mehr; auch „Neue Gewohnheit“,
+  „Zeit nachtragen“ und „Konto bearbeiten“ stehen rechts daneben. Unter
+  1000 px geht solange die Seitenleiste weg.
+- **Zeilen:** „Listen“ und „Gewohnheiten“ sind Knöpfe mit ›; Reiter „Zeit“ hat
+  „Zeit nachtragen“ zwischen „Anzeige“ und „Statistik“.
+- **Fallen:** Das Fenster rechts trägt `eingabe-popup`; die Escape-Handler der
+  Gewohnheiten und der Zeiterfassung nehmen es deshalb ausdrücklich aus
+  (`:not(.ein-blatt)`), sonst schloss Escape das Falsche. Es hängt direkt hinter
+  `#einstellungenPopup` im Dokument, damit „Neue Gewohnheit“ bei gleichem
+  `z-index` darüber liegt. „Klick daneben“ zählt auch auf den Einstellungen
+  (`klickDraussenSchliesst`).
+- Nebenbei: Im Dunkeln fehlte dem Reiter „Gewohnheiten“ die graue Karte.
 
 ### Hilfe (seit 19.10.2026)
 

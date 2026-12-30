@@ -63,7 +63,7 @@ function navSchliesseZeit(auchHauptfenster) {
 // Seit 20.12.2026 gilt das fuer ALLE Menuepunkte, nicht nur fuer die Leiste unten:
 // auch die Seitenleiste (PC/iPad) und die Knoepfe der Kopfzeile (PC). Vorher blieb
 // dort das Zeit-Fenster offen, wenn man die Einstellungen oeffnete (Hendrik).
-const NAV_KNOEPFE = ".fuss-knopf, .kopf-knopf, #dSeite .d-nav, #dSeite .d-neu-knopf, #dSeite .d-zahnrad";
+const NAV_KNOEPFE = ".fuss-knopf, .kopf-knopf, #dSeite .d-nav, #dSeite .d-neu-knopf, #dSeite .d-zahnrad, #dSeite .lw-anker";
 document.addEventListener("click", e => {
   const knopf = e.target instanceof Element ? e.target.closest(NAV_KNOEPFE) : null;
   if (!knopf) return;

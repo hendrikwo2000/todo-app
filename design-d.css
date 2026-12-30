@@ -1016,42 +1016,117 @@ html:root #tagOben .fok-oben-koerper[hidden] { display: none; }
    App. Dafuer gibt es in anlegen.js, bearbeiten.js und kalender.js je einen Klick-daneben-Fang
    (speichert bzw. legt an, ✕ verwirft). Verschoben wird per :has() am <html> - die Fenster blenden
    sich selbst ein und aus ([hidden] bzw. entfernt), so kann nichts auseinanderlaufen.
-   Ausnahme: liegt darunter ein mittiges Fenster mit eigenem Schleier (Einstellungen, Gewohnheiten,
+   Die Einstellungen sind seit 31.12.2026 keine Ausnahme mehr: sie sind eine Seite (naechster Block).
+   Ausnahme: liegt darunter ein mittiges Fenster mit eigenem Schleier (Gewohnheiten,
    Zeit, Hilfe) oder der Fokus-Bildschirm, ist das rechte Fenster nur eine Unterfrage davon -
    dann bleibt alles wie vorher (Schleier, nichts schiebt), sonst schlosse ein Klick auf den
    Schleier das untere Fenster.
    Bearbeiten steht bei html.d-detail-offen (bearbeiten.js), die Kalender-Tagesspalte bei
    html.d-tag-offen (kalender.js) - beide weiter oben in dieser Datei.
    ==================================================================== */
-html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup, :is(.bereich-fenster, .thema-fenster)) {
+html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup, :is(.bereich-fenster, .thema-fenster, .seiten-fenster)) {
   background: none !important; pointer-events: none;
 }
-html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(
+html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))) :is(
   #anlegenPopup .admin-popup-box.anlegen-box,
   #kalTerminPopup .kal-popup-box,
   #gewDialog .gw-dialog-box,
   #ztDialog .gw-dialog-box, #gewTagDialog .gw-dialog-box,
   #timerPopup .admin-popup-box.timer-box,
-  :is(.bereich-fenster, .thema-fenster) .admin-popup-box
+  :is(.bereich-fenster, .thema-fenster, .seiten-fenster) .admin-popup-box
 ) {
   pointer-events: auto; width: 400px !important; animation: none !important;
 }
-html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) body,
-html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster)) body { padding-right: 400px !important; }
-html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) .kalender,
-html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster)) .kalender { right: 400px !important; }
+html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) body,
+html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster, .seiten-fenster)) body { padding-right: 400px !important; }
+html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) .kalender,
+html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster, .seiten-fenster)) .kalender { right: 400px !important; }
 /* Unter 1000 px: Seitenleiste weg, solange ein Fenster offen ist (auch das Bearbeiten-Fenster). */
 @media (max-width: 999px) {
   html.d-gross.d-detail-offen .d-seite,
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) .d-seite,
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster)) .d-seite { display: none !important; }
+  html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) .d-seite,
+  html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster, .seiten-fenster)) .d-seite { display: none !important; }
   html.d-gross.d-detail-offen body,
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) body,
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster)) body { padding-left: 0 !important; }
+  html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) body,
+  html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster, .seiten-fenster)) body { padding-left: 0 !important; }
   html.d-gross.d-detail-offen .kalender,
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) .kalender,
-  html.d-gross:not(:has(:is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster)) .kalender { left: 0 !important; }
+  html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) .kalender,
+  html.d-gross:not(:has(:is(#gewFenster, #zeitFenster, #hilfeFenster, #zeitFokus):not([hidden]))):has(:is(.bereich-fenster, .thema-fenster, .seiten-fenster)) .kalender { left: 0 !important; }
 }
+
+/* ====================================================================
+   Einstellungen am PC/iPad als Seite neben der Seitenleiste (31.12.2026)
+   Eine Spalte wie vorher, ohne "Fertig" (zweiter Tipp aufs Zahnrad). Listen,
+   Gewohnheiten, Zugriff, Abmelden und die Loesch-Fragen stehen rechts
+   (.seiten-fenster); solange rechts etwas offen ist, ruecken sie zur Seite.
+   ==================================================================== */
+html.d-gross #einstellungenPopup {
+  left: var(--d-seite-b); padding: 0; background: var(--bg) !important;
+}
+html.d-gross #einstellungenPopup .admin-popup-box.einstellungen {
+  width: 100%; max-width: none; height: 100%; max-height: none; margin: 0;
+  padding: max(14px, var(--oben)) 0 0 !important; border-radius: 0 !important;
+  background: var(--bg) !important; box-shadow: none !important; animation: none !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html.d-gross #einstellungenPopup :is(.ein-kopfzeile, .ein-blaettern > div) {
+  width: 100%; max-width: 646px; margin-inline: auto; padding-inline: 24px; box-sizing: border-box;
+}
+html.d-gross #einstellungenPopup .ein-blaettern { padding-bottom: 20px !important; }
+/* "Fertig" weg, sein Platz bleibt - der Titel steht wie vorher. */
+html.d-gross #einstellungenZu { visibility: hidden; }
+html.d-gross body:has(#einstellungenPopup:not([hidden])) .d-zahnrad { background: var(--chip); color: var(--accent); }
+html.d-gross:has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) #einstellungenPopup,
+html.d-gross:has(:is(.bereich-fenster, .thema-fenster, .seiten-fenster)) #einstellungenPopup { right: 400px; }
+@media (max-width: 999px) {
+  html.d-gross:has(:is(#anlegenPopup, #kalTerminPopup, #gewDialog, #ztDialog, #gewTagDialog, #timerPopup):not([hidden])) #einstellungenPopup,
+  html.d-gross:has(:is(.bereich-fenster, .thema-fenster, .seiten-fenster)) #einstellungenPopup { left: 0; }
+}
+
+/* Das Fenster rechts selbst. */
+html.d-gross .seiten-fenster {
+  padding: 0 !important; justify-content: flex-end !important; align-items: stretch !important;
+}
+html.d-gross .seiten-fenster > .admin-popup-box {
+  display: flex; flex-direction: column; gap: 14px;
+  width: min(400px, 92vw) !important; max-width: none !important; height: 100% !important; max-height: none !important;
+  margin: 0 !important; border-radius: 0 !important;
+  border: 0 !important; border-left: .5px solid var(--line) !important;
+  box-shadow: none !important; background: var(--bg) !important;
+  padding: max(14px, var(--oben)) 20px 24px !important;
+  overflow-y: auto; text-align: left;
+  animation: dDetailRein .28s cubic-bezier(.2, .8, .2, 1);
+}
+html.d-gross .seiten-fenster > .admin-popup-box > * { flex-shrink: 0; }
+html.d-gross .seiten-fenster > .admin-popup-box > .blatt-kopf {
+  display: flex !important; align-items: center; position: relative; min-height: 36px; margin: 12px 0 0;
+}
+html.d-gross .seiten-fenster .blatt-kopf .blatt-titel {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
+  font-size: 17px; font-weight: 600; white-space: nowrap;
+}
+html.d-gross .seiten-fenster .blatt-kopf .kopf-abbrechen {
+  display: grid !important; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--fuellung); color: var(--text); cursor: pointer;
+}
+html.d-gross .seiten-fenster .blatt-kopf .kopf-abbrechen svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+html.d-gross .seiten-fenster > .admin-popup-box > p { margin: 0; text-align: left; }
+html.d-gross .seiten-fenster .knopfreihe { display: flex; }
+html.d-gross .seiten-fenster .knopfreihe .btn { flex: 1; justify-content: center; min-height: 40px; }
+html.d-gross .seiten-fenster .blatt-fuss,
+html.d-gross .seiten-fenster:not(.ein-blatt) :is(.admin-popup-icon, h2:not(.blatt-titel)) { display: none !important; }
+@media (prefers-reduced-motion: reduce) { html.d-gross .seiten-fenster > .admin-popup-box { animation: none; } }
+
+/* Inhalt der Ansichten rechts bzw. im Blatt. */
+.ein-blatt .admin-popup-box > div:not(.blatt-kopf, [hidden]) { display: flex; flex-direction: column; gap: 12px; }
+.ein-blatt :is(.admin-popup-icon, .lock-link),
+.ein-blatt :is(#datenLoeschenFrage, #kontoLoeschenFrage) h2 { display: none; }
+.ein-blatt .ein-hinweis { margin: 0; text-align: left; }
+.ein-blatt :is(.gw-zeile-name, .gw-abschnitt-titel) { text-align: left; }
+.ein-gewohnheiten .gw-zeile-name { flex: 1; }
+.ein-gewohnheiten .gw-liste:not(:empty) { padding: 4px 12px; border-radius: 14px; background: var(--row); }
+.ein-gewohnheiten #gewNeuKnopf { align-self: flex-start; }
+.ein-listen .ein-gruppe.lz-karte { flex: none; }
 
 /* ====================================================================
    Termin-Fenster wie das ToDo-Bearbeiten-Fenster (19.12.2026, Hendriks Wunsch: "die Buttons
@@ -1150,17 +1225,6 @@ html.d-gross #gewDialog #gewArchivieren { margin-top: auto; align-self: center; 
 /* "bis" im Neu-ToDo: Kalender-Symbol vor dem Wort, wie Uhr und Pin im Termin-Fenster. */
 .anlegen-etikett-symbol { display: inline-flex; align-items: center; gap: 8px; }
 .anlegen-etikett-symbol .kal-form-symbol { color: var(--muted); }
-
-/* Einstellungen > Gewohnheiten: "＋ Neu" in der Ueberschriftzeile, hinter "3 aktiv". */
-.ein-kopf-neu {
-  flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 11px;
-  border: 0; border-radius: 14px; background: var(--accent-soft); color: var(--accent);
-  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.ein-kopf-neu:active { opacity: .6; }
-@media (hover: hover) { .ein-kopf-neu:hover { filter: brightness(.96); } }
-/* "2 aktiv" soll neben dem Knopf nicht abgeschnitten werden. */
-.ein-kopf:has(.ein-kopf-neu) .ein-kopf-sub { max-width: none; flex: 0 0 auto; }
 
 /* Einstellungen > Gewohnheiten: Reihenfolge per Ziehen am Griff (gewohnheiten.js), wie bei den Listen. */
 .gw-zeile { position: relative; }
@@ -1666,11 +1730,6 @@ html.d-klein .listen-blatt .lw-karte { margin: 0; }
 .listen-aktion { min-height: 52px; padding: 0 14px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
 .listen-aktion + .listen-aktion { border-top: .5px solid var(--line); }
 .listen-aktion.rot { color: var(--red); text-align: center; }
-/* Einstellungen > Listen: kein Aufklappen, sondern die Tuer zum Blatt (listenwahl.js). */
-html.d-klein #einstellungenPopup details[data-abschnitt="listen"] > .ein-inhalt { display: none; }
-html.d-klein #einstellungenPopup details[data-abschnitt="listen"] .ein-kopf-pfeil { font-size: 0; transform: none; }
-html.d-klein #einstellungenPopup details[data-abschnitt="listen"] .ein-kopf-pfeil::after { content: "›"; font-size: 22px; line-height: 1; }
-
 /* Die Monatswahl ist nur so hoch wie ihr Inhalt (sw v195). */
 html.d-klein #kalWahl { --blatt-standard: auto; --blatt-unten: 28px; }
 

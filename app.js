@@ -990,35 +990,45 @@ document.getElementById("lockAbmelden").addEventListener("click", logout);
 // trennen fragen nur kurz nach (bestaetigen), ohne eigene Ansicht.
 const einAnsichten = {
   haupt:          document.getElementById("einstellungenHaupt"),
+  listen:         document.getElementById("listenAnsicht"),
+  gewohnheiten:   document.getElementById("gewohnheitenAnsicht"),
   mitglieder:     document.getElementById("mitgliederAnsicht"),
   loeschen:       document.getElementById("kontoLoeschenFrage"),
   datenLoeschen:  document.getElementById("datenLoeschenFrage"),
 };
-// Am Handy kommen diese Ansichten als Blatt von unten (blatt.js); am PC und iPad
-// bleiben sie im Fenster der Einstellungen.
-const EIN_BLAETTER = { loeschen: "Konto löschen", datenLoeschen: "Daten löschen", mitglieder: "Zugriff" };
+// Alles ausser der Hauptansicht kommt daneben: am Handy als Blatt von unten
+// (blatt.js), am PC und iPad als Fenster rechts, die Einstellungen ruecken zur
+// Seite (design-d.css, seit 31.12.2026).
+const EIN_BLAETTER = {
+  listen: "Listen", gewohnheiten: "Gewohnheiten", mitglieder: "Zugriff",
+  loeschen: "Konto löschen", datenLoeschen: "Daten löschen",
+};
 const amHandyBlatt = () => document.documentElement.classList.contains("d-klein");
-let einBlatt = null;   // { name, overlay, platz }
+let einBlatt = null;   // { name, overlay, platz, draussenAb }
 
-// Die Ansicht wandert fuer die Zeit ins Blatt - so bleiben Felder, Knoepfe und
+// Die Ansicht wandert fuer die Zeit ins Fenster - so bleiben Felder, Knoepfe und
 // ihre Zuhoerer dieselben. platz merkt sich die Stelle in den Einstellungen.
 function oeffneEinBlatt(name) {
   const ansicht = einAnsichten[name];
   const platz = document.createComment(name);
   ansicht.replaceWith(platz);
   const overlay = document.createElement("div");
-  overlay.className = `admin-popup eingabe-popup blatt-fenster ein-blatt ein-${name}`;
+  overlay.className = `admin-popup eingabe-popup blatt-fenster ein-blatt seiten-fenster ein-${name}`;
   const box = document.createElement("div");
   box.className = "admin-popup-box";
+  ansicht.hidden = false;
   box.append(blattKopf({ titel: EIN_BLAETTER[name], zu: () => zeigeEinAnsicht("haupt") }).kopf, ansicht);
   overlay.appendChild(box);
-  document.body.appendChild(overlay);
-  einBlatt = { name, overlay, platz };
+  // Direkt hinter die Einstellungen: liegt darueber, aber unter "Neue Gewohnheit" & Co.
+  einstellungenPopup.after(overlay);
+  // Ein Klick daneben schliesst, wie bei den anderen Seitenfenstern (greift nur ohne Schleier).
+  einBlatt = { name, overlay, platz, draussenAb: klickDraussenSchliesst(overlay, () => zeigeEinAnsicht("haupt")) };
 }
 
 function schliesseEinBlatt() {
-  const { name, overlay, platz } = einBlatt;
+  const { name, overlay, platz, draussenAb } = einBlatt;
   einBlatt = null;
+  draussenAb();
   if (overlay.contains(document.activeElement)) document.activeElement.blur();
   overlay.remove();   // zuerst: blatt.js kopiert den Inhalt fuers Hinausgleiten
   einAnsichten[name].hidden = true;
@@ -1026,12 +1036,13 @@ function schliesseEinBlatt() {
 }
 
 function zeigeEinAnsicht(name) {
-  const alsBlatt = name in EIN_BLAETTER && amHandyBlatt();
-  if (einBlatt && (!alsBlatt || einBlatt.name !== name)) schliesseEinBlatt();
-  const darunter = alsBlatt ? "haupt" : name;
-  for (const [k, el] of Object.entries(einAnsichten)) el.hidden = k !== darunter && !(alsBlatt && k === name);
-  if (alsBlatt && !einBlatt) oeffneEinBlatt(name);
+  if (einBlatt && einBlatt.name !== name) schliesseEinBlatt();
+  if (name !== "haupt" && !einBlatt) oeffneEinBlatt(name);
 }
+
+// Gehen die Einstellungen zu (Leiste, Seitenleiste, Zahnrad ...), geht ihr Fenster mit.
+new MutationObserver(() => { if (einstellungenPopup.hidden && einBlatt) zeigeEinAnsicht("haupt"); })
+  .observe(einstellungenPopup, { attributes: true, attributeFilter: ["hidden"] });
 
 // Akkordeon der Hauptansicht: je Oeffnen klappen die anderen Abschnitte zu -
 // die <details> werden nie neu gerendert, darum reicht eine einmalige
@@ -2183,8 +2194,9 @@ window.bereichFenster = bereichFenster;
 // Gibt eine Funktion zurueck, die den Fang wieder abhaengt.
 function klickDraussenSchliesst(fenster, zu) {
   let druck = false;
+  // Die Einstellungen zaehlen als "draussen": am PC/iPad sind sie eine Seite (seit 31.12.2026).
   const draussen = z => z instanceof Element && z.isConnected && !fenster.contains(z)
-    && !z.closest(".admin-popup, .kal-popup, .eingabe-popup, [role=dialog], [role=alertdialog]");
+    && (z.closest(".admin-popup, .kal-popup, .eingabe-popup, [role=dialog], [role=alertdialog]")?.id ?? "einstellungenPopup") === "einstellungenPopup";
   const runter = e => { druck = !fenster.hidden && fenster.isConnected && draussen(e.target); };
   const klick = e => {
     const begann = druck;
@@ -2269,7 +2281,8 @@ function themaNameFenster() {
 // Gibt ein Promise<boolean> zurueck. Selber Kasten wie textEingabe(), nur ohne
 // Eingabefeld und mit "gefahr"-Knopf statt "primary" (`neutral: true` nimmt
 // "primary", fuer eine Rueckfrage ohne etwas Zerstoerendes, z. B. Umbuchen).
-// Am Handy ist jede Rueckfrage ein Blatt mit ✕ (blatt.js).
+// Am Handy ist jede Rueckfrage ein Blatt mit ✕ (blatt.js). `seite: true`: am
+// PC/iPad steht sie rechts statt in der Mitte (Abmelden aus den Einstellungen).
 function bestaetigen(optionen) {
   const o = optionen || {};
   const okText = o.okText || "Löschen";
@@ -2320,7 +2333,9 @@ function bestaetigen(optionen) {
       if (overlay.contains(document.activeElement)) document.activeElement.blur();
       overlay.remove();
       resolve(ergebnis);
+      draussenAb();
     };
+    let draussenAb = () => {};
     const aufTaste = e => {
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); schliess(false); }
       else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); schliess(true); }
@@ -2330,14 +2345,16 @@ function bestaetigen(optionen) {
     ab.addEventListener("click", () => schliess(o.abText ? "ab" : false));
     overlay.addEventListener("click", e => { if (e.target === overlay) schliess(false); });
 
-    if (amHandyBlatt()) {
-      overlay.classList.add("blatt-fenster", "rueckfrage-blatt");
+    const rechts = o.seite && !amHandyBlatt();
+    if (amHandyBlatt() || rechts) {
+      overlay.classList.add("blatt-fenster", rechts ? "seiten-fenster" : "rueckfrage-blatt");
       // Das ✕ oben ist das "Abbrechen". Ein eigener zweiter Weg (abText) bleibt.
       if (!o.abText) ab.classList.add("blatt-fuss");
       box.prepend(blattKopf({ titel: o.titel || "", zu: () => schliess(false) }).kopf);
     }
 
     document.body.appendChild(overlay);
+    if (rechts) draussenAb = klickDraussenSchliesst(overlay, () => schliess(false));
     ok.focus();
   });
 }
@@ -4490,12 +4507,19 @@ streifenTimerSwitch.addEventListener("change",
   () => schalteStreifen("timer", streifenTimerSwitch.checked));
 
 // Der ehemalige Abmelden-Knopf oeffnet jetzt die Einstellungen. Beide
-// Zahnraeder (Kopfzeile und Kalender) tun dasselbe.
-for (const b of einKnoepfe) b.addEventListener("click", oeffneEinstellungen);
+// Zahnraeder (Kopfzeile und Kalender) tun dasselbe. Am PC/iPad fuehrt ein zweiter
+// Tipp zurueck (seit 31.12.2026, dort gibt es kein "Fertig" mehr).
+for (const b of einKnoepfe) b.addEventListener("click", () => {
+  if (!amHandyBlatt() && !einstellungenPopup.hidden) einstellungenPopup.hidden = true;
+  else oeffneEinstellungen();
+});
+// Am Handy haengt "Listen" an listenwahl.js (eigenes Blatt).
+document.getElementById("listenZeile").addEventListener("click", () => { if (!amHandyBlatt()) zeigeEinAnsicht("listen"); });
+document.getElementById("gewZeile").addEventListener("click", () => zeigeEinAnsicht("gewohnheiten"));
 document.getElementById("neueListe").addEventListener("click", neueListeAnlegen);
 
 document.getElementById("kontoAbmelden").addEventListener("click", async () => {
-  if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true })) logout();
+  if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true, seite: true })) logout();
 });
 document.getElementById("kontoWechseln").addEventListener("click", () => {
   einstellungenPopup.hidden = true;
@@ -4700,6 +4724,9 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   // Ein offenes ···-Menue in den Listen-Einstellungen geht zuerst zu, das Fenster bleibt.
   if (schliesseListenMenue()) { e.stopImmediatePropagation(); return; }
+  // Danach das Fenster neben den Einstellungen. Was darueber liegt (Gewohnheit, Zeit-Eintrag,
+  // Rueckfrage), faengt Escape selbst in der Einfangphase ab.
+  if (einBlatt) { zeigeEinAnsicht("haupt"); e.stopImmediatePropagation(); return; }
   let verbraucht = false;
   if (!einstellungenPopup.hidden) { einstellungenPopup.hidden = true; verbraucht = true; }
   if (farbePickerFuer) { farbePickerFuer = null; render(); verbraucht = true; }
