@@ -35,7 +35,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
 
 {
   const BLAETTER = "#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, "
-    + "#gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster, .blatt-fenster";
+    + "#timerPopup, .bereich-fenster, .thema-fenster, .blatt-fenster";
   const SCHUBS = 0.5;       // px je ms
   const MITTE = 0.58;       // Anteil der Bildschirmhoehe (wie in design-d.css)
   const WEG = 0.3;          // so weit (Anteil von MITTE) unter die Mitte = zu
@@ -60,9 +60,6 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
     gewDialog: f => { f.hidden = true; },
     gewTagDialog: f => { f.hidden = true; },
     ztDialog: () => ztSchliesseDialog(),
-    // Der sichtbare Knopf oben links: ✕, oder der Rueckweg in die Einstellungen.
-    gewFenster: f => f.querySelector(".ein-zurueck:not([hidden]), .ein-schliessen").click(),
-    zeitFenster: f => f.querySelector(".ein-zurueck:not([hidden]), .ein-schliessen").click(),
     timerPopup: () => ztSchliesse(),
   };
 
@@ -75,7 +72,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
   ]);
 
   function geaendert(f) {
-    if (f.id === "gewFenster" || f.id === "zeitFenster" || f.id === "timerPopup") return false;
+    if (f.id === "timerPopup") return false;
     // Die abgetippte Adresse vor dem Loeschen ist nichts, was man verlieren kann.
     if (f.matches(".ein-blatt")) return false;
     if (f.id === "kalTerminPopup") {

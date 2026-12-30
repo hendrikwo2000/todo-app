@@ -139,7 +139,8 @@ function nutzerZeile(n, istIch) {
 function frage({ titel, text, okText, gefahr = false }) {
   return new Promise(resolve => {
     const overlay = document.createElement("div");
-    overlay.className = "admin-popup eingabe-popup";
+    // Seit 31.12.2026 wie in der App: am PC/iPad rechts, am Handy als Blatt von unten.
+    overlay.className = "admin-popup eingabe-popup vw-frage " + (amHandy() ? "vw-unten" : "vw-rechts");
     const box = document.createElement("div");
     box.className = "admin-popup-box";
     box.setAttribute("role", "alertdialog");
@@ -153,16 +154,13 @@ function frage({ titel, text, okText, gefahr = false }) {
 
     const reihe = document.createElement("div");
     reihe.className = "knopfreihe";
-    const ab = document.createElement("button");
-    ab.type = "button";
-    ab.className = "btn";
-    ab.textContent = "Abbrechen";
     const ok = document.createElement("button");
     ok.type = "button";
     ok.className = gefahr ? "btn gefahr" : "btn primary";
     ok.textContent = okText;
-    reihe.append(ab, ok);
-    box.append(h, p, reihe);
+    reihe.append(ok);
+    const ab = zuKnopf("Abbrechen");
+    box.append(fensterKopf(h, ab), p, reihe);
     overlay.append(box);
 
     let fertig = false;
@@ -185,6 +183,21 @@ function frage({ titel, text, okText, gefahr = false }) {
     document.body.appendChild(overlay);
     (gefahr ? ab : ok).focus();
   });
+}
+
+const amHandy = () => matchMedia("(max-width: 699px)").matches;
+
+// Kopf der Fenster rechts bzw. im Blatt: ✕ links, Titel mittig.
+function zuKnopf(name) {
+  const b = el("button", "vw-zu", "✕");
+  b.type = "button";
+  b.setAttribute("aria-label", name);
+  return b;
+}
+function fensterKopf(titel, zu) {
+  const k = el("div", "vw-kopf");
+  k.append(zu, titel);
+  return k;
 }
 
 // Jede Aktion hat ihren eigenen Text. wer = "Name (adresse)", damit klar ist, um wen es geht.
@@ -309,13 +322,13 @@ async function bearbeite(id, aktion, steuerEl, extra = {}, person = {}) {
   }
 }
 
-/* ---------- Menue je Person (···) ----------
+/* ---------- Fenster je Person (···) ----------
    Alles, was man mit einer Person tun kann, steckt hinter dem Knopf rechts in der Zeile:
    Administrator und ToDo-Zugang als Haken-Zeilen, darunter abgesetzt die zwei roten
-   Eingriffe. Am PC ein kleines Menue am Knopf, am Handy (bis 640 px) ein Blatt von unten.
-   Jede Aktion geht danach durch dieselbe Rueckfrage wie vorher (rueckfrage()). Beim eigenen
-   Konto ist alles ausgegraut, was der Server ohnehin verweigert (Aussperr-Risiko). */
-let menueZu = null;           // raeumt das offene Menue weg
+   Eingriffe. Seit 31.12.2026 wie in den Einstellungen der App: am PC/iPad ein Fenster rechts,
+   am Handy ein Blatt von unten. Die Rueckfrage danach erscheint an derselben Stelle. Beim
+   eigenen Konto ist alles ausgegraut, was der Server ohnehin verweigert (Aussperr-Risiko). */
+let menueZu = null;           // raeumt das offene Fenster weg
 let menueAusloeser = null;    // der ···-Knopf, zu dem es gehoert
 
 function schliesseMenue(fokusZurueck) {
@@ -327,16 +340,18 @@ function schliesseMenue(fokusZurueck) {
 
 function oeffneMenue(n, istIch, ausloeser) {
   schliesseMenue(false);
-  const handy = matchMedia("(max-width: 640px)").matches;
-  const menue = el("div", handy ? "vw-blatt" : "vw-menue");
+  const handy = amHandy();
+  const menue = el("div", handy ? "vw-blatt" : "vw-seite");
   menue.setAttribute("role", "menu");
   menue.setAttribute("aria-label", `Aktionen für ${n.name || n.email}`);
 
-  if (handy) {
-    const kopf = el("div", "vw-blatt-kopf");
-    kopf.append(el("strong", "", n.name || "(ohne Namen)"), el("small", "", n.email), el("small", "", wannText("Seit", n.created_at)));
-    menue.append(kopf);
-  }
+  const zu = zuKnopf("Schließen");
+  zu.addEventListener("click", () => schliesseMenue(true));
+  const wer = el("div", "vw-wer");
+  wer.append(avatar(n), el("strong", "", n.name || "(ohne Namen)"), el("small", "", n.email), el("small", "", wannText("Seit", n.created_at)));
+  menue.append(fensterKopf(el("h2", "", "Person"), zu), wer);
+  let karte = el("div", "vw-karte");
+  menue.append(karte);
 
   const punkt = (text, opt) => {
     const b = el("button", "vw-punkt" + (opt.gefahr ? " gefahr" : ""));
@@ -349,13 +364,14 @@ function oeffneMenue(n, istIch, ausloeser) {
     }
     b.disabled = istIch;
     b.addEventListener("click", () => { schliesseMenue(false); opt.tun(); });
-    menue.append(b);
+    karte.append(b);
   };
   punkt("Administrator", { haken: n.role === "admin",
     tun: () => bearbeite(n.id, "rolle", ausloeser, { rolle: n.role === "admin" ? "user" : "admin" }, n) });
   punkt("ToDo-Zugang", { haken: !!n.todo_zugang,
     tun: () => bearbeite(n.id, "todo", ausloeser, { todoZugang: !n.todo_zugang }, n) });
-  menue.append(el("hr", "vw-trenner"));
+  karte = el("div", "vw-karte");
+  menue.append(karte);
   punkt("Daten löschen …", { gefahr: true, tun: () => bearbeite(n.id, "datenLoeschen", ausloeser, {}, n) });
   punkt("Konto löschen …", { gefahr: true, tun: () => bearbeite(n.id, "nutzerLoeschen", ausloeser, {}, n) });
   if (istIch) {
@@ -367,23 +383,8 @@ function oeffneMenue(n, istIch, ausloeser) {
   if (handy) {
     dunkel = el("div", "vw-dunkel");
     dunkel.addEventListener("click", () => schliesseMenue(true));
-    const abbruch = el("button", "vw-abbruch", "Abbrechen");
-    abbruch.type = "button";
-    abbruch.addEventListener("click", () => schliesseMenue(true));
-    menue.append(abbruch);
   }
   document.body.append(...(dunkel ? [dunkel, menue] : [menue]));
-
-  if (!handy) {
-    const r = ausloeser.getBoundingClientRect();
-    const breite = document.documentElement.clientWidth;
-    const hoehe = document.documentElement.clientHeight;
-    const links = Math.max(8, Math.min(r.right - menue.offsetWidth, breite - menue.offsetWidth - 8));
-    let oben = r.bottom + 6;
-    if (oben + menue.offsetHeight > hoehe - 8) oben = Math.max(8, r.top - menue.offsetHeight - 6);
-    menue.style.left = links + "px";
-    menue.style.top = oben + "px";
-  }
 
   const aufTaste = e => {
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); schliesseMenue(true); return; }
@@ -395,13 +396,8 @@ function oeffneMenue(n, istIch, ausloeser) {
     frei[(i + (e.key === "ArrowDown" ? 1 : frei.length - 1)) % frei.length].focus();
   };
   const aufDruck = e => { if (!menue.contains(e.target) && e.target !== ausloeser) schliesseMenue(false); };
-  // Das kleine Menue haengt am Knopf und wuerde beim Scrollen oder Drehen falsch stehen: dann zu.
-  // Das Blatt am Handy steht fest unten, dort darf die Adressleiste ruhig ein- und ausfahren.
-  const aufAenderung = e => { if (!handy && !(e && e.target instanceof Node && menue.contains(e.target))) schliesseMenue(false); };
   document.addEventListener("keydown", aufTaste, true);
   document.addEventListener("pointerdown", aufDruck, true);
-  window.addEventListener("resize", aufAenderung);
-  window.addEventListener("scroll", aufAenderung, true);
 
   menueAusloeser = ausloeser;
   ausloeser.classList.add("an");
@@ -409,8 +405,6 @@ function oeffneMenue(n, istIch, ausloeser) {
   menueZu = fokusZurueck => {
     document.removeEventListener("keydown", aufTaste, true);
     document.removeEventListener("pointerdown", aufDruck, true);
-    window.removeEventListener("resize", aufAenderung);
-    window.removeEventListener("scroll", aufAenderung, true);
     menue.remove();
     dunkel?.remove();
     menueAusloeser = null;

@@ -7431,45 +7431,79 @@ body.verwaltung .admin-popup-box .knopfreihe .btn {
 .vw-anfrage .vw-mitte { flex: 1 1 240px; }
 .vw-knoepfe { display: flex; gap: 8px; flex: none; }
 
-/* Menue je Person */
-.vw-menue {
-  position: fixed; z-index: 3000; width: 264px; padding: 6px; border-radius: 14px;
-  background: var(--row); box-shadow: var(--schatten-gross), 0 0 0 .5px var(--line);
+/* Fenster je Person und Rueckfragen (31.12.2026): wie die Seitenfenster der App - am PC/iPad
+   rechts, am Handy als Blatt von unten. Ab 1000 px ist der Platz rechts fest frei, damit beim
+   Oeffnen nichts verrutscht. */
+@media (min-width: 1000px) {
+  body.verwaltung { padding-right: 400px; }
+  body.verwaltung::after {
+    content: ""; position: fixed; top: 0; bottom: 0; right: 0; width: 400px;
+    border-left: .5px solid var(--line); pointer-events: none;
+  }
 }
-:root[data-theme="dark"] .vw-menue, :root[data-theme="dark"] .vw-blatt { background: #3a3a3c; }
+.vw-seite, .vw-blatt { box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.vw-seite {
+  position: fixed; z-index: 3000; top: 0; bottom: 0; right: 0; width: min(400px, 92vw);
+  padding: max(26px, env(safe-area-inset-top)) 20px 24px; background: var(--bg); border-left: .5px solid var(--line);
+}
+.vw-dunkel { position: fixed; inset: 0; z-index: 2999; background: rgba(0, 0, 0, .35); }
+.vw-blatt {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 3000; max-height: calc(100% - 40px);
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0;
+  background: var(--bg); box-shadow: var(--schatten-gross);
+}
+.vw-seite > *, .vw-blatt > * { flex: none; }
+.vw-kopf { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; gap: 4px; }
+body.verwaltung .vw-kopf h2 { grid-column: 2; margin: 0; font-size: 17px; font-weight: 600; text-align: center; text-transform: none; letter-spacing: 0; color: var(--text); }
+.vw-zu {
+  grid-column: 1; grid-row: 1; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--fuellung); color: var(--accent); font-size: 16px; line-height: 1; cursor: pointer;
+}
+.vw-zu:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.vw-wer { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; overflow-wrap: anywhere; }
+.vw-wer .vw-avatar { width: 64px; height: 64px; font-size: 24px; margin-bottom: 8px; }
+.vw-wer strong { font-size: 18px; }
+.vw-wer small { color: var(--muted); font-size: 13.5px; }
+.vw-karte { border-radius: 14px; background: var(--row); overflow: hidden; }
 .vw-punkt {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
-  border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; font-weight: 500;
-  text-align: left; padding: 10px 12px; border-radius: 8px; cursor: pointer;
+  min-height: 46px; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px;
+  text-align: left; padding: 10px 15px; cursor: pointer;
 }
+.vw-punkt + .vw-punkt { border-top: .5px solid var(--line); }
 .vw-punkt.gefahr { color: var(--red); }
 .vw-punkt:disabled { opacity: .4; cursor: not-allowed; }
 .vw-punkt:not(:disabled):focus-visible { outline: none; background: var(--fuellung3); }
 @media (hover: hover) { .vw-punkt:not(:disabled):hover { background: var(--fuellung3); } }
 .vw-haken { min-width: 1em; text-align: right; color: var(--accent); font-weight: 700; }
-.vw-trenner { border: 0; border-top: .5px solid var(--line); margin: 5px 6px; }
-.vw-menue-hinweis { margin: 4px 12px 8px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.vw-menue-hinweis { margin: 0 4px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 
-/* Handy: Blatt von unten mit Abdunklung */
-.vw-dunkel { position: fixed; inset: 0; z-index: 2999; background: rgba(0, 0, 0, .35); }
-.vw-blatt {
-  position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 3000;
-  max-height: calc(100vh - 40px); overflow-y: auto; padding: 10px; border-radius: 22px;
-  background: var(--row); box-shadow: var(--schatten-gross);
+/* Die Rueckfrage in derselben Huelle (klick daneben = abbrechen). */
+body.verwaltung .admin-popup.vw-frage { padding: 0; z-index: 3001; }
+body.verwaltung .admin-popup.vw-frage .admin-popup-box {
+  display: flex; flex-direction: column; gap: 14px; margin: 0; max-width: none; box-sizing: border-box;
+  background: var(--bg); text-align: left; overflow-y: auto; animation: none;
 }
-.vw-blatt-kopf { padding: 8px 12px 12px; text-align: center; }
-.vw-blatt-kopf strong-kopf small { display: block; }
-.vw-blatt-kopf small { color: var(--muted); font-size: 13px; }
-.vw-blatt .vw-punkt { padding: 15px 16px; border-radius: 0; border-top: .5px solid var(--line); }
-.vw-blatt .vw-trenner { margin: 6px 0; border-top-width: 0; }
-.vw-blatt .vw-trenner + .vw-punkt { border-top-width: .5px; }
-.vw-blatt .vw-menue-hinweis { margin: 8px 16px 4px; }
-.vw-abbruch {
-  display: block; width: 100%; margin-top: 8px; padding: 14px; border: 0; border-radius: 14px;
-  background: var(--fuellung3); color: var(--accent); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+body.verwaltung .admin-popup.vw-frage .admin-popup-box p { margin: 0; text-align: left; }
+body.verwaltung .admin-popup.vw-frage .knopfreihe { display: flex; margin: 0; }
+body.verwaltung .admin-popup.vw-frage .knopfreihe .btn { flex: 1; justify-content: center; }
+body.verwaltung .admin-popup.vw-rechts {
+  justify-content: flex-end; align-items: stretch; background: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+body.verwaltung .admin-popup.vw-rechts .admin-popup-box {
+  width: min(400px, 92vw) !important; height: 100% !important; max-height: none !important; border-radius: 0 !important;
+  border: 0 !important; border-left: .5px solid var(--line) !important; background: var(--bg) !important;
+  box-shadow: none !important; padding: max(26px, env(safe-area-inset-top)) 20px 24px !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+body.verwaltung .admin-popup.vw-unten { justify-content: center; align-items: flex-end; }
+body.verwaltung .admin-popup.vw-unten .admin-popup-box {
+  width: 100% !important; border-radius: 22px 22px 0 0 !important; border: 0 !important; background: var(--bg) !important;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom)) !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .vw-blatt { animation: vw-hoch .22s ease-out; }
+  .vw-blatt, body.verwaltung .admin-popup.vw-unten .admin-popup-box { animation: vw-hoch .22s ease-out; }
   .vw-dunkel { animation: vw-blende .22s ease-out; }
 }
 @keyframes vw-hoch { from { transform: translateY(24px); opacity: 0; } }

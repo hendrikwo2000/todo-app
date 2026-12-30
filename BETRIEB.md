@@ -36,7 +36,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v199`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v200`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -138,7 +138,7 @@ mitnehmen.
 
 ### Noch nicht am echten iPhone bestätigt
 
-Der Einstellungs-Umbau vom 31.12. (v198/v199) wurde nur im Browser in PC-, iPad- und
+Der Einstellungs-Umbau vom 31.12. (v198–v200, samt Verwaltung) wurde nur im Browser in PC-, iPad- und
 Handy-Größe geprüft.
 
 Die Blatt-Fenster vom 27./28.12. (v190–v195) wurden mit Playwright/Chromium
@@ -781,6 +781,23 @@ Hendriks Rückmeldung zu v198; was oben anders steht, ist damit überholt.
 - **Zeilen wie iOS:** „Neue Gewohnheit“/„Neue Liste“ sind Zeilen
   (`.ein-neu-zeile`), das Archiv zeigt blauen und roten Text statt Kapseln.
 - **Kalender:** „Heute“ ist ein blauer Text ohne Kapsel.
+
+### Hilfe und Statistiken als Seiten, Verwaltung mit Fenster rechts (31.12.2026, v200)
+
+Ersetzt aus v199 den Punkt „Hilfe, Verlauf & Statistik, Zeit-Statistik“;
+`neben-ein` gibt es nicht mehr.
+
+- `#gewFenster`, `#zeitFenster`, `#hilfeFenster` sind **Seiten**: am PC/iPad
+  dieselben Regeln wie `#einstellungenPopup` (design-d.css), am Handy
+  ganzseitig statt Blatt (aus `blatt.js` und den `d-klein`-Listen raus,
+  z-index 116 über dem Zeit-Blatt). „‹ Einstellungen“ öffnet auch das Fenster
+  rechts wieder, aus dem man kam (`zurueckBlatt`).
+- Archiv-Knöpfe: die Glas-Regeln von `.btn` brauchen `!important`, sonst
+  bleiben Kapseln stehen. **Mit archivierter Gewohnheit prüfen**, sonst sieht
+  man den Abschnitt nicht.
+- **Verwaltung:** „···“ öffnet am PC/iPad `.vw-seite` rechts, unter 700 px
+  `.vw-blatt` von unten; die Rückfragen stehen an derselben Stelle
+  (`.vw-rechts` / `.vw-unten`). Ab 1000 px ist rechts fest 400 px frei.
 ### Hilfe (seit 19.10.2026)
 
 Zeile „❓ Hilfe ›“ unter „Konto“ (`#hilfeOeffnen`), öffnet das Fenster

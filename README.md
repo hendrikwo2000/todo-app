@@ -46,8 +46,9 @@ und jede beliebig oft mit anderen teilen.
 
 - Das **Zahnrad** öffnet die Einstellungen. Am PC und iPad sind sie eine Seite
   neben der Seitenleiste; ein zweiter Tipp aufs Zahnrad führt zurück. Alles,
-  was eine Zeile mit › öffnet (Konto, Google Kalender, Listen, Gewohnheiten,
-  Hilfe, Statistik), erscheint rechts daneben, am Handy als Blatt von unten.
+  was eine Zeile mit › öffnet (Konto, Google Kalender, Listen, Gewohnheiten),
+  erscheint rechts daneben, am Handy als Blatt von unten. Hilfe und die
+  Statistiken sind eigene Seiten mit „‹ Einstellungen“ zurück.
 - **„＋ neue Liste"** (Einstellungen › „Listen“) legt eine zweite an; ab zwei
   Listen zeigt der Titel oben ein kleines **▾** — ein Klick darauf schaltet
   zwischen den Listen um

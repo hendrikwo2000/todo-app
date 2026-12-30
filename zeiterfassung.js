@@ -1404,7 +1404,7 @@ for (const k of ztZeitraumEl.querySelectorAll("button")) {
 ztZurueckEl.addEventListener("click", () => ztBlaettere(-1));
 ztVorEl.addEventListener("click", () => ztBlaettere(1));
 document.getElementById("zeitFensterZu").addEventListener("click", ztSchliesseStatistik);
-ztFenster.addEventListener("click", e => { if (e.target === ztFenster) ztSchliesseStatistik(); });
+ztFenster.addEventListener("click", e => { if (e.target === ztFenster && !document.documentElement.classList.contains("d-gross")) ztSchliesseStatistik(); });
 
 // ---------- CSV-Export ----------
 // Semikolon und BOM, damit ein deutsches Excel die Datei per Doppelklick richtig

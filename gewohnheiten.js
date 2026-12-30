@@ -721,7 +721,7 @@ for (const seg of gewFenster.querySelectorAll(".ein-reiter-seg")) {
 document.getElementById("gewFensterZu").addEventListener("click", gewFensterSchliessen);
 // Klick neben den Kasten schliesst, wie bei den Einstellungen. Am Handy fuellt
 // das Fenster den Bildschirm, dort bleibt das ✕.
-gewFenster.addEventListener("click", e => { if (e.target === gewFenster) gewFensterSchliessen(); });
+gewFenster.addEventListener("click", e => { if (e.target === gewFenster && !document.documentElement.classList.contains("d-gross")) gewFensterSchliessen(); });
 // Das ＋ im Kopf des Fensters (Verlauf und Statistik): gleich eine neue Gewohnheit anlegen.
 document.getElementById("gewKopfNeu").addEventListener("click", () => gewOeffneDialog(null));
 document.getElementById("gewNeuKnopf").addEventListener("click", () => gewOeffneDialog(null));

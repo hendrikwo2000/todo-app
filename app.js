@@ -133,26 +133,15 @@ const einKnoepfe = [...document.querySelectorAll(".ein-knopf")];
 // Seit 23.11.2026 (aus Idee B der Liquid-Glass-Entwuerfe) steht der Knopf IMMER
 // da, als Glas-Kapsel "‹ Ziel" oben links ueber dem grossen Titel, und ersetzt
 // "Fertig": "‹ Einstellungen" stellt die Einstellungen wieder her, "‹ Zeit"
-// Hilfe, "Verlauf & Statistik" und die Zeit-Statistik aus den Einstellungen heraus
-// (seit 31.12.2026): die Einstellungen bleiben stehen, das Fenster kommt rechts
-// daneben, am Handy als Blatt darueber - zurueck fuehrt das ✕. Von anderswo
-// geoeffnet bleibt es das grosse Fenster mit "‹ Heute" bzw. "‹ Zeit".
+// Hilfe, "Verlauf & Statistik" und die Zeit-Statistik sind Seiten wie die
+// Einstellungen (design-d.css): die Einstellungen gehen dafuer zu, "‹ Einstellungen"
+// holt sie zurueck - samt dem Fenster rechts, aus dem man kam.
+let zurueckBlatt = null;
 function einstellungenVerlassenFuer(fenster, sonst = "Heute") {
-  if (einstellungenPopup.hidden) { setzeZurueck(fenster, sonst); return; }
-  if (fenster.classList.contains("neben-ein")) return;
-  const zurueck = fenster.querySelector(".ein-zurueck");
-  if (zurueck) zurueck.hidden = true;
-  const klassen = ["neben-ein", amHandyBlatt() ? "blatt-fenster" : "seiten-fenster"];
-  fenster.classList.add(...klassen);
-  const draussenAb = amHandyBlatt() ? () => {}
-    : klickDraussenSchliesst(fenster, () => fenster.querySelector(".ein-schliessen").click());
-  const wache = new MutationObserver(() => {
-    if (!fenster.hidden) return;
-    wache.disconnect();
-    draussenAb();
-    fenster.classList.remove(...klassen);
-  });
-  wache.observe(fenster, { attributes: true, attributeFilter: ["hidden"] });
+  const ausEinstellungen = !einstellungenPopup.hidden;
+  zurueckBlatt = ausEinstellungen && einBlatt ? einBlatt.name : null;
+  einstellungenPopup.hidden = true;
+  setzeZurueck(fenster, ausEinstellungen ? "Einstellungen" : sonst);
 }
 function setzeZurueck(fenster, ziel) {
   const k = fenster.querySelector(".ein-zurueck");
@@ -166,6 +155,9 @@ for (const k of document.querySelectorAll(".ein-zurueck")) {
     // Ueber den eigenen Schliessen-Knopf: der raeumt auf, was das Fenster
     // beim Schliessen sonst noch tut.
     k.closest(".admin-popup").querySelector(".ein-schliessen").click();
+    if (k.dataset.ziel !== "Einstellungen") return;
+    einstellungenPopup.hidden = false;
+    if (zurueckBlatt) zeigeEinAnsicht(zurueckBlatt);
   });
 }
 function zeigeEinstellungenKnopf() {
@@ -4711,8 +4703,6 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   // Ein offenes ···-Menue in den Listen-Einstellungen geht zuerst zu, das Fenster bleibt.
   if (schliesseListenMenue()) { e.stopImmediatePropagation(); return; }
-  // Hilfe und die Statistiken rechts neben den Einstellungen schliessen sich selbst.
-  if (document.querySelector(".neben-ein:not([hidden])")) return;
   // Danach das Fenster neben den Einstellungen. Was darueber liegt (Gewohnheit, Zeit-Eintrag,
   // Rueckfrage), faengt Escape selbst in der Einfangphase ab.
   if (einBlatt) { zeigeEinAnsicht(einDavor(einBlatt.name)); e.stopImmediatePropagation(); return; }

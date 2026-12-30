@@ -34,8 +34,7 @@ function hilfeOeffnen(abschnitt = null) {
   hilfeZurueck = document.activeElement;
   hilfeFenster.hidden = false;
   hilfeFenster.querySelector(".ein-blaettern").scrollTop = 0;
-  // Rechts neben den Einstellungen ohne Fokus-Ring um das ✕.
-  if (!hilfeFenster.classList.contains("neben-ein")) document.getElementById("hilfeZu").focus();
+  document.getElementById("hilfeZu").focus();
 }
 
 function hilfeSchliessen() {
@@ -61,7 +60,7 @@ for (const d of hilfeAbschnitte) {
 
 document.getElementById("hilfeOeffnen").addEventListener("click", () => hilfeOeffnen());
 document.getElementById("hilfeZu").addEventListener("click", hilfeSchliessen);
-hilfeFenster.addEventListener("click", e => { if (e.target === hilfeFenster) hilfeSchliessen(); });
+hilfeFenster.addEventListener("click", e => { if (e.target === hilfeFenster && !document.documentElement.classList.contains("d-gross")) hilfeSchliessen(); });
 
 // In der Einfangphase und mit stopImmediatePropagation, wie bei den Fenstern
 // der Zeiterfassung: sonst schloessen die Escape-Handler in app.js und
