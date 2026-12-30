@@ -36,7 +36,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v198`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v199`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -138,7 +138,7 @@ mitnehmen.
 
 ### Noch nicht am echten iPhone bestätigt
 
-Der Einstellungs-Umbau vom 31.12. (v198) wurde nur im Browser in PC-, iPad- und
+Der Einstellungs-Umbau vom 31.12. (v198/v199) wurde nur im Browser in PC-, iPad- und
 Handy-Größe geprüft.
 
 Die Blatt-Fenster vom 27./28.12. (v190–v195) wurden mit Playwright/Chromium
@@ -759,6 +759,28 @@ Rechner), ist damit überholt.
   (`klickDraussenSchliesst`).
 - Nebenbei: Im Dunkeln fehlte dem Reiter „Gewohnheiten“ die graue Karte.
 
+### Nachbesserung 31.12.2026: nichts verrutscht mehr (v199)
+
+Hendriks Rückmeldung zu v198; was oben anders steht, ist damit überholt.
+
+- **Fester Platz rechts:** Ab 1000 px endet `#einstellungenPopup` immer 400 px
+  vor dem Rand, ein `::after` füllt die Fläche. Deshalb schließt ein Klick auf
+  den Hintergrund am PC/iPad die Einstellungen nicht mehr. Unter 1000 px rückt
+  die Seite wie bisher.
+- **Nichts klappt mehr auf:** Konto, Google Kalender und „Als App installieren“
+  sind Zeilen mit ›; ihr Inhalt steht in `#kontoAnsicht`, `#googleAnsicht`,
+  `#appAnsicht` (`EIN_BLAETTER`). Das Akkordeon und das ungenutzte
+  `oeffneEinstellungenBei` sind weg.
+- **Rückfragen und Eingaben** aus den Einstellungen stehen rechts
+  (`nebenEinstellungen()` in `bestaetigen` und `textEingabe`).
+- **Hilfe, Verlauf & Statistik, Zeit-Statistik:** Aus den Einstellungen heraus
+  bleiben diese offen, das Fenster bekommt `neben-ein` plus `seiten-fenster`
+  bzw. am Handy `blatt-fenster` (`einstellungenVerlassenFuer`). Zurück ist das
+  ✕; „‹ Einstellungen“ gibt es nicht mehr. CSS-Regeln, die die großen Fenster
+  ausnehmen, schreiben deshalb `:not(.neben-ein)`.
+- **Zeilen wie iOS:** „Neue Gewohnheit“/„Neue Liste“ sind Zeilen
+  (`.ein-neu-zeile`), das Archiv zeigt blauen und roten Text statt Kapseln.
+- **Kalender:** „Heute“ ist ein blauer Text ohne Kapsel.
 ### Hilfe (seit 19.10.2026)
 
 Zeile „❓ Hilfe ›“ unter „Konto“ (`#hilfeOeffnen`), öffnet das Fenster

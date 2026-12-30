@@ -561,11 +561,9 @@
        Benachrichtigungen, Konto, Verwaltung). Darunter zwei Reiter, "ToDo"
        und "Gewohnheiten", mit je eigenen Einstellungen (zeigeEinReiter() in
        app.js).
-       In beiden Reitern sind die Abschnitte ein Akkordeon (<details>/<summary>,
-       echtes Ein-Abschnitt-offen erzwingt resetAkkordeon()/JS beim Oeffnen
-       bzw. beim Aufklappen eines anderen; das gilt samt Konto fuer die ganze
-       Hauptansicht) - Ziel: nicht alles auf einen Blick, nur was gerade
-       gebraucht wird. Beim Oeffnen ist alles zu (Hendriks Wunsch).
+       Seit 31.12.2026 klappt hier nichts mehr auf: Konto, Google Kalender,
+       Listen, Gewohnheiten und "Als App installieren" sind Zeilen mit ›, ihr
+       Inhalt steht rechts bzw. im Blatt (app.js, oeffneEinBlatt).
        "Darstellung", "Zoom", "Benachrichtigungen" (Toggle-Switch) und
        "Verwaltung" (Link) sind einzeilig, weil sie nur einen einzigen
        Zustand zeigen statt mehrerer Unter-Elemente. Der Kurztext je
@@ -597,12 +595,8 @@
              globalen Zeilen stehen in zwei weissen Gruppen - Konto allein
              oben, darunter Darstellung bis Verwaltung. -->
         <div class="ein-gruppe">
-          <details class="ein-abschnitt" data-abschnitt="konto">
-            <!-- Kopf seit 20.12.2026 (Hendrik): statt "Konto" und dem Personen-Symbol der Name im
-                 Initialen-Kreis (Farbe waehlbar, siehe unten), die Mailadresse darunter statt daneben.
-                 Gezeichnet von zeichneKontoKopf() in app.js. -->
-            <summary class="ein-kopf ein-kopf-konto">
-              <span id="kontoAvatar" class="konto-avatar" aria-hidden="true">?</span>
+          <button type="button" id="kontoZeile" class="ein-abschnitt ein-zeile ein-zeile-knopf ein-kopf-konto" data-abschnitt="konto">
+            <span id="kontoAvatar" class="konto-avatar" aria-hidden="true">?</span>
               <span class="ein-kopf-text konto-kopf-text">
                 <span class="konto-kopf-zeile">
                   <span id="kontoKopfName" class="konto-kopf-name">Konto</span>
@@ -610,39 +604,8 @@
                 </span>
                 <span id="kontoKopfMail" class="konto-kopf-mail"></span>
               </span>
-              <span class="ein-kopf-pfeil">▾</span>
-            </summary>
-            <div class="ein-inhalt ein-konto-inhalt">
-              <!-- Zwei Gruppen wie in den iOS-Einstellungen (Hendrik 20.12.2026: "A: iOS-Liste"): oben die
-                   harmlosen Wege, unten die roten. Seit dem Abend des 20.12. steht Name und Farbe nicht mehr
-                   in der aufgeklappten Zeile, sondern hinter "Bearbeiten" (Fenster wie beim Bereich,
-                   kontoBearbeitenFenster in app.js). Fehlt eine Zeile (hidden), rueckt der Rest nach. -->
-              <!-- Die Wege: "Konto wechseln" fuer jeden Angemeldeten (seit 21.12.2026, vorher nur mit Admin im
-                   Browser; konto.js) - die Auswahl steckt in der Anmeldemaske. "Konto loeschen" ist fuer Admins ausgeblendet
-                   (app.js): der einzige Admin darf sich nicht loeschen, der Server sperrt das zusaetzlich;
-                   die Rueckfrage verlangt sonst die abgetippte Adresse. Bis Oktober 2026 stand hier auch
-                   "ToDo-Zugang aufgeben". -->
-              <div class="ein-konto-liste">
-                <button type="button" id="kontoBearbeiten" class="ein-konto-zeile ein-konto-knopf">
-                  <span>Bearbeiten</span><span class="ein-konto-weiter" aria-hidden="true">›</span>
-                </button>
-                <button type="button" id="kontoWechseln" class="ein-konto-zeile ein-konto-knopf">
-                  <span>Konto wechseln</span><span class="ein-konto-weiter" aria-hidden="true">›</span>
-                </button>
-                <button type="button" id="kontoAbmelden" class="ein-konto-zeile ein-konto-knopf">
-                  <span>Abmelden</span>
-                </button>
-              </div>
-              <div class="ein-konto-liste">
-                <button type="button" id="datenLoeschenStart" class="ein-konto-zeile ein-konto-knopf gefahr">
-                  <span>Daten löschen</span>
-                </button>
-                <button type="button" id="kontoLoeschenStart" class="ein-konto-zeile ein-konto-knopf gefahr">
-                  <span>Konto löschen</span>
-                </button>
-              </div>
-            </div>
-          </details>
+              <span class="ein-kopf-pfeil ein-kopf-weiter" aria-hidden="true">›</span>
+          </button>
         </div>
         <div class="ein-gruppe">
           <div class="ein-abschnitt ein-zeile ein-abschnitt-erste" data-abschnitt="darstellung">
@@ -683,16 +646,11 @@
                (Hendrik, 12.12.2026: "an einem anderen Platz"). Steht jetzt dauerhaft hier,
                nur am Touchscreen und nur im Browser (nicht, wenn die App schon vom
                Home-Bildschirm laeuft) - JS blendet ein (zeigeAppAbschnitt in app.js). -->
-          <details class="ein-abschnitt" id="appAbschnitt" data-abschnitt="app" hidden>
-            <summary class="ein-kopf">
-              <span class="ein-kopf-icon kachel kachel-blau" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>
-              <span class="ein-kopf-text">Als App installieren</span>
-              <span class="ein-kopf-pfeil">▾</span>
-            </summary>
-            <div class="ein-inhalt">
-              <p class="ein-hinweis">iPhone und iPad (Safari): Teilen-Symbol antippen, dann „Zum Home-Bildschirm“. Android (Chrome): Menü ⋮, dann „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. Danach startet ToDo wie eine eigene App. Auf dem iPhone ist das auch die Voraussetzung für Benachrichtigungen.</p>
-            </div>
-          </details>
+          <button type="button" id="appAbschnitt" class="ein-abschnitt ein-zeile ein-zeile-knopf" data-abschnitt="app" hidden>
+            <span class="ein-kopf-icon kachel kachel-blau" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>
+            <span class="ein-kopf-text">Als App installieren</span>
+            <span class="ein-kopf-pfeil ein-kopf-weiter" aria-hidden="true">›</span>
+          </button>
 
 
           <!-- Hilfe (seit 19.10.2026): oeffnet das Fenster #hilfeFenster
@@ -735,29 +693,12 @@
             <!-- Google-Kalender verknuepfen (nur lesen). Der Abschnitt blendet
                  sich komplett aus, wenn im Pages-Projekt keine Google-Zugangsdaten
                  hinterlegt sind - dann gibt es die Funktion schlicht nicht. -->
-            <details class="ein-abschnitt" id="googleAbschnitt" hidden data-abschnitt="google">
-              <summary class="ein-kopf">
-                <span class="ein-kopf-icon kachel kachel-blau" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-                <span class="ein-kopf-text">Google Kalender</span>
-                <span class="ein-kopf-sub" id="subGoogle"></span>
-                <span class="ein-kopf-pfeil">▾</span>
-              </summary>
-              <div class="ein-inhalt">
-                <p id="googleText" class="ein-hinweis"></p>
-                <button type="button" id="googleVerbinden" class="btn google-btn">
-                  <span class="google-g" aria-hidden="true">
-                    <svg viewBox="0 0 48 48" width="17" height="17">
-                      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/>
-                      <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9.1h12.4c-.5 2.9-2.2 5.3-4.7 6.9l7.3 5.7c4.3-3.9 6.8-9.7 6.8-16.6z"/>
-                      <path fill="#FBBC05" d="M10.4 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.7l7.8-6.1z"/>
-                      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.7-3.7-13.6-9.2l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
-                    </svg>
-                  </span>
-                  Mit Google verbinden
-                </button>
-                <button type="button" id="googleTrennen" class="btn gefahr" hidden>Verbindung trennen</button>
-              </div>
-            </details>
+            <button type="button" id="googleAbschnitt" class="ein-abschnitt ein-zeile ein-zeile-knopf" data-abschnitt="google" hidden>
+              <span class="ein-kopf-icon kachel kachel-blau" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+              <span class="ein-kopf-text">Google Kalender</span>
+              <span class="ein-kopf-sub" id="subGoogle"></span>
+              <span class="ein-kopf-pfeil ein-kopf-weiter" aria-hidden="true">›</span>
+            </button>
 
             <!-- Seit 31.12.2026 eine Zeile: am PC/iPad oeffnet sie das Seitenfenster mit #listenAnsicht
                  (app.js, oeffneEinBlatt), am Handy das Blatt aus listenwahl.js. -->
@@ -881,22 +822,77 @@
            und Leuten den Zugriff nehmen sind zwei verschiedene
            Entscheidungen (siehe functions/api/listen/teilen.js). -->
       <!-- Inhalt von "Listen" und "Gewohnheiten": wandert beim Oeffnen ins Seitenfenster bzw. Blatt. -->
+      <!-- Seit 31.12.2026 klappt in den Einstellungen nichts mehr auf: jede dieser Ansichten
+           wandert beim Oeffnen ins Fenster rechts bzw. ins Blatt (app.js, oeffneEinBlatt). -->
+      <div id="kontoAnsicht" hidden>
+              <!-- Zwei Gruppen wie in den iOS-Einstellungen (Hendrik 20.12.2026: "A: iOS-Liste"): oben die
+                   harmlosen Wege, unten die roten. Seit dem Abend des 20.12. steht Name und Farbe nicht mehr
+                   in der aufgeklappten Zeile, sondern hinter "Bearbeiten" (Fenster wie beim Bereich,
+                   kontoBearbeitenFenster in app.js). Fehlt eine Zeile (hidden), rueckt der Rest nach. -->
+              <!-- Die Wege: "Konto wechseln" fuer jeden Angemeldeten (seit 21.12.2026, vorher nur mit Admin im
+                   Browser; konto.js) - die Auswahl steckt in der Anmeldemaske. "Konto loeschen" ist fuer Admins ausgeblendet
+                   (app.js): der einzige Admin darf sich nicht loeschen, der Server sperrt das zusaetzlich;
+                   die Rueckfrage verlangt sonst die abgetippte Adresse. Bis Oktober 2026 stand hier auch
+                   "ToDo-Zugang aufgeben". -->
+              <div class="ein-konto-liste">
+                <button type="button" id="kontoBearbeiten" class="ein-konto-zeile ein-konto-knopf">
+                  <span>Bearbeiten</span><span class="ein-konto-weiter" aria-hidden="true">›</span>
+                </button>
+                <button type="button" id="kontoWechseln" class="ein-konto-zeile ein-konto-knopf">
+                  <span>Konto wechseln</span><span class="ein-konto-weiter" aria-hidden="true">›</span>
+                </button>
+                <button type="button" id="kontoAbmelden" class="ein-konto-zeile ein-konto-knopf">
+                  <span>Abmelden</span>
+                </button>
+              </div>
+              <div class="ein-konto-liste">
+                <button type="button" id="datenLoeschenStart" class="ein-konto-zeile ein-konto-knopf gefahr">
+                  <span>Daten löschen</span>
+                </button>
+                <button type="button" id="kontoLoeschenStart" class="ein-konto-zeile ein-konto-knopf gefahr">
+                  <span>Konto löschen</span>
+                </button>
+              </div>
+      </div>
+
+      <div id="appAnsicht" hidden>
+              <p class="ein-hinweis">iPhone und iPad (Safari): Teilen-Symbol antippen, dann „Zum Home-Bildschirm“. Android (Chrome): Menü ⋮, dann „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. Danach startet ToDo wie eine eigene App. Auf dem iPhone ist das auch die Voraussetzung für Benachrichtigungen.</p>
+      </div>
+
+      <div id="googleAnsicht" hidden>
+                <p id="googleText" class="ein-hinweis"></p>
+                <button type="button" id="googleVerbinden" class="btn google-btn">
+                  <span class="google-g" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" width="17" height="17">
+                      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/>
+                      <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9.1h12.4c-.5 2.9-2.2 5.3-4.7 6.9l7.3 5.7c4.3-3.9 6.8-9.7 6.8-16.6z"/>
+                      <path fill="#FBBC05" d="M10.4 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.7l7.8-6.1z"/>
+                      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.7-3.7-13.6-9.2l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
+                    </svg>
+                  </span>
+                  Mit Google verbinden
+                </button>
+                <button type="button" id="googleTrennen" class="btn gefahr" hidden>Verbindung trennen</button>
+      </div>
+
       <div id="listenAnsicht" hidden>
         <!-- Eine Karte je Liste (eigene zuerst, dann die mit dir geteilten) - app.js, zeichneListen. -->
         <div id="listenKarten" class="lz-karten"></div>
         <p class="ein-hinweis">„In Heute zeigen“ legt fest, ob die ToDos einer Liste unter Heute und Überfällig stehen.
            Im Kalender und in der Liste selbst bleiben sie immer sichtbar. Die Einstellung gilt nur auf diesem Gerät.</p>
-        <div class="ein-reihe">
-          <button type="button" id="neueListe" class="btn klein">＋ neue Liste</button>
-          <p id="neueListeHinweis" class="ein-hinweis" hidden></p>
+        <div class="ein-karte">
+          <button type="button" id="neueListe" class="ein-neu-zeile">＋ Neue Liste</button>
         </div>
+        <p id="neueListeHinweis" class="ein-hinweis" hidden></p>
       </div>
 
       <div id="gewohnheitenAnsicht" hidden>
-        <div id="gewVerwaltenListe" class="gw-liste"></div>
-        <button type="button" id="gewNeuKnopf" class="btn klein">＋ neue Gewohnheit</button>
+        <div class="ein-karte">
+          <div id="gewVerwaltenListe" class="gw-liste"></div>
+          <button type="button" id="gewNeuKnopf" class="ein-neu-zeile">＋ Neue Gewohnheit</button>
+        </div>
         <div class="gw-abschnitt-titel">Archiv</div>
-        <div id="gewArchivListe" class="gw-liste"></div>
+        <div id="gewArchivListe" class="gw-liste ein-karte"></div>
         <p id="gewArchivLeer" class="ein-hinweis">Noch nichts archiviert. Archivieren geht über den Stift einer Gewohnheit.</p>
       </div>
 

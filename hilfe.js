@@ -34,7 +34,8 @@ function hilfeOeffnen(abschnitt = null) {
   hilfeZurueck = document.activeElement;
   hilfeFenster.hidden = false;
   hilfeFenster.querySelector(".ein-blaettern").scrollTop = 0;
-  document.getElementById("hilfeZu").focus();
+  // Rechts neben den Einstellungen ohne Fokus-Ring um das ✕.
+  if (!hilfeFenster.classList.contains("neben-ein")) document.getElementById("hilfeZu").focus();
 }
 
 function hilfeSchliessen() {

@@ -45,9 +45,9 @@ Du kannst bis zu **zwei eigene Listen** führen — etwa „Privat" und „Arbei
 und jede beliebig oft mit anderen teilen.
 
 - Das **Zahnrad** öffnet die Einstellungen. Am PC und iPad sind sie eine Seite
-  neben der Seitenleiste; ein zweiter Tipp aufs Zahnrad führt zurück. Listen,
-  Gewohnheiten, Zugriff, Abmelden und die Lösch-Fragen öffnen sich rechts
-  daneben, am Handy als Blatt von unten
+  neben der Seitenleiste; ein zweiter Tipp aufs Zahnrad führt zurück. Alles,
+  was eine Zeile mit › öffnet (Konto, Google Kalender, Listen, Gewohnheiten,
+  Hilfe, Statistik), erscheint rechts daneben, am Handy als Blatt von unten.
 - **„＋ neue Liste"** (Einstellungen › „Listen“) legt eine zweite an; ab zwei
   Listen zeigt der Titel oben ein kleines **▾** — ein Klick darauf schaltet
   zwischen den Listen um

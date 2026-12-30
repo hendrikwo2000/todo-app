@@ -133,11 +133,26 @@ const einKnoepfe = [...document.querySelectorAll(".ein-knopf")];
 // Seit 23.11.2026 (aus Idee B der Liquid-Glass-Entwuerfe) steht der Knopf IMMER
 // da, als Glas-Kapsel "‹ Ziel" oben links ueber dem grossen Titel, und ersetzt
 // "Fertig": "‹ Einstellungen" stellt die Einstellungen wieder her, "‹ Zeit"
-// fuehrt zum Zeit-Fenster darunter zurueck, "‹ Heute" schliesst einfach.
+// Hilfe, "Verlauf & Statistik" und die Zeit-Statistik aus den Einstellungen heraus
+// (seit 31.12.2026): die Einstellungen bleiben stehen, das Fenster kommt rechts
+// daneben, am Handy als Blatt darueber - zurueck fuehrt das ✕. Von anderswo
+// geoeffnet bleibt es das grosse Fenster mit "‹ Heute" bzw. "‹ Zeit".
 function einstellungenVerlassenFuer(fenster, sonst = "Heute") {
-  const ausEinstellungen = !einstellungenPopup.hidden;
-  einstellungenPopup.hidden = true;
-  setzeZurueck(fenster, ausEinstellungen ? "Einstellungen" : sonst);
+  if (einstellungenPopup.hidden) { setzeZurueck(fenster, sonst); return; }
+  if (fenster.classList.contains("neben-ein")) return;
+  const zurueck = fenster.querySelector(".ein-zurueck");
+  if (zurueck) zurueck.hidden = true;
+  const klassen = ["neben-ein", amHandyBlatt() ? "blatt-fenster" : "seiten-fenster"];
+  fenster.classList.add(...klassen);
+  const draussenAb = amHandyBlatt() ? () => {}
+    : klickDraussenSchliesst(fenster, () => fenster.querySelector(".ein-schliessen").click());
+  const wache = new MutationObserver(() => {
+    if (!fenster.hidden) return;
+    wache.disconnect();
+    draussenAb();
+    fenster.classList.remove(...klassen);
+  });
+  wache.observe(fenster, { attributes: true, attributeFilter: ["hidden"] });
 }
 function setzeZurueck(fenster, ziel) {
   const k = fenster.querySelector(".ein-zurueck");
@@ -151,7 +166,6 @@ for (const k of document.querySelectorAll(".ein-zurueck")) {
     // Ueber den eigenen Schliessen-Knopf: der raeumt auf, was das Fenster
     // beim Schliessen sonst noch tut.
     k.closest(".admin-popup").querySelector(".ein-schliessen").click();
-    if (k.dataset.ziel === "Einstellungen") einstellungenPopup.hidden = false;
   });
 }
 function zeigeEinstellungenKnopf() {
@@ -990,6 +1004,9 @@ document.getElementById("lockAbmelden").addEventListener("click", logout);
 // trennen fragen nur kurz nach (bestaetigen), ohne eigene Ansicht.
 const einAnsichten = {
   haupt:          document.getElementById("einstellungenHaupt"),
+  konto:          document.getElementById("kontoAnsicht"),
+  app:            document.getElementById("appAnsicht"),
+  google:         document.getElementById("googleAnsicht"),
   listen:         document.getElementById("listenAnsicht"),
   gewohnheiten:   document.getElementById("gewohnheitenAnsicht"),
   mitglieder:     document.getElementById("mitgliederAnsicht"),
@@ -1000,11 +1017,16 @@ const einAnsichten = {
 // (blatt.js), am PC und iPad als Fenster rechts, die Einstellungen ruecken zur
 // Seite (design-d.css, seit 31.12.2026).
 const EIN_BLAETTER = {
-  listen: "Listen", gewohnheiten: "Gewohnheiten", mitglieder: "Zugriff",
+  konto: "Konto", app: "Als App installieren", google: "Google Kalender", listen: "Listen", gewohnheiten: "Gewohnheiten", mitglieder: "Zugriff",
   loeschen: "Konto löschen", datenLoeschen: "Daten löschen",
 };
 const amHandyBlatt = () => document.documentElement.classList.contains("d-klein");
 let einBlatt = null;   // { name, overlay, platz, draussenAb }
+// Wohin ✕ und Escape fuehren: zurueck in das Fenster, aus dem man kam.
+const einDavor = name => name === "loeschen" || name === "datenLoeschen" ? "konto"
+  : name === "mitglieder" && !amHandyBlatt() ? "listen" : "haupt";
+// Am PC/iPad stehen Rueckfragen und Eingaben rechts, solange die Einstellungen offen sind.
+const nebenEinstellungen = () => !amHandyBlatt() && !einstellungenPopup.hidden;
 
 // Die Ansicht wandert fuer die Zeit ins Fenster - so bleiben Felder, Knoepfe und
 // ihre Zuhoerer dieselben. platz merkt sich die Stelle in den Einstellungen.
@@ -1017,7 +1039,7 @@ function oeffneEinBlatt(name) {
   const box = document.createElement("div");
   box.className = "admin-popup-box";
   ansicht.hidden = false;
-  box.append(blattKopf({ titel: EIN_BLAETTER[name], zu: () => zeigeEinAnsicht("haupt") }).kopf, ansicht);
+  box.append(blattKopf({ titel: EIN_BLAETTER[name], zu: () => zeigeEinAnsicht(einDavor(name)) }).kopf, ansicht);
   overlay.appendChild(box);
   // Direkt hinter die Einstellungen: liegt darueber, aber unter "Neue Gewohnheit" & Co.
   einstellungenPopup.after(overlay);
@@ -1043,30 +1065,6 @@ function zeigeEinAnsicht(name) {
 // Gehen die Einstellungen zu (Leiste, Seitenleiste, Zahnrad ...), geht ihr Fenster mit.
 new MutationObserver(() => { if (einstellungenPopup.hidden && einBlatt) zeigeEinAnsicht("haupt"); })
   .observe(einstellungenPopup, { attributes: true, attributeFilter: ["hidden"] });
-
-// Akkordeon der Hauptansicht: je Oeffnen klappen die anderen Abschnitte zu -
-// die <details> werden nie neu gerendert, darum reicht eine einmalige
-// Verdrahtung auf das native "toggle"-Event (deckt auch Tastaturbedienung
-// ab, nicht nur Klicks). Das Konto oben und die Abschnitte beider Reiter
-// bilden EIN Akkordeon (darum kein ">" im Selektor).
-document.querySelectorAll("#einstellungenHaupt details.ein-abschnitt").forEach(det => {
-  det.addEventListener("toggle", () => {
-    if (det.open) {
-      document.querySelectorAll("#einstellungenHaupt details.ein-abschnitt").forEach(other => {
-        if (other !== det) other.open = false;
-      });
-    }
-  });
-});
-
-// Bei jedem Oeffnen ist alles zu (Hendriks Wunsch vom 18.10.2026: kein
-// Abschnitt soll von sich aus offenstehen). Davor startete "Meine Listen"
-// offen, weil es laut Erst-Hinweis der haeufigste Grund fuers Zahnrad war.
-function resetAkkordeon() {
-  document.querySelectorAll("#einstellungenHaupt details.ein-abschnitt").forEach(det => {
-    det.open = false;
-  });
-}
 
 // Die drei Reiter unter den globalen Einstellungen: "ToDo" (Google, Listen),
 // "Gewohnheiten" (Anzeige, Flamme, Gewohnheiten, Verlauf & Statistik) und
@@ -1231,7 +1229,6 @@ function zeichneKontoKopf() {
 
 function oeffneEinstellungen() {
   zeichneListen();
-  resetAkkordeon();
   zeigeEinReiter("todo");
   document.getElementById("kontoMsg").textContent = "";
   document.getElementById("datenMsg").textContent = "";
@@ -1251,27 +1248,6 @@ function oeffneEinstellungen() {
   // Gewohnheiten und Fokus-Timer (gewohnheiten-dialoge.js).
   window.gewEinstellungenZeigen?.();
 }
-
-/**
- * Die Einstellungen gleich auf einem Reiter oeffnen, auf Wunsch mit einem
- * Abschnitt schon aufgeklappt (data-abschnitt am <details>). Seit 10.11.2026:
- * ein Tipp auf die Ueberschrift "Gewohnheiten" unter heute landet im Reiter
- * Gewohnheiten (fokus.js), alle Abschnitte zu - die aufgeklappte Liste wollte
- * Hendrik nach dem Ausprobieren nicht. Der Reiter wird nach oben geholt, damit
- * er am Handy nicht unter den globalen Zeilen ausserhalb des Bildes liegt.
- */
-function oeffneEinstellungenBei(reiter, abschnitt) {
-  oeffneEinstellungen();
-  zeigeEinReiter(reiter);
-  const det = abschnitt
-    ? document.querySelector(`#einstellungenHaupt details.ein-abschnitt[data-abschnitt="${abschnitt}"]`)
-    : null;
-  if (det) det.open = true;
-  const blaettern = einstellungenPopup.querySelector(".ein-blaettern");
-  const box = einstellungenPopup.querySelector(".ein-reiterbox");
-  blaettern.scrollTop += box.getBoundingClientRect().top - blaettern.getBoundingClientRect().top - 8;
-}
-window.oeffneEinstellungenBei = oeffneEinstellungenBei;
 
 // Kleiner Knopf fuer die Listen-Zeilen.
 function machBtn(text, fn, extra) {
@@ -1901,9 +1877,11 @@ function textEingabe(optionen) {
     box.appendChild(reihe);
 
     let fertig = false;
+    let draussenAb = () => {};
     const schliess = (ergebnis) => {
       if (fertig) return;
       fertig = true;
+      draussenAb();
       document.removeEventListener("keydown", aufTaste, true);
       if (overlay.contains(document.activeElement)) document.activeElement.blur();
       overlay.remove();
@@ -1923,9 +1901,13 @@ function textEingabe(optionen) {
 
     // ✕ und ✓ im Kopf, die Knoepfe unten fallen weg - am Handy als Blatt, am PC/iPad
     // seit 30.12.2026 ebenso (nur "Link zum Kopieren" behaelt dort seinen Knopf).
+    const rechts = nebenEinstellungen() && !readonly;
     if (amHandyBlatt() || !readonly) {
       if (amHandyBlatt()) {
         overlay.classList.add("blatt-fenster", "eingabe-blatt");
+        reihe.classList.add("blatt-fuss");
+      } else if (rechts) {
+        overlay.classList.add("blatt-fenster", "seiten-fenster");
         reihe.classList.add("blatt-fuss");
       } else overlay.classList.add("mit-kopf");
       const k = blattKopf({ titel: o.titel || "", zu: () => schliess(null), ok: readonly ? null : nimm, okText });
@@ -1940,6 +1922,7 @@ function textEingabe(optionen) {
     }
 
     document.body.appendChild(overlay);
+    if (rechts) draussenAb = klickDraussenSchliesst(overlay, () => schliess(null));
     feld.focus();
     feld.select();
   });
@@ -2281,8 +2264,8 @@ function themaNameFenster() {
 // Gibt ein Promise<boolean> zurueck. Selber Kasten wie textEingabe(), nur ohne
 // Eingabefeld und mit "gefahr"-Knopf statt "primary" (`neutral: true` nimmt
 // "primary", fuer eine Rueckfrage ohne etwas Zerstoerendes, z. B. Umbuchen).
-// Am Handy ist jede Rueckfrage ein Blatt mit ✕ (blatt.js). `seite: true`: am
-// PC/iPad steht sie rechts statt in der Mitte (Abmelden aus den Einstellungen).
+// Am Handy ist jede Rueckfrage ein Blatt mit ✕ (blatt.js). Am PC/iPad steht sie
+// rechts, solange die Einstellungen offen sind.
 function bestaetigen(optionen) {
   const o = optionen || {};
   const okText = o.okText || "Löschen";
@@ -2345,7 +2328,7 @@ function bestaetigen(optionen) {
     ab.addEventListener("click", () => schliess(o.abText ? "ab" : false));
     overlay.addEventListener("click", e => { if (e.target === overlay) schliess(false); });
 
-    const rechts = o.seite && !amHandyBlatt();
+    const rechts = nebenEinstellungen();
     if (amHandyBlatt() || rechts) {
       overlay.classList.add("blatt-fenster", rechts ? "seiten-fenster" : "rueckfrage-blatt");
       // Das ✕ oben ist das "Abbrechen". Ein eigener zweiter Weg (abText) bleibt.
@@ -4516,10 +4499,13 @@ for (const b of einKnoepfe) b.addEventListener("click", () => {
 // Am Handy haengt "Listen" an listenwahl.js (eigenes Blatt).
 document.getElementById("listenZeile").addEventListener("click", () => { if (!amHandyBlatt()) zeigeEinAnsicht("listen"); });
 document.getElementById("gewZeile").addEventListener("click", () => zeigeEinAnsicht("gewohnheiten"));
+document.getElementById("kontoZeile").addEventListener("click", () => zeigeEinAnsicht("konto"));
+document.getElementById("googleAbschnitt").addEventListener("click", () => zeigeEinAnsicht("google"));
+document.getElementById("appAbschnitt").addEventListener("click", () => zeigeEinAnsicht("app"));
 document.getElementById("neueListe").addEventListener("click", neueListeAnlegen);
 
 document.getElementById("kontoAbmelden").addEventListener("click", async () => {
-  if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true, seite: true })) logout();
+  if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true })) logout();
 });
 document.getElementById("kontoWechseln").addEventListener("click", () => {
   einstellungenPopup.hidden = true;
@@ -4713,7 +4699,8 @@ document.getElementById("linkLoeschen").addEventListener("click", linkLoeschen);
 document.getElementById("einstellungenZu")
   .addEventListener("click", () => { einstellungenPopup.hidden = true; });
 einstellungenPopup.addEventListener("click", e => {
-  if (e.target === einstellungenPopup) einstellungenPopup.hidden = true;
+  // Am PC/iPad sind die Einstellungen eine Seite: der freie Platz rechts gehoert dazu.
+  if (e.target === einstellungenPopup && !document.documentElement.classList.contains("d-gross")) einstellungenPopup.hidden = true;
 });
 
 // Hat Escape hier etwas geschlossen, ist der Tastendruck verbraucht: kalender.js
@@ -4724,9 +4711,11 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   // Ein offenes ···-Menue in den Listen-Einstellungen geht zuerst zu, das Fenster bleibt.
   if (schliesseListenMenue()) { e.stopImmediatePropagation(); return; }
+  // Hilfe und die Statistiken rechts neben den Einstellungen schliessen sich selbst.
+  if (document.querySelector(".neben-ein:not([hidden])")) return;
   // Danach das Fenster neben den Einstellungen. Was darueber liegt (Gewohnheit, Zeit-Eintrag,
   // Rueckfrage), faengt Escape selbst in der Einfangphase ab.
-  if (einBlatt) { zeigeEinAnsicht("haupt"); e.stopImmediatePropagation(); return; }
+  if (einBlatt) { zeigeEinAnsicht(einDavor(einBlatt.name)); e.stopImmediatePropagation(); return; }
   let verbraucht = false;
   if (!einstellungenPopup.hidden) { einstellungenPopup.hidden = true; verbraucht = true; }
   if (farbePickerFuer) { farbePickerFuer = null; render(); verbraucht = true; }
