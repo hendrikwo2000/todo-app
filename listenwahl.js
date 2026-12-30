@@ -151,8 +151,8 @@ function lwZeile(b) {
 function lwNeuHtml() {
   if (lwNeu) {
     return `<div class="lw-zeile bestaet"><input class="lw-feld" placeholder="Name der neuen Liste" maxlength="80" aria-label="Name der neuen Liste">`
-      + `<button type="button" class="lw-text-knopf" data-a="neu-nein">Abbrechen</button>`
-      + `<button type="button" class="lw-text-knopf fett" data-a="neu-ja">Anlegen</button></div>`;
+      + `<button type="button" class="lw-text-knopf" data-a="neu-nein" aria-label="Abbrechen" title="Abbrechen">${BLATT_KREUZ}</button>`
+      + `<button type="button" class="lw-text-knopf fett" data-a="neu-ja" aria-label="Anlegen" title="Anlegen">${BLATT_HAKEN}</button></div>`;
   }
   const voll = listen.filter(b => b.istEigen).length >= LW_MAX_EIGENE;
   return `<button type="button" class="lw-neu" data-a="neu"${voll ? " disabled" : ""}><span class="lw-plus">${LW_SYM.plus}</span>`
@@ -177,8 +177,8 @@ function lwInhaltHtml() {
     return `${kopf}${spalten}<div class="lw-karte lw-liste">${zeilen}</div><div class="lw-karte">${lwNeuHtml()}</div>`;
   }
   const kopf = lwBearb
-    ? '<span>Listen bearbeiten</span><button type="button" class="lw-text-knopf fett" data-a="bearb-ende">Fertig</button>'
-    : '<span>Liste wählen</span><button type="button" class="lw-text-knopf" data-a="bearb">Bearbeiten</button>';
+    ? '<span>Listen bearbeiten</span><button type="button" class="lw-text-knopf fett" data-a="bearb-ende" aria-label="Fertig" title="Fertig">' + BLATT_HAKEN + '</button>'
+    : '<span>Liste wählen</span><button type="button" class="lw-text-knopf" data-a="bearb" aria-label="Bearbeiten" title="Bearbeiten">' + symbolSvg("stift") + '</button>';
   return `<div class="lw-kopf">${kopf}</div>${spalten}<div class="lw-liste">${zeilen}</div><hr>${lwNeuHtml()}`;
 }
 

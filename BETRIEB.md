@@ -36,7 +36,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v195`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v196`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -5295,3 +5295,19 @@ nur so gross wie noetig, und bei Daten/Konto loeschen weniger Text.
   jedem. Nach einem Tipp auf einen Wert bleibt der markiert, bis das Rad dort ist.
 * **Loeschtexte** auf zwei Saetze bzw. einen gekuerzt (gilt auch am PC).
 * **Getestet** mit Playwright wie bei v193. Auf einem iPhone noch nicht.
+
+## Fensterkoepfe: ueberall ✕ und ✓ (30.12.2026, sw v196)
+
+Hendrik: auch am PC/iPad kein "Speichern"/"Anlegen"/"Fertig" als Text, und blau
+erst, wenn es etwas zu sichern gibt.
+
+* Die blaue Kapsel (`.d-speichern`) gibt es noch, sie zeigt jetzt den Haken
+  (rund, Ende von design-d.css). `text` in `blattKopf({pille})` ist nur noch der
+  Name fuer Vorleser und Tooltip - nicht per `textContent` ueberschreiben.
+* Grau gilt auf allen Geraeten. Neues Fenster mit Haken: entweder selbst
+  `disabled` setzen (ToDo, Termin, Eingabefenster) oder in `hakenGrau()`
+  (blatt.js) eintragen.
+* Eingabefenster (Liste neu/umbenennen) haben am PC/iPad denselben Kopf
+  (`.mit-kopf`). Rueckfragen behalten ihre Textknoepfe.
+* Termin: rechts hoechstens zwei auf allen Geraeten (Ansicht: Teilen, Stift;
+  Bearbeiten: Papierkorb, Haken).

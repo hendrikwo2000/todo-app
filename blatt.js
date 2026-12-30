@@ -266,7 +266,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
   }
   beobachter.observe(document.body, { childList: true });
 
-  // ---------- Grauer Haken ----------
+  // ---------- Grauer Haken (seit 30.12.2026 auf allen Geraeten) ----------
   // Beim Anlegen ohne Namen und beim Bearbeiten ohne Aenderung ist ✓ grau. Das
   // ToDo- und das Termin-Bearbeiten regeln das selbst (disabled). Hier nur eine
   // Klasse: "disabled" setzen die Fenster beim Speichern selbst.
@@ -277,7 +277,8 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
       case f.id === "anlegenPopup": return leer("#anlegenTitel");
       case f.id === "kalTerminPopup": return formularFelder?.modus === "neu" && !formularFelder.titel.trim();
       case f.id === "gewDialog": return leer("#gewName") || (/bearbeiten/i.test(f.querySelector(".blatt-titel")?.textContent) && gleich());
-      case f.id === "ztDialog": return !document.getElementById("ztDialogLoeschen").hidden && gleich();
+      case f.id === "ztDialog": return document.getElementById("ztDialogLoeschen").hidden ? !ztDialogStrecke() : gleich();
+      case f.id === "gewTagDialog": return !document.getElementById("gewTagLoeschen").hidden && gleich();
       case f.matches(".konto-fenster"): return gleich();
       case f.matches(".eingabe-blatt"): return leer(".eingabe-feld") || gleich();
       case f.matches(".thema-fenster"): return leer(".eingabe-feld");
@@ -294,8 +295,8 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
     pruefung = requestAnimationFrame(() => {
       for (const f of alle()) {
         if (f.hidden) continue;
-        const grau = amHandy() && hakenGrau(f);
-        for (const k of f.querySelectorAll(".kopf-ok")) {
+        const grau = hakenGrau(f);
+        for (const k of f.querySelectorAll(".kopf-ok, .d-speichern")) {
           k.classList.toggle("haken-grau", grau);
           if (grau) k.setAttribute("aria-disabled", "true");
           else k.removeAttribute("aria-disabled");

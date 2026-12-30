@@ -1580,10 +1580,10 @@ html.d-klein .ein-blatt .admin-popup-box > div:not(.blatt-kopf, [hidden]) { disp
 html.d-klein .ein-blatt .admin-popup-box .btn:not(.klein) { align-items: center; min-height: 44px; font-size: 17px; }
 html.d-klein .ein-mitglieder #alleEntfernen { align-self: stretch; }
 html.d-klein .ein-mitglieder .admin-popup-box h2:not(.blatt-titel) { margin: 0 4px; text-align: left; font-size: 17px; }
-/* Termin: rechts hoechstens zwei. Ansehen = Teilen + Stift (geloescht wird beim
+/* Termin: rechts hoechstens zwei, auf allen Geraeten. Ansehen = Teilen + Stift (geloescht wird beim
    Bearbeiten), Bearbeiten = Papierkorb + ✓ (geteilt wird aus der Ansicht). */
-html.d-klein #kalTerminPopup .blatt-rechts:has(.kopf-ok):has(.kopf-korb:not(.kopf-teilen)) .kopf-teilen,
-html.d-klein #kalTerminPopup .blatt-rechts:has(.kopf-stift) .kopf-korb:not(.kopf-teilen, .kopf-stift) { display: none !important; }
+#kalTerminPopup .blatt-rechts:has(.kopf-ok, .d-speichern):has(.kopf-korb:not(.kopf-teilen)) .kopf-teilen,
+#kalTerminPopup .blatt-rechts:has(.kopf-stift) .kopf-korb:not(.kopf-teilen, .kopf-stift) { display: none !important; }
 
 /* Die grossen Fenster: ✕ rund links, Titel mittig, ＋ rechts. Kam man aus den
    Einstellungen (.ein-zurueck), sieht der Knopf genauso aus und fuehrt dorthin zurueck. */
@@ -1629,7 +1629,7 @@ html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #
 html.d-klein :is(#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #ztDialog, #gewFenster, #zeitFenster, #timerPopup, .bereich-fenster, .thema-fenster, .blatt-fenster) > :is(.admin-popup-box, .kal-popup-box) {
   box-shadow: 0 -10px 40px rgba(0, 0, 0, .35), 0 50vh 0 0 var(--bg), 0 100vh 0 0 var(--bg) !important;
 }
-html.d-klein .kopf-ok.haken-grau { background: var(--fuellung) !important; color: var(--muted) !important; box-shadow: none !important; }
+:is(.kopf-ok, .d-speichern).haken-grau { background: var(--fuellung) !important; color: var(--muted) !important; box-shadow: none !important; }
 /* Termin mit wenig Platz (Tastatur): die Karten scrollen, statt gestaucht und
    abgeschnitten zu werden, und der Kopf bleibt stehen. */
 html.d-klein #kalTerminPopup .kal-form-inhalt > * { flex-shrink: 0; }
@@ -1673,3 +1673,18 @@ html.d-klein #einstellungenPopup details[data-abschnitt="listen"] .ein-kopf-pfei
 
 /* Die Monatswahl ist nur so hoch wie ihr Inhalt (sw v195). */
 html.d-klein #kalWahl { --blatt-standard: auto; --blatt-unten: 28px; }
+
+/* ====================================================================
+   Haken statt Textkapsel (30.12.2026, Hendrik: in jedem Fenster X und Haken)
+   ==================================================================== */
+.blatt-kopf .d-speichern { width: 36px !important; height: 36px !important; padding: 0 !important; border-radius: 50% !important; justify-content: center; }
+.blatt-kopf .d-speichern svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Kleine Eingabefenster (Liste neu / umbenennen) am PC und iPad */
+.eingabe-popup.mit-kopf .kopf-rund { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
+.eingabe-popup.mit-kopf .kopf-abbrechen { background: var(--fuellung); color: var(--text); }
+.eingabe-popup.mit-kopf .kopf-rund.kopf-ok { background: var(--accent); color: #fff; }
+.eingabe-popup.mit-kopf .kopf-rund svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.eingabe-popup.mit-kopf :is(.knopfreihe, .admin-popup-icon, h2:not(.blatt-titel)) { display: none !important; }
+
+.lw-text-knopf svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }

@@ -76,8 +76,6 @@ function gewOeffneDialog(g) {
   gewBearbeitet = g || null;
   gewFeld("gewDialogTitel").textContent = g ? "Gewohnheit bearbeiten" : "Neue Gewohnheit";
   gewFeld("gewDialogIcon").textContent = g ? "✏️" : "✨";
-  // Kapsel oben rechts (PC/iPad): bei Neuem "Anlegen", sonst "Speichern".
-  gewFeld("gewPille").textContent = g ? "Speichern" : "Anlegen";
   gewFeld("gewName").value = g ? g.name : "";
   // != null, nicht truthy: bei einer Obergrenze ist 0 eine gueltige Zielmenge
   // und wuerde sonst beim Bearbeiten kommentarlos auf 30 springen.

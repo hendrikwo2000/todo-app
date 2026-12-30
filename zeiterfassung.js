@@ -958,7 +958,6 @@ function ztZeichneDialogDauer() {
 function ztOeffneDialog(e) {
   ztDialogEintrag = e;
   ztDialogTitel.textContent = e ? "Eintrag bearbeiten" : "Zeit nachtragen";
-  document.getElementById("ztPille").textContent = e ? "Speichern" : "Anlegen";   // Kapsel oben rechts (PC/iPad)
   ztDialogLoeschen.hidden = !e;
   ztDialogMsg.textContent = "";
   if (e) {

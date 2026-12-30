@@ -1911,11 +1911,22 @@ function textEingabe(optionen) {
     if (ab) ab.addEventListener("click", () => schliess(null));
     overlay.addEventListener("click", e => { if (e.target === overlay) schliess(null); });
 
-    // Am Handy ein Blatt: ✕ und ✓ im Kopf, die Knoepfe unten fallen dort weg.
-    if (amHandyBlatt()) {
-      overlay.classList.add("blatt-fenster", "eingabe-blatt");
-      reihe.classList.add("blatt-fuss");
-      box.prepend(blattKopf({ titel: o.titel || "", zu: () => schliess(null), ok: readonly ? null : nimm, okText }).kopf);
+    // ✕ und ✓ im Kopf, die Knoepfe unten fallen weg - am Handy als Blatt, am PC/iPad
+    // seit 30.12.2026 ebenso (nur "Link zum Kopieren" behaelt dort seinen Knopf).
+    if (amHandyBlatt() || !readonly) {
+      if (amHandyBlatt()) {
+        overlay.classList.add("blatt-fenster", "eingabe-blatt");
+        reihe.classList.add("blatt-fuss");
+      } else overlay.classList.add("mit-kopf");
+      const k = blattKopf({ titel: o.titel || "", zu: () => schliess(null), ok: readonly ? null : nimm, okText });
+      box.prepend(k.kopf);
+      if (!readonly) {
+        // Haken erst blau, wenn etwas dasteht, das anders ist als beim Oeffnen.
+        const ausgang = feld.value.trim();
+        const pruefe = () => { k.ok.disabled = !feld.value.trim() || feld.value.trim() === ausgang; };
+        feld.addEventListener("input", pruefe);
+        pruefe();
+      }
     }
 
     document.body.appendChild(overlay);
@@ -2343,8 +2354,8 @@ function bestaetigen(optionen) {
 const BLATT_HAKEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const BLATT_KREUZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 
-// teilen: Teilen-Knopf links vom Papierkorb. pille {text, aktion}: die blaue Kapsel
-// "Speichern" oben rechts - sie zeigt nur das CSS, und nur im Fenster rechts am PC/iPad
+// teilen: Teilen-Knopf links vom Papierkorb. pille {text, aktion}: der blaue Haken
+// oben rechts (bis 30.12.2026 eine Kapsel mit Text; text ist jetzt nur der Name) - sie zeigt nur das CSS, und nur im Fenster rechts am PC/iPad
 // (design-d.css, wie im ToDo-Bearbeiten-Fenster); am Handy steht dort das ✓.
 function blattKopf({ titel = "", zu, zuText = "Abbrechen", ok, okText = "Fertig", loeschen, loeschenText = "Löschen", textKnopf, teilen, teilenText = "Teilen", pille, bearbeiten } = {}) {
   const kopf = document.createElement("div");
@@ -2375,7 +2386,7 @@ function blattKopf({ titel = "", zu, zuText = "Abbrechen", ok, okText = "Fertig"
     teile.text = knopf("kopf-text", textKnopf.text, escapeHtml(textKnopf.text), textKnopf.aktion);
     rechts.appendChild(teile.text);
   }
-  if (pille) rechts.appendChild(teile.pille = knopf("d-speichern", pille.text, escapeHtml(pille.text), pille.aktion));
+  if (pille) rechts.appendChild(teile.pille = knopf("d-speichern", pille.text, BLATT_HAKEN, pille.aktion));
   if (ok) rechts.appendChild(teile.ok = knopf("kopf-rund kopf-ok", okText, BLATT_HAKEN, ok));
   // Ohne Titel, Papierkorb und Teilen hat der Kopf mit Maus nichts zu zeigen.
   if (!titel && !loeschen && !teilen && !pille) kopf.classList.add("nur-finger");
