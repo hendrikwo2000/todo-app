@@ -286,7 +286,7 @@ Eine optionale, benannte Gruppe innerhalb eines Bereichs — etwa „Urlaub" im
 Bereich „Privat".
 
 - **＋ Thema** in einem Bereich legt eine Gruppe an
-- Klick auf den Kopf klappt sie ein/aus, Doppelklick benennt um
+- Der Pfeil klappt sie ein/aus, ein Tipp auf den Namen öffnet sie zum Bearbeiten
 - **Auflösen** entfernt nur die Gruppierung — die ToDos bleiben und rutschen
   frei in den Bereich
 - ToDos landen per Drag & Drop, über **＋** am Thema oder im

@@ -1688,3 +1688,18 @@ html.d-klein #kalWahl { --blatt-standard: auto; --blatt-unten: 28px; }
 .eingabe-popup.mit-kopf :is(.knopfreihe, .admin-popup-icon, h2:not(.blatt-titel)) { display: none !important; }
 
 .lw-text-knopf svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Zurueck-Knopf "‹ Einstellungen" / "‹ Zeit" als blauer Text wie "Zur Liste" (31.12.2026).
+   Die runden ✕ der grossen Fenster am Handy bleiben. */
+.ein-zurueck:not(html.d-klein :is(#gewFenster, #zeitFenster, #timerPopup) .ein-zurueck) {
+  height: 40px; padding: 0 6px 0 0; margin-left: -8px; border-radius: 0;
+  background: none !important; box-shadow: none !important; filter: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  color: var(--accent) !important; font-size: 17px; font-weight: 400; transform: none !important;
+}
+@media (hover: hover) { .ein-zurueck:hover { opacity: .7; } }
+
+/* Thema-Kopf: der Name oeffnet das Fenster, der Pfeil klappt - mit mehr Trefferflaeche. */
+.thema-toggle .arrow { padding: 6px 8px; margin: -6px -4px -6px -8px; }
+.thema-toggle .thema-name { cursor: pointer; }
+@media (hover: hover) { .thema-toggle .thema-name:hover { text-decoration: underline; text-underline-offset: 3px; } }

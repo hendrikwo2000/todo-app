@@ -841,22 +841,6 @@ input[type="date"]:focus {
 }
 .thema-add:hover { background: var(--hover); color: var(--accent); }
 
-.thema-head.editing { gap: 6px; padding-bottom: 2px; }
-.thema-head.editing .act { width: 26px; height: 26px; font-size: 12px; }
-.thema-edit {
-  flex: 1;
-  min-width: 0;
-  font-size: 13.5px;
-  font-weight: 700;
-  font-family: inherit;
-  padding: 4px 8px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  background: var(--row);
-  color: var(--text);
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
 
 /* ToDos eines Themas leicht eingerueckt mit Leiste - macht die Ebene sichtbar,
    ohne eine schwere Box um die Gruppe zu ziehen. */

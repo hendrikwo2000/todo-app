@@ -36,7 +36,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v196`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v197`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -5311,3 +5311,12 @@ erst, wenn es etwas zu sichern gibt.
   (`.mit-kopf`). Rueckfragen behalten ihre Textknoepfe.
 * Termin: rechts hoechstens zwei auf allen Geraeten (Ansicht: Teilen, Stift;
   Bearbeiten: Papierkorb, Haken).
+
+## Thema-Fenster und Zurueck als Text (31.12.2026, sw v197)
+
+* `themaFenster()` (app.js): Tipp auf den Themennamen; Pfeil und Zaehler klappen.
+  Traegt die Klasse `bereich-fenster`, daher Kopf, Blatt und grauer Haken von
+  dort. Umbenennen per Doppelklick in der Ueberschrift gibt es nicht mehr. Hat
+  der Bereich einen Kopiertext fuer alle, zeigt das Fenster keine eigenen Felder.
+* "‹ Einstellungen" / "‹ Zeit" sind blauer Text wie "Zur Liste" (Ende von
+  design-d.css). Die runden ✕ der grossen Fenster am Handy bleiben.

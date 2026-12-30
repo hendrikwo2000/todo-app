@@ -42,7 +42,6 @@ let daten = {};            // { [listeId]: { categories, themen, todos } }
 let aktiveListe = null;    // id der aktiven Liste (oder null: keine Liste)
 let state = { categories: [], themen: [], todos: [], unterpunkte: [] };
 let editingId = null;      // id des ToDos, das gerade bearbeitet wird
-let editingThema = null;   // id des Ueber-Themas, dessen Name gerade bearbeitet wird
 let draggedId = null;      // id des ToDos, das gerade gezogen wird
 let draggedCat = null;     // id des Bereichs, der gerade umsortiert wird
 let draggedThema = null;   // id des Ueber-Themas, das gerade gezogen wird
@@ -2870,7 +2869,7 @@ function tipptGerade() {
   const el = document.activeElement;
   const feld = el && el.matches && el.matches(
     "input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select, [contenteditable]");
-  return !!(feld || editingId || editingThema || draggedId || draggedCat);
+  return !!(feld || editingId || draggedId || draggedCat);
 }
 
 // Ein offenes Fenster zeigt Werte vom bisherigen Stand - "Fertig" schriebe sie
@@ -3288,29 +3287,101 @@ async function addThema(catId) {
   return id;
 }
 
-// Themen-Name per Doppelklick direkt in der Ueberschrift bearbeiten.
-function startRenameThema(themaId) {
-  editingThema = themaId;
-  render();
-  const input = document.querySelector(`[data-edit-thema-name="${themaId}"]`);
-  if (input) { input.focus(); input.select(); }
-}
+// Fenster "Thema bearbeiten" (seit 31.12.2026): ein Tipp auf den Themennamen, wie beim Bereich. Name,
+// Text zum Kopieren und "Thema aufloesen". Gleiche Klassen wie bereichFenster, damit Aussehen, Blatt
+// am Handy und grauer Haken mitkommen. Ersetzt das Umbenennen per Doppelklick in der Ueberschrift.
+function themaFenster(th) {
+  const cat = state.categories.find(c => c.id === th.categoryId);
+  // "Nicht beides": hat der Bereich einen Text fuer alle, wird er im Fenster Bereich umgestellt.
+  const bereichsText = hatKopierRahmen(cat);
+  const overlay = document.createElement("div");
+  overlay.className = "admin-popup eingabe-popup bereich-fenster";
+  const box = document.createElement("div");
+  box.className = "admin-popup-box";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", "Thema bearbeiten");
+  box.innerHTML = `
+    <h2 class="bereich-titel-alt">Thema bearbeiten</h2>
+    <div class="bereich-kopf">
+      <input type="text" class="eingabe-feld" autocomplete="off" aria-label="Name" placeholder="Name">
+    </div>
+    <div class="bereich-mitte">
+      <details class="bereich-rahmen">
+        <summary>Text zum Kopieren</summary>
+        <p class="bereich-rahmen-hinweis"></p>
+        <div class="rahmen-bereich">
+          <label class="bereich-rahmen-feld">Davor
+            <textarea class="eingabe-feld rahmen-vor" rows="2"></textarea>
+          </label>
+          <label class="bereich-rahmen-feld">Danach
+            <textarea class="eingabe-feld rahmen-nach" rows="3"></textarea>
+          </label>
+        </div>
+      </details>
+      <button type="button" class="bereich-loeschen">Thema auflösen</button>
+    </div>
+    <div class="knopfreihe">
+      <button type="button" class="btn bereich-ab">Abbrechen</button>
+      <button type="button" class="btn primary bereich-ok">Fertig</button>
+    </div>`;
+  overlay.appendChild(box);
+  box.prepend(blattKopf({
+    titel: "Thema bearbeiten",
+    zu: () => schliess(),
+    ok: () => nimm(),
+    okText: "Fertig",
+    pille: { text: "Speichern", aktion: () => nimm() },
+  }).kopf);
+  const feld = box.querySelector(".eingabe-feld");
+  const vor = box.querySelector(".rahmen-vor");
+  const nach = box.querySelector(".rahmen-nach");
+  feld.value = th.name;
+  vor.value = th.promptVor || "";
+  nach.value = th.promptNach || "";
+  box.querySelector(".rahmen-bereich").hidden = bereichsText;
+  box.querySelector(".bereich-rahmen-hinweis").textContent = bereichsText
+    ? "Der Bereich hat schon einen Text für alle. Für eigene Texte im Fenster Bereich auf „Je Thema“ umstellen."
+    : "Steht er da, kopiert ein Knopf am Thema die offenen ToDos samt diesem Text.";
+  const passe = () => { for (const f of [vor, nach]) if (f.offsetParent) passeNotizHoeheAn(f, true); };
+  box.querySelector(".bereich-rahmen").addEventListener("toggle", passe);
+  box.querySelector(".bereich-rahmen").addEventListener("input", passe);
 
-function saveThemaName(themaId) {
-  const th = state.themen.find(x => x.id === themaId);
-  const input = document.querySelector(`[data-edit-thema-name="${themaId}"]`);
-  if (!th || !input) return;
-  const name = input.value.trim();
-  editingThema = null;
-  if (!name || name === th.name) { render(); return; }
-  th.name = name;
-  render();
-  save();
-}
-
-function cancelRenameThema() {
-  editingThema = null;
-  render();
+  let fertig = false;
+  let draussenAb = () => {};
+  const schliess = () => {
+    if (fertig) return;
+    fertig = true;
+    draussenAb();
+    document.removeEventListener("keydown", aufTaste, true);
+    if (overlay.contains(document.activeElement)) document.activeElement.blur();
+    overlay.remove();
+  };
+  const nimm = () => {
+    const name = feld.value.trim();
+    if (!name) { feld.focus(); return; }
+    // Frisch nachschlagen wie beim Bereich: ein Abgleich kann das Objekt ersetzt haben.
+    const echt = state.themen.find(x => x.id === th.id);
+    schliess();
+    if (!echt) return;
+    const promptVor = bereichsText ? (echt.promptVor || null) : (vor.value.trim() || null);
+    const promptNach = bereichsText ? (echt.promptNach || null) : (nach.value.trim() || null);
+    if (name === echt.name && promptVor === (echt.promptVor || null) && promptNach === (echt.promptNach || null)) return;
+    Object.assign(echt, { name, promptVor, promptNach });
+    render();
+    save();
+  };
+  const aufTaste = e => {
+    // Eine Rueckfrage darueber faengt ihre Tasten selbst.
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); schliess(); }
+    else if (e.key === "Enter" && e.target === feld) { e.preventDefault(); e.stopPropagation(); nimm(); }
+  };
+  document.addEventListener("keydown", aufTaste, true);
+  box.querySelector(".bereich-ok").addEventListener("click", nimm);
+  box.querySelector(".bereich-ab").addEventListener("click", schliess);
+  box.querySelector(".bereich-loeschen").addEventListener("click", () => { schliess(); deleteThema(th.id); });
+  overlay.addEventListener("click", e => { if (e.target === overlay) schliess(); });
+  document.body.appendChild(overlay);
+  draussenAb = klickDraussenSchliesst(overlay, schliess);
 }
 
 // Thema loeschen loest nur die Gruppierung: die ToDos bleiben und rutschen frei
@@ -3337,7 +3408,6 @@ async function deleteThema(themaId) {
     }
   }
   state.themen = state.themen.filter(x => x.id !== themaId);
-  if (editingThema === themaId) editingThema = null;
   render();
   save();
 }
@@ -3572,7 +3642,6 @@ function render() {
   if (window.fokusNeuZeichnen) window.fokusNeuZeichnen();
   if (window.zeitNeuZeichnen) window.zeitNeuZeichnen();
   synchronisiereOhneBereich();
-  if (editingThema && !state.themen.some(th => th.id === editingThema)) editingThema = null;
   board.innerHTML = "";
   bereichsReihenfolge = [];
 
@@ -3898,79 +3967,56 @@ function renderThemaGruppe(cat, th, open) {
   gruppe.dataset.thema = th.id;
 
   const head = document.createElement("div");
-  if (editingThema === th.id) {
-    // Wie beim Bereich: Aufloesen gibt es nur im Bearbeiten-Modus.
-    head.className = "thema-head editing";
-    head.innerHTML = `
-      <input type="text" class="thema-edit" data-edit-thema-name="${th.id}"
-             value="${escapeHtml(th.name)}" autocomplete="off">
-      <button type="button" class="act del" title="Thema auflösen" data-act="del-thema">${symbolSvg("papierkorb")}</button>`;
-    const input = head.querySelector(".thema-edit");
-    input.addEventListener("keydown", e => {
-      if (e.key === "Enter") saveThemaName(th.id);
-      else if (e.key === "Escape") { e.stopPropagation(); cancelRenameThema(); }
-    });
-    head.querySelector('[data-act="del-thema"]').addEventListener("click", () => deleteThema(th.id));
-  } else {
-    head.className = "thema-head" + (collapsed ? " collapsed" : "");
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "thema-toggle";
-    toggle.innerHTML =
-      (leer ? "" : `<span class="arrow">▾</span>`) +
-      `<span class="thema-name">${escapeHtml(th.name)}</span>` +
-      `<span class="thema-count ${ampelKlasse(offen)}">${offen.length}</span>`;
-    toggle.title = leer
-      ? "Doppelklick: umbenennen · ziehen: verschieben"
-      : "Klick: ein-/ausklappen · Doppelklick: umbenennen · ziehen: verschieben";
-    toggle.draggable = true;
-    // Timer trennt Einfach- (einklappen) von Doppelklick (umbenennen), wie am Titel.
-    let klickTimer = null;
-    toggle.addEventListener("click", () => {
-      clearTimeout(klickTimer);
-      if (leer) return;
-      klickTimer = setTimeout(() => toggleThemaCollapse(th.id), 220);
-    });
-    const themaUmbenennen = () => {
-      clearTimeout(klickTimer);
-      startRenameThema(th.id);
-    };
-    toggle.addEventListener("dblclick", themaUmbenennen);
-    doppeltippAuf(toggle, "thema:" + th.id, themaUmbenennen);
-    toggle.addEventListener("dragstart", e => {
-      draggedThema = th.id;
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", "thema:" + th.id);
-      gruppe.classList.add("thema-dragging");
-    });
-    toggle.addEventListener("dragend", () => {
-      draggedThema = null;
-      gruppe.classList.remove("thema-dragging");
-      document.querySelectorAll(".column.drop-target").forEach(c => c.classList.remove("drop-target"));
-      render();
-    });
-    head.appendChild(toggle);
+  head.className = "thema-head" + (collapsed ? " collapsed" : "");
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "thema-toggle";
+  toggle.innerHTML =
+    (leer ? "" : `<span class="arrow">▾</span>`) +
+    `<span class="thema-name">${escapeHtml(th.name)}</span>` +
+    `<span class="thema-count ${ampelKlasse(offen)}">${offen.length}</span>`;
+  toggle.title = leer
+    ? "Name antippen: bearbeiten · ziehen: verschieben"
+    : "Name antippen: bearbeiten · daneben: ein-/ausklappen · ziehen: verschieben";
+  toggle.draggable = true;
+  // Der Name oeffnet das Fenster, Pfeil und Zaehler klappen (Hendriks Wahl, 31.12.2026).
+  toggle.addEventListener("click", e => {
+    if (e.target.closest(".thema-name")) themaFenster(th);
+    else if (!leer) toggleThemaCollapse(th.id);
+  });
+  toggle.addEventListener("dragstart", e => {
+    draggedThema = th.id;
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", "thema:" + th.id);
+    gruppe.classList.add("thema-dragging");
+  });
+  toggle.addEventListener("dragend", () => {
+    draggedThema = null;
+    gruppe.classList.remove("thema-dragging");
+    document.querySelectorAll(".column.drop-target").forEach(c => c.classList.remove("drop-target"));
+    render();
+  });
+  head.appendChild(toggle);
 
-    const plus = document.createElement("button");
-    plus.type = "button";
-    // Seit 23.11.2026 sichtbar (vorher ausgeblendet) und wie das ＋ im
-    // Bereichskopf: Neu-Fenster mit Bereich UND Thema vorgewaehlt.
-    plus.className = "thema-add kopf-plus";
-    plus.title = `Neues ToDo in „${th.name}“`;
-    plus.setAttribute("aria-label", plus.title);
-    plus.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>`;
-    plus.addEventListener("click", () => oeffneAnlegen({ bereich: cat.id, thema: th.id }));
-    // Kopier-Knopf am Thema, wenn das Thema einen eigenen Kopier-Rahmen hat
-    // (Fenster Bereich > Text zum Kopieren > Je Thema). Kopiert nur die
-    // offenen ToDos dieses Themas. Hat der Bereich selbst einen Rahmen, gibt es
-    // nur den Knopf am Bereich (entweder - oder).
-    if (!hatKopierRahmen(cat) && hatKopierRahmen(th) && !leer) {
-      const kopier = baueKopierKnopf(cat, th.id);
-      kopier.classList.add("thema-kopier");
-      head.appendChild(kopier);
-    }
-    head.appendChild(plus);
+  const plus = document.createElement("button");
+  plus.type = "button";
+  // Seit 23.11.2026 sichtbar (vorher ausgeblendet) und wie das ＋ im
+  // Bereichskopf: Neu-Fenster mit Bereich UND Thema vorgewaehlt.
+  plus.className = "thema-add kopf-plus";
+  plus.title = `Neues ToDo in „${th.name}“`;
+  plus.setAttribute("aria-label", plus.title);
+  plus.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>`;
+  plus.addEventListener("click", () => oeffneAnlegen({ bereich: cat.id, thema: th.id }));
+  // Kopier-Knopf am Thema, wenn das Thema einen eigenen Kopier-Rahmen hat
+  // (Fenster Bereich > Text zum Kopieren > Je Thema). Kopiert nur die
+  // offenen ToDos dieses Themas. Hat der Bereich selbst einen Rahmen, gibt es
+  // nur den Knopf am Bereich (entweder - oder).
+  if (!hatKopierRahmen(cat) && hatKopierRahmen(th) && !leer) {
+    const kopier = baueKopierKnopf(cat, th.id);
+    kopier.classList.add("thema-kopier");
+    head.appendChild(kopier);
   }
+  head.appendChild(plus);
   gruppe.appendChild(head);
 
   if (!collapsed) {
@@ -4688,12 +4734,6 @@ board.addEventListener("drop", e => {
 
 // Klick ausserhalb eines offenen Felds = Aenderung uebernehmen.
 document.addEventListener("mousedown", e => {
-  if (editingThema) {
-    // Auf den ganzen Kopf pruefen, nicht nur auf das Eingabefeld: sonst wuerde ein
-    // Klick auf den Aufloesen-Knopf erst neu rendern und ginge dabei verloren.
-    const head = document.querySelector(".thema-head.editing");
-    if (head && !head.contains(e.target)) saveThemaName(editingThema);
-  }
   if (farbePickerFuer) {
     // Punkt UND Popup pruefen: ein Klick auf den Punkt selbst soll ihn
     // zumachen duerfen (der eigene Toggle-Handler regelt das), nicht schon
