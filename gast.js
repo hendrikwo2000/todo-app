@@ -423,7 +423,12 @@
       const k = e.target.closest("[data-gast]");
       if (k) window.gastSperre(gruende[k.dataset.gast]);
     });
+    // Am Handy ist oben nur die schmale Zeile; der Pflichtsatz steht ganz unten
+    // (CSS zeigt je nach Breite einen der beiden).
+    const unten = band.querySelector(".gast-fuss").cloneNode(true);
+    unten.classList.add("gast-unten");
     document.querySelector(".topbar").before(band);
+    document.querySelector(".topbar").parentElement.append(unten);
     document.getElementById("kalOben").before(kalender);
   }
 
