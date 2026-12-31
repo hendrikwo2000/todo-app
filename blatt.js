@@ -18,6 +18,19 @@
 // Die beiden gelten auch fuer die Tageskarte (kalender.js), damit sich alle
 // Blaetter gleich anfuehlen.
 
+// --oben in px, gemessen statt gelesen: in der Home-Bildschirm-App ist er ein calc(), das
+// parseFloat nicht versteht. Dann galt das Blatt nie als ganz oben, und jeder Wisch zog es,
+// statt zu scrollen (31.12.2026).
+let obenMass = null;
+function obenPx() {
+  if (!obenMass) {
+    obenMass = document.createElement("div");
+    obenMass.style.cssText = "position:fixed;top:0;left:0;width:0;height:var(--oben);visibility:hidden;pointer-events:none";
+    document.body.appendChild(obenMass);
+  }
+  return obenMass.offsetHeight;
+}
+
 // Tempo des Fingers ueber die letzten 100 ms: px je ms, nach unten positiv.
 function blattTempo(spur, y, zeit) {
   spur.push({ y, zeit });
@@ -46,10 +59,7 @@ function blattGanzZu(hoehe, tempo, zuUnter) {
   let groesste = 0;   // Hoehe des Bildschirms ohne Tastatur
   const mitTastatur = () => document.documentElement.classList.contains("tastatur-offen");
   const sichtbar = () => mitTastatur() ? groesste : window.visualViewport?.height || window.innerHeight;
-  const maxHoehe = () => {
-    const oben = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 0;
-    return sichtbar() - Math.max(14, oben);
-  };
+  const maxHoehe = () => sichtbar() - Math.max(14, obenPx());
   const mitte = () => Math.round((mitTastatur() ? groesste : window.innerHeight) * MITTE);
 
   // ---------- Schliessen ----------

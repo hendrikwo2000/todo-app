@@ -794,10 +794,6 @@ function baueSpurenplan() {
 // Hexwert deckt Termine ab, die ihre Farbe nur ueber den Kalender haben.
 // Mandarine (Orange) und Flamingo (Rosa) zaehlen bewusst nicht dazu.
 const ROT_HEX = new Set(["#d50000", "#dc2127"]);
-function istRot(termin) {
-  return termin.colorId === "11" || ROT_HEX.has(String(termin.farbe || "").toLowerCase());
-}
-
 function farbWert(hex) {
   return /^#[0-9a-f]{3,8}$/i.test(String(hex || "")) ? hex : null;
 }
@@ -1592,13 +1588,9 @@ function baueTagesZelle(tag, spalte, ctx) {
     balken.className = "kal-balken"
       + (eintrag.weiterLinks ? " weiter-links" : "")
       + (eintrag.weiterRechts && endetVorTermin ? " weiter-rechts" : "")
-      // Serientermine bleiben im Raster als Text stehen, ohne Farbflaeche
-      // (seit 19.10.2026): taegliche und woechentliche Serien fuellten sonst
-      // jede Zelle und uebertoenten die Einzeltermine. Siehe .kal-balken.serie.
-      // Ausnahme: rote Serien (Tomate) bleiben volle Chips - Rot heisst bei
-      // Hendrik "wichtig", das soll auch eine Serie nicht verstecken.
-      + (farbenDezent.has(farbSchluessel(eintrag.termin)) ? " serie dezent"
-        : eintrag.termin.serieId && !istRot(eintrag.termin) ? " serie" : "")
+      // Kraeftig (volle Flaeche) oder dezent (nur farbige Schrift) entscheidet allein
+      // die Farbwahl im Filter, auch bei Serien (31.12.2026). Siehe .kal-balken.serie.
+      + (farbenDezent.has(farbSchluessel(eintrag.termin)) ? " serie dezent" : "")
       + (eintrag.termin.wartet ? " wartet" : "")
       + (spanne > 1 ? " breit" : "");
     balken.style.setProperty("--spanne", String(spanne));
@@ -5247,7 +5239,7 @@ let blattZug = null;
 function blattMitte() { return Math.round(window.innerHeight * 0.44); }   // wie 44vh in design-d.css
 function blattMax() {
   const unten = parseFloat(kalTagPopup.style.getPropertyValue("--blatt-unten")) || 0;
-  const oben = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--oben")) || 0;
+  const oben = obenPx();
   return window.innerHeight - unten - Math.max(14, oben) - 40;
 }
 kalTagKarte.addEventListener("touchstart", e => {
