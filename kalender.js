@@ -1913,17 +1913,17 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     // Abschnitte (Hendrik, 25.12.2026).
     const frei = ruhig && inHeute && googleZustand.verbunden && !termineDesTages.length;
     // Dasselbe in der Tageskarte des Kalenders am Handy: nur "Frei".
-    const karteFrei = karte && istKlein() && googleZustand.verbunden && !termineDesTages.length
+    const karteFrei = karte && googleZustand.verbunden && !termineDesTages.length
       && !todosDesTages.length && !(tag === heute && ueberfaellige.length) && !(aktiv && todoEingabeOffen);
     if (karteFrei) {
       const kopf = baueGruppenKopf("Frei", null, null, false, "");
       kopf.classList.add("karte-frei");
       ziel.appendChild(kopf);
     }
-    // Unter Heute und in der Tageskarte am Handy stehen leere Abschnitte gar nicht
+    // Unter Heute und in der Tageskarte stehen leere Abschnitte gar nicht
     // da (Hendrik, 25.12.2026; am PC seit 31.12.2026): ohne ToDos keine
     // ToDo-Ueberschrift, ohne Termine keine Termin-Ueberschrift.
-    const schlank = inHeute || (karte && istKlein());
+    const schlank = inHeute || karte;
     const ohneToDos = schlank && !todosDesTages.length && !(aktiv && todoEingabeOffen);
     const ohneTermine = schlank && googleZustand.verbunden && !termineDesTages.length;
     // ToDos, die weiter unten bei "Als Naechstes" stehen (nicht doppelt zeigen).
@@ -2068,8 +2068,9 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
     }
   }
 
-  // Im Blatt am Handy stehen die Termine oben (Entwurf vom 25.12.2026).
-  if (karte && istKlein()) {
+  // In der Tageskarte stehen die Termine oben (Entwurf vom 25.12.2026; am PC
+  // seit 31.12.2026 wie am Handy).
+  if (karte) {
     const koepfe = [...ziel.querySelectorAll(":scope > .kal-gruppe")];
     const termine = koepfe.find(el => el.textContent.startsWith("Termine"));
     if (termine) {

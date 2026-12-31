@@ -1550,7 +1550,7 @@ html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-pfeil { grid-col
 .naechstes { padding: 22px 0 0; }
 .naechstes-etikett { padding: 0 4px 10px; font-size: 16px; font-weight: 700; color: var(--muted); }
 /* Leerer Tag in der Tageskarte: nur "Frei". */
-html.d-klein .kal-tagkarte .kal-gruppe.karte-frei {
+html .kal-tagkarte .kal-gruppe.karte-frei {
   font-size: 20px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--muted); border: 0;
 }
 

@@ -5422,3 +5422,6 @@ Nachtrag sw v209: auch alle anderen Tage unter Heute sind am PC wie am Handy - l
 
 Nachtrag sw v210: keine Kapseln mehr. Leere Bereiche sind Kopfzeilen am Ende (mit "n erledigt" und +), erledigte
 ToDos ohne Bereich stehen zuletzt als Zeile "Ohne Bereich" (vorher loses "Erledigt (n)" oben).
+
+Nachtrag sw v211: die Tageskarte im Kalender ist am PC wie am Handy (Termine oben, keine leeren Abschnitte,
+freier Tag nur "Frei").
