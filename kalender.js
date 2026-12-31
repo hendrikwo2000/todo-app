@@ -1006,6 +1006,18 @@ function schalteDezent(schluessel) {
   try { localStorage.setItem(DEZENT_KEY, JSON.stringify([...farbenDezent])); } catch (e) { /* nur dieses Mal */ }
   zeichneKalender();
 }
+// Wie ein dezenter Termin ueber mehrere Tage aussieht (31.12.2026): ohne Flaeche sah man
+// nur den Namen am ersten Tag. Je Geraet gemerkt.
+const MEHR_KEY = kontoSchluessel("kalMehrDezent");
+const MEHR_ARTEN = [["linie", "Linie"], ["hauch", "Hauch"], ["jedentag", "Jeden Tag"]];
+let mehrDezent = localStorage.getItem(MEHR_KEY);
+if (!MEHR_ARTEN.some(([id]) => id === mehrDezent)) mehrDezent = "linie";
+function waehleMehrDezent(art) {
+  mehrDezent = art;
+  try { localStorage.setItem(MEHR_KEY, art); } catch (e) { /* nur dieses Mal */ }
+  zeichneKalender();
+}
+
 function farbZeilen() {
   // Nur solange mindestens ein Google-Kalender eingeschaltet ist (31.12.2026).
   const an = googleZustand.kalender.filter(k => quelleAn("gcal:" + k.id));
@@ -1134,7 +1146,24 @@ function zeichneFilter() {
       zeile.addEventListener("click", () => { schalteDezent(f.schluessel); zeichneFilter(); });
       liste.appendChild(zeile);
     }
-    box.append(titel, liste);
+    const mehrTitel = document.createElement("h3");
+    mehrTitel.className = "kal-filter-titel";
+    mehrTitel.textContent = "Mehrtägig dezent";
+    const wahl = document.createElement("div");
+    wahl.className = "anlegen-reiter kal-mehr-wahl";
+    wahl.setAttribute("role", "tablist");
+    wahl.setAttribute("aria-label", "Mehrtägig dezent");
+    for (const [id, name] of MEHR_ARTEN) {
+      const k = document.createElement("button");
+      k.type = "button";
+      k.className = "anlegen-reiter-knopf";
+      k.setAttribute("role", "tab");
+      k.setAttribute("aria-selected", String(id === mehrDezent));
+      k.textContent = name;
+      k.addEventListener("click", () => { waehleMehrDezent(id); zeichneFilter(); });
+      wahl.appendChild(k);
+    }
+    box.append(titel, liste, mehrTitel, wahl);
   }
   box.scrollTop = gerollt;
 }
@@ -1607,6 +1636,11 @@ function baueTagesZelle(tag, spalte, ctx) {
     text.className = "kal-balken-text";
     text.textContent = eintrag.termin.titel;
     balken.appendChild(text);
+    if (farbenDezent.has(farbSchluessel(eintrag.termin)) && (eintrag.weiterLinks || eintrag.weiterRechts)) {
+      balken.classList.add("mehr-" + mehrDezent);
+      // "Jeden Tag": der Name einmal je Tag, ueber den der Balken laeuft.
+      if (mehrDezent === "jedentag") for (let n = 1; n < spanne; n++) balken.appendChild(text.cloneNode(true));
+    }
     stapel.appendChild(balken);
   }
   zelle.appendChild(stapel);

@@ -1824,3 +1824,11 @@ html.d-gross .seiten-fenster .blatt-rechts .kopf-rund svg { width: 17px; height:
    Ende. Darunter stehen sie rechts, dort davor (Reihenfolge im HTML) - so verrutschen
    Trichter und Zahnrad in keinem Fall. */
 @media (min-width: 561px) { html #kalHeute { order: 1; } }
+
+/* Dezente Termine ueber mehrere Tage (31.12.2026): Linie, Hauch oder Name an jedem Tag. */
+:root .kal-balken.mehr-linie::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--balken-farbe); }
+:root .kal-balken.mehr-linie:not(.weiter-links)::after { left: 3px; }
+:root .kal-balken.dezent.mehr-hauch:not(.kal-balken-luecke) { background: color-mix(in srgb, var(--balken-farbe) 20%, transparent); }
+:root .kal-balken.mehr-jedentag { display: grid; grid-template-columns: repeat(var(--spanne, 1), minmax(0, 1fr)); column-gap: 10px; }
+#kalFilterBlatt .kal-mehr-wahl { display: flex; }
+#kalFilterBlatt .kal-mehr-wahl .anlegen-reiter-knopf { flex: 1; min-height: 36px; }
