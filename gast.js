@@ -33,7 +33,7 @@
 
   /* ------------------------------------------------------- Beispieldaten */
 
-  let listen, daten, gewohnheiten, logs, zeiten, laeuft, flammenModus;
+  let listen, daten, gewohnheiten, logs, zeiten, laeuft, flammenModus, termine;
 
   function liste(id, name) {
     return { id, name, rolle: "owner", istEigen: true, besitzerName: "Gast",
@@ -85,11 +85,19 @@
     }];
     laeuft = null;
     flammenModus = "absolut";
+    termine = beispielTermine();
   }
 
-  function termine() {
+  // Die Terminfarben von Google, damit die Farbauswahl im Formular gefuellt ist.
+  const PALETTE = {
+    1: "#7986cb", 2: "#33b679", 3: "#8e24aa", 4: "#e67c73", 5: "#f6bf26", 6: "#f4511e",
+    7: "#039be5", 8: "#616161", 9: "#3f51b5", 10: "#0b8043", 11: "#d50000",
+  };
+  const KALENDER_FARBE = "#0a84ff";
+
+  function beispielTermine() {
     const t = (id, titel, tag, von, bis) => ({
-      id, kalenderId: "gast-kalender", colorId: null, farbe: "#0a84ff", titel, ganztags: false,
+      id, kalenderId: "gast-kalender", colorId: null, farbe: KALENDER_FARBE, titel, ganztags: false,
       start: `${inTagen(tag)}T${von}:00`, ende: `${inTagen(tag)}T${bis}:00`,
       ort: null, serieId: null, beschreibung: null,
     });
@@ -99,6 +107,22 @@
       t("g-t3", "Teambesprechung (Beispiel)", 2, "09:00", "10:00"),
       t("g-t4", "Fußballtraining (Beispiel)", 5, "19:00", "20:30"),
     ];
+  }
+
+  // Aus dem Rumpf des Termin-Formulars (kalender.js) die Form, die die App liest.
+  // Wie bei Google ist das Ende eines ganztaegigen Termins der Folgetag.
+  // Wiederholungen gibt es im Gastmodus nicht: es steht nur der erste Termin.
+  function terminAus(id, b) {
+    const endDatum = b.endDatum || b.startDatum;
+    const folgetag = new Date(endDatum + "T12:00:00");
+    folgetag.setDate(folgetag.getDate() + 1);
+    return {
+      id, kalenderId: "gast-kalender", colorId: b.farbe || null, farbe: PALETTE[b.farbe] || KALENDER_FARBE,
+      titel: b.titel, ganztags: !!b.ganztags,
+      start: b.ganztags ? b.startDatum : `${b.startDatum}T${b.vonZeit}:00`,
+      ende: b.ganztags ? tagIso(folgetag) : `${endDatum}T${b.bisZeit}:00`,
+      ort: b.ort || null, serieId: null, beschreibung: b.notiz || null,
+    };
   }
 
   /* -------------------------------------------------------- Gewohnheiten */
@@ -210,11 +234,22 @@
         return [200, { ok: true }];
 
       case "GET google/status":
-        return [200, { moeglich: true, verbunden: true, email: "Beispiel-Kalender", schreiben: false }];
+        return [200, { moeglich: true, verbunden: true, email: "Beispiel-Kalender", schreiben: true }];
       case "GET google/termine":
-        return [200, { moeglich: true, verbunden: true, email: "Beispiel-Kalender", schreiben: false,
-                       palette: {}, kalender: [{ id: "gast-kalender", name: "Beispiel", farbe: "#0a84ff", primaer: true }],
-                       termine: termine() }];
+        return [200, { moeglich: true, verbunden: true, email: "Beispiel-Kalender", schreiben: true,
+                       palette: PALETTE, termine,
+                       kalender: [{ id: "gast-kalender", name: "Beispiel", farbe: KALENDER_FARBE, primaer: true }] }];
+      case "POST google/termin": {
+        const id = b.neueId || neueId();
+        termine = termine.filter(t => t.id !== id).concat(terminAus(id, b));
+        return [200, { ok: true, id }];
+      }
+      case "PUT google/termin":
+        termine = termine.map(t => t.id === b.id ? terminAus(b.id, b) : t);
+        return [200, { ok: true }];
+      case "DELETE google/termin":
+        termine = termine.filter(t => t.id !== b.id);
+        return [200, { ok: true }];
 
       case "GET gewohnheiten/heute":
         return [200, heuteListe(heute)];
@@ -337,6 +372,12 @@
   }
 
   function antworteAb() {
+    // Ein Server braucht immer laenger als das Laden der uebrigen Skripte, der
+    // Arbeitsspeicher nicht: ohne das Warten zeichnete die App, bevor es
+    // kalender.js gibt - "Heute" blieb leer.
+    const seiteDa = document.readyState === "loading"
+      ? new Promise(ok => document.addEventListener("DOMContentLoaded", ok, { once: true }))
+      : Promise.resolve();
     const fetchVorher = window.fetch.bind(window);
     window.fetch = async function (eingabe, optionen) {
       const istRequest = typeof Request !== "undefined" && eingabe instanceof Request;
@@ -344,6 +385,7 @@
       if (url.origin !== location.origin || !url.pathname.startsWith("/api/") || ECHT.has(url.pathname)) {
         return fetchVorher(eingabe, optionen);
       }
+      await seiteDa;
       const methode = ((optionen && optionen.method) || "GET").toUpperCase();
       let b = {};
       try { b = JSON.parse((optionen && optionen.body) || "{}") || {}; } catch (e) { /* kein JSON */ }
