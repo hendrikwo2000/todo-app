@@ -16,7 +16,7 @@
  */
 
 import { hashHex, neuesToken } from "./session.js";
-import { sendeMail, huelle, absatz, knopf, fussnote } from "./mail.js";
+import { sendeMail, huelle, absatz, knopf, fussnote, maskiere } from "./mail.js";
 
 // Sieben Tage. Der Code-Login gilt zehn Minuten, das passt hier nicht: eine
 // Willkommensmail liegt auch mal ein Wochenende ungelesen im Postfach, und
@@ -61,7 +61,7 @@ export async function sendeWillkommen(env, { name, email, url }) {
 
   const html = link
     ? huelle("Willkommen!",
-        absatz(`Hallo ${name}, dein Zugang ${zugangText} ist da.
+        absatz(`Hallo ${maskiere(name)}, dein Zugang ${zugangText} ist da.
                 Ein Klick und du bist drin — kein Passwort, kein Code.`) +
         knopf("Jetzt anmelden", link) +
         absatz(`<span style="color:#8b8e96;font-size:13px;">Der Link gilt
@@ -70,7 +70,7 @@ export async function sendeWillkommen(env, { name, email, url }) {
                 rein — Adresse eintragen, Link aus der Mail klicken.</span>`) +
         fussnote("Fragen? Antworte einfach auf diese Mail."))
     : huelle("Willkommen!",
-        absatz(`Hallo ${name}, dein Zugang ${zugangText} ist da.
+        absatz(`Hallo ${maskiere(name)}, dein Zugang ${zugangText} ist da.
                 Klick unten, gib deine Adresse ein und du bekommst einen
                 Anmeldelink — ein Passwort brauchst du nicht.`) +
         knopf(knopfText, zielUrl) +

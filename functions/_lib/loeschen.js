@@ -3,7 +3,7 @@
  * (api/auth/account.js) und von der Verwaltung (api/admin/waitlist.js).
  */
 
-import { sendeMail, huelle, absatz, fussnote } from "./mail.js";
+import { sendeMail, huelle, absatz, fussnote, maskiere } from "./mail.js";
 import { kontoFuer, widerrufe } from "./google.js";
 
 /**
@@ -127,7 +127,7 @@ export async function meldeDatenLoeschung(env, nutzer) {
     to: nutzer.email,
     subject: "Deine Daten wurden zurückgesetzt",
     html: huelle("Daten zurückgesetzt",
-      absatz(`${anrede}deine Daten in der ToDo-Liste wurden gelöscht: Bereiche, ToDos, Gewohnheiten und
+      absatz(`${maskiere(anrede)}deine Daten in der ToDo-Liste wurden gelöscht: Bereiche, ToDos, Gewohnheiten und
          Zeiten sind weg, und die Verbindung zu Google Kalender ist getrennt (der Kalender bei Google selbst
          bleibt, wie er ist). Dein Konto und deine Anmeldung bleiben bestehen.`) +
       absatz("Wiederherstellen lässt sich das nicht. Beim nächsten Öffnen der App fängst du neu an, mit einer leeren Liste und einer kurzen Einführung.") +
@@ -148,9 +148,9 @@ export async function meldeLoeschung(env, nutzer, durchAdmin) {
     // nicht zu einer endgueltigen Loeschung.
     html: huelle(durchAdmin ? "Zugang entfernt" : "Konto gelöscht",
       absatz(durchAdmin
-        ? `${anrede}dein Zugang zur ToDo-Liste wurde entfernt. Deine Bereiche,
+        ? `${maskiere(anrede)}dein Zugang zur ToDo-Liste wurde entfernt. Deine Bereiche,
            ToDos und Gewohnheiten sind damit gelöscht.`
-        : `${anrede}dein Konto bei der ToDo-Liste ist gelöscht. Deine Bereiche,
+        : `${maskiere(anrede)}dein Konto bei der ToDo-Liste ist gelöscht. Deine Bereiche,
            ToDos und Gewohnheiten wurden dabei mit entfernt.`) +
       absatz("Wiederherstellen lässt sich das nicht. Du kannst dich aber jederzeit neu auf die Warteliste eintragen.") +
       fussnote(durchAdmin

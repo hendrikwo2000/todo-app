@@ -49,19 +49,23 @@ export async function onRequestPost({ request, env }) {
     }
 
     const eintrag = await env.DB.prepare(
-      `SELECT id, code_hash, attempts FROM login_codes
+      `SELECT id, code_hash FROM login_codes
         WHERE email = ? AND expires_at > datetime('now')
         ORDER BY created_at DESC LIMIT 1`
     ).bind(email).first();
     if (!eintrag) return json({ error: "Falscher oder abgelaufener Code" }, 401);
-    if (eintrag.attempts >= 5) {
+    // Den Versuch verbuchen, BEVOR verglichen wird, und nur solange die Grenze
+    // nicht erreicht ist. Erst lesen und danach zaehlen liesse gleichzeitige
+    // Anfragen alle denselben alten Stand sehen - die Grenze gaelte dann nicht.
+    const versuch = await env.DB.prepare(
+      "UPDATE login_codes SET attempts = attempts + 1 WHERE id = ? AND attempts < 5"
+    ).bind(eintrag.id).run();
+    if (!versuch.meta.changes) {
       return json({ error: "Zu viele Versuche - fordere einen neuen Code an" }, 401);
     }
 
     const hash = await hashHex(code);
     if (!zeitgleich(hash, eintrag.code_hash)) {
-      await env.DB.prepare("UPDATE login_codes SET attempts = attempts + 1 WHERE id = ?")
-        .bind(eintrag.id).run();
       return json({ error: "Falscher oder abgelaufener Code" }, 401);
     }
 
@@ -73,7 +77,9 @@ export async function onRequestPost({ request, env }) {
     }
 
     // Verbraucht - loeschen, damit derselbe Code nicht zweimal funktioniert.
-    await env.DB.prepare("DELETE FROM login_codes WHERE id = ?").bind(eintrag.id).run();
+    // Nur wer die Zeile wirklich geloescht hat, bekommt die Sitzung.
+    const verbraucht = await env.DB.prepare("DELETE FROM login_codes WHERE id = ?").bind(eintrag.id).run();
+    if (!verbraucht.meta.changes) return json({ error: "Falscher oder abgelaufener Code" }, 401);
 
     const token = neuesToken();
     await env.DB.prepare(

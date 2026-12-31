@@ -10,6 +10,23 @@
 import { json } from "../../_lib/listen.js";
 import { nutzerOderFehler } from "../../_lib/zugang.js";
 
+// An diese Adresse schickt der Server spaeter selbst Anfragen (pruefen.js), sie
+// kommt aber vom Geraet. Deshalb nur https ohne Zugangsdaten und Sonderport -
+// so sehen die Adressen aller Push-Dienste (Google, Apple, Mozilla, Microsoft) aus.
+function zieladresseOk(endpoint) {
+  if (typeof endpoint !== "string" || endpoint.length > 2000) return false;
+  try {
+    const u = new URL(endpoint);
+    return u.protocol === "https:" && !u.port && !u.username && !u.password;
+  } catch (e) {
+    return false;
+  }
+}
+
+function schluesselOk(wert) {
+  return typeof wert === "string" && /^[A-Za-z0-9_\-+/=]{1,200}$/.test(wert);
+}
+
 export async function onRequestPost({ request, env }) {
   const { nutzerId, fehler } = await nutzerOderFehler(request, env);
   if (fehler) return fehler;
@@ -23,8 +40,7 @@ export async function onRequestPost({ request, env }) {
 
   const endpoint = body && body.endpoint;
   const keys = body && body.keys;
-  if (typeof endpoint !== "string" || !endpoint
-      || !keys || typeof keys.p256dh !== "string" || typeof keys.auth !== "string") {
+  if (!zieladresseOk(endpoint) || !keys || !schluesselOk(keys.p256dh) || !schluesselOk(keys.auth)) {
     return json({ error: "Ungueltiges Push-Abo" }, 400);
   }
 

@@ -40,7 +40,9 @@ export function istAbendlauf(jetzt = new Date()) {
  */
 export async function offeneGewohnheitenJeNutzer(env, heute) {
   const nutzer = (await env.DB.prepare(
-    "SELECT DISTINCT user_id FROM push_subscriptions"
+    `SELECT DISTINCT ps.user_id FROM push_subscriptions ps
+       JOIN users u ON u.id = ps.user_id
+      WHERE u.todo_zugang = 1`
   ).all()).results;
 
   const ergebnis = new Map();

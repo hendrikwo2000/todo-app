@@ -47,6 +47,8 @@ const RAHMEN_MAX = 4000;
 function rahmenOk(v) { return v == null || (typeof v === "string" && v.length <= RAHMEN_MAX); }
 function zeitOk(v) { return v == null || (typeof v === "string" && v.length <= 40); }
 
+function textOk(v) { return v == null || typeof v === "string"; }
+
 function vorlaufOk(v) { return v == null || (Number.isInteger(v) && v >= 0 && v <= VORLAUF_MAX); }
 
 // Zeilen aus der Datenbank in die Form, die die App kennt. Von GET (alle
@@ -291,7 +293,8 @@ export async function onRequestPut({ request, env }) {
     return json({ error: "Ungueltiges Ueber-Thema" }, 400);
   }
   if (zustand.todos.some(t => !t || typeof t.id !== "string" || typeof t.text !== "string"
-                     || !vorlaufOk(t.vorlauf))) {
+                     || !vorlaufOk(t.vorlauf) || !textOk(t.note) || !zeitOk(t.due)
+                     || !zeitOk(t.createdAt) || !zeitOk(t.completedAt))) {
     return json({ error: "Ungueltiges ToDo" }, 400);
   }
   if (unterpunkte.some(u => !u || typeof u.id !== "string" || typeof u.text !== "string"

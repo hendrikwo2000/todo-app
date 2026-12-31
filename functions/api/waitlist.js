@@ -10,7 +10,7 @@
  * oder umgangen wird, bremst das immer noch.
  */
 
-import { sendeMail, huelle, absatz, kasten, knopf, fussnote } from "../_lib/mail.js";
+import { sendeMail, huelle, absatz, kasten, knopf, fussnote, maskiere } from "../_lib/mail.js";
 import { pruefeTurnstile } from "../_lib/turnstile.js";
 import { hashHex, neuesToken } from "../_lib/session.js";
 
@@ -24,14 +24,6 @@ function json(body, status = 200) {
   });
 }
 
-// Gegen HTML-Einschleusung in der Benachrichtigungsmail: Name und Adresse
-// stammen von Fremden und landen in einem HTML-Dokument.
-function escape(text) {
-  return String(text)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: "D1-Bindung DB fehlt im Pages-Projekt" }, 500);
 
@@ -42,7 +34,9 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Ungueltiges JSON" }, 400);
   }
 
-  const name = String(body?.name || "").trim();
+  // Steuerzeichen und mehrfache Leerzeichen raus, wie beim Namen-Aendern (api/auth/account.js):
+  // der Name steht auch in Betreff und Textfassung der Mails.
+  const name = String(body?.name || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
   const email = String(body?.email || "").trim().toLowerCase();
 
   if (!name) return json({ error: "Bitte einen Namen angeben." }, 400);
@@ -117,7 +111,7 @@ export async function onRequestPost({ request, env }) {
       to: email,
       subject: "Du stehst auf der Warteliste",
       html: huelle("Du stehst auf der Warteliste",
-        absatz(`Hallo ${escape(name)}, wir haben deine Anfrage für die
+        absatz(`Hallo ${maskiere(name)}, wir haben deine Anfrage für die
                 ToDo-Liste bekommen. Sobald dein Zugang freigeschaltet ist,
                 bekommst du noch eine Mail — dann kannst du dich mit dieser
                 Adresse anmelden.`) +
@@ -140,7 +134,7 @@ export async function onRequestPost({ request, env }) {
         to: an,
         subject: `Neue Wartelisten-Anfrage: ${name}`,
         html: huelle("Neue Wartelisten-Anfrage",
-          kasten(`<strong>${escape(name)}</strong><br>${escape(email)}`) +
+          kasten(`<strong>${maskiere(name)}</strong><br>${maskiere(email)}`) +
           knopf("Freischalten", freiLink) +
           absatz(`<span style="color:#8b8e96;font-size:13px;">Der Link gilt 7 Tage.
                   Ablehnen oder später entscheiden geht in der

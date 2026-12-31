@@ -5445,3 +5445,10 @@ Plan: `docs/2026-12-31-gastmodus.md`. Meldet der Start "nicht angemeldet" (401),
 - **sw v218:** Gast-Hinweis am Handy ist eine schmale Zeile ueber die volle Breite, die beim Scrollen oben stehen bleibt; der Pflichtsatz (Datenschutz, Kontakt) steht dort ganz unten (`.gast-unten`). PC unveraendert.
 - **sw v219:** Auch der Google-Hinweis im Kalender ist am Handy eine schmale Zeile (`.gast-lang` dort ausgeblendet).
 - **sw v220:** Strich der letzten Zeitleisten-Zeile unter Heute / "Als Naechstes" ist am PC so kurz wie am Handy (design-d.css).
+
+### Absicherung 31.12.2026 (nur Server, kein sw-Hochzaehlen noetig)
+
+- **Fremder Text in HTML-Mails** immer durch `maskiere()` aus `_lib/mail.js` - `absatz()`, `kasten()` usw. setzen ihren Inhalt unveraendert ein. Namen auf der Warteliste verlieren jetzt auch Steuerzeichen.
+- **Login-Code:** Der Versuch wird verbucht, BEVOR verglichen wird (bedingtes UPDATE). Zaehlen nach dem Vergleich liesse gleichzeitige Anfragen ueber die Fuenfer-Grenze.
+- **Push-Abo:** nur https-Adressen ohne Sonderport, Schluessel nur in Base64-Zeichen. Konten ohne `todo_zugang` bekommen keine Push-Erinnerung mehr.
+- **ToDos speichern:** `note`, `due`, `createdAt`, `completedAt` werden auf Text geprueft (sonst 400).

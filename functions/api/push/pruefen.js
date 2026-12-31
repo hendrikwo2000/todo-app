@@ -84,7 +84,7 @@ async function pruefeUndSende(env, { erzwingeWhatsapp = false, erzwingeAbend = f
        JOIN board_members m ON m.user_id = u.id
        JOIN lists l ON l.board_id = m.board_id
        JOIN todos t ON t.list_id = l.id
-      WHERE t.done = 0 AND t.due IS NOT NULL AND t.due <= ?
+      WHERE u.todo_zugang = 1 AND t.done = 0 AND t.due IS NOT NULL AND t.due <= ?
       ORDER BY u.id, t.due, t.position, t.id`
   ).bind(heute).all();
 

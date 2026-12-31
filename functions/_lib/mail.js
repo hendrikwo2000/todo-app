@@ -37,6 +37,15 @@ export function huelle(ueberschrift, inhalt, akzent = "#4f63d2") {
 </html>`;
 }
 
+// Fremden Text (Namen, Adressen) fuer die HTML-Fassung einer Mail entschaerfen.
+// Pflicht fuer alles, was nicht aus dem Code selbst kommt: die Bausteine unten
+// setzen ihren Inhalt unveraendert ein. Die Textfassung braucht das nicht.
+export function maskiere(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 // Absatz in der Mail-Huelle.
 export function absatz(text) {
   return `<tr><td style="padding:18px 28px 0;font-size:14px;line-height:1.55;color:#5b5e66;">
