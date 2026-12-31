@@ -150,9 +150,8 @@ Anmeldelink statt Passwort: wer sich anmelden darf, steht in der Tabelle
 `users` — es gibt keine offene Registrierung (nur die Warteliste, siehe
 unten). Ein Konto allein reicht seit dem symmetrischen Zugangsmodell (siehe
 „Warteliste und Verwaltung") aber nicht mehr automatisch für DIESE App -
-dafür braucht es zusätzlich `todo_zugang=1`. Fehlt die Spalte noch (z. B. ein
-reines Fokus-Konto), setzt der Login-Versuch selbst sie mit — kein Umweg über
-die Warteliste nötig, siehe dort.
+dafür braucht es zusätzlich `todo_zugang=1`. Ohne ist das Konto gesperrt und
+bekommt keine Anmeldemail; freischalten kann nur die Verwaltung, siehe dort.
 
 Ablauf: Adresse eintragen → `/api/auth/request-code` verschickt über
 [Resend](https://resend.com) eine Mail mit **Link** (ein Klick, fertig) und
@@ -1224,13 +1223,16 @@ beiden Apps und ein Fokus-Schalter in der Nutzerliste. Das ist alles raus.
 `fokus_zugang` ist seit dem 21.11.2026 gelöscht (bis dahin stand sie ungelesen
 weiter da); `waitlist.quelle` bleibt und ist für neue Einträge immer `'todo'`.
 
-**Selbstbedienung bleibt für den ToDo-Zugang:** Ein Konto ohne `todo_zugang`
-(etwa ein früheres reines Fokus-Konto) holt ihn sich mit dem nächsten
-Login-Versuch still zurück — `request-code.js` und `link.js` setzen die Spalte,
-bevor sie den Code verschicken bzw. die Sitzung anlegen. In der Nutzerliste
-lässt sich `todo_zugang` jederzeit umlegen; beim eigenen Konto ist der
-Schalter gesperrt (kein hartes Aussperr-Risiko — `/admin` hängt an `role`, nicht
-an `todo_zugang` —, aber eine unnötig verwirrende Zwischenlage).
+**Gesperrt heißt gesperrt** (seit 31.12.2026, Hendriks Entscheidung): Ein Konto
+ohne `todo_zugang` kann sich nicht mehr selbst freischalten. Code anfordern,
+Code eingeben und die Warteliste antworten mit 403 (`GESPERRT_TEXT` in
+`_lib/zugang.js`), ein noch gültiger Anmeldelink führt auf `/?login=gesperrt`.
+Bis dahin setzte jeder dieser Wege die Spalte still zurück auf 1; das stammte
+aus der Zeit der getrennten Fokus-App und hebelte das Sperren aus.
+**Gesperrte finden und freischalten:** `/admin` → Filter „Gesperrt“ → Menü `···`
+bei der Person → „ToDo-Zugang“. Beim eigenen Konto ist der Schalter gesperrt:
+`/admin` hängt zwar an `role`, aber ohne `todo_zugang` klappt keine neue
+Anmeldung mehr.
 
 **Kein „ToDo-Zugang aufgeben“ mehr für Nutzer** (seit 18.10.2026, Hendriks
 Wunsch): In den Einstellungen gibt es nur noch Abmelden und Konto löschen.

@@ -9,14 +9,13 @@
  * Code, der nie kommt. Sollte es hier je eine offene Registrierung geben,
  * gehoert die generische Antwort zurueck.
  *
- * Ein Konto OHNE todo_zugang (z. B. ein reines Dashboard-Konto) bekommt hier
- * KEINE Absage mehr: der Login-Versuch selbst gilt als Freischaltung fuer
- * diese App - still, ohne eigene Meldung, genau wie ein ganz normaler Login.
- * Einmal wurde jemand ueber die Warteliste freigeschaltet, danach braucht
- * es keinen Admin mehr (siehe Kommentar bei todo_zugang in schema.sql).
+ * Ein Konto OHNE todo_zugang ist gesperrt und bekommt eine Absage (403) statt
+ * einer Mail. 403 und nicht 404, weil die App bei 404 in die Warteliste
+ * wechselt - dort kaeme ein gesperrtes Konto auch nicht weiter.
  */
 
 import { hashHex, neuesToken } from "../../_lib/session.js";
+import { GESPERRT_TEXT } from "../../_lib/zugang.js";
 import { sendeMail, huelle, absatz, kasten, knopf, fussnote } from "../../_lib/mail.js";
 
 const GUELTIG_MINUTEN = 10;
@@ -87,9 +86,7 @@ export async function onRequestPost({ request, env }) {
     if (!nutzer) {
       return json({ error: "Diese Adresse ist nicht freigeschaltet." }, 404);
     }
-    if (!nutzer.todo_zugang) {
-      await env.DB.prepare("UPDATE users SET todo_zugang = 1 WHERE id = ?").bind(nutzer.id).run();
-    }
+    if (!nutzer.todo_zugang) return json({ error: GESPERRT_TEXT }, 403);
     // Mindestabstand zwischen zwei Anforderungen fuer dieselbe Adresse -
     // verhindert, dass ein Postfach mit Code-Mails geflutet wird.
     kuerzlich = await env.DB.prepare(

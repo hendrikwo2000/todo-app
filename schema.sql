@@ -29,8 +29,9 @@
 -- in der ToDo-App aufgegangen, Gewohnheiten und Timer haengen an todo_zugang
 -- (siehe BETRIEB.md, "Gewohnheiten und Timer"). Die Spalte fokus_zugang ist
 -- seit dem 21.11.2026 geloescht (live per ALTER TABLE ... DROP COLUMN);
--- waitlist.quelle bleibt stehen. Der Rest dieses Kommentars beschreibt den
--- Stand davor.
+-- waitlist.quelle bleibt stehen. Seit dem 31.12.2026 setzt nur noch die
+-- Verwaltung todo_zugang: 0 heisst gesperrt, kein Login-Versuch hebt das auf.
+-- Der Rest dieses Kommentars beschreibt den Stand davor.
 --
 -- todo_zugang und fokus_zugang sind ZWEI EIGENE, von role unabhaengige
 -- Berechtigungen fuer je eine App auf dieser gemeinsamen Datenbank

@@ -10,10 +10,10 @@
  *
  * Bis Oktober 2026 teilte sich login_codes mit der eigenen Fokus-App; deren
  * Adresse leitet seitdem hierher weiter, auch mit einem alten Anmeldelink
- * (/api/auth/link?t=...). Genau wie beim Anfordern eines Codes
- * (request-code.js) gilt: ein
- * gueltiger Link IST der Login-Versuch, der todo_zugang gleich mit setzt -
- * kein separater "gesperrt"-Fall mehr noetig.
+ * (/api/auth/link?t=...).
+ *
+ * Ein gesperrtes Konto (todo_zugang = 0) kommt auch mit einem Link nicht mehr
+ * hinein, der vor der Sperre verschickt wurde.
  */
 
 import { hashHex, neuesToken, mitCookies, anmeldungVorbereiten, SESSION_ABLAUF_SQL } from "../../_lib/session.js";
@@ -44,13 +44,11 @@ export async function onRequestGet({ request, env }) {
     const nutzer = await env.DB.prepare("SELECT id, todo_zugang FROM users WHERE email = ?")
       .bind(eintrag.email).first();
     if (!nutzer) return weiter("/?login=fehler");
+    if (!nutzer.todo_zugang) return weiter("/?login=gesperrt");
     // Vor dem Verbrauchen pruefen: ist der Browser schon voll, bleibt der Link
     // gueltig, und man kann erst ein Konto abmelden.
     const plan = await anmeldungVorbereiten(request, env, nutzer.id);
     if (plan.zuviele) return weiter("/?login=zuviele");
-    if (!nutzer.todo_zugang) {
-      await env.DB.prepare("UPDATE users SET todo_zugang = 1 WHERE id = ?").bind(nutzer.id).run();
-    }
 
     const sitzung = neuesToken();
     await env.DB.batch([

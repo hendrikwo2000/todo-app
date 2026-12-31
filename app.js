@@ -856,10 +856,10 @@ function zeigeAnmeldeMaske({ wechseln = false, grund = null } = {}) {
             body: JSON.stringify({ email: aktuelleEmail, code: eingegeben }),
           });
           if (!res.ok) {
-            // 409: Browser hat schon die Hoechstzahl an Konten - das sagt der
-            // Server genauer als jeder Text hier.
-            setzeMeldung(res.status === 409
-              ? await serverMeldung(res, "Zu viele Konten angemeldet.")
+            // 409: Browser hat schon die Hoechstzahl an Konten, 403: Konto
+            // gesperrt - beides sagt der Server genauer als jeder Text hier.
+            setzeMeldung(res.status === 409 || res.status === 403
+              ? await serverMeldung(res, "Anmelden hat nicht geklappt.")
               : "Falscher oder abgelaufener Code.");
             code.value = "";
             code.focus();
@@ -902,7 +902,9 @@ function zeigeAnmeldeMaske({ wechseln = false, grund = null } = {}) {
           ? "Der Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an."
           : grund === "zuviele"
             ? "In diesem Browser sind schon zu viele Konten angemeldet – melde erst eins ab."
-            : "Die Anmeldung über den Link hat nicht geklappt.");
+            : grund === "gesperrt"
+              ? "Dieses Konto ist gesperrt. Wenn das ein Irrtum ist, schreib an kontakt@it-wolf.org."
+              : "Die Anmeldung über den Link hat nicht geklappt.");
         // Aus der Adresszeile nehmen, damit ein Neuladen den Hinweis nicht
         // wiederholt.
         history.replaceState(null, "", location.pathname);
@@ -5400,15 +5402,18 @@ function evtlWeiterleiten() {
   return true;
 }
 
-// /api/auth/link bei vollem Browser (Mehrkonten): man ist ja angemeldet, die
+// /api/auth/link bei vollem Browser oder gesperrtem Zweitkonto: man ist ja angemeldet, die
 // Anmeldemaske mit ihrem Hinweis kommt also gar nicht - ohne diese Zeile
 // passierte nach dem Klick auf den Link scheinbar einfach nichts.
 function meldeZuvieleKonten() {
   const url = new URL(location.href);
-  if (url.searchParams.get("login") !== "zuviele") return;
+  const grund = url.searchParams.get("login");
+  if (grund !== "zuviele" && grund !== "gesperrt") return;
   url.searchParams.delete("login");
   history.replaceState(null, "", url.pathname + url.search + url.hash);
-  snackInfo("In diesem Browser sind schon zu viele Konten angemeldet – melde erst eins ab.");
+  snackInfo(grund === "gesperrt"
+    ? "Das Konto aus dem Anmeldelink ist gesperrt."
+    : "In diesem Browser sind schon zu viele Konten angemeldet – melde erst eins ab.");
 }
 
 // ---------- Start mit dem gespeicherten Stand (seit 27.12.2026) ----------

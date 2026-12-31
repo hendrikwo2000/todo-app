@@ -15,6 +15,12 @@
 import { angemeldeterNutzer } from "./session.js";
 import { json } from "./listen.js";
 
+// Absage fuer gesperrte Konten beim Anmelden und Eintragen. Freischalten kann
+// seit dem 31.12.2026 nur noch die Verwaltung (Hendriks Entscheidung) - vorher
+// setzte jeder Login-Versuch todo_zugang selbst wieder auf 1.
+export const GESPERRT_TEXT =
+  "Dein Zugang ist gesperrt. Wenn das ein Irrtum ist, schreib an kontakt@it-wolf.org.";
+
 async function zeile(env, email) {
   const adresse = String(email || "").trim().toLowerCase();
   if (!adresse) return null;

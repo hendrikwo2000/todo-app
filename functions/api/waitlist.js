@@ -13,6 +13,7 @@
 import { sendeMail, huelle, absatz, kasten, knopf, fussnote, maskiere } from "../_lib/mail.js";
 import { pruefeTurnstile } from "../_lib/turnstile.js";
 import { hashHex, neuesToken } from "../_lib/session.js";
+import { GESPERRT_TEXT } from "../_lib/zugang.js";
 
 const MAX_NAME = 80;
 const MAX_EMAIL = 254;   // RFC-Obergrenze fuer Mailadressen
@@ -50,18 +51,12 @@ export async function onRequestPost({ request, env }) {
   if (botFehler) return json({ error: botFehler }, 400);
 
   try {
-    // Schon ein Konto? Dann gehoert die Person nicht auf die Warteliste - hat
-    // sie schon todo_zugang, einfach anmelden; sonst (z. B. weil sie den
-    // Zugang selbst aufgegeben hat) gleich freischalten, statt auf einen
-    // Admin zu warten. Der
-    // naechste Login-Versuch wuerde ohnehin genauso freischalten, siehe
-    // request-code.js - hier passiert dasselbe nur einen Schritt frueher.
+    // Schon ein Konto? Dann gehoert die Person nicht auf die Warteliste: mit
+    // todo_zugang einfach anmelden, ohne ist sie gesperrt. Dieser Endpunkt ist
+    // ohne Anmeldung erreichbar und darf deshalb nie selbst freischalten.
     const nutzer = await env.DB.prepare("SELECT id, todo_zugang FROM users WHERE email = ?").bind(email).first();
     if (nutzer) {
-      if (!nutzer.todo_zugang) {
-        await env.DB.prepare("UPDATE users SET todo_zugang = 1 WHERE id = ?").bind(nutzer.id).run();
-        return json({ ok: true, message: "Du bist wieder freigeschaltet - melde dich einfach an." });
-      }
+      if (!nutzer.todo_zugang) return json({ error: GESPERRT_TEXT }, 403);
       return json({ error: "Diese Adresse ist bereits freigeschaltet - melde dich einfach an." }, 409);
     }
 

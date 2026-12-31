@@ -6,7 +6,7 @@
  */
 
 import { hashHex, zeitgleich, neuesToken, mitCookies, anmeldungVorbereiten, MAX_KONTEN, SESSION_ABLAUF_SQL } from "../../_lib/session.js";
-import { darfRein } from "../../_lib/zugang.js";
+import { darfRein, GESPERRT_TEXT } from "../../_lib/zugang.js";
 
 function json(body, status = 200, cookies = []) {
   return new Response(JSON.stringify(body), {
@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env }) {
     // sein (selten, aber die Pruefung ist billig) - lieber hier noch einmal
     // ehrlich absagen als eine Sitzung fuer ein gesperrtes Konto anzulegen.
     if (!(await darfRein(env, email))) {
-      return json({ error: "Diese Adresse ist für die ToDo-Liste nicht freigeschaltet." }, 403);
+      return json({ error: GESPERRT_TEXT }, 403);
     }
 
     const eintrag = await env.DB.prepare(
