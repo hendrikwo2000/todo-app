@@ -5411,3 +5411,8 @@ erst, wenn es etwas zu sichern gibt.
 PC/iPad ab 700 px: "Alle ToDos" ist eine Spalte (680 px). "n erledigt" steht im Bereichskopf, Bereiche ohne
 offene ToDos sind Kapseln am Ende. `uebersichtGross()` in app.js, Stile am Ende von design-d.css.
 Handy und die Ansicht eines einzelnen Bereichs sind unveraendert.
+
+## Heute am PC wie am Handy (31.12.2026, sw v208)
+
+"Heute nichts fällig" samt "Nächstes ToDo" ist weg (auch am PC, ueberholt die Fassung vom 19.12.). "Als Nächstes"
+ist unter Heute ueberall die schlichte Handy-Zeile ohne Karte (`baueAlsNaechstes` in kalender.js).
