@@ -298,8 +298,14 @@ function dUeberZeichnen() {
   // In einer Karte wie dort: als einzelne Kaesten stiessen sie aneinander.
   const karte = document.createElement("div");
   karte.className = "tag-gruppe";
-  karte.append(...l.map(t => baueEintrag(t, true, true)));
+  for (const t of l) karte.append(baueEintrag(t, true, true), baueVerschieben(t));
   ziel.replaceChildren(karte);
+  if (l.length > 1) {
+    const alle = document.createElement("div");
+    alle.className = "schieb schieb-alle";
+    alle.appendChild(verschiebeKnopf("Alle auf heute", () => verschiebeFaellige(l, todayStr())));
+    ziel.appendChild(alle);
+  }
 }
 
 // ---------- Seitenleiste ----------

@@ -1132,7 +1132,7 @@ async function aktualisiereGoogleAbschnitt() {
       ? `Verbunden${googleAdresse ? " als " + googleAdresse : ""}. Deine Termine erscheinen im Kalender. Mit dieser älteren Verbindung kannst du noch keine anlegen – trenne sie und verbinde neu.`
       : `Verbunden${googleAdresse ? " als " + googleAdresse : ""}. Deine Termine erscheinen im Kalender. Anlegen, ändern und löschen kannst du sie hier – bei Google geschieht das nur auf deinen Klick.`)
     : "Zeigt deine Google-Termine im Kalender an und legt neue für dich an. Bei Google wird nur etwas geändert, wenn du es hier auslöst.";
-  document.getElementById("subGoogle").textContent = googleVerbunden ? "verbunden" : "nicht verbunden";
+  document.getElementById("subGoogle").textContent = window.istGast ? "Beispiel" : googleVerbunden ? "verbunden" : "nicht verbunden";
 }
 
 // ---------- Anzeige: Gewohnheiten und Timer ----------
