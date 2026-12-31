@@ -1832,3 +1832,7 @@ html.d-gross .seiten-fenster .blatt-rechts .kopf-rund svg { width: 17px; height:
 :root .kal-balken.mehr-jedentag { display: grid; grid-template-columns: repeat(var(--spanne, 1), minmax(0, 1fr)); column-gap: 10px; }
 #kalFilterBlatt .kal-mehr-wahl { display: flex; }
 #kalFilterBlatt .kal-mehr-wahl .anlegen-reiter-knopf { flex: 1; min-height: 36px; }
+
+/* Jedes X zum Schliessen ist blau, in jedem Fenster und auf jedem Geraet (31.12.2026).
+   Vorher ueberschrieben einzelne Fenster die Farbe mit Weiss. */
+:root :is(.kopf-abbrechen, .ein-schliessen) { color: var(--akzent-auf-glas, var(--accent)) !important; }
