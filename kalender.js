@@ -815,6 +815,10 @@ function zeitLabel(t) {
 
 // ---------- Zeichnen ----------
 function zeichneKalender() {
+  // "Zu heute" nur, wenn man gerade woanders ist - wie unter "Heute".
+  const jetzt = new Date();
+  document.getElementById("kalHeute").hidden = kalJahr === jetzt.getFullYear() && kalMonatNr === jetzt.getMonth()
+    && (!kalAuswahl || kalAuswahl === todayStr());
   const todos = kalenderTermine();
   const tage = nachTagen(todos);
   const tageTermine = termineNachTagen();
@@ -989,6 +993,37 @@ function setzeLeistenPlatz() {
 //
 // Seit 24.09.2026 ein Menue unter dem Trichter. Vorher schob sich eine
 // Pillenreihe zwischen Kopf und Wochentage und drueckte das Raster nach unten.
+// ---------- Farben: kraeftig oder dezent (31.12.2026) ----------
+// Hendrik: "bei mir ist Rot immer da, Blau eher nicht so stark". Dezent = nur Text mit
+// Farbpunkt statt gefuellter Balken. Je Geraet gemerkt, Schluessel ist Googles colorId
+// bzw. bei Terminen ohne eigene Farbe die Farbe des Kalenders.
+const DEZENT_KEY = kontoSchluessel("kalFarbenDezent");
+const FARB_NAMEN = { 11: "Tomate", 4: "Flamingo", 6: "Mandarine", 5: "Banane", 2: "Salbei", 10: "Basilikum",
+  7: "Pfau", 9: "Blaubeere", 1: "Lavendel", 3: "Weintraube", 8: "Graphit" };
+function ladeDezent() {
+  try { return new Set(JSON.parse(localStorage.getItem(DEZENT_KEY)) || []); } catch (e) { return new Set(); }
+}
+const farbenDezent = ladeDezent();
+const farbSchluessel = t => t.colorId ? "id:" + t.colorId : "hex:" + String(t.farbe || "").toLowerCase();
+function schalteDezent(schluessel) {
+  if (!farbenDezent.delete(schluessel)) farbenDezent.add(schluessel);
+  try { localStorage.setItem(DEZENT_KEY, JSON.stringify([...farbenDezent])); } catch (e) { /* nur dieses Mal */ }
+  zeichneKalender();
+}
+function farbZeilen() {
+  const zeilen = [];
+  for (const k of googleZustand.kalender) {
+    if (!k.farbe) continue;
+    zeilen.push({ schluessel: "hex:" + String(k.farbe).toLowerCase(), farbe: farbWert(k.farbe),
+      name: "Farbe von " + (k.primaer ? "Google Kalender" : kalenderName(k)) });
+  }
+  const palette = googleZustand.palette || {};
+  for (const id of [11, 4, 6, 5, 2, 10, 7, 9, 1, 3, 8]) {
+    if (palette[id]) zeilen.push({ schluessel: "id:" + id, farbe: farbWert(palette[id]), name: FARB_NAMEN[id] });
+  }
+  return zeilen;
+}
+
 function zeichneFilter() {
   const quellen = listen.map(b => ({
     schluessel: "liste:" + b.id, name: b.name, art: "liste",
@@ -1014,22 +1049,22 @@ function zeichneFilter() {
   kalFilterKnopf.classList.toggle("offen", filterOffen);
   kalFilterKnopf.setAttribute("aria-expanded", String(filterOffen && gibtsWas));
 
+  // Am Handy ein Blatt, am PC/iPad seit 31.12.2026 ein Fenster rechts. Die Klasse
+  // nur, solange es offen ist - "seiten-fenster" schiebt sonst den Inhalt dauerhaft.
   const zeigen = gibtsWas && filterOffen;
-  const alsBlatt = amHandyBlatt();
-  kalFilter.hidden = !zeigen || alsBlatt;
+  kalFilter.hidden = true;
+  kalFilterBlatt.classList.toggle("seiten-fenster", zeigen && !amHandyBlatt());
+  kalFilterBlatt.classList.toggle("blatt-fenster", amHandyBlatt());
   // Nur umschalten, wenn sich etwas aendert: blatt.js hoert auf "hidden".
-  if (kalFilterBlatt.hidden !== !(zeigen && alsBlatt)) kalFilterBlatt.hidden = !(zeigen && alsBlatt);
-  kalFilter.innerHTML = "";
+  if (kalFilterBlatt.hidden !== !zeigen) kalFilterBlatt.hidden = !zeigen;
   const box = kalFilterBlatt.firstElementChild;
+  const gerollt = box.scrollTop;
   box.replaceChildren();
   if (!zeigen) return;
-  let ziel = kalFilter;
-  if (alsBlatt) {
-    ziel = document.createElement("div");
-    ziel.className = "kal-filter-liste";
-    ziel.setAttribute("role", "menu");
-    box.append(blattKopf({ titel: "Filter", zu: () => { filterOffen = false; zeichneFilter(); } }).kopf, ziel);
-  }
+  const ziel = document.createElement("div");
+  ziel.className = "kal-filter-liste";
+  ziel.setAttribute("role", "menu");
+  box.append(blattKopf({ titel: "Filter", zu: () => { filterOffen = false; zeichneFilter(); } }).kopf, ziel);
 
   for (const q of quellen) {
     const an = quelleAn(q.schluessel);
@@ -1068,20 +1103,37 @@ function zeichneFilter() {
     zeile.appendChild(haken);
     ziel.appendChild(zeile);
   }
-  setzeFilterPosition();
+
+  const farben = googleZustand.verbunden ? farbZeilen() : [];
+  if (farben.length) {
+    const titel = document.createElement("h3");
+    titel.className = "kal-filter-titel";
+    titel.textContent = "Farben";
+    const liste = document.createElement("div");
+    liste.className = "kal-filter-liste";
+    for (const f of farben) {
+      const dezent = farbenDezent.has(f.schluessel);
+      const zeile = document.createElement("button");
+      zeile.type = "button";
+      zeile.className = "kal-filter-zeile kal-farb-zeile";
+      const punkt = document.createElement("span");
+      punkt.className = "kal-farb-punkt";
+      punkt.style.background = f.farbe;
+      const name = document.createElement("span");
+      name.className = "kal-filter-name";
+      name.textContent = f.name;
+      const stufe = document.createElement("span");
+      stufe.className = "kal-farb-stufe" + (dezent ? " dezent" : "");
+      stufe.textContent = dezent ? "Dezent" : "Kräftig";
+      zeile.append(punkt, name, stufe);
+      zeile.addEventListener("click", () => { schalteDezent(f.schluessel); zeichneFilter(); });
+      liste.appendChild(zeile);
+    }
+    box.append(titel, liste);
+  }
+  box.scrollTop = gerollt;
 }
 
-// Seit 19.12.2026 stehen ‹ › Trichter Heute am PC direkt hinter dem Monatsnamen
-// (Hendrik) statt am rechten Rand; das Menue haengt weiter rechtsbuendig unter dem
-// Trichter, also muss es mit. Am Handy (<= 560 px) sitzen die Knoepfe weiter rechts,
-// dort reicht die CSS-Regel (right: 0).
-function setzeFilterPosition() {
-  if (kalFilter.hidden) return;
-  if (window.innerWidth <= 560) { kalFilter.style.left = ""; kalFilter.style.right = ""; return; }
-  const rechts = kalFilterKnopf.offsetLeft + kalFilterKnopf.offsetWidth;
-  kalFilter.style.right = "auto";
-  kalFilter.style.left = Math.max(0, rechts - kalFilter.offsetWidth) + "px";
-}
 window.addEventListener("resize", () => { if (filterOffen) zeichneFilter(); });
 
 /**
@@ -1536,7 +1588,8 @@ function baueTagesZelle(tag, spalte, ctx) {
       // jede Zelle und uebertoenten die Einzeltermine. Siehe .kal-balken.serie.
       // Ausnahme: rote Serien (Tomate) bleiben volle Chips - Rot heisst bei
       // Hendrik "wichtig", das soll auch eine Serie nicht verstecken.
-      + (eintrag.termin.serieId && !istRot(eintrag.termin) ? " serie" : "")
+      + (farbenDezent.has(farbSchluessel(eintrag.termin)) ? " serie dezent"
+        : eintrag.termin.serieId && !istRot(eintrag.termin) ? " serie" : "")
       + (eintrag.termin.wartet ? " wartet" : "")
       + (spanne > 1 ? " breit" : "");
     balken.style.setProperty("--spanne", String(spanne));

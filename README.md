@@ -56,6 +56,10 @@ und jede beliebig oft mit anderen teilen.
   in den Einstellungen über **„Umbenennen"**
 - **„Löschen"** entfernt eine ganze Liste — dein Konto bleibt
 
+Am PC und iPad öffnen sich „Liste wählen“ und der Kalender-Filter als Fenster
+rechts. Im Filter lässt sich je Terminfarbe **„Kräftig“** oder **„Dezent“**
+wählen (gilt pro Gerät).
+
 **Am Handy** öffnet die Zeile **„Listen“** in den Einstellungen
 dasselbe Blatt wie der **Stift** in „Liste wählen“. Dort lassen sich die Listen
 am Griff umsortieren und neue anlegen (**„Neue Liste …“**). Ein Tipp auf eine

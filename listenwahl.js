@@ -163,23 +163,14 @@ function lwNeuHtml() {
 
 function lwInhaltHtml() {
   const zeilen = listen.map(lwZeile).join("");
-  const spalten = lwBearb && lwOffen === "pop"
-    ? '<div class="lw-spalten"><span class="lw-sp-sw">In Heute</span><span class="lw-sp-mehr"></span></div>'
-    : "";
-  if (lwOffen === "blatt") {
-    // Kopf wie in den anderen Blaettern: ✕ links, Titel mittig, rechts Stift oder ✓.
-    const rechts = lwBearb
-      ? `<button type="button" class="kopf-rund kopf-ok" aria-label="Fertig" title="Fertig" data-a="bearb-ende">${BLATT_HAKEN}</button>`
-      : `<button type="button" class="kopf-rund" aria-label="Bearbeiten" title="Bearbeiten" data-a="bearb">${symbolSvg("stift")}</button>`;
-    const kopf = `<div class="blatt-kopf"><div class="blatt-links"><button type="button" class="kopf-rund kopf-abbrechen" aria-label="Schließen" data-a="zu">${BLATT_KREUZ}</button></div>`
-      + `<span class="blatt-titel">${lwBearb ? "Listen bearbeiten" : "Liste wählen"}</span>`
-      + `<div class="blatt-rechts">${rechts}</div></div>`;
-    return `${kopf}${spalten}<div class="lw-karte lw-liste">${zeilen}</div><div class="lw-karte">${lwNeuHtml()}</div>`;
-  }
-  const kopf = lwBearb
-    ? '<span>Listen bearbeiten</span><button type="button" class="lw-text-knopf fett" data-a="bearb-ende" aria-label="Fertig" title="Fertig">' + BLATT_HAKEN + '</button>'
-    : '<span>Liste wählen</span><button type="button" class="lw-text-knopf" data-a="bearb" aria-label="Bearbeiten" title="Bearbeiten">' + symbolSvg("stift") + '</button>';
-  return `<div class="lw-kopf">${kopf}</div>${spalten}<div class="lw-liste">${zeilen}</div><hr>${lwNeuHtml()}`;
+  // Kopf wie in den anderen Blaettern: ✕ links, Titel mittig, rechts Stift oder ✓.
+  const rechts = lwBearb
+    ? `<button type="button" class="kopf-rund kopf-ok" aria-label="Fertig" title="Fertig" data-a="bearb-ende">${BLATT_HAKEN}</button>`
+    : `<button type="button" class="kopf-rund" aria-label="Bearbeiten" title="Bearbeiten" data-a="bearb">${symbolSvg("stift")}</button>`;
+  const kopf = `<div class="blatt-kopf"><div class="blatt-links"><button type="button" class="kopf-rund kopf-abbrechen" aria-label="Schließen" data-a="zu">${BLATT_KREUZ}</button></div>`
+    + `<span class="blatt-titel">${lwBearb ? "Listen bearbeiten" : "Liste wählen"}</span>`
+    + `<div class="blatt-rechts">${rechts}</div></div>`;
+  return `${kopf}<div class="lw-karte lw-liste">${zeilen}</div><div class="lw-karte">${lwNeuHtml()}</div>`;
 }
 
 function lwZeichnen() {
@@ -201,41 +192,24 @@ function lwZeichnen() {
 }
 
 // ---------- Auf- und zumachen ----------
-function lwPlatzieren() {
-  const pop = lwHuelle && lwHuelle.querySelector(".lw-pop");
-  if (!pop) return;
-  if (!lwAnker || !lwAnker.isConnected) lwAnker = document.querySelector(".lw-anker");
-  if (!lwAnker) return;
-  // Erst nach links oben stellen und messen, wo der Koordinatenursprung des Fensters liegt -
-  // dann stimmt die Rechnung, egal ob body oder html der Bezug ist.
-  pop.style.left = "0px";
-  pop.style.top = "0px";
-  const o = pop.getBoundingClientRect();
-  const r = lwAnker.getBoundingClientRect();
-  const links = Math.min(Math.max(r.left - 10, 8), innerWidth - pop.offsetWidth - 8);
-  pop.style.left = (links - o.left) + "px";
-  pop.style.top = (r.bottom + 8 - o.top) + "px";
-}
-
+// Am Handy ein Blatt wie die anderen (Griff, Stufen und Wischen macht blatt.js), am PC/iPad
+// seit 31.12.2026 ein Fenster rechts wie in den Einstellungen.
+let lwDraussenAb = () => {};
 function lwOeffnen(anker, nurBearb) {
   if (lwOffen) { lwSchliessen(); return; }
   lwBearb = lwNurBearb = !!nurBearb; lwMenue = lwUmb = lwLoesch = null; lwNeu = false;
   lwAnker = anker;
   const klein = dKlein();
-  lwOffen = klein ? "blatt" : "pop";
+  lwOffen = "blatt";
   const huelle = document.createElement("div");
-  // Am Handy ein Blatt wie die anderen: Griff, Stufen, Wischen und das Hinausgleiten
-  // macht blatt.js.
-  huelle.className = klein ? "lw-huelle admin-popup blatt-fenster lw-fenster" : "lw-huelle";
-  huelle.innerHTML = klein
-    ? '<div class="admin-popup-box lw-blatt" role="dialog" aria-label="Liste wählen"><div class="lw-inhalt"></div></div>'
-    : '<div class="lw-pop" role="dialog" aria-label="Liste wählen"><div class="lw-inhalt"></div></div>';
+  huelle.className = "lw-huelle admin-popup lw-fenster " + (klein ? "blatt-fenster" : "seiten-fenster");
+  huelle.innerHTML = '<div class="admin-popup-box lw-blatt" role="dialog" aria-label="Liste wählen"><div class="lw-inhalt"></div></div>';
   document.body.appendChild(huelle);
   lwHuelle = huelle;
   huelle.addEventListener("click", lwKlick);
   huelle.addEventListener("keydown", lwTaste);
   lwZeichnen();
-  if (!klein) lwPlatzieren();
+  lwDraussenAb = klein ? () => {} : klickDraussenSchliesst(huelle, lwSchliessen);
   lwAriaSetzen(true);
 }
 
@@ -245,6 +219,7 @@ function lwSchliessen() {
   lwOffen = false; lwHuelle = null; lwBearb = false;
   lwMenue = lwUmb = lwLoesch = null; lwNeu = false; lwZieht = null;
   lwAriaSetzen(false);
+  lwDraussenAb();
   huelle.remove();
 }
 
@@ -461,23 +436,16 @@ document.addEventListener("keydown", e => {
   else lwSchliessen();
 }, true);
 
-// Den Anker anklicken oeffnet/schliesst; ein Klick ausserhalb des Fensters (nur PC - am Handy
-// deckt der Schleier alles ab) macht es zu. Der Pfad statt e.target: der Klick im Fenster
-// baut dessen Inhalt neu, e.target waere dann schon abgehaengt.
+// Den Anker anklicken oeffnet/schliesst.
 document.addEventListener("click", e => {
   const k = e.target.closest(".lw-anker");
-  if (k) { lwOeffnen(k); return; }
-  if (lwOffen !== "pop") return;
-  const pfad = e.composedPath();
-  if (pfad.some(n => n.classList && n.classList.contains("lw-pop"))) return;
-  lwSchliessen();
+  if (k) lwOeffnen(k);
 });
 
 window.addEventListener("resize", () => {
   if (!lwOffen) return;
   // Die Tastatur am Handy aendert die Hoehe - nur ein Wechsel zwischen PC- und Handy-Form zaehlt.
-  if ((lwOffen === "blatt") !== dKlein()) lwSchliessen();
-  else if (lwOffen === "pop") lwPlatzieren();
+  if (lwHuelle.classList.contains("blatt-fenster") !== dKlein()) lwSchliessen();
 });
 
 // ---------- Reihenfolge ziehen ----------

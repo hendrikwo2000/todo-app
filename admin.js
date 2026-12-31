@@ -113,6 +113,7 @@ function nutzerZeile(n, istIch) {
   datum.append(tagZeile, el("span", "vw-datum-zeit", wann.zeit));
 
   const mehr = el("button", "vw-punkte", "···");
+  mehr.dataset.id = n.id;
   mehr.type = "button";
   mehr.setAttribute("aria-label", `Mehr zu ${n.name || n.email}`);
   mehr.setAttribute("aria-haspopup", "menu");
@@ -180,6 +181,7 @@ function frage({ titel, text, okText, gefahr = false }) {
     ab.addEventListener("click", () => schliess(false));
     overlay.addEventListener("click", e => { if (e.target === overlay) schliess(false); });
 
+    if (amHandy()) alsBlatt(box, () => schliess(false));
     document.body.appendChild(overlay);
     (gefahr ? ab : ok).focus();
   });
@@ -198,6 +200,45 @@ function fensterKopf(titel, zu) {
   const k = el("div", "vw-kopf");
   k.append(zu, titel);
   return k;
+}
+
+// Das Blatt am Handy wie in der App (blatt.js): Griff oben, es oeffnet etwas ueber der
+// halben Hoehe, laesst sich nach oben ganz aufziehen und nach unten wegwischen.
+function alsBlatt(box, zu) {
+  box.classList.add("vw-zugblatt");
+  box.prepend(el("div", "vw-griff"));
+  let z = null;
+  box.addEventListener("touchstart", e => {
+    z = e.touches.length === 1
+      ? { y: e.touches[0].clientY, hoch: box.offsetHeight, t: e.timeStamp, ly: e.touches[0].clientY, tempo: 0, an: false }
+      : null;
+  }, { passive: true });
+  box.addEventListener("touchmove", e => {
+    if (!z) return;
+    const y = e.touches[0].clientY, dy = y - z.y;
+    if (!z.an) {
+      if (Math.abs(dy) < 6) return;
+      // Ist der Inhalt schon gescrollt, gehoert der Zug dem Scrollen.
+      if (box.scrollTop > 0) { z = null; return; }
+      z.an = true;
+      box.style.transition = "none";
+    }
+    e.preventDefault();
+    z.tempo = (y - z.ly) / Math.max(1, e.timeStamp - z.t);
+    z.ly = y; z.t = e.timeStamp;
+    box.style.height = Math.max(80, Math.min(window.innerHeight - 40, z.hoch - dy)) + "px";
+  }, { passive: false });
+  const los = () => {
+    if (!z || !z.an) { z = null; return; }
+    const mitte = window.innerHeight * .58;
+    const ziel = box.offsetHeight - z.tempo * 200;   // wohin der Schwung traegt
+    z = null;
+    box.style.transition = "";
+    if (ziel < mitte * .7) { box.style.height = ""; zu(); }
+    else box.style.height = ziel > (mitte + window.innerHeight) / 2 ? (window.innerHeight - 40) + "px" : "";
+  };
+  box.addEventListener("touchend", los);
+  box.addEventListener("touchcancel", los);
 }
 
 // Jede Aktion hat ihren eigenen Text. wer = "Name (adresse)", damit klar ist, um wen es geht.
@@ -315,7 +356,9 @@ async function bearbeite(id, aktion, steuerEl, extra = {}, person = {}) {
     } else {
       melde("Abgelehnt.");
     }
-    laden();
+    await laden();
+    // Nach Admin oder Zugang steht die Person wieder da, mit dem neuen Stand.
+    if (aktion === "rolle" || aktion === "todo") nutzerEl.querySelector(`.vw-punkte[data-id="${id}"]`)?.click();
   } catch (e) {
     melde("Server nicht erreichbar.");
     steuerEl.disabled = false;
@@ -363,7 +406,8 @@ function oeffneMenue(n, istIch, ausloeser) {
       b.append(el("span", "vw-haken", opt.haken ? "✓" : ""));
     }
     b.disabled = istIch;
-    b.addEventListener("click", () => { schliesseMenue(false); opt.tun(); });
+    // Das Fenster bleibt stehen: ✕ in der Rueckfrage fuehrt zur Person zurueck.
+    b.addEventListener("click", () => opt.tun());
     karte.append(b);
   };
   punkt("Administrator", { haken: n.role === "admin",
@@ -384,9 +428,11 @@ function oeffneMenue(n, istIch, ausloeser) {
     dunkel = el("div", "vw-dunkel");
     dunkel.addEventListener("click", () => schliesseMenue(true));
   }
+  if (handy) alsBlatt(menue, () => schliesseMenue(false));
   document.body.append(...(dunkel ? [dunkel, menue] : [menue]));
 
   const aufTaste = e => {
+    if (document.querySelector(".vw-frage")) return;   // die Rueckfrage liegt darueber
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); schliesseMenue(true); return; }
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     const frei = [...menue.querySelectorAll(".vw-punkt:not(:disabled)")];
@@ -395,7 +441,10 @@ function oeffneMenue(n, istIch, ausloeser) {
     const i = frei.indexOf(document.activeElement);
     frei[(i + (e.key === "ArrowDown" ? 1 : frei.length - 1)) % frei.length].focus();
   };
-  const aufDruck = e => { if (!menue.contains(e.target) && e.target !== ausloeser) schliesseMenue(false); };
+  const aufDruck = e => {
+    if (e.target.closest?.(".vw-frage, .snackbar")) return;
+    if (!menue.contains(e.target) && e.target !== ausloeser) schliesseMenue(false);
+  };
   document.addEventListener("keydown", aufTaste, true);
   document.addEventListener("pointerdown", aufDruck, true);
 

@@ -567,8 +567,8 @@ html.d-gross #timerPopup .admin-popup-box.timer-box {
 
 /* ====================================================================
    Listenwahl am Titel (12.12.2026, dritte Runde) - listenwahl.js.
-   Titel/Seitenleisten-Ueberschrift = Knopf mit Pfeil; PC/iPad: Fenster am Titel
-   (.lw-pop), Handy: Blatt von unten (.lw-blatt). Bearbeiten-Modus mit Griff,
+   Titel/Seitenleisten-Ueberschrift = Knopf mit Pfeil; PC/iPad: Fenster rechts,
+   Handy: Blatt von unten (beides .lw-blatt). Bearbeiten-Modus mit Griff,
    Schalter "In Heute" und ···-Menue je Zeile.
    ==================================================================== */
 .lw-anker {
@@ -584,20 +584,8 @@ html.d-gross #timerPopup .admin-popup-box.timer-box {
 html.d-klein .d-titel .lw-anker { max-width: 60vw; }
 @media (hover: hover) { .lw-anker:hover .lw-pfeil { stroke: var(--accent); } .lw-seitenknopf:hover { color: var(--text); } }
 
-.lw-pop {
-  position: absolute; z-index: 110; width: 420px; max-width: calc(100vw - 16px); padding: 6px;
-  border-radius: 16px; background: var(--row); box-shadow: var(--schatten-gross);
-  animation: lw-ein .16s ease-out;
-}
-:root[data-theme="dark"] .lw-pop { background: #2c2c2e; }
-@keyframes lw-ein { from { opacity: 0; transform: translateY(-4px) scale(.985); } }
-.lw-pop hr { border: 0; border-top: .5px solid var(--line); margin: 5px 8px; }
-.lw-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; padding: 8px 12px 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .lw-text-knopf { flex: none; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14.5px; font-weight: 500; cursor: pointer; }
 .lw-text-knopf.fett { font-weight: 600; }
-.lw-spalten { display: flex; justify-content: flex-end; gap: 6px; padding: 2px 4px 2px 0; font-size: 11.5px; font-weight: 600; color: var(--muted); }
-.lw-sp-sw { width: 44px; display: flex; justify-content: center; white-space: nowrap; }
-.lw-sp-mehr { width: 30px; }
 
 .lw-liste { position: relative; }
 .lw-zeile { position: relative; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 4px 0 2px; border-radius: 10px; transition: transform .16s; }
@@ -653,7 +641,6 @@ input.lw-feld { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border: 0;
 .admin-popup-box.lw-blatt { text-align: left; }
 .lw-weiter { flex: none; margin-left: auto; color: var(--muted); font-size: 22px; line-height: 1; }
 .lw-blatt > .lw-inhalt { flex-shrink: 0; }
-.lw-blatt .lw-spalten { padding-right: 12px; }
 .lw-karte { margin-bottom: 12px; border-radius: 14px; background: var(--row); }
 .lw-karte.lw-liste { padding: 2px 0; }
 .lw-blatt .lw-zeile { min-height: 54px; padding: 0 8px 0 4px; border-radius: 0; }
@@ -1809,3 +1796,29 @@ html.d-gross :is(#gewFenster, #zeitFenster, #hilfeFenster) :is(.ein-reiter, .ein
 }
 /* Am Handy liegen sie auch ueber dem Zeit-Blatt, aus dem man sie oeffnet. */
 html.d-klein :is(#gewFenster, #zeitFenster, #hilfeFenster) { z-index: 116 !important; }
+
+html:root #kalHeute[hidden] { display: none !important; }
+
+/* Fenster rechts mit ✓ oder Stift rechts oben (Liste umbenennen, Listenwahl). */
+html.d-gross .seiten-fenster .blatt-rechts { margin-left: auto; display: flex; gap: 8px; }
+html.d-gross .seiten-fenster:not(.bereich-fenster, .thema-fenster) .blatt-kopf .blatt-rechts .kopf-rund {
+  display: grid !important; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--fuellung); color: var(--accent); cursor: pointer;
+}
+html.d-gross .seiten-fenster:not(.bereich-fenster, .thema-fenster) .blatt-kopf .blatt-rechts .kopf-ok { background: var(--accent); color: #fff; }
+html.d-gross .seiten-fenster:not(.bereich-fenster, .thema-fenster) .blatt-kopf .blatt-rechts .kopf-ok:is(:disabled, .haken-grau) {
+  background: var(--fuellung) !important; color: var(--muted) !important; cursor: default;
+}
+html.d-gross .seiten-fenster .blatt-rechts .kopf-rund svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Kalender-Filter: Farben kraeftig oder dezent. */
+#kalFilterBlatt .admin-popup-box { overflow-y: auto; }
+#kalFilterBlatt .admin-popup-box > * { flex-shrink: 0; }
+.kal-filter-titel { margin: 14px 4px 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--muted); text-align: left; }
+#kalFilterBlatt .kal-farb-punkt { flex: none; width: 14px; height: 14px; border-radius: 50%; margin: 0 2px; }
+.kal-farb-stufe { flex: none; margin-left: auto; font-size: 15px; color: var(--accent); }
+.kal-farb-stufe.dezent { color: var(--muted); }
+.kal-balken.dezent:not(.kal-balken-luecke) .kal-balken-text::before {
+  content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 3px; border-radius: 50%;
+  background: var(--balken-farbe, var(--muted)); vertical-align: middle;
+}

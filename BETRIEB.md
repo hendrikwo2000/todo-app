@@ -36,7 +36,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v200`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v201`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -138,7 +138,7 @@ mitnehmen.
 
 ### Noch nicht am echten iPhone bestätigt
 
-Der Einstellungs-Umbau vom 31.12. (v198–v200, samt Verwaltung) wurde nur im Browser in PC-, iPad- und
+Der Einstellungs-Umbau vom 31.12. (v198–v201, samt Verwaltung) wurde nur im Browser in PC-, iPad- und
 Handy-Größe geprüft.
 
 Die Blatt-Fenster vom 27./28.12. (v190–v195) wurden mit Playwright/Chromium
@@ -5392,3 +5392,16 @@ erst, wenn es etwas zu sichern gibt.
   der Bereich einen Kopiertext fuer alle, zeigt das Fenster keine eigenen Felder.
 * "‹ Einstellungen" / "‹ Zeit" sind blauer Text wie "Zur Liste" (Ende von
   design-d.css). Die runden ✕ der grossen Fenster am Handy bleiben.
+
+## Listenwahl und Filter rechts, Kalenderfarben, Verwaltung als Blatt (31.12.2026, sw v201)
+
+* PC/iPad: „Liste wählen“ und der Kalender-Filter sind `seiten-fenster`; das
+  Aufklappmenue (`.lw-pop`) gibt es nicht mehr. Fenster rechts zeigen ✓ und Stift
+  wieder (`.blatt-rechts`, design-d.css).
+* Kalenderfarben „Kräftig“ / „Dezent“: je `colorId` bzw. Kalenderfarbe, nur auf
+  diesem Geraet (`localStorage`, `kalFarbenDezent`). Ohne Google-Verbindung fehlt
+  die Gruppe.
+* „Zu heute“ im Kalender nur, wenn man woanders ist.
+* Verwaltung am Handy: `alsBlatt()` in admin.js bildet das Blatt der App nach
+  (blatt.js haengt an app.js und laeuft dort nicht). Unter der Rueckfrage bleibt
+  das Fenster der Person bestehen; nach Admin/Zugang steht es wieder offen.
