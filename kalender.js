@@ -3679,7 +3679,10 @@ function baueGoogleVerbinden() {
   k.type = "button";
   k.className = "btn klein google-btn kal-google-verbinden";
   k.innerHTML = `<span class="google-g" aria-hidden="true">${GOOGLE_G_SVG}</span>Mit Google verbinden`;
-  k.addEventListener("click", () => { location.href = kontoAdresse("/api/google/start"); });
+  k.addEventListener("click", () => {
+    if (window.gastSperre?.("Melde dich an, um deinen Google Kalender zu verbinden.")) return;
+    location.href = kontoAdresse("/api/google/start");
+  });
   return k;
 }
 

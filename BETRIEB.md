@@ -5425,3 +5425,15 @@ ToDos ohne Bereich stehen zuletzt als Zeile "Ohne Bereich" (vorher loses "Erledi
 
 Nachtrag sw v211: die Tageskarte im Kalender ist am PC wie am Handy (Termine oben, keine leeren Abschnitte,
 freier Tag nur "Frei").
+
+
+## Gastmodus: erst ausprobieren, dann anmelden (seit 31.12.2026, sw v212)
+
+Plan: `docs/2026-12-31-gastmodus.md`. Meldet der Start "nicht angemeldet" (401), kennt der Browser kein Konto und traegt die Adresse kein `?weiter=`, `?login=`, `?beitreten=` oder `?google=`, ruft `loadState()` `gastStart()` (`gast.js`): echte App, Beispieldaten.
+
+- `gast.js` beantwortet alle `/api/`-Aufrufe aus dem Arbeitsspeicher; nur Anmeldung und Warteliste gehen an den Server (`ECHT`). Unbekannte Aufrufe: 403, bei Schreibversuchen geht die Anmeldemaske auf. **Ein neuer Endpunkt, den ein Gast benutzen soll, braucht dort einen Fall in `beantworte()`**, sonst kommt "Dafuer brauchst du ein Konto".
+- localStorage schreibt im Gastmodus nur in den Arbeitsspeicher; vor dem Neuladen nach der Anmeldung stellt `gastEnde()` das zurueck.
+- Stellen, die die Seite verlassen oder ohne `fetch` ein Konto brauchen, rufen `window.gastSperre(grund)` (Google-Verbinden) bzw. stehen in `sperreEinstellungen()` (Konto, Benachrichtigungen, Google).
+- Die Gewohnheiten-Regeln sind dort stark vereinfacht (Flamme = Zahl gruener Tage).
+- Band oben mit "Behalten"/"Anmelden", Zweck der App und Datenschutz-Link (Google verlangt beides auf der Startseite); eigener Kasten im Kalender.
+- Lokal testen: ohne Sitzungscookie `http://127.0.0.1:8790/` oeffnen.

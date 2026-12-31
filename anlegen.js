@@ -196,7 +196,10 @@ const anlegenGoogleHinweis = document.getElementById("anlegenGoogleHinweis");
 const anlegenGoogleText = document.getElementById("anlegenGoogleText");
 const anlegenGoogleKnopf = document.getElementById("anlegenGoogleKnopf");
 anlegenGoogleKnopf.innerHTML = '<span class="google-g" aria-hidden="true">' + GOOGLE_G_SVG + '</span>Mit Google verbinden';
-anlegenGoogleKnopf.addEventListener("click", () => { location.href = kontoAdresse("/api/google/start"); });
+anlegenGoogleKnopf.addEventListener("click", () => {
+    if (window.gastSperre?.("Melde dich an, um deinen Google Kalender zu verbinden.")) return;
+    location.href = kontoAdresse("/api/google/start");
+  });
 
 function waehleAnlegenArt(art) {
   // Termin: das volle Formular uebernimmt (kalender.js), mit dem, was schon

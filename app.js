@@ -509,7 +509,7 @@ function login(optionen) {
   return anmeldungLaeuft;
 }
 
-function zeigeAnmeldeMaske({ wechseln = false } = {}) {
+function zeigeAnmeldeMaske({ wechseln = false, grund = null } = {}) {
   return new Promise(resolve => {
     const overlay  = document.getElementById("lock");
     const form     = document.getElementById("lockForm");
@@ -561,6 +561,13 @@ function zeigeAnmeldeMaske({ wechseln = false } = {}) {
     // App-Zustand am Konto haengen. Sonst wie immer: Maske zu, weiter.
     const fertig = (daten) => {
       hoerAufZuWarten();
+      // Aus dem Gastmodus angemeldet: neu laden, dann kommen die echten Daten.
+      if (window.istGast) {
+        window.gastEnde();
+        if (daten && daten.mehrere && daten.konto) kontoWaehlen(daten.konto);
+        location.reload();
+        return;
+      }
       if (daten && daten.mehrere && daten.konto) {
         kontoWaehlen(daten.konto);
         location.reload();
@@ -679,6 +686,13 @@ function zeigeAnmeldeMaske({ wechseln = false } = {}) {
       // geladene Liste) ganz raus.
       zurueck.hidden = !dazu;
       zurueck.onclick = mitAuswahl ? zeigeAuswahl : schliessen;
+      zurueck.textContent = "Zurück";
+      // Als Gast fuehrt die Maske jederzeit zurueck zum Ausprobieren.
+      if (window.istGast) {
+        zurueck.hidden = false;
+        zurueck.textContent = "Weiter ausprobieren";
+        if (grund) document.getElementById("lockHint").textContent = grund;
+      }
       setzeMeldung("");
       overlay.classList.remove("hidden");
       email.focus();
@@ -2664,7 +2678,12 @@ async function loadState() {
       if (e === FRIST_ABGELAUFEN) spaeteStartAntwort(anfrage, aenderungen);
       return;
     }
-    if (res.status === 401) { await login(); continue; }
+    if (res.status === 401) {
+      // Noch nie angemeldet: erst ausprobieren lassen (gast.js).
+      if (window.gastStart && await window.gastStart()) continue;
+      await login();
+      continue;
+    }
     if (res.status === 403) {
       // Angemeldet, aber kein todo_zugang (z. B. gerade selbst aufgegeben) -
       // ein zweiter Anmeldeversuch mit derselben
@@ -5236,6 +5255,7 @@ if (pushSwitch) pushSwitch.addEventListener("change", schaltePushUm);
 // Zustimmungsdialog braucht einen echten Seitenwechsel). Zurueck kommt der
 // Browser auf "/?google=...", siehe unten.
 document.getElementById("googleVerbinden").addEventListener("click", () => {
+  if (window.gastSperre?.("Melde dich an, um deinen Google Kalender zu verbinden.")) return;
   location.href = kontoAdresse("/api/google/start");
 });
 
