@@ -1864,3 +1864,7 @@ html:root.d-gross:not(.d-ein-bereich) .column.ohne-leer .col-title::before {
 .gast-kalender { flex: none; margin: 8px 8px 4px; }
 .gast-fuss { margin: 6px 4px 0; font-size: 12px; color: var(--muted); }
 .gast-fuss a { color: inherit; }
+
+/* Die Anmeldemaske liegt ueber allem: die Einstellungen am PC (z 3000) deckten
+   sie zu, als Gast kam man dort ueber "Gast" nicht mehr zurueck ins Konto. */
+#lock { z-index: 4000; }

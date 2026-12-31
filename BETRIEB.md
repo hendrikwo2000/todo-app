@@ -5438,3 +5438,4 @@ Plan: `docs/2026-12-31-gastmodus.md`. Meldet der Start "nicht angemeldet" (401),
 - Band oben mit "Behalten"/"Anmelden", Zweck der App und Datenschutz-Link (Google verlangt beides auf der Startseite); eigener Kasten im Kalender.
 - **Freiwillig Gast (sw v213):** "Konto wechseln" > "Als Gast weitermachen" setzt `sessionStorage.gast` und laedt neu; `gast.js` schaltet dann schon vor `app.js` um. Gilt nur fuer diesen Tab, die Konten bleiben angemeldet; zurueck ueber "Anmelden" > Konto antippen. Deshalb liest ein Gast aus dem echten localStorage nur `theme` - nie den Zwischenspeicher eines Kontos.
 - Lokal testen: ohne Sitzungscookie `http://127.0.0.1:8790/` oeffnen.
+- **Anmeldemaske ueber den Einstellungen (sw v214):** `#lock` hat z-index 4000. Vorher lag sie am PC unter der Einstellungsseite (3000) - sichtbar "aktiv" laut Klasse, aber nicht bedienbar. Beim Testen die Sichtbarkeit mit `elementFromPoint` oder Bild pruefen, nicht nur `.hidden`.
