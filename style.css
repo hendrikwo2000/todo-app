@@ -1772,8 +1772,17 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
    Fokus-Modus dem Gewohnheiten- bzw. Timer-Bereich. */
 .kal-wochentage[hidden], .kal-raster[hidden] { display: none; }
 
+/* Grosser Bildschirm (seit 31.12.2026): dort sind die Tageszellen ueber 100 px
+   breit, 12 px Schrift schneidet also nichts zusaetzlich ab. Darunter bleiben
+   10 px, sonst passten weniger Buchstaben hinein. kalender.js liest --kal-zeile. */
+@media (min-width: 1500px) {
+  html.d-gross .kalender { --kal-schrift: 12px; --kal-zeile: 19px; }
+  html.d-gross .kal-kw { font-size: 11px; }
+}
+
 /* Bewusst zurueckhaltend: die Wochenzahl ist Orientierung am Rand, keine
-   Information, die mit den Tagen um Aufmerksamkeit konkurrieren soll. */
+   Information, die mit den Tagen um Aufmerksamkeit konkurrieren soll. Leise
+   macht sie die graue Farbe; blasser (frueher .65) war sie kaum lesbar. */
 .kal-kw {
   display: flex;
   align-items: flex-start;
@@ -1784,7 +1793,6 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   font-size: 10px;
   font-weight: 500;
   color: var(--muted);
-  opacity: .65;
   font-variant-numeric: tabular-nums;
 }
 .kal-kw-kopf { font-size: 9px; letter-spacing: .03em; align-items: center; padding-top: 0; }
@@ -1843,7 +1851,7 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
 /* Gilt fuer ueberfaellige UND heute faellige Tage - beides ist "da liegt was
    an". Die blaue Umrandung von .heute bleibt daneben stehen und trennt
    weiterhin heute von gestern. */
-.kal-tag.faellig .kal-zahl { color: var(--red); font-weight: 700; }
+.kal-tag.faellig .kal-zahl { color: var(--rot-text); font-weight: 700; }
 .kal-zahl { line-height: 1; text-align: center; }
 
 /* Tage des Vor- und Folgemonats in den Randzellen (seit 19.10.2026): da, aber
@@ -1888,6 +1896,9 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
    (bei nur einer Quelle gibt es nichts zu waehlen). */
 .kal-filter-knopf { display: inline-flex; align-items: center; padding: 5px 7px; }
 .kal-filter-knopf[hidden] { display: none; }
+/* Unsichtbar groesseres Tippfeld; rechts nichts, dort sitzt das Zahnrad. */
+.kal-filter-knopf { position: relative; }
+.kal-filter-knopf::before { content: ""; position: absolute; inset: -10px 0 -10px -8px; }
 /* Aufgeklappt wie der Monatsname, wenn dessen Rad offen steht. */
 .kal-filter-knopf.offen { color: var(--accent); background: var(--accent-soft); }
 /* Etwas ist abgewaehlt - das muss man auch bei zugeklapptem Filter sehen,
@@ -1913,9 +1924,9 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   display: flex;
   align-items: center;
   gap: 3px;
-  height: 15px;
-  font-size: 10px;
-  line-height: 15px;
+  height: var(--kal-zeile, 15px);
+  font-size: var(--kal-schrift, 10px);
+  line-height: var(--kal-zeile, 15px);
   text-align: left;
   color: var(--text);
 }
@@ -1925,8 +1936,8 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .kal-tag-mehr {
-  height: 15px; line-height: 15px;
-  font-size: 10px; font-weight: 600; color: var(--muted);
+  height: var(--kal-zeile, 15px); line-height: var(--kal-zeile, 15px);
+  font-size: var(--kal-schrift, 10px); font-weight: 600; color: var(--muted);
   padding-left: 3px;
   text-align: left;
 }
@@ -2214,7 +2225,7 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
   position: relative;
   z-index: 1;
   flex: none;
-  height: 15px;
+  height: var(--kal-zeile, 15px);
   width: calc(var(--spanne, 1) * 100% + (var(--spanne, 1) - 1) * 10px);
   border-radius: 3px;
   border-left: 3px solid var(--balken-farbe);
@@ -2259,8 +2270,8 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
    gewonnene Pixel je Seite ist bei schmalen Zellen ein Buchstabe mehr. */
 .kal-balken-text {
   display: block;
-  font-size: 10px;
-  line-height: 15px;
+  font-size: var(--kal-schrift, 10px);
+  line-height: var(--kal-zeile, 15px);
   padding: 0 3px;
   white-space: nowrap;
   overflow: hidden;
@@ -4100,7 +4111,7 @@ html.seite-kurz { overscroll-behavior: none; }
   --row: #ffffff;
   --row-fade: rgba(255, 255, 255, 0);
   --text: #000000;
-  --muted: #6c6c70;
+  --muted: #5d5d61;
   --text3: #c4c4c7;
   --line: rgba(60, 60, 67, .22);
   --accent: #0068da;
@@ -4859,7 +4870,7 @@ body:has(#timerPopup:not([hidden]), #zeitFenster:not([hidden])) .fuss-knopf.time
 }
 .kal-tag.heute .kal-zahl { background: var(--accent); color: #fff; font-weight: 700; }
 .kal-tag.gewaehlt:not(.heute) .kal-zahl { background: var(--text); color: var(--bg); font-weight: 700; }
-.kal-tag.faellig:not(.heute):not(.gewaehlt) .kal-zahl { color: var(--red); }
+.kal-tag.faellig:not(.heute):not(.gewaehlt) .kal-zahl { color: var(--rot-text); }
 .kal-wochentage { font-weight: 500; }
 .kal-kw { padding-top: 10px; }
 .kal-balken:not(.kal-balken-luecke) {
@@ -7196,7 +7207,7 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
    Koepfe nur noch leise getoent, Titel und ＋ in der hellen Bereichsfarbe. Kein Verlauf, kein
    Schein (Apple-Massstab, siehe "Liquid Glass reagiert"). Steht am Dateiende, damit es die
    aelteren Darkmode-Regeln (Kopf 30 %, weisses ＋) schlaegt. */
-:root[data-theme="dark"] { --bg: #0d0d0f; --muted: #a1a1a8; --line: rgba(120, 120, 128, .32); }
+:root[data-theme="dark"] { --bg: #0d0d0f; --muted: #a9a9b0; --line: rgba(120, 120, 128, .32); }
 :root[data-theme="dark"] .column,
 :root[data-theme="dark"] .column.ohne-bereich:not(.drop-target) { background: #1f1f22; }
 :root[data-theme="dark"] .column:not(.drop-target):not(:has(.col-koerper:empty)) { outline: .5px solid rgba(255, 255, 255, .09); outline-offset: -.5px; }
@@ -7313,7 +7324,7 @@ html.kal-ansicht .kalender { width: 100vw; border-left: 0; padding-left: max(14p
 }
 :root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke):not(.serie) .kal-balken-text { font-weight: 700; }
 @media (min-width: 561px) {
-  :root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke) .kal-balken-text { font-size: 10.5px; }
+  :root[data-theme="dark"] .kal-balken:not(.kal-balken-luecke) .kal-balken-text { font-size: var(--kal-schrift, 10.5px); }
 }
 
 /* ===================== Verwaltung, Runde 2 (19.12.2026) =====================

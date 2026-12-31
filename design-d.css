@@ -216,7 +216,7 @@ body:has(#fusszeile[hidden]) .d-seite { display: none !important; }
 .d-nav > span:nth-last-child(1):not(.d-nzahl):not(.d-uhr) { flex: 1; }
 .d-nav > span:not(.d-nzahl):not(.d-uhr):not(.fuss-symbol):not(.d-nav-punkt) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .d-nzahl { margin-left: auto; color: var(--muted); font-size: 14.5px; font-variant-numeric: tabular-nums; }
-.d-nav.rot .d-nzahl { color: var(--red); font-weight: 600; }
+.d-nav.rot .d-nzahl { color: var(--rot-text); font-weight: 600; }
 .d-nav.rot svg { stroke: var(--red); }
 .d-nav-punkt { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 5px; }
 .d-uhr { margin-left: auto; color: var(--accent); font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -759,7 +759,7 @@ html:root .todo.urgent .due:not(.today) {
   font-size: 13px; font-weight: 400; color: var(--muted) !important; margin-top: 2px;
 }
 html:root .todo .due.overdue,
-html:root .todo.urgent .due.overdue { color: var(--red) !important; }
+html:root .todo.urgent .due.overdue { color: var(--rot-text) !important; }
 html:root .todo .due.today,
 html:root .todo.urgent .due.today { color: var(--orange) !important; font-weight: 500; }
 
@@ -919,9 +919,9 @@ html:root :is(#tagOben, .kal-tagkarte) .zl-laeuft .zl-text {
 
 /* --- Ueberfaellig, Variante A: nur Schrift rot (Titel, Zahl, Zeitangabe), Zahl fett, keine Flaeche, kein Balken --- */
 html:root #tagOben .kal-gruppe.ueberfaellig,
-html:root #tagOben .kal-gruppe.ueberfaellig .kal-gruppe-anzahl { color: var(--red); }
+html:root #tagOben .kal-gruppe.ueberfaellig .kal-gruppe-anzahl { color: var(--rot-text); }
 html:root #tagOben .kal-gruppe.ueberfaellig .kal-gruppe-anzahl { font-weight: 700; }
-html:root #tagOben .kal-gruppe.ueberfaellig + .tag-gruppe .kal-faellig { color: var(--red) !important; font-weight: 600; }
+html:root #tagOben .kal-gruppe.ueberfaellig + .tag-gruppe .kal-faellig { color: var(--rot-text) !important; font-weight: 600; }
 
 /* --- Leerer Tag, Fassung B: die Zeile ist die graue Ueberschrift ("Heute keine Termine", "Heute nichts fällig") --- */
 html:root #tagOben .kal-gruppe.leer-kopf { color: var(--muted); }
@@ -1883,3 +1883,14 @@ html.d-klein .gast-unten { display: block; grid-column: 1 / -1; flex-basis: 100%
   .tag-gruppe .schieb:not(.schieb-alle):hover,
   .tag-gruppe .kal-todo-zeile:has(+ .schieb:not(.schieb-alle):hover) { background: var(--hover); }
 }
+
+/* ===== Lesbarkeit (31.12.2026) =====
+   --rot-text: Rot fuer kleine SCHRIFT. Das normale Rot kommt im dunklen Design
+   auf den Karten nur auf 4,1:1 (Grenze 4,5:1), deshalb dort Apples hellere
+   Fassung. Symbole und Knoepfe behalten --red. */
+:root { --rot-text: #be0012; --blau-text: #005bc0; }
+:root[data-theme="dark"] { --rot-text: #ff7a73; --blau-text: #6cb8ff; }
+/* Blaue Schrift auf blau getoentem oder grauem Grund (3,0:1 bis 4,0:1). */
+html:root .schieb-knopf, html:root .google-btn { color: var(--blau-text) !important; }
+/* Nur fuer Vorleseprogramme: die Seite braucht eine Hauptueberschrift. */
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

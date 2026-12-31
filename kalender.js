@@ -923,9 +923,12 @@ function zeichneTagOben() {
 }
 
 /* ---------- Zellenhoehe messen ---------- */
-// Hoehe einer Zeile im Raster: 15px Balken bzw. ToDo-Zeile plus 1px Luecke
-// (siehe .kal-balken / .kal-tag-todo im CSS).
-const ZEILE_HOCH = 16;
+// Hoehe einer Zeile im Raster: Balken bzw. ToDo-Zeile plus 1px Luecke. Die
+// Hoehe steht im CSS (--kal-zeile, am grossen Bildschirm groesser als die
+// ueblichen 15px) und wird dort abgelesen, damit beides zusammenpasst.
+function zeileHoch(zelle) {
+  return (parseFloat(getComputedStyle(zelle).getPropertyValue("--kal-zeile")) || 15) + 1;
+}
 // Riegel gegen ein Hin und Her: waehrend des Nachlaufs wird nicht neu gemessen.
 let messLauf = false;
 
@@ -955,7 +958,7 @@ function messeVollbild() {
   // Zellenhoehe minus Tageszahl, Innenabstand oben und der 3px Fuss des
   // Balken-/ToDo-Stapels.
   const frei = zelle.clientHeight - ((zahl && zahl.offsetHeight) || 14) - 5 - 3;
-  const plaetze = Math.max(1, Math.floor(frei / ZEILE_HOCH));
+  const plaetze = Math.max(1, Math.floor(frei / zeileHoch(zelle)));
   if (plaetze === vollbildPlaetze) return;
   vollbildPlaetze = plaetze;
   messLauf = true;

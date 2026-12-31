@@ -36,7 +36,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v222`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v223`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -1342,6 +1342,7 @@ Karten-Hintergrund `--row`) — ausgerechnet die Farbe für „heute fällig".
 Beide jetzt dunkler (`--orange: #a85d0a`, `--muted: #6b7386`), beide über
 4,5:1. Dunkles Design war schon vorher in Ordnung (6,45:1 / 4,67:1) und
 blieb unangetastet.
+(Überholt: Stand vor dem iOS-Look. Heute gilt „Lesbarkeit 31.12.2026“ am Dateiende.)
 
 **Touch-Ziele.** Häkchen (`.check`) und Löschen-Symbol (`.act.del`) sind
 optisch fast unverändert (das Löschen-Symbol wuchs von 28px auf 34px
@@ -5469,3 +5470,11 @@ Plan: `docs/2026-12-31-gastmodus.md`. Meldet der Start "nicht angemeldet" (401),
 - **`_headers`**: Die App laesst sich nicht in fremde Seiten einbetten (`frame-ancestors`, `X-Frame-Options`), der Browser raet keine Dateitypen (`nosniff`). Gilt nur fuer Dateien; Antworten unter `/api/` bekommen `nosniff` aus `_lib/antwort.js`. Bewusst keine Vorgabe fuer Skripte und Styles: Turnstile, das Skript in admin.html und die vielen Inline-Styles muessten einzeln erlaubt werden.
 - **`json()`** gibt es nur noch in `_lib/antwort.js` (vorher acht Kopien); `_lib/listen.js` reicht es weiter.
 - **Klassen, die nur zusammengesetzt vorkommen** und deshalb bei einer Textsuche tot aussehen, es aber nicht sind: `zl-…` und `mehr-…` (kalender.js), `ein-listen/-gewohnheiten/-mitglieder` (app.js, `ein-${name}`), `farbe-…`.
+
+### Lesbarkeit 31.12.2026 (sw v223, Reste der Analyse vom 19.10.)
+
+- **Kalenderraster ab 1500 px Fensterbreite:** 12 px Schrift statt 10, Zeilen 19 px statt 15 (`--kal-schrift`, `--kal-zeile` in style.css). `zeileHoch()` in kalender.js liest `--kal-zeile` und rechnet damit, wie viele Eintraege in eine Zelle passen - Hoehe also nur im CSS aendern. Schmaler (PC-Fenster, iPad, Handy) bleibt es bei 10 px, weil sonst weniger Buchstaben in die Zelle passen.
+- **Farben fuer kleine Schrift:** `--muted` hell #5d5d61, dunkel #a9a9b0; neu `--rot-text` und `--blau-text` (design-d.css) fuer rote/blaue Schrift, wo `--red`/`--accent` unter 4,5:1 lagen. Symbole und Flaechen behalten `--red`/`--accent`.
+- **Bewusst unter 4,5:1 gelassen:** "Neu" in der Seitenleiste und die weisse Zahl im blauen Heute-Kreis (Apples Blau), Tage des Nachbarmonats, die rote Zahl an der gerade gewaehlten Zeile "Ueberfaellig" (dunkel 4,2:1).
+- Wochenzahlen nicht mehr halb durchsichtig, Trichter im Kalender mit groesserem unsichtbarem Tippfeld, unsichtbare Hauptueberschrift (`h1.nur-vorlesen`) fuer Vorleseprogramme.
+- **Von der alten Liste schon vorher erledigt:** Escape im Bearbeiten-Fenster, Datum mit Wochentag statt Jahr, iPad-Kalender in voller Breite, Statustext kuerzt keinen Titel, wiederkehrende ToDos (gibt es nicht mehr).
