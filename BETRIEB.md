@@ -5443,3 +5443,4 @@ Plan: `docs/2026-12-31-gastmodus.md`. Meldet der Start "nicht angemeldet" (401),
 - **sw v216:** Kein roter Balken/Rahmen mehr an faelligen Zeilen (`.kal-todo-zeile.faellig` ist aus style.css raus, ueberfaellig zeigt nur die Schrift). Ansicht "Ueberfaellig" als `.tag-gruppe`-Karte wie Heute. Hover umfasst die Verschieben-Knoepfe (design-d.css). Gast-Band ohne "Behalten".
 - **sw v217:** Ansicht "Ueberfaellig" hat dieselben Verschieben-Knoepfe wie Heute samt "Alle auf heute". Als Gast steht bei Google Kalender "Beispiel" statt "verbunden".
 - **sw v218:** Gast-Hinweis am Handy ist eine schmale Zeile ueber die volle Breite, die beim Scrollen oben stehen bleibt; der Pflichtsatz (Datenschutz, Kontakt) steht dort ganz unten (`.gast-unten`). PC unveraendert.
+- **sw v219:** Auch der Google-Hinweis im Kalender ist am Handy eine schmale Zeile (`.gast-lang` dort ausgeblendet).

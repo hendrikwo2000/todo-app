@@ -1871,6 +1871,12 @@ html.d-klein .gast-band:not(.gast-kalender) .gast-zeile { flex-wrap: nowrap; pad
 html.d-klein .gast-band:not(.gast-kalender) .gast-zeile span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.d-klein .gast-band:not(.gast-kalender) .gast-knopf { padding: 3px 11px; }
 html.d-klein .gast-band > .gast-fuss { display: none; }
+/* Im Kalender genauso schmal. */
+html.d-klein .gast-band.gast-kalender { width: 100vw; margin: -14px 0 4px calc(50% - 50vw); font-size: 13px; }
+html.d-klein .gast-kalender .gast-zeile { flex-wrap: nowrap; padding: 6px 14px; border-radius: 0; }
+html.d-klein .gast-kalender .gast-zeile > span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.d-klein .gast-kalender .gast-knopf { padding: 3px 11px; background: var(--accent); color: #fff; }
+html.d-klein .gast-kalender .gast-lang { display: none; }
 html.d-klein .gast-unten { display: block; grid-column: 1 / -1; flex-basis: 100%; order: 9; margin: 24px 0 8px; text-align: center; }
 
 /* Die Anmeldemaske liegt ueber allem: die Einstellungen am PC (z 3000) deckten

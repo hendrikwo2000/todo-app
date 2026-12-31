@@ -417,7 +417,7 @@
     const kalender = document.createElement("div");
     kalender.className = "gast-band gast-kalender";
     kalender.innerHTML =
-      '<div class="gast-zeile"><span>Deine Termine hier? Dafür brauchst du ein Konto.</span>' +
+      '<div class="gast-zeile"><span>Deine Termine hier?<span class="gast-lang"> Dafür brauchst du ein Konto.</span></span>' +
       '<button type="button" class="gast-knopf" data-gast="google">Mit Google verbinden</button></div>';
     for (const el of [band, kalender]) el.addEventListener("click", (e) => {
       const k = e.target.closest("[data-gast]");
