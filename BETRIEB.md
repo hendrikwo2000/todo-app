@@ -5436,4 +5436,5 @@ Plan: `docs/2026-12-31-gastmodus.md`. Meldet der Start "nicht angemeldet" (401),
 - Stellen, die die Seite verlassen oder ohne `fetch` ein Konto brauchen, rufen `window.gastSperre(grund)` (Google-Verbinden) bzw. stehen in `sperreEinstellungen()` (Konto, Benachrichtigungen, Google).
 - Die Gewohnheiten-Regeln sind dort stark vereinfacht (Flamme = Zahl gruener Tage).
 - Band oben mit "Behalten"/"Anmelden", Zweck der App und Datenschutz-Link (Google verlangt beides auf der Startseite); eigener Kasten im Kalender.
+- **Freiwillig Gast (sw v213):** "Konto wechseln" > "Als Gast weitermachen" setzt `sessionStorage.gast` und laedt neu; `gast.js` schaltet dann schon vor `app.js` um. Gilt nur fuer diesen Tab, die Konten bleiben angemeldet; zurueck ueber "Anmelden" > Konto antippen. Deshalb liest ein Gast aus dem echten localStorage nur `theme` - nie den Zwischenspeicher eines Kontos.
 - Lokal testen: ohne Sitzungscookie `http://127.0.0.1:8790/` oeffnen.

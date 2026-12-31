@@ -640,6 +640,7 @@ function zeigeAnmeldeMaske({ wechseln = false, grund = null } = {}) {
         text.append(n, m);
         knopf.append(kreis, text);
         knopf.addEventListener("click", () => {
+          if (window.istGast) window.gastEnde();
           if (!k.aktiv) wechsleKonto(k.id, konten.length);
           else if (wechseln) schliessen();
           else location.reload();
@@ -653,8 +654,13 @@ function zeigeAnmeldeMaske({ wechseln = false, grund = null } = {}) {
       button.hidden = true;
       zeigeTurnstile(false);
       umschalt.hidden = true;
-      zurueck.hidden = !wechseln;
+      zurueck.hidden = !wechseln && !window.istGast;
+      zurueck.textContent = window.istGast ? "Weiter ausprobieren" : "Zurück";
       zurueck.onclick = schliessen;
+      const gast = document.getElementById("lockGast");
+      gast.hidden = !!window.istGast;
+      gast.onclick = window.gastWaehlen;
+      if (window.istGast && grund) document.getElementById("lockHint").textContent = grund;
       setzeMeldung("");
       overlay.classList.remove("hidden");
     };
@@ -691,6 +697,7 @@ function zeigeAnmeldeMaske({ wechseln = false, grund = null } = {}) {
       if (window.istGast) {
         zurueck.hidden = false;
         zurueck.textContent = "Weiter ausprobieren";
+        zurueck.onclick = schliessen;
         if (grund) document.getElementById("lockHint").textContent = grund;
       }
       setzeMeldung("");

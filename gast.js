@@ -10,8 +10,11 @@
    schreibt nur noch in den Arbeitsspeicher: nach dem Neuladen ist alles weg,
    und ein spaeter angemeldetes Konto erbt nichts.
 
+   Angemeldete kommen ueber "Konto wechseln" > "Als Gast weitermachen" hierher:
+   gilt nur fuer diesen Tab (sessionStorage), die Konten bleiben angemeldet.
+
    Muss VOR app.js geladen werden. Alle Namen bleiben in der Huelle; nach
-   aussen gibt es nur window.gastStart, window.gastSperre und window.istGast.
+   aussen gibt es nur window.gast* und window.istGast.
    ==================================================================== */
 (function () {
   // Diese Aufrufe gehen auch als Gast an den Server: Anmelden und Warteliste.
@@ -20,6 +23,7 @@
     "/api/auth/konten", "/api/waitlist",
   ]);
   const KONTO_NOETIG = "Dafür brauchst du ein Konto.";
+  const SCHALTER = "gast";   // sessionStorage: dieser Tab ist freiwillig Gast
 
   const zwei = (n) => String(n).padStart(2, "0");
   const tagIso = (d) => `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`;
@@ -309,8 +313,8 @@
 
   /* ------------------------------------------------------------ Umschalten */
 
-  // localStorage nur noch im Arbeitsspeicher: Gelesen wird, was schon da war
-  // (Darstellung usw.), geschrieben wird nichts mehr.
+  // localStorage nur noch im Arbeitsspeicher. Vom echten Speicher ist nur die
+  // Darstellung lesbar: ein Gast darf nichts von einem Konto dieses Browsers sehen.
   let speicherZurueck = null;
   function speicherNurImArbeitsspeicher() {
     const proto = Storage.prototype;
@@ -318,7 +322,8 @@
     const merk = new Map();
     proto.getItem = function (k) {
       if (this !== window.localStorage) return getItem.call(this, k);
-      return merk.has(k) ? merk.get(k) : getItem.call(this, k);
+      if (merk.has(k)) return merk.get(k);
+      return k === "theme" ? getItem.call(this, k) : null;
     };
     proto.setItem = function (k, v) {
       if (this !== window.localStorage) return setItem.call(this, k, v);
@@ -400,8 +405,28 @@
     return true;
   };
 
-  // Vor der echten Anmeldung wieder normal speichern (app.js, fertig()).
-  window.gastEnde = function () { if (speicherZurueck) speicherZurueck(); };
+  // Vor Anmeldung oder Kontowechsel: wieder normal speichern (app.js).
+  window.gastEnde = function () {
+    if (speicherZurueck) speicherZurueck();
+    sessionStorage.removeItem(SCHALTER);
+  };
+
+  // "Als Gast weitermachen" in der Kontoauswahl. Neu laden, damit nichts vom
+  // Konto im Arbeitsspeicher bleibt.
+  window.gastWaehlen = function () {
+    sessionStorage.setItem(SCHALTER, "1");
+    location.reload();
+  };
+
+  function anschalten() {
+    window.istGast = true;
+    bauBeispiele();
+    speicherNurImArbeitsspeicher();
+    antworteAb();
+    document.documentElement.classList.add("ist-gast");
+    bauBand();
+    sperreEinstellungen();
+  }
 
   /**
    * Von loadState() (app.js) bei "nicht angemeldet" gerufen. true = ab jetzt
@@ -418,13 +443,10 @@
       if (!res.ok || (d.konten && d.konten.length)) return false;
     } catch (e) { return false; }
 
-    window.istGast = true;
-    bauBeispiele();
-    speicherNurImArbeitsspeicher();
-    antworteAb();
-    document.documentElement.classList.add("ist-gast");
-    bauBand();
-    sperreEinstellungen();
+    anschalten();
     return true;
   };
+
+  // Vor app.js, damit schon der Start nichts vom Konto liest.
+  if (sessionStorage.getItem(SCHALTER)) anschalten();
 })();
