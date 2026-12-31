@@ -1838,28 +1838,19 @@ html.d-gross .seiten-fenster .blatt-rechts .kopf-rund svg { width: 17px; height:
 
 /* ====================================================================
    Alle ToDos in einer Spalte (31.12.2026, PC/iPad, Entwurf A aus
-   ToDo/entwuerfe/Uebersicht). "n erledigt" im Bereichskopf, Bereiche ohne
-   offene ToDos als Kapseln am Ende (Klick auf den Namen: Fenster "Bereich",
-   + legt an, Ablegen beim Ziehen geht weiter). app.js: uebersichtGross.
+   ToDo/entwuerfe/Uebersicht). "n erledigt" im Bereichskopf. Bereiche ohne
+   offene ToDos sind nur Kopfzeilen am Ende, "Ohne Bereich" zuletzt (Entwurf 2
+   aus ohne.html, vorher Kapseln). app.js: uebersichtGross.
    ==================================================================== */
 html:root:root .column .col-head .kopf-erledigt {
   flex: none; background: none; border: 0; box-shadow: none; padding: 4px 6px; margin: 0;
   font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; border-radius: 8px;
 }
-html:root.d-gross:not(.d-ein-bereich) #board > .board-spalte {
-  flex-direction: row; flex-wrap: wrap; align-content: flex-start; column-gap: 8px; max-width: none;
+html:root.d-gross:not(.d-ein-bereich) .board-spalte > .column.leer-bereich { order: 1; }
+html:root.d-gross:not(.d-ein-bereich) .board-spalte > .column.ohne-leer { order: 2; }
+/* Ohne Karte: sichtbar ist darunter nur die aufgeklappte Erledigt-Liste. */
+html:root.d-gross:not(.d-ein-bereich) .column.leer-bereich > .col-koerper > :not(.todo-list.done) { display: none !important; }
+html:root.d-gross:not(.d-ein-bereich) .column.ohne-leer .col-title { color: var(--muted) !important; cursor: default; }
+html:root.d-gross:not(.d-ein-bereich) .column.ohne-leer .col-title::before {
+  background: none; box-shadow: inset 0 0 0 1.5px var(--muted);
 }
-html:root.d-gross:not(.d-ein-bereich) .board-spalte > * { flex: 0 0 100%; min-width: 0; }
-html:root.d-gross:not(.d-ein-bereich) .board-spalte:has(> .leer-bereich)::after {
-  content: "Ohne offene ToDos"; order: 1; flex: 0 0 100%;
-  border-top: .5px solid var(--line); padding-top: 14px; font-size: 13px; color: var(--muted);
-}
-html:root.d-gross:not(.d-ein-bereich) .board-spalte > .column.leer-bereich {
-  order: 2; flex: 0 0 auto; margin-top: -10px; padding: 0 2px 0 12px !important;
-  border: 1px solid var(--line) !important; border-radius: 99px !important;
-}
-html:root.d-gross:not(.d-ein-bereich) .board-spalte > .column.leer-bereich.drop-target { border: 1px dashed var(--accent) !important; }
-html:root.d-gross:not(.d-ein-bereich) .column.leer-bereich > .col-koerper,
-html:root.d-gross:not(.d-ein-bereich) .column.leer-bereich :is(.col-count, .kopf-erledigt, .col-tools > :not(.kopf-plus)) { display: none !important; }
-html:root.d-gross:not(.d-ein-bereich) .column.leer-bereich .col-head { padding: 0 !important; gap: 4px; }
-html:root.d-gross:not(.d-ein-bereich) .column.leer-bereich .col-title { font-size: 14px; font-weight: 500; }

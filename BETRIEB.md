@@ -5419,3 +5419,6 @@ ist unter Heute ueberall die schlichte Handy-Zeile ohne Karte (`baueAlsNaechstes
 
 Nachtrag sw v209: auch alle anderen Tage unter Heute sind am PC wie am Handy - leere Abschnitte ("Termine",
 "Tagesplan", "ToDos") entfallen, ein leerer Tag zeigt nur "Frei" (`schlank` in kalender.js).
+
+Nachtrag sw v210: keine Kapseln mehr. Leere Bereiche sind Kopfzeilen am Ende (mit "n erledigt" und +), erledigte
+ToDos ohne Bereich stehen zuletzt als Zeile "Ohne Bereich" (vorher loses "Erledigt (n)" oben).

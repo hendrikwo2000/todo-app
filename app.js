@@ -3653,7 +3653,8 @@ function erledigtGesammelt() {
 }
 
 /* PC/iPad "Alle ToDos" (31.12.2026, Entwurf A): eine Spalte, "n erledigt" steht
- * im Bereichskopf, leere Bereiche sind Kapseln am Ende (design-d.css). */
+ * im Bereichskopf, leere Bereiche sind nur noch Kopfzeilen am Ende, "Ohne
+ * Bereich" ganz zuletzt (Entwurf 2, design-d.css). */
 function uebersichtGross() {
   return document.documentElement.classList.contains("d-gross") && (window.dAlleBereiche?.() ?? true);
 }
@@ -3691,15 +3692,19 @@ function renderColumn(cat) {
   col.dataset.cat = cat.id;
   if (!istOhne && cat.farbe) col.dataset.farbe = cat.farbe;
   const gesammelt = erledigtGesammelt();
-  const uebersicht = !istOhne && uebersichtGross();
-  if ((gesammelt || uebersicht) && !open.length && kontoHatJeToDoGehabt()) {
+  const uebersicht = uebersichtGross();
+  if ((gesammelt || (uebersicht && !istOhne)) && !open.length && kontoHatJeToDoGehabt()) {
     col.classList.add("leer-bereich");
   }
+  // Nur erledigte ohne Bereich: in der Uebersicht eine Kopfzeile wie die anderen
+  // (vorher ein loses "Erledigt (n)" ganz oben). Offene stehen weiter frei oben.
+  const ohneZeile = istOhne && uebersicht && !open.length && done.length > 0;
+  if (ohneZeile) col.classList.add("leer-bereich", "ohne-leer");
 
   // --- Kopf --- ("Ohne Bereich" bekommt keinen: kein Kasten, keine
   // Ueberschrift, die ToDos stehen frei auf dem Board. Der Drag-Hinweis
   // wandert stattdessen als Tooltip auf die Spalte selbst.)
-  if (istOhne) {
+  if (istOhne && !ohneZeile) {
     col.title = "ToDos ohne Bereich — zieh eins in einen Bereich oder ordne es beim Bearbeiten zu";
   } else {
     const head = document.createElement("div");
@@ -3711,7 +3716,7 @@ function renderColumn(cat) {
     const countCls = ampelKlasse(open);
     head.innerHTML = `
       <h2 class="col-title">
-        <span class="name">${escapeHtml(cat.name)}</span>
+        <span class="name">${escapeHtml(istOhne ? OHNE_NAME : cat.name)}</span>
         <span class="col-count ${countCls}">${open.length}</span>
       </h2>`;
 
@@ -3719,21 +3724,23 @@ function renderColumn(cat) {
     // 23.11.2026 das Fenster "Bereich" (Name, Farbe, Loeschen) - die
     // aufklappende Zeile mit Farbpunkt und "＋ Thema" und das Umbenennen per
     // Doppelklick sind darin aufgegangen.
-    const title = head.querySelector(".col-title");
-    title.draggable = true;
-    title.title = "Klick: Name & Farbe · ziehen: verschieben";
-    title.addEventListener("click", () => bereichFenster(cat));
-    title.addEventListener("dragstart", e => {
-      draggedCat = cat.id;
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", "cat:" + cat.id);
-      col.classList.add("col-dragging");
-    });
-    title.addEventListener("dragend", () => {
-      draggedCat = null;
-      col.classList.remove("col-dragging");
-      render();
-    });
+    if (!istOhne) {   // "Ohne Bereich" laesst sich weder bearbeiten noch ziehen
+      const title = head.querySelector(".col-title");
+      title.draggable = true;
+      title.title = "Klick: Name & Farbe · ziehen: verschieben";
+      title.addEventListener("click", () => bereichFenster(cat));
+      title.addEventListener("dragstart", e => {
+        draggedCat = cat.id;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", "cat:" + cat.id);
+        col.classList.add("col-dragging");
+      });
+      title.addEventListener("dragend", () => {
+        draggedCat = null;
+        col.classList.remove("col-dragging");
+        render();
+      });
+    }
 
     // Rechts oben das ＋ fuer ein neues ToDo in diesem Bereich.
     head.appendChild(baueAddKnopfzeile(cat));
@@ -3787,7 +3794,7 @@ function renderColumn(cat) {
   themen.forEach(th => koerper.appendChild(renderThemaGruppe(cat, th, open)));
 
   // --- Erledigte ToDos (einklappbar) ---
-  if (done.length && uebersicht) {
+  if (done.length && uebersicht && (!istOhne || ohneZeile)) {
     const knopf = document.createElement("button");
     knopf.type = "button";
     knopf.className = "kopf-erledigt";
