@@ -94,8 +94,6 @@ html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-vari
 .d-wtag.heute:not(.gewaehlt) .d-nr { background: none; color: var(--accent); }
 .d-punkte { display: flex; gap: 3px; height: 5px; }
 .d-punkt { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
-.d-punkt-todo { background: var(--accent); }
-.d-punkt-termin { background: var(--orange); }
 @media (hover: hover) { .d-wtag:hover { background: var(--hover); } }
 
 /* Roter Punkt bei Ueberfaelligem (Zeilen im Bereichsfenster). Die Chip-Reihe, die hier
@@ -927,9 +925,6 @@ html:root #tagOben .kal-gruppe.ueberfaellig + .tag-gruppe .kal-faellig { color: 
 
 /* --- Leerer Tag, Fassung B: die Zeile ist die graue Ueberschrift ("Heute keine Termine", "Heute nichts fällig") --- */
 html:root #tagOben .kal-gruppe.leer-kopf { color: var(--muted); }
-/* Kleine Zeile ueber dem naechsten Termin / ToDo */
-html:root #tagOben .kal-naechstes-etikett { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 10px 14px 0; }
-html:root #tagOben .tag-gruppe > .kal-naechstes-etikett + .kal-todo-zeile { border-top: 0; }
 
 /* --- "Als Nächstes": keine weisse Karte, die Toenung sitzt nur um den Termin (Radius 12). Gemischt ueber --row,
        nicht ueber dem Grau: das wirkt stumpf. Hell 8 %, dunkel 14 %. Ueber --termin-flaeche, damit der Hover
@@ -1378,7 +1373,6 @@ html:root #tagOben .fok-oben-kopf .fok-oben-gruppe { width: auto; flex: 1; min-w
 .ein-kopf-konto .pille { margin-left: 0; }   /* die Admin-Pille steht neben dem Namen, die Mailadresse bekommt die ganze Breite darunter */
 
 /* Aufgeklappt: die Listen laufen ueber die ganze Breite (der Einzug fuer die Symbol-Kacheln entfaellt). */
-html:root .ein-konto-inhalt { padding: 4px 15px 15px; gap: 14px; }
 .ein-konto-liste {
   display: flex; flex-direction: column;
   background: var(--fuellung3); border-radius: 10px; overflow: hidden;
@@ -1543,7 +1537,6 @@ html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-text { grid-colu
 html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-sub {
   grid-column: 2; grid-row: 2; justify-self: start; margin: 0; max-width: 100%; font-size: 13px;
 }
-html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-neu { grid-column: 3; grid-row: 1 / 3; margin: 0; }
 html.d-klein [data-abschnitt="verwalten"] > summary > .ein-kopf-pfeil { grid-column: 4; grid-row: 1 / 3; }
 
 /* Handy, unter Heute: "Als Naechstes" - Ueberschrift grau, Zeile wie in der

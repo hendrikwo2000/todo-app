@@ -13,7 +13,7 @@
  */
 
 import { angemeldeterNutzer } from "./session.js";
-import { json } from "./listen.js";
+import { json } from "./antwort.js";
 
 // Absage fuer gesperrte Konten beim Anmelden und Eintragen. Freischalten kann
 // seit dem 31.12.2026 nur noch die Verwaltung (Hendriks Entscheidung) - vorher

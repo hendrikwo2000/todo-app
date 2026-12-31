@@ -5,18 +5,9 @@
  * Browser unsichtbar, anders als das fruehere Passwort in localStorage).
  */
 
-import { hashHex, zeitgleich, neuesToken, mitCookies, anmeldungVorbereiten, MAX_KONTEN, SESSION_ABLAUF_SQL } from "../../_lib/session.js";
+import { json } from "../../_lib/antwort.js";
+import { hashHex, zeitgleich, neuesToken, anmeldungVorbereiten, MAX_KONTEN, SESSION_ABLAUF_SQL } from "../../_lib/session.js";
 import { darfRein, GESPERRT_TEXT } from "../../_lib/zugang.js";
-
-function json(body, status = 200, cookies = []) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: mitCookies({
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-    }, cookies),
-  });
-}
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: "D1-Bindung DB fehlt im Pages-Projekt" }, 500);

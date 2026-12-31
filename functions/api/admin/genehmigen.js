@@ -14,15 +14,9 @@
  * nach sieben Tagen ab.
  */
 
+import { json } from "../../_lib/antwort.js";
 import { hashHex } from "../../_lib/session.js";
 import { sendeWillkommen } from "../../_lib/willkommen.js";
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
-  });
-}
 
 // Sucht den Token und den zugehoerigen Wartelisten-Eintrag.
 async function hole(env, token) {

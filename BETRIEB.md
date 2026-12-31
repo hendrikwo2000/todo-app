@@ -36,7 +36,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v201`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v222`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -49,12 +49,19 @@ Gearbeitet wird am PC **und** vom Handy aus (Cloud-Sitzungen, Branches
 2. Ändern. Deutsche Bezeichner, Commit-Nachrichten deutsch mit ASCII-Umlauten.
 3. Bei jeder Änderung an einer Datei aus `SHELL_FILES` (sw.js): `CACHE_NAME`
    hochzählen. Neue Skriptdatei: in `index.html` **und** in `SHELL_FILES`.
-4. Lokal prüfen: `npx wrangler pages dev . --d1 DB=todo` (siehe
+4. `node tests/pruefen.mjs` — prüft Anmeldung, Zugriffsrechte und Speichern der
+   Server-Seite in einer Sekunde. **Rot heißt: nicht pushen.** Läuft ohne Server,
+   Netz und Bibliothek gegen eine Datenbank im Arbeitsspeicher
+   (`tests/d1.mjs`, aus `schema.sql` gebaut); echte und lokale Daten bleiben
+   unberührt. Jeder neue Endpunkt wird automatisch darauf geprüft, dass er
+   Fremde und Gesperrte abweist; soll er offen sein, gehört er dort in `OFFEN`.
+   Die Oberfläche prüft das Skript nicht.
+5. Lokal prüfen: `npx wrangler pages dev . --d1 DB=todo` (siehe
    [Lokal testen](#lokal-testen)).
-5. Ansehen am Handy (390×844), iPad (820×1100) und PC (1280×800), hell und
+6. Ansehen am Handy (390×844), iPad (820×1100) und PC (1280×800), hell und
    dunkel. Was nur am echten iPhone zu prüfen ist (Tastatur, Wischgefühl,
    Home-Bildschirm), als ungeprüft benennen.
-6. Commit, Push.
+7. Commit, Push.
 
 **Angemeldet testen** (ohne Mailversand): In die lokale D1
 (`.wrangler/state/v3/d1/miniflare-D1DatabaseObject/<hash>.sqlite`, nicht
@@ -449,6 +456,7 @@ verrutscht, öffnen das Bearbeiten. Drei Feinheiten:
 **Dieselbe Lücke gab es an jedem Titel** (seit 21.08.2026): Bereichsname,
 Über-Thema und Listentitel benennen sich per Doppelklick um — am Handy kamen
 dort nur zwei Einfachklicks an, also zweimal „Werkzeuge auf, Werkzeuge zu".
+(Seit 31.12.2026 entfernt, weil kein Titel sie mehr benutzte:)
 `doppeltippAuf(element, schlüssel, aktion)` bei den Hilfsfunktionen hängt den
 Doppeltipp an ein einzelnes Element, **immer zusätzlich** zum
 `dblclick`-Handler (am Rechner bleibt der Doppelklick der Weg, ein
@@ -2823,7 +2831,7 @@ Einträgen gewählt:
   **Ausnahme seit 19.10.2026 (Hendrik): rote Serien bleiben volle Chips.** `istRot()`
   in `kalender.js` prüft `colorId === "11"` (Tomate) oder den Hexwert `#d50000` /
   `#dc2127`; nur dann entfällt die Klasse `serie`. Mandarine und Flamingo zählen nicht
-  als Rot. Soll eine weitere Farbe dazu: Hexwert in `ROT_HEX` oder colorId in `istRot()`.
+  als Rot. (`istRot()` gibt es nicht mehr, der Rest `ROT_HEX` ist seit 31.12.2026 weg.)
 - **Bereichsfarbe als Farbton statt Streifen.** `.column[data-farbe="…"]` setzt
   `--col-ton` (11 % Farbe in `--col-bg`, im Dunkelmodus 15 %, über `--ton-anteil`),
   `.column` nimmt `var(--col-ton, var(--col-bg))`. Das ist Absicht und kein
@@ -5454,3 +5462,10 @@ Plan: `docs/2026-12-31-gastmodus.md`. Meldet der Start "nicht angemeldet" (401),
 - **Login-Code:** Der Versuch wird verbucht, BEVOR verglichen wird (bedingtes UPDATE). Zaehlen nach dem Vergleich liesse gleichzeitige Anfragen ueber die Fuenfer-Grenze.
 - **Push-Abo:** nur https-Adressen ohne Sonderport, Schluessel nur in Base64-Zeichen. Konten ohne `todo_zugang` bekommen keine Push-Erinnerung mehr.
 - **ToDos speichern:** `note`, `due`, `createdAt`, `completedAt` werden auf Text geprueft (sonst 400).
+
+### Grossputz 31.12.2026 (sw v222)
+
+- **"Andere Geraete abmelden"** (Einstellungen > Konto, `api/auth/andere-abmelden.js`): loescht alle Sitzungen des Kontos ausser der eigenen, dazu offene Anmeldelinks und die Push-Abos der anderen Geraete. Gilt auch fuer die Tageswerte, weil beide dieselbe Tabelle `sessions` nutzen. Ein anderes Geraet traegt sein Push-Abo nach der naechsten Anmeldung selbst nach (`trageAboNach()` in app.js, `nurFehlende` in `push/abonnieren.js`) - sonst zeigte der Schalter "An", und es kaeme nichts.
+- **`_headers`**: Die App laesst sich nicht in fremde Seiten einbetten (`frame-ancestors`, `X-Frame-Options`), der Browser raet keine Dateitypen (`nosniff`). Gilt nur fuer Dateien; Antworten unter `/api/` bekommen `nosniff` aus `_lib/antwort.js`. Bewusst keine Vorgabe fuer Skripte und Styles: Turnstile, das Skript in admin.html und die vielen Inline-Styles muessten einzeln erlaubt werden.
+- **`json()`** gibt es nur noch in `_lib/antwort.js` (vorher acht Kopien); `_lib/listen.js` reicht es weiter.
+- **Klassen, die nur zusammengesetzt vorkommen** und deshalb bei einer Textsuche tot aussehen, es aber nicht sind: `zl-…` und `mehr-…` (kalender.js), `ein-listen/-gewohnheiten/-mitglieder` (app.js, `ein-${name}`), `farbe-…`.

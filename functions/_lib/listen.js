@@ -8,7 +8,8 @@
  * Liste ueberhaupt sehen darf, steht in board_members.
  */
 
-import { mitCookies } from "./session.js";
+// Weitergereicht, weil viele Endpunkte json zusammen mit den Listen-Bausteinen holen.
+export { json } from "./antwort.js";
 
 // Fuer den Anfang zwei EIGENE Listen pro Person. Geteilte Listen zaehlen NICHT
 // mit - sie kommen obendrauf. Eine Zahl, kein Deployment, falls das mal steigt.
@@ -37,18 +38,6 @@ export async function sorgeFuerListe(env, userId) {
     ).bind(id, userId, id),
   ]);
   return (ergebnis[0]?.meta?.changes || 0) > 0;
-}
-
-export function json(body, status = 200, cookies = []) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: mitCookies({
-      "Content-Type": "application/json; charset=utf-8",
-      // Nirgends zwischenspeichern: sonst zeigt ein zweites Geraet nach einer
-      // Aenderung minutenlang den alten Stand.
-      "Cache-Control": "no-store",
-    }, cookies),
-  });
 }
 
 // Alle Listen, die ein Nutzer sehen darf - mit Rolle, Besitzer (fuer das

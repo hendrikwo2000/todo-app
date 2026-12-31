@@ -14,18 +14,12 @@
  * wechselt - dort kaeme ein gesperrtes Konto auch nicht weiter.
  */
 
+import { json } from "../../_lib/antwort.js";
 import { hashHex, neuesToken } from "../../_lib/session.js";
 import { GESPERRT_TEXT } from "../../_lib/zugang.js";
 import { sendeMail, huelle, absatz, kasten, knopf, fussnote } from "../../_lib/mail.js";
 
 const GUELTIG_MINUTEN = 10;
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
-  });
-}
 
 function neuerCode() {
   // Modulo-Bias bei 2^32 / 10^6 ist verschwindend klein - fuer einen

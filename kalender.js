@@ -787,13 +787,6 @@ function baueSpurenplan() {
 
 // Google liefert Farben als "#7986cb". Vor dem Einsetzen in einen style-Wert
 // pruefen: alles andere waere fremder Text in unserem CSS.
-// Ist der Termin "rot"? Gemeint ist Googles Tomate (colorId 11) - dieselbe
-// Farbe, nach der auch die Morgenliste der ToDo-Erinnerung die roten Termine
-// auswaehlt. Ueber die colorId, weil der Hexwert je nach Palette variiert
-// (#d50000 in der App von Google, #dc2127 aus der Palette-Schnittstelle); der
-// Hexwert deckt Termine ab, die ihre Farbe nur ueber den Kalender haben.
-// Mandarine (Orange) und Flamingo (Rosa) zaehlen bewusst nicht dazu.
-const ROT_HEX = new Set(["#d50000", "#dc2127"]);
 function farbWert(hex) {
   return /^#[0-9a-f]{3,8}$/i.test(String(hex || "")) ? hex : null;
 }

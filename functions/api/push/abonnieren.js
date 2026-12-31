@@ -4,7 +4,8 @@
  * Body: die PushSubscription des Browsers, roh weitergereicht:
  * { endpoint, keys: { p256dh, auth } }. endpoint ist pro Geraet/Browser
  * eindeutig - meldet sich dasselbe Geraet erneut (z. B. nach Neuinstallation),
- * wird die bestehende Zeile ersetzt statt verdoppelt.
+ * wird die bestehende Zeile ersetzt statt verdoppelt. Mit `nurFehlende: true`
+ * bleibt eine bestehende Zeile unangetastet (app.js, trageAboNach).
  */
 
 import { json } from "../../_lib/listen.js";
@@ -48,8 +49,8 @@ export async function onRequestPost({ request, env }) {
     await env.DB.prepare(
       `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth)
        VALUES (?, ?, ?, ?)
-       ON CONFLICT(endpoint) DO UPDATE SET
-         user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth`
+       ON CONFLICT(endpoint) DO ${body.nurFehlende === true ? "NOTHING" : `UPDATE SET
+         user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth`}`
     ).bind(nutzerId, endpoint, keys.p256dh, keys.auth).run();
   } catch (e) {
     return json({ error: "Datenbankfehler beim Speichern" }, 500);

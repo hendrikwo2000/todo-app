@@ -11,8 +11,9 @@
  * jetzt vorne steht - danach richtet sich der Tab beim Neuladen.
  */
 
+import { json } from "../../_lib/antwort.js";
 import {
-  COOKIE_NAME, liesCookie, hashHex, loescheAlleKontenCookies, mitCookies,
+  COOKIE_NAME, liesCookie, hashHex, loescheAlleKontenCookies,
   browserSitzungen, gewaehltesKonto, cookiesNachAbmelden,
 } from "../../_lib/session.js";
 
@@ -46,15 +47,9 @@ export async function onRequestPost({ request, env }) {
     }
   }
   if (!cookies) cookies = loescheAlleKontenCookies(request);
-  return new Response(JSON.stringify({
+  return json({
     ok: true,
     uebrig: rest.length,
     naechstes: rest.length ? rest[0].nutzer.id : null,
-  }), {
-    status: 200,
-    headers: mitCookies({
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-    }, cookies),
-  });
+  }, 200, cookies);
 }

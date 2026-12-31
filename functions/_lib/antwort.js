@@ -15,6 +15,7 @@ export function json(body, status = 200, cookies = []) {
     headers: mitCookies({
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
     }, cookies),
   });
 }

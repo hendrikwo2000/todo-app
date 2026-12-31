@@ -10,6 +10,7 @@
  * oder umgangen wird, bremst das immer noch.
  */
 
+import { json } from "../_lib/antwort.js";
 import { sendeMail, huelle, absatz, kasten, knopf, fussnote, maskiere } from "../_lib/mail.js";
 import { pruefeTurnstile } from "../_lib/turnstile.js";
 import { hashHex, neuesToken } from "../_lib/session.js";
@@ -17,13 +18,6 @@ import { GESPERRT_TEXT } from "../_lib/zugang.js";
 
 const MAX_NAME = 80;
 const MAX_EMAIL = 254;   // RFC-Obergrenze fuer Mailadressen
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
-  });
-}
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ error: "D1-Bindung DB fehlt im Pages-Projekt" }, 500);

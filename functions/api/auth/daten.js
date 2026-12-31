@@ -9,19 +9,9 @@
  * also kein Aussperr-Risiko wie beim Konto loeschen.
  */
 
-import { mitCookies } from "../../_lib/session.js";
+import { json } from "../../_lib/antwort.js";
 import { nutzerOderFehler } from "../../_lib/zugang.js";
 import { loescheDaten } from "../../_lib/loeschen.js";
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: mitCookies({
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-    }, []),
-  });
-}
 
 export async function onRequestDelete({ request, env }) {
   if (!env.DB) return json({ error: "D1-Bindung DB fehlt im Pages-Projekt" }, 500);

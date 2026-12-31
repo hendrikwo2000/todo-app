@@ -9,19 +9,10 @@
  * einen unbedachten Klick: der Vorgang loescht alle ToDos unwiderruflich.
  */
 
-import { loescheAlleKontenCookies, cookiesNachAbmelden, mitCookies } from "../../_lib/session.js";
+import { json } from "../../_lib/antwort.js";
+import { loescheAlleKontenCookies, cookiesNachAbmelden } from "../../_lib/session.js";
 import { nutzerOderFehler } from "../../_lib/zugang.js";
 import { loescheKonto, istLetzterAdmin, meldeLoeschung } from "../../_lib/loeschen.js";
-
-function json(body, status = 200, cookies = []) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: mitCookies({
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-    }, cookies),
-  });
-}
 
 // Anzeigename aendern. Er steht in der Verwaltung, in der Kontenauswahl und in geteilten Listen;
 // angemeldet wird nur ueber die Mailadresse, die Aenderung ist also folgenlos fuer den Zugang.

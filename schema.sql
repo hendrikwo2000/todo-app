@@ -25,29 +25,10 @@
 -- keine fest verdrahtete Adresse im Code: ein zweiter Admin oder eine neue
 -- Mailadresse ist damit ein UPDATE statt eines Deployments.
 --
--- SEIT OKTOBER 2026: fokus_zugang wird nicht mehr gelesen. Die Fokus-App ist
--- in der ToDo-App aufgegangen, Gewohnheiten und Timer haengen an todo_zugang
--- (siehe BETRIEB.md, "Gewohnheiten und Timer"). Die Spalte fokus_zugang ist
--- seit dem 21.11.2026 geloescht (live per ALTER TABLE ... DROP COLUMN);
--- waitlist.quelle bleibt stehen. Seit dem 31.12.2026 setzt nur noch die
--- Verwaltung todo_zugang: 0 heisst gesperrt, kein Login-Versuch hebt das auf.
--- Der Rest dieses Kommentars beschreibt den Stand davor.
---
--- todo_zugang und fokus_zugang sind ZWEI EIGENE, von role unabhaengige
--- Berechtigungen fuer je eine App auf dieser gemeinsamen Datenbank
--- (todo.it-wolf.org / fokus.it-wolf.org). Ein Konto in dieser Tabelle heisst
--- nur noch "hat sich irgendwo registriert und wurde einmal freigeschaltet" -
--- welche App das konkret freischaltet, steht in den beiden Spalten.
---
--- Seit 08.08.2026 symmetrisch: die ERSTE Freischaltung (ueber die Warteliste
--- einer der beiden Apps) braucht einen Admin, jede WEITERE App danach nicht
--- mehr - wer schon ein Konto hat, kann sich selbst ueber einen Knopf in den
--- Einstellungen oder einfach per Login-Versuch auf der anderen App
--- freischalten (siehe die *-zugang.js-Endpunkte in beiden Projekten).
--- DEFAULT 1 bei todo_zugang, DEFAULT 0 bei fokus_zugang: todo_zugang gab es
--- am laengsten und war vorher unconditional (jede Zeile in users hatte
--- automatisch ToDo-Zugang) - der Default haelt das fuer alle bestehenden
--- Konten bei der Migration unveraendert.
+-- todo_zugang: 1 = darf die App benutzen (auch Gewohnheiten und Timer),
+-- 0 = gesperrt. Unabhaengig von role. Setzen kann das nur die Verwaltung,
+-- kein Login-Versuch hebt eine Sperre auf (seit 31.12.2026, siehe BETRIEB.md
+-- "Warteliste und Verwaltung").
 CREATE TABLE users (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   email        TEXT NOT NULL UNIQUE,
@@ -201,12 +182,8 @@ CREATE TABLE push_subscriptions (
 -- Admin-Dashboard entsteht daraus ein Eintrag in users, der Wartelisten-
 -- Eintrag bleibt als Verlauf mit status='freigeschaltet' stehen.
 --
--- quelle haelt fest, ueber welche App-Maske sich jemand eingetragen hat -
--- todo.it-wolf.org oder fokus.it-wolf.org (beide schreiben in dieselbe
--- Tabelle). Steuert beim Freischalten, WELCHE der beiden Zugangsspalten
--- gesetzt wird (quelle='todo' -> todo_zugang, quelle='fokus' -> fokus_zugang) -
--- die jeweils andere App holt sich der Nutzer danach selbst, siehe
--- Kommentar bei todo_zugang/fokus_zugang oben.
+-- quelle stammt aus der Zeit mit eigener Fokus-App und ist fuer neue Eintraege
+-- immer 'todo'.
 CREATE TABLE waitlist (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   name       TEXT NOT NULL,
@@ -262,8 +239,7 @@ CREATE TABLE sessions (
 );
 
 -- ------------------------------------------------------- Google-Kalender ---
--- Verknuepftes Google-Konto je Nutzer, ausschliesslich lesend
--- (Scope calendar.readonly). refresh_token holt bei Bedarf ein frisches
+-- Verknuepftes Google-Konto je Nutzer. refresh_token holt bei Bedarf ein frisches
 -- Zugriffs-Token; zugriff_token/zugriff_bis sind nur dessen Zwischenspeicher,
 -- damit nicht jeder Termin-Abruf einen Umtausch bei Google kostet.
 --

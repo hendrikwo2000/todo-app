@@ -9,16 +9,10 @@
  * Verhindern muss es der Server.
  */
 
+import { json } from "../../_lib/antwort.js";
 import { angemeldeterAdmin } from "../../_lib/session.js";
 import { sendeWillkommen } from "../../_lib/willkommen.js";
 import { loescheKonto, loescheDaten, istLetzterAdmin, meldeLoeschung, meldeDatenLoeschung } from "../../_lib/loeschen.js";
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
-  });
-}
 
 async function adminOderFehler(request, env) {
   if (!env.DB) return { fehler: json({ error: "D1-Bindung DB fehlt im Pages-Projekt" }, 500) };

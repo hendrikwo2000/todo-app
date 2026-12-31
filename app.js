@@ -222,32 +222,6 @@ function istDoppeltipp(schluessel, t) {
   return passt;
 }
 
-/**
- * Doppeltipp fuer ein einzelnes Element - das Gegenstueck zu `dblclick`, das
- * es am Touchscreen nicht gibt. Immer ZUSAETZLICH zum dblclick-Handler
- * registrieren, nicht statt seiner: am Rechner bleibt der Doppelklick der
- * Weg, und ein Touch-Rechner kann beides.
- *
- * Der `schluessel` benennt die Stelle ueber den Neuaufbau hinweg
- * ("bereich:<id>", "thema:<id>", "liste") - siehe letzterTipp oben.
- *
- * `preventDefault()` haelt den Klick zurueck, den der Browser sonst aus der
- * zweiten Beruehrung erzeugt - er liefe in dieselbe Einfach-Aktion (Menue
- * auf, Werkzeuge auf), die der Doppeltipp gerade ueberspringen will.
- *
- * Die ToDo-Karten benutzen das NICHT: sie haengen zentral am Board (siehe
- * "Werkzeuge am Finger" weiter unten), weil dort noch der einfache Tipp eine
- * eigene Aufgabe hat. Sie teilen sich aber denselben Merker.
- */
-function doppeltippAuf(el, schluessel, aktion) {
-  el.addEventListener("touchend", e => {
-    if (e.changedTouches.length !== 1) return;
-    if (!istDoppeltipp(schluessel, e.changedTouches[0])) return;
-    e.preventDefault();
-    aktion();
-  });
-}
-
 // ---------- Sonder-Bereich "Ohne Bereich" ----------
 // Ein Auffangbereich fuer ToDos, die (noch) zu keinem Bereich gehoeren.
 // Technisch ein ganz normaler Eintrag in `lists` - kein Schema-Sonderfall -,
@@ -4499,6 +4473,31 @@ document.getElementById("neueListe").addEventListener("click", neueListeAnlegen)
 document.getElementById("kontoAbmelden").addEventListener("click", async () => {
   if (await bestaetigen({ titel: "Abmelden?", text: abmeldenText, okText: "Abmelden", icon: "👋", neutral: true })) logout();
 });
+// Fuer ein verlorenes oder fremdes Geraet: alle Sitzungen dieses Kontos ausser
+// der hier (functions/api/auth/andere-abmelden.js).
+document.getElementById("andereAbmelden").addEventListener("click", async () => {
+  const ok = await bestaetigen({
+    titel: "Andere Geräte abmelden?",
+    text: "Alle anderen Geräte und Browser brauchen danach einen neuen Anmeldelink. Hier bleibst du angemeldet.",
+    okText: "Abmelden", icon: "👋", neutral: true,
+  });
+  if (!ok) return;
+  try {
+    // Hoechstens 3 s warten: ohne installierten Service Worker kommt die Antwort nie.
+    const sub = await Promise.race([
+      aktuelleSubscription().catch(() => null),
+      new Promise(ok => setTimeout(() => ok(null), 3000)),
+    ]);
+    const res = await fetch("/api/auth/andere-abmelden", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: sub ? sub.endpoint : null }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { snackInfo(d.error || "Hat nicht geklappt."); return; }
+    snackInfo(d.abgemeldet ? "Alle anderen Geräte sind abgemeldet." : "Es war kein anderes Gerät angemeldet.");
+  } catch (e) { snackInfo("Server nicht erreichbar."); }
+});
 document.getElementById("kontoWechseln").addEventListener("click", () => {
   einstellungenPopup.hidden = true;
   login({ wechseln: true });
@@ -5260,6 +5259,24 @@ async function schaltePushUm() {
 }
 if (pushSwitch) pushSwitch.addEventListener("change", schaltePushUm);
 
+// "Andere Geraete abmelden" loescht deren Push-Abos auf dem Server; der Browser
+// dort hat seins aber noch, und der Schalter zeigt weiter "An". Nach der
+// naechsten Anmeldung deshalb still nachtragen. `nurFehlende`: ein Abo, das auf
+// dem Server schon steht, bleibt beim Konto, dem es gehoert (Mehrkonten).
+async function trageAboNach() {
+  try {
+    if (!pushUnterstuetzt() || Notification.permission !== "granted") return;
+    const sub = await aktuelleSubscription();
+    if (!sub) return;
+    const roh = sub.toJSON();
+    await fetch("/api/push/abonnieren", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: roh.endpoint, keys: roh.keys, nurFehlende: true }),
+    });
+  } catch (e) { /* beim naechsten Start wieder */ }
+}
+
 // Verbinden verlaesst die Seite Richtung Google (kein fetch - der
 // Zustimmungsdialog braucht einen echten Seitenwechsel). Zurueck kommt der
 // Browser auf "/?google=...", siehe unten.
@@ -5494,6 +5511,7 @@ async function starteSofort() {
   }
   setzeFrischenStandEin(antwort);
   versucheAusstehendeZuSynchronisieren();
+  trageAboNach();
 }
 
 (async function init() {
@@ -5505,6 +5523,7 @@ async function starteSofort() {
   render();
   aktualisiereOfflineAnzeige();
   versucheAusstehendeZuSynchronisieren();
+  trageAboNach();
   // Die Hilfe geht beim ersten Start nicht mehr von selbst auf (20.12.2026, Hendrik:
   // "da steht zu viel"): neue Konten haben gleich eine Liste, die Startkarte auf
   // "Heute" und die Erst-Tipps (start.js) fuehren hinein.
