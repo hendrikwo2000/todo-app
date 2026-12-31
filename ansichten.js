@@ -295,7 +295,11 @@ function dUeberZeichnen() {
     return;
   }
   // Dieselben Zeilen wie unter Heute (kalender.js) - Abhaken, Uhr, Antippen inklusive.
-  ziel.replaceChildren(...l.map(t => baueEintrag(t, true, true)));
+  // In einer Karte wie dort: als einzelne Kaesten stiessen sie aneinander.
+  const karte = document.createElement("div");
+  karte.className = "tag-gruppe";
+  karte.append(...l.map(t => baueEintrag(t, true, true)));
+  ziel.replaceChildren(karte);
 }
 
 // ---------- Seitenleiste ----------

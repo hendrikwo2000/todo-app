@@ -1868,3 +1868,10 @@ html:root.d-gross:not(.d-ein-bereich) .column.ohne-leer .col-title::before {
 /* Die Anmeldemaske liegt ueber allem: die Einstellungen am PC (z 3000) deckten
    sie zu, als Gast kam man dort ueber "Gast" nicht mehr zurueck ins Konto. */
 #lock { z-index: 4000; }
+
+/* Verschieben-Knoepfe gehoeren zu ihrer Zeile: Hover ueber beides zusammen. */
+@media (hover: hover) {
+  .tag-gruppe .kal-todo-zeile:hover + .schieb:not(.schieb-alle),
+  .tag-gruppe .schieb:not(.schieb-alle):hover,
+  .tag-gruppe .kal-todo-zeile:has(+ .schieb:not(.schieb-alle):hover) { background: var(--hover); }
+}

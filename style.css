@@ -2052,18 +2052,6 @@ html:not(.kal-offen) .kalender:not([style*="translate"]) { box-shadow: none; }
 @media (hover: hover) {
   .kal-todo-zeile:hover { border-color: var(--accent); }
 }
-/* Faellig: derselbe 4-px-Balken links, den auch eine ToDo-Karte auf dem Board
-   traegt - nur eben rot. Ein voll eingefaerbter Hintergrund war die Alternative
-   und faellt aus: bei fuenf ueberfaelligen Zeilen untereinander wird daraus
-   eine rote Wand, in der man nichts mehr einzeln liest. Der Balken schiebt den
-   Inhalt nicht, weil er ein Rand ist und box-sizing global border-box gilt. */
-.kal-todo-zeile.faellig {
-  border-color: var(--del-soft);
-  border-left: 4px solid var(--red);
-}
-@media (hover: hover) {
-  .kal-todo-zeile.faellig:hover { border-color: var(--red); }
-}
 .kal-todo-zeile .kal-eintrag {
   border-color: transparent;
   background: none;

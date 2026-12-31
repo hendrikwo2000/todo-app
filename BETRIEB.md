@@ -5440,3 +5440,4 @@ Plan: `docs/2026-12-31-gastmodus.md`. Meldet der Start "nicht angemeldet" (401),
 - Lokal testen: ohne Sitzungscookie `http://127.0.0.1:8790/` oeffnen.
 - **Anmeldemaske ueber den Einstellungen (sw v214):** `#lock` hat z-index 4000. Vorher lag sie am PC unter der Einstellungsseite (3000) - sichtbar "aktiv" laut Klasse, aber nicht bedienbar. Beim Testen die Sichtbarkeit mit `elementFromPoint` oder Bild pruefen, nicht nur `.hidden`.
 - **Termine als Gast (sw v215):** `gast.js` meldet `schreiben: true` und haelt angelegte, geaenderte und geloeschte Termine im Arbeitsspeicher - beim Neuladen weg. Wiederholungen werden nicht ausgerollt.
+- **sw v216:** Kein roter Balken/Rahmen mehr an faelligen Zeilen (`.kal-todo-zeile.faellig` ist aus style.css raus, ueberfaellig zeigt nur die Schrift). Ansicht "Ueberfaellig" als `.tag-gruppe`-Karte wie Heute. Hover umfasst die Verschieben-Knoepfe (design-d.css). Gast-Band ohne "Behalten".

@@ -406,12 +406,10 @@
     band.className = "gast-band";
     band.innerHTML =
       '<div class="gast-zeile"><span><b>Testmodus</b>, nichts wird gespeichert</span>' +
-      '<button type="button" class="gast-knopf" data-gast="behalten">Behalten</button>' +
       '<button type="button" class="gast-knopf voll" data-gast="anmelden">Anmelden</button></div>' +
       '<p class="gast-fuss">Kostenlose ToDo-Liste von IT Wolf, Zugang auf Einladung. ' +
       '<a href="/datenschutz">Datenschutz</a> · <a href="mailto:kontakt@it-wolf.org">Kontakt</a></p>';
     const gruende = {
-      behalten: "Mit einem Konto bleibt deine Liste gespeichert, auf Handy und PC.",
       anmelden: null,
       google: "Melde dich an, um deinen Google Kalender zu verbinden.",
     };
