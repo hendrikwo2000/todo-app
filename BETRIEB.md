@@ -5444,3 +5444,4 @@ Plan: `docs/2026-12-31-gastmodus.md`. Meldet der Start "nicht angemeldet" (401),
 - **sw v217:** Ansicht "Ueberfaellig" hat dieselben Verschieben-Knoepfe wie Heute samt "Alle auf heute". Als Gast steht bei Google Kalender "Beispiel" statt "verbunden".
 - **sw v218:** Gast-Hinweis am Handy ist eine schmale Zeile ueber die volle Breite, die beim Scrollen oben stehen bleibt; der Pflichtsatz (Datenschutz, Kontakt) steht dort ganz unten (`.gast-unten`). PC unveraendert.
 - **sw v219:** Auch der Google-Hinweis im Kalender ist am Handy eine schmale Zeile (`.gast-lang` dort ausgeblendet).
+- **sw v220:** Strich der letzten Zeitleisten-Zeile unter Heute / "Als Naechstes" ist am PC so kurz wie am Handy (design-d.css).

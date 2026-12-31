@@ -1523,8 +1523,9 @@ html.d-klein .kal-raster-streifen { transition: translate .22s ease; }
 }
 
 /* Heute: die Terminkarte endet unten so knapp, wie sie oben beginnt. */
-html.d-klein #tagOben .zl-zeile:last-child .zl-text { padding-bottom: 0; }
-html.d-klein #tagOben .zl-zeile:last-child .zl-punkt { min-height: 0; }
+/* Seit 31.12.2026 auch am PC: der Strich der letzten Zeile ist nur so hoch wie ihr Text. */
+html #tagOben .zl-zeile:last-child .zl-text { padding-bottom: 0; }
+html #tagOben .zl-zeile:last-child .zl-punkt { min-height: 0; }
 /* Das Raster reicht bis an die Leiste. */
 html.d-klein #kalenderPanel .kal-raster { padding-bottom: 0; }
 html.d-klein #kalenderPanel.kalender { padding-bottom: 0; }
