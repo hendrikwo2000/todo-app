@@ -1226,8 +1226,8 @@ html.d-gross :is(#gewDialog .gw-dialog-box, #ztDialog .gw-dialog-box, #gewTagDia
 /* Kopf auf gleicher Hoehe wie bei Neu, Bearbeiten und Termin (Kopf 26 px von oben: 14 Polster + 12 Rand), und
    gleicher Abstand zum ersten Feld (14 px) - 19.12.2026, Hendrik: "alles die gleiche Hoehe". */
 html.d-gross :is(#ztDialog .gw-dialog-box, .bereich-fenster .admin-popup-box) > .blatt-kopf { margin-bottom: 0; }
-/* Ohne Knopfreihe schiebt nichts mehr "Archivieren" nach unten - es bleibt am Fensterende. */
-html.d-gross #gewDialog #gewArchivieren { margin-top: auto; align-self: center; }
+/* "Archivieren" steht direkt unter dem Inhalt wie "Bereich loeschen" (31.12.2026). */
+html.d-gross #gewDialog #gewArchivieren { align-self: center; }
 .thema-hinweis { margin: 0; font-size: 13px; color: var(--muted); text-align: left; }
 
 /* Art, Ziel-Art und Rhythmus der Gewohnheit sind Schieber (.anlegen-reiter mit der Linse aus
@@ -1812,13 +1812,15 @@ html.d-gross .seiten-fenster:not(.bereich-fenster, .thema-fenster) .blatt-kopf .
 html.d-gross .seiten-fenster .blatt-rechts .kopf-rund svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Kalender-Filter: Farben kraeftig oder dezent. */
+#kalFilterBlatt .kal-filter-liste + .kal-filter-liste { margin-top: 10px; }
 #kalFilterBlatt .admin-popup-box { overflow-y: auto; }
 #kalFilterBlatt .admin-popup-box > * { flex-shrink: 0; }
 .kal-filter-titel { margin: 14px 4px 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--muted); text-align: left; }
 #kalFilterBlatt .kal-farb-punkt { flex: none; width: 14px; height: 14px; border-radius: 50%; margin: 0 2px; }
 .kal-farb-stufe { flex: none; margin-left: auto; font-size: 15px; color: var(--accent); }
 .kal-farb-stufe.dezent { color: var(--muted); }
-.kal-balken.dezent:not(.kal-balken-luecke) .kal-balken-text::before {
-  content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 3px; border-radius: 50%;
-  background: var(--balken-farbe, var(--muted)); vertical-align: middle;
-}
+
+/* Ab 561 px stehen die Knoepfe links neben den Pfeilen: dort kommt "Zu heute" ganz ans
+   Ende. Darunter stehen sie rechts, dort davor (Reihenfolge im HTML) - so verrutschen
+   Trichter und Zahnrad in keinem Fall. */
+@media (min-width: 561px) { html #kalHeute { order: 1; } }

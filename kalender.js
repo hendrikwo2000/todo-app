@@ -1011,8 +1011,11 @@ function schalteDezent(schluessel) {
   zeichneKalender();
 }
 function farbZeilen() {
+  // Nur solange mindestens ein Google-Kalender eingeschaltet ist (31.12.2026).
+  const an = googleZustand.kalender.filter(k => quelleAn("gcal:" + k.id));
+  if (!an.length) return [];
   const zeilen = [];
-  for (const k of googleZustand.kalender) {
+  for (const k of an) {
     if (!k.farbe) continue;
     zeilen.push({ schluessel: "hex:" + String(k.farbe).toLowerCase(), farbe: farbWert(k.farbe),
       name: "Farbe von " + (k.primaer ? "Google Kalender" : kalenderName(k)) });
@@ -1061,10 +1064,16 @@ function zeichneFilter() {
   const gerollt = box.scrollTop;
   box.replaceChildren();
   if (!zeigen) return;
-  const ziel = document.createElement("div");
-  ziel.className = "kal-filter-liste";
-  ziel.setAttribute("role", "menu");
-  box.append(blattKopf({ titel: "Filter", zu: () => { filterOffen = false; zeichneFilter(); } }).kopf, ziel);
+  box.append(blattKopf({ titel: "Filter", zu: () => { filterOffen = false; zeichneFilter(); } }).kopf);
+  // Je Art ein eigener Block: Listen, Kalenderwochen, Google Kalender.
+  const bloecke = {};
+  for (const art of ["liste", "kw", "gcal"]) {
+    if (!quellen.some(q => q.art === art)) continue;
+    const block = bloecke[art] = document.createElement("div");
+    block.className = "kal-filter-liste";
+    block.setAttribute("role", "menu");
+    box.append(block);
+  }
 
   for (const q of quellen) {
     const an = quelleAn(q.schluessel);
@@ -1101,7 +1110,7 @@ function zeichneFilter() {
     haken.setAttribute("aria-hidden", "true");
     haken.textContent = an ? "✓" : "";
     zeile.appendChild(haken);
-    ziel.appendChild(zeile);
+    bloecke[q.art].appendChild(zeile);
   }
 
   const farben = googleZustand.verbunden ? farbZeilen() : [];

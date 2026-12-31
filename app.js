@@ -1954,10 +1954,6 @@ function bereichFenster(cat = null) {
       <div class="bereich-mitte">
       <details class="bereich-rahmen">
         <summary>Text zum Kopieren</summary>
-        <div class="anlegen-reiter rahmen-wahl" role="tablist" aria-label="Text gilt für" data-schalter="rahmen-wahl" hidden>
-          <button type="button" class="anlegen-reiter-knopf" role="tab" data-rahmen-fuer="bereich">Ganzer Bereich</button>
-          <button type="button" class="anlegen-reiter-knopf" role="tab" data-rahmen-fuer="themen">Je Thema</button>
-        </div>
         <p class="bereich-rahmen-hinweis"></p>
         <div class="rahmen-bereich">
           <label class="bereich-rahmen-feld">Davor
@@ -1967,7 +1963,6 @@ function bereichFenster(cat = null) {
             <textarea class="eingabe-feld rahmen-nach" rows="3" placeholder="z. B. Alle Änderungen kurz lokal testen und dann committen und pushen."></textarea>
           </label>
         </div>
-        <div class="rahmen-themen" hidden></div>
       </details>
       ${cat ? `<button type="button" class="bereich-loeschen">Bereich löschen</button>` : ""}
       </div>
@@ -1989,43 +1984,14 @@ function bereichFenster(cat = null) {
     const feld = box.querySelector(".eingabe-feld");
     feld.value = cat ? cat.name : "";
     // Kopier-Rahmen (seit 01.12.2026): aufgeklappt, sobald schon Text drin ist.
-    // Hat der Bereich Themen, gilt der Text ENTWEDER fuer den ganzen Bereich
-    // ODER je Thema (Hendrik: "nicht beides"). Gespeichert wird nur die
-    // gewaehlte Seite, die andere wird geleert.
+    // Der Text hier gilt fuer den ganzen Bereich; jedes Thema hat seinen eigenen im
+    // Thema-Fenster, beides darf gleichzeitig da sein (31.12.2026).
     const rahmenVor = box.querySelector(".rahmen-vor");
     const rahmenNach = box.querySelector(".rahmen-nach");
     rahmenVor.value = (cat && cat.promptVor) || "";
     rahmenNach.value = (cat && cat.promptNach) || "";
-    const rahmenThemen = cat ? themenIn(cat.id) : [];
-    const themenBox = box.querySelector(".rahmen-themen");
-    for (const th of rahmenThemen) {
-      const satz = document.createElement("fieldset");
-      satz.className = "rahmen-thema";
-      satz.dataset.thema = th.id;
-      satz.innerHTML = `
-        <legend>${escapeHtml(th.name)}</legend>
-        <label class="bereich-rahmen-feld">Davor
-          <textarea class="eingabe-feld rahmen-vor" rows="2"></textarea>
-        </label>
-        <label class="bereich-rahmen-feld">Danach
-          <textarea class="eingabe-feld rahmen-nach" rows="2"></textarea>
-        </label>`;
-      satz.querySelector(".rahmen-vor").value = th.promptVor || "";
-      satz.querySelector(".rahmen-nach").value = th.promptNach || "";
-      themenBox.appendChild(satz);
-    }
-    let rahmenFuer = rahmenThemen.some(hatKopierRahmen) ? "themen" : "bereich";
-    const rahmenWahl = box.querySelector(".rahmen-wahl");
-    const rahmenHinweis = box.querySelector(".bereich-rahmen-hinweis");
-    const zeigeRahmen = () => {
-      for (const k of rahmenWahl.children) k.setAttribute("aria-selected", String(k.dataset.rahmenFuer === rahmenFuer));
-      box.querySelector(".rahmen-bereich").hidden = rahmenFuer !== "bereich";
-      themenBox.hidden = rahmenFuer !== "themen";
-      rahmenHinweis.textContent = rahmenFuer === "themen"
-        ? "Jedes Thema mit Text bekommt einen Kopier-Knopf. Er kopiert die offenen ToDos dieses Themas samt seinem Text."
-        : "Steht er da, kopiert ein Knopf im Bereich alle offenen ToDos samt diesem Text – z. B. als Auftrag an Claude.";
-      passeRahmenFelderAn();
-    };
+    box.querySelector(".bereich-rahmen-hinweis").textContent =
+      "Steht er da, kopiert ein Knopf im Bereich alle offenen ToDos samt diesem Text – z. B. als Auftrag an Claude.";
     // Die Felder wachsen mit dem Text wie die Notiz (seit 01.12.2026) - messen
     // geht nur an sichtbaren, also auch beim Aufklappen und Umschalten.
     const rahmenDetails = box.querySelector(".bereich-rahmen");
@@ -2039,14 +2005,6 @@ function bereichFenster(cat = null) {
       if (e.target.matches("textarea")) passeNotizHoeheAn(e.target, true);
     });
     rahmenDetails.addEventListener("toggle", passeRahmenFelderAn);
-    rahmenWahl.hidden = !rahmenThemen.length;
-    rahmenWahl.addEventListener("click", e => {
-      const k = e.target.closest("[data-rahmen-fuer]");
-      if (!k) return;
-      rahmenFuer = k.dataset.rahmenFuer;
-      zeigeRahmen();
-    });
-    zeigeRahmen();
     // Seit 01.12.2026 immer zugeklappt (Hendrik) - auch wenn schon Text drin
     // ist; vorher klappte es dann von selbst auf.
 
@@ -2104,18 +2062,8 @@ function bereichFenster(cat = null) {
     const nimm = () => {
       const name = feld.value.trim();
       if (!name) { feld.focus(); return; }
-      const jeThema = rahmenFuer === "themen";
-      const promptVor = jeThema ? null : (rahmenVor.value.trim() || null);
-      const promptNach = jeThema ? null : (rahmenNach.value.trim() || null);
-      // Themen-Texte: bei "Je Thema" aus den Feldern, sonst geleert. Frisch
-      // nachgeschlagen aus demselben Grund wie der Bereich gleich darunter.
-      for (const th of rahmenThemen) {
-        const echt = state.themen.find(x => x.id === th.id);
-        if (!echt) continue;
-        const satz = themenBox.querySelector(`[data-thema="${th.id}"]`);
-        echt.promptVor = jeThema ? (satz.querySelector(".rahmen-vor").value.trim() || null) : null;
-        echt.promptNach = jeThema ? (satz.querySelector(".rahmen-nach").value.trim() || null) : null;
-      }
+      const promptVor = rahmenVor.value.trim() || null;
+      const promptNach = rahmenNach.value.trim() || null;
       let id;
       // Frisch nachschlagen: ein Abgleich im Hintergrund (anderes Geraet,
       // Neuladen) ersetzt die Bereichs-Objekte, waehrend das Fenster offen
@@ -3283,9 +3231,6 @@ async function addThema(catId) {
 // Text zum Kopieren und "Thema aufloesen". Gleiche Klassen wie bereichFenster, damit Aussehen, Blatt
 // am Handy und grauer Haken mitkommen. Ersetzt das Umbenennen per Doppelklick in der Ueberschrift.
 function themaFenster(th) {
-  const cat = state.categories.find(c => c.id === th.categoryId);
-  // "Nicht beides": hat der Bereich einen Text fuer alle, wird er im Fenster Bereich umgestellt.
-  const bereichsText = hatKopierRahmen(cat);
   const overlay = document.createElement("div");
   overlay.className = "admin-popup eingabe-popup bereich-fenster";
   const box = document.createElement("div");
@@ -3330,10 +3275,8 @@ function themaFenster(th) {
   feld.value = th.name;
   vor.value = th.promptVor || "";
   nach.value = th.promptNach || "";
-  box.querySelector(".rahmen-bereich").hidden = bereichsText;
-  box.querySelector(".bereich-rahmen-hinweis").textContent = bereichsText
-    ? "Der Bereich hat schon einen Text für alle. Für eigene Texte im Fenster Bereich auf „Je Thema“ umstellen."
-    : "Steht er da, kopiert ein Knopf am Thema die offenen ToDos samt diesem Text.";
+  box.querySelector(".bereich-rahmen-hinweis").textContent =
+    "Steht er da, kopiert ein Knopf am Thema die offenen ToDos samt diesem Text.";
   const passe = () => { for (const f of [vor, nach]) if (f.offsetParent) passeNotizHoeheAn(f, true); };
   box.querySelector(".bereich-rahmen").addEventListener("toggle", passe);
   box.querySelector(".bereich-rahmen").addEventListener("input", passe);
@@ -3355,8 +3298,8 @@ function themaFenster(th) {
     const echt = state.themen.find(x => x.id === th.id);
     schliess();
     if (!echt) return;
-    const promptVor = bereichsText ? (echt.promptVor || null) : (vor.value.trim() || null);
-    const promptNach = bereichsText ? (echt.promptNach || null) : (nach.value.trim() || null);
+    const promptVor = vor.value.trim() || null;
+    const promptNach = nach.value.trim() || null;
     if (name === echt.name && promptVor === (echt.promptVor || null) && promptNach === (echt.promptNach || null)) return;
     Object.assign(echt, { name, promptVor, promptNach });
     render();
@@ -4000,10 +3943,9 @@ function renderThemaGruppe(cat, th, open) {
   plus.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>`;
   plus.addEventListener("click", () => oeffneAnlegen({ bereich: cat.id, thema: th.id }));
   // Kopier-Knopf am Thema, wenn das Thema einen eigenen Kopier-Rahmen hat
-  // (Fenster Bereich > Text zum Kopieren > Je Thema). Kopiert nur die
-  // offenen ToDos dieses Themas. Hat der Bereich selbst einen Rahmen, gibt es
-  // nur den Knopf am Bereich (entweder - oder).
-  if (!hatKopierRahmen(cat) && hatKopierRahmen(th) && !leer) {
+  // (Fenster Thema > Text zum Kopieren). Kopiert nur die offenen ToDos dieses
+  // Themas, unabhaengig vom Text am Bereich.
+  if (hatKopierRahmen(th) && !leer) {
     const kopier = baueKopierKnopf(cat, th.id);
     kopier.classList.add("thema-kopier");
     head.appendChild(kopier);

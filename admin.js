@@ -118,12 +118,12 @@ function nutzerZeile(n, istIch) {
   mehr.setAttribute("aria-label", `Mehr zu ${n.name || n.email}`);
   mehr.setAttribute("aria-haspopup", "menu");
   mehr.setAttribute("aria-expanded", "false");
-  mehr.addEventListener("click", () => {
+  const z = el("div", "vw-zeile");
+  // Die ganze Zeile oeffnet das Fenster; der Klick auf ··· kommt hier mit an.
+  z.addEventListener("click", () => {
     if (menueAusloeser === mehr) schliesseMenue(true);
     else oeffneMenue(n, istIch, mehr);
   });
-
-  const z = el("div", "vw-zeile");
   z.append(avatar(n), mitte, datum, mehr);
   return z;
 }
@@ -191,7 +191,9 @@ const amHandy = () => matchMedia("(max-width: 699px)").matches;
 
 // Kopf der Fenster rechts bzw. im Blatt: ✕ links, Titel mittig.
 function zuKnopf(name) {
-  const b = el("button", "vw-zu", "✕");
+  // Derselbe Knopf wie im Filter der App: Klasse kopf-rund (Glas) und dasselbe Kreuz.
+  const b = el("button", "kopf-rund vw-zu");
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
   b.type = "button";
   b.setAttribute("aria-label", name);
   return b;
@@ -443,7 +445,7 @@ function oeffneMenue(n, istIch, ausloeser) {
   };
   const aufDruck = e => {
     if (e.target.closest?.(".vw-frage, .snackbar")) return;
-    if (!menue.contains(e.target) && e.target !== ausloeser) schliesseMenue(false);
+    if (!menue.contains(e.target) && !ausloeser.closest(".vw-zeile").contains(e.target)) schliesseMenue(false);
   };
   document.addEventListener("keydown", aufTaste, true);
   document.addEventListener("pointerdown", aufDruck, true);
