@@ -1771,3 +1771,25 @@ zfErledigtEl.addEventListener("click", async () => {
   toggleDone(frisch.todo.id, frisch.boardId);
   if (pausiert) zfAusblenden();
 });
+
+// Legt sich ein anderes Fenster darueber, geht das Zeit-Fenster zu statt darunter offen zu
+// bleiben (31.12.2026). Was man AUS dem Zeit-Fenster oeffnet (Zeit nachtragen, Statistik,
+// Rueckfragen), steht nicht in der Liste.
+{
+  const ANDERE = "#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #kalFilterBlatt, "
+    + ".bereich-fenster, .thema-fenster, .seiten-fenster";
+  const weiche = f => {
+    if (!ztPopup.hidden && f !== ztPopup && !f.hidden && f.matches(ANDERE) && !f.matches(".blatt-geist")) ztSchliesse();
+  };
+  // Nur beim Aufgehen (vorher hidden): ein Neuzeichnen eines offenen Fensters zaehlt nicht.
+  const beobachter = new MutationObserver(liste => {
+    for (const m of liste) {
+      if (m.type === "attributes") { if (m.oldValue !== null) weiche(m.target); }
+      else for (const n of m.addedNodes) if (n.nodeType === 1) weiche(n);
+    }
+  });
+  for (const f of document.querySelectorAll("#anlegenPopup, #bearbeitenPopup, #kalTerminPopup, #gewDialog, #gewTagDialog, #kalFilterBlatt")) {
+    beobachter.observe(f, { attributes: true, attributeFilter: ["hidden"], attributeOldValue: true });
+  }
+  beobachter.observe(document.body, { childList: true });
+}
