@@ -246,11 +246,10 @@ html.d-gross .d-titel:not([hidden]) { font-size: 34px; }
 /* Ein Bereich: sein Spaltenkopf (Name, ＋ ToDo, Kopieren, Fenster Bereich) ist der Titel */
 html.d-gross.d-ein-bereich .d-titel { display: none !important; }
 html.d-gross.d-ein-bereich .topbar { margin: 0; }
-/* Alle ToDos: die Streifen des Boards (ordneBereiche, app.js) nebeneinander -
-   bei genug Breite zwei, sonst einer. Dafuer darf die Flaeche hier breiter
-   sein (1000 px ergibt hoechstens zwei Streifen, siehe spaltenAnzahl).
+/* Alle ToDos: seit 31.12.2026 eine schmale Spalte (Entwurf A, vorher zwei
+   Streifen nebeneinander), siehe "Alle ToDos in einer Spalte" am Dateiende.
    Ein einzelner Bereich steht allein: Streifen untereinander, volle Breite. */
-html.d-gross.d-todos:not(.d-ein-bereich) .app { max-width: 1000px; }
+html.d-gross.d-todos:not(.d-ein-bereich) .app { max-width: 680px; }
 html.d-gross #board { gap: 18px; margin-top: 14px; }
 html.d-gross.d-ein-bereich #board { display: block; margin-top: 0; }
 html.d-gross.d-ein-bereich .board-spalte { max-width: none; }
@@ -1836,3 +1835,31 @@ html.d-gross .seiten-fenster .blatt-rechts .kopf-rund svg { width: 17px; height:
 /* Jedes X zum Schliessen ist blau, in jedem Fenster und auf jedem Geraet (31.12.2026).
    Vorher ueberschrieben einzelne Fenster die Farbe mit Weiss. */
 :root :is(.kopf-abbrechen, .ein-schliessen) { color: var(--akzent-auf-glas, var(--accent)) !important; }
+
+/* ====================================================================
+   Alle ToDos in einer Spalte (31.12.2026, PC/iPad, Entwurf A aus
+   ToDo/entwuerfe/Uebersicht). "n erledigt" im Bereichskopf, Bereiche ohne
+   offene ToDos als Kapseln am Ende (Klick auf den Namen: Fenster "Bereich",
+   + legt an, Ablegen beim Ziehen geht weiter). app.js: uebersichtGross.
+   ==================================================================== */
+html:root:root .column .col-head .kopf-erledigt {
+  flex: none; background: none; border: 0; box-shadow: none; padding: 4px 6px; margin: 0;
+  font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; border-radius: 8px;
+}
+html:root.d-gross:not(.d-ein-bereich) #board > .board-spalte {
+  flex-direction: row; flex-wrap: wrap; align-content: flex-start; column-gap: 8px; max-width: none;
+}
+html:root.d-gross:not(.d-ein-bereich) .board-spalte > * { flex: 0 0 100%; min-width: 0; }
+html:root.d-gross:not(.d-ein-bereich) .board-spalte:has(> .leer-bereich)::after {
+  content: "Ohne offene ToDos"; order: 1; flex: 0 0 100%;
+  border-top: .5px solid var(--line); padding-top: 14px; font-size: 13px; color: var(--muted);
+}
+html:root.d-gross:not(.d-ein-bereich) .board-spalte > .column.leer-bereich {
+  order: 2; flex: 0 0 auto; margin-top: -10px; padding: 0 2px 0 12px !important;
+  border: 1px solid var(--line) !important; border-radius: 99px !important;
+}
+html:root.d-gross:not(.d-ein-bereich) .board-spalte > .column.leer-bereich.drop-target { border: 1px dashed var(--accent) !important; }
+html:root.d-gross:not(.d-ein-bereich) .column.leer-bereich > .col-koerper,
+html:root.d-gross:not(.d-ein-bereich) .column.leer-bereich :is(.col-count, .kopf-erledigt, .col-tools > :not(.kopf-plus)) { display: none !important; }
+html:root.d-gross:not(.d-ein-bereich) .column.leer-bereich .col-head { padding: 0 !important; gap: 4px; }
+html:root.d-gross:not(.d-ein-bereich) .column.leer-bereich .col-title { font-size: 14px; font-weight: 500; }

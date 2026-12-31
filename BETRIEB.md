@@ -5405,3 +5405,9 @@ erst, wenn es etwas zu sichern gibt.
 * Verwaltung am Handy: `alsBlatt()` in admin.js bildet das Blatt der App nach
   (blatt.js haengt an app.js und laeuft dort nicht). Unter der Rueckfrage bleibt
   das Fenster der Person bestehen; nach Admin/Zugang steht es wieder offen.
+
+## Alle ToDos in einer Spalte (31.12.2026, sw v207)
+
+PC/iPad ab 700 px: "Alle ToDos" ist eine Spalte (680 px). "n erledigt" steht im Bereichskopf, Bereiche ohne
+offene ToDos sind Kapseln am Ende. `uebersichtGross()` in app.js, Stile am Ende von design-d.css.
+Handy und die Ansicht eines einzelnen Bereichs sind unveraendert.

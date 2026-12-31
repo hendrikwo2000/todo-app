@@ -259,11 +259,14 @@ function dFilterPruefen() {
 // Fuer app.js: ist kein einzelner Bereich gewaehlt?
 window.dAlleBereiche = () => dFilter === "alle";
 let dAlleZuletzt = true;
+let dKleinZuletzt = null;
 
 function dFilterAnwenden() {
   // Erledigte und leere Bereiche haengen davon ab - beim Wechsel neu zeichnen.
-  if ((dFilter === "alle") !== dAlleZuletzt) {
+  // Ebenso beim Wechsel schmal/breit (Fenster ziehen, iPad drehen).
+  if ((dFilter === "alle") !== dAlleZuletzt || dKlein() !== dKleinZuletzt) {
     dAlleZuletzt = dFilter === "alle";
+    dKleinZuletzt = dKlein();
     setTimeout(render);
   }
   const bereich = dAnsicht === "todos" && dFilter !== "alle" ? dFilter : null;

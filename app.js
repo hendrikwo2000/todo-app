@@ -3386,6 +3386,7 @@ let bereichsReihenfolge = [];    // Bereichs-Ids in Lesereihenfolge, setzt rende
 let auslegung = { n: 0, breite: 0 };
 
 function spaltenAnzahl(breite, bereiche) {
+  if (uebersichtGross()) return 1;
   let n = Math.floor((breite + BEREICH_ABSTAND) / (BEREICH_MINBREITE + BEREICH_ABSTAND));
   if (n < 2 && breite >= 2 * BEREICH_NOTBREITE + BEREICH_ABSTAND) n = 2;
   return Math.max(1, Math.min(n, bereiche));
@@ -3651,6 +3652,12 @@ function erledigtGesammelt() {
   return document.documentElement.classList.contains("d-klein") && (window.dAlleBereiche?.() ?? true);
 }
 
+/* PC/iPad "Alle ToDos" (31.12.2026, Entwurf A): eine Spalte, "n erledigt" steht
+ * im Bereichskopf, leere Bereiche sind Kapseln am Ende (design-d.css). */
+function uebersichtGross() {
+  return document.documentElement.classList.contains("d-gross") && (window.dAlleBereiche?.() ?? true);
+}
+
 function baueErledigtGesammelt() {
   const done = state.todos.filter(t => t.done).sort(sortDone);
   if (!done.length) return null;
@@ -3684,7 +3691,8 @@ function renderColumn(cat) {
   col.dataset.cat = cat.id;
   if (!istOhne && cat.farbe) col.dataset.farbe = cat.farbe;
   const gesammelt = erledigtGesammelt();
-  if (gesammelt && !open.length && kontoHatJeToDoGehabt()) {
+  const uebersicht = !istOhne && uebersichtGross();
+  if ((gesammelt || uebersicht) && !open.length && kontoHatJeToDoGehabt()) {
     col.classList.add("leer-bereich");
   }
 
@@ -3779,7 +3787,22 @@ function renderColumn(cat) {
   themen.forEach(th => koerper.appendChild(renderThemaGruppe(cat, th, open)));
 
   // --- Erledigte ToDos (einklappbar) ---
-  if (done.length && !gesammelt) {
+  if (done.length && uebersicht) {
+    const knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.className = "kopf-erledigt";
+    knopf.setAttribute("aria-expanded", String(!!doneOffen[cat.id]));
+    knopf.textContent = `${done.length} erledigt ${doneOffen[cat.id] ? "▾" : "▸"}`;
+    knopf.addEventListener("click", () => toggleDoneCollapse(cat.id));
+    const kopf = col.querySelector(".col-head");
+    kopf.insertBefore(knopf, kopf.querySelector(".col-tools"));
+    if (doneOffen[cat.id]) {
+      const doneList = document.createElement("ul");
+      doneList.className = "todo-list done";
+      done.forEach(t => doneList.appendChild(renderTodo(t)));
+      koerper.appendChild(doneList);
+    }
+  } else if (done.length && !gesammelt) {
     const section = document.createElement("div");
     section.className = "done-section";
     const collapsed = !doneOffen[cat.id];
