@@ -1911,7 +1911,7 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       : tag === heute);
     // Gar nichts los (Handy, unter Heute): eine ruhige Zeile statt zweier leerer
     // Abschnitte (Hendrik, 25.12.2026).
-    const frei = ruhig && inHeute && istKlein() && googleZustand.verbunden && !termineDesTages.length;
+    const frei = ruhig && inHeute && googleZustand.verbunden && !termineDesTages.length;
     // Dasselbe in der Tageskarte des Kalenders am Handy: nur "Frei".
     const karteFrei = karte && istKlein() && googleZustand.verbunden && !termineDesTages.length
       && !todosDesTages.length && !(tag === heute && ueberfaellige.length) && !(aktiv && todoEingabeOffen);
@@ -1920,11 +1920,12 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
       kopf.classList.add("karte-frei");
       ziel.appendChild(kopf);
     }
-    // Am Handy stehen leere Abschnitte gar nicht da (Hendrik, 25.12.2026): ohne
-    // ToDos keine ToDo-Ueberschrift, ohne Termine keine Termin-Ueberschrift.
-    const handy = (karte || inHeute) && istKlein();
-    const ohneToDos = (handy || inHeute) && !todosDesTages.length && !(aktiv && todoEingabeOffen);
-    const ohneTermine = handy && googleZustand.verbunden && !termineDesTages.length;
+    // Unter Heute und in der Tageskarte am Handy stehen leere Abschnitte gar nicht
+    // da (Hendrik, 25.12.2026; am PC seit 31.12.2026): ohne ToDos keine
+    // ToDo-Ueberschrift, ohne Termine keine Termin-Ueberschrift.
+    const schlank = inHeute || (karte && istKlein());
+    const ohneToDos = schlank && !todosDesTages.length && !(aktiv && todoEingabeOffen);
+    const ohneTermine = schlank && googleZustand.verbunden && !termineDesTages.length;
     // ToDos, die weiter unten bei "Als Naechstes" stehen (nicht doppelt zeigen).
     let untenGezeigt = new Set();
     // Unter Heute verschwinden vorbeie Termine ganz (seit 26.12.2026). Endet der
@@ -1950,9 +1951,8 @@ function zeichneTagesliste(tage, tageTermine, ueberfaellige, heute,
         const ganz = termine.filter(t => t.ganztags);
         termine = termine.filter(t => !t.ganztags);
         if (ganz.length) ziel.appendChild(baueGanztags(ganz, tag));
-        // Ohne Uhrzeiten keine Ueberschrift - ausser am grossen Bildschirm, wo
-        // ihr ＋ der Weg zum neuen Termin ist.
-        if (termine.length || heuteUnten || (terminePlus && !istKlein())) {
+        // Ohne Uhrzeiten keine Ueberschrift (ausser heute).
+        if (termine.length || heuteUnten) {
           ziel.appendChild(baueGruppenKopf(heuteUnten ? "Heute" : "Tagesplan", terminePlus, "Termin", false, "",
             termine.length || null));
           if (heuteUnten && !termine.length) {

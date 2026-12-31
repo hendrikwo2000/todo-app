@@ -5416,3 +5416,6 @@ Handy und die Ansicht eines einzelnen Bereichs sind unveraendert.
 
 "Heute nichts fällig" samt "Nächstes ToDo" ist weg (auch am PC, ueberholt die Fassung vom 19.12.). "Als Nächstes"
 ist unter Heute ueberall die schlichte Handy-Zeile ohne Karte (`baueAlsNaechstes` in kalender.js).
+
+Nachtrag sw v209: auch alle anderen Tage unter Heute sind am PC wie am Handy - leere Abschnitte ("Termine",
+"Tagesplan", "ToDos") entfallen, ein leerer Tag zeigt nur "Frei" (`schlank` in kalender.js).
