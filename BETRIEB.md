@@ -691,7 +691,7 @@ zustande. Zusätzlich zur Bot-Prüfung gilt höchstens ein Eintrag pro Minute
 
 ### Matrix und „wichtig“
 
-Seit 01.01.2027. Eisenhower in vier Feldern (`dMatrixZeichnen` in `ansichten.js`): Sofort machen, Einplanen, Kurz erledigen, Irgendwann. **Wichtig** setzt man selbst (Schalter-Zeile im Neu- und Bearbeiten-Fenster, Spalte `todos.wichtig`), **eilig** ergibt sich aus dem Datum (`isUrgent`: überfällig, heute, morgen). Nur die offenen ToDos der aktiven Liste, ohne Bereichsfilter. Die Reihenfolge der normalen Listen und „Heute“ ändert der Stern bewusst nicht.
+Seit 01.01.2027. Eisenhower in vier Feldern (`dMatrixZeichnen` in `ansichten.js`): Sofort machen, Einplanen, Kurz erledigen, Irgendwann. **Wichtig** setzt man selbst (Schalter-Zeile im Neu- und Bearbeiten-Fenster, Spalte `todos.wichtig`), **eilig** ergibt sich aus dem Datum (`D_EILIG_TAGE`: überfällig oder in höchstens 3 Tagen; die rote Markierung `isUrgent` bleibt bei morgen). Nur die offenen ToDos der aktiven Liste, ohne Bereichsfilter. Die Reihenfolge der normalen Listen und „Heute“ ändert der Stern bewusst nicht.
 
 - Handy: Umschalter Liste | Matrix unter dem Titel in ToDos (`#dUmschalter`). PC/iPad: Eintrag in der Seitenleiste. `dAnsicht` hat dafür den Wert `matrix`.
 - Fehlt beim Speichern das Feld `wichtig` (alte App aus dem Cache), behält die API den gespeicherten Wert.

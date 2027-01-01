@@ -321,7 +321,9 @@ function dUeberZeichnen() {
 // ---------- Matrix (seit 01.01.2027) ----------
 // Eisenhower in vier Feldern, nur die offenen ToDos der aktiven Liste.
 // "Wichtig" setzt man selbst (Schalter im Neu-/Bearbeiten-Fenster), "eilig"
-// ist das Datum: ueberfaellig, heute oder morgen (isUrgent, app.js).
+// ist das Datum: ueberfaellig oder in hoechstens D_EILIG_TAGE Tagen faellig
+// (Hendrik, 01.01.2027). Die rote Markierung (isUrgent) bleibt bei morgen.
+const D_EILIG_TAGE = 3;
 const D_FELDER = [
   ["Sofort machen", "wichtig · eilig", true, true],
   ["Einplanen", "wichtig · nicht eilig", true, false],
@@ -336,7 +338,7 @@ function dMatrixZeichnen() {
   const offene = state.todos.filter(t => !t.done)
     .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
   ziel.replaceChildren(...D_FELDER.map(([name, unter, wichtig, eilig]) => {
-    const hier = offene.filter(t => !!t.wichtig === wichtig && isUrgent(t.due) === eilig);
+    const hier = offene.filter(t => !!t.wichtig === wichtig && (!!t.due && t.due <= addDaysStr(D_EILIG_TAGE)) === eilig);
     const feld = document.createElement("section");
     feld.className = "d-feld";
     const kopf = document.createElement("h2");

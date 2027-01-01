@@ -7540,3 +7540,7 @@ html:not(.d-gross):has(.d-fenster.offen, .admin-popup:not([hidden]), .kal-popup:
 /* ToDo-Fenster: die Gruppen behalten ihre Hoehe. Sonst staucht und kappt die
    Spalte sie bei vielen Unterpunkten, statt das Blatt scrollen zu lassen. */
 #bearbeitenForm > * { flex-shrink: 0; }
+/* Neu/Bearbeiten: nur "kein Datum" bzw. das Datum, ohne Symbol - ein Klick oeffnet den Kalender (01.01.2027). */
+.anlegen-datum input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
+.anlegen-datum input[type="date"] { cursor: pointer; }
+@media (pointer: fine) { .anlegen-datum-leer { right: 0; } }

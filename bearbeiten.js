@@ -617,3 +617,5 @@ window.bearbeitenSchliesseOberste = () => {
   return true;
 };
 window.oeffneBearbeiten = oeffneBearbeiten;
+// Ein Klick irgendwo ins Feld oeffnet gleich den Kalender (seit 01.01.2027).
+bearbeitenBis.addEventListener("click", () => { try { bearbeitenBis.showPicker?.(); } catch (e) { /* oeffnet selbst */ } });

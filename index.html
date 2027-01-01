@@ -320,6 +320,10 @@
            ein neues Thema an und waehlt es aus (seit 23.11.2026; vorher der Link
            "Neuer Bereich" ganz unten). Die Zeilen sind div statt label, damit ein
            Tipp auf das Plus nicht das Auswahlfeld mitoeffnet. -->
+        <label class="anlegen-zeile wichtig-zeile" data-fuer="todo">
+          <span class="anlegen-etikett anlegen-etikett-breit"><span class="wichtig-stern" aria-hidden="true">★</span> Wichtig</span>
+          <input type="checkbox" id="anlegenWichtig" class="kal-schalter">
+        </label>
       <div class="anlegen-zeile" data-fuer="todo">
         <label class="anlegen-etikett" for="anlegenBereich">Bereich</label>
         <select id="anlegenBereich" class="anlegen-wahl"></select>
@@ -333,9 +337,7 @@
         <button type="button" id="anlegenThemaPlus" class="anlegen-plus" aria-label="Neues Thema" title="Neues Thema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
       </div>
       <div class="anlegen-zeile" data-fuer="todo">
-        <!-- Das Kalender-Symbol steht links vor "bis" wie Uhr und Pin im Termin-Fenster (19.12.2026,
-             Hendriks Wahl): das native Symbol des Datumsfelds fehlt am iPhone ganz. -->
-        <label class="anlegen-etikett anlegen-etikett-symbol" for="anlegenBis"><span class="kal-form-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>bis</label>
+        <label class="anlegen-etikett" for="anlegenBis">bis</label>
         <!-- Leer zeigt das Feld "kein Datum" statt tt.mm.jjjj (am iPhone ist ein
              leeres Datumsfeld sonst eine leere Flaeche). -->
         <span class="anlegen-datum">
@@ -344,10 +346,6 @@
         </span>
         <button type="button" id="anlegenBisWeg" class="anlegen-bis-weg" aria-label="Datum entfernen" title="Datum entfernen" hidden>✕</button>
       </div>
-        <label class="anlegen-zeile wichtig-zeile" data-fuer="todo">
-          <span class="anlegen-etikett anlegen-etikett-breit"><span class="wichtig-stern" aria-hidden="true">★</span> Wichtig</span>
-          <input type="checkbox" id="anlegenWichtig" class="kal-schalter">
-        </label>
 
       </div>
       <!-- Schnellwahl fuer "bis" (seit 23.11.2026, aus Idee B der Liquid-Glass-
@@ -410,6 +408,10 @@
       <div class="anlegen-gruppe anlegen-felder">
         <!-- Mit ＋ wie im Neu-Fenster (seit 23.11.2026): neuer Bereich (Fenster
              "Bereich" mit Farbe) bzw. neues Thema, gleich ausgewaehlt. -->
+        <label class="anlegen-zeile wichtig-zeile">
+          <span class="anlegen-etikett anlegen-etikett-breit"><span class="wichtig-stern" aria-hidden="true">★</span> Wichtig</span>
+          <input type="checkbox" id="bearbeitenWichtig" class="kal-schalter">
+        </label>
         <div class="anlegen-zeile">
           <label class="anlegen-etikett" for="bearbeitenBereich">Bereich</label>
           <select id="bearbeitenBereich" class="anlegen-wahl"></select>
@@ -432,10 +434,6 @@
         <label id="bearbeitenVorlaufZeile" class="anlegen-zeile" hidden>
           <span class="anlegen-etikett anlegen-etikett-breit">Unter Heute ab</span>
           <select id="bearbeitenVorlauf" class="anlegen-wahl"></select>
-        </label>
-        <label class="anlegen-zeile wichtig-zeile">
-          <span class="anlegen-etikett anlegen-etikett-breit"><span class="wichtig-stern" aria-hidden="true">★</span> Wichtig</span>
-          <input type="checkbox" id="bearbeitenWichtig" class="kal-schalter">
         </label>
       </div>
       <div class="anlegen-knoepfe knopfreihe blatt-fuss">
@@ -1191,7 +1189,7 @@
                 <li><b>Verschieben:</b> Neben den Spalten losgelassen, landet das ToDo wieder ohne Bereich.</li>
                 <li><b>Löschen:</b> Unten steht danach ein paar Sekunden lang „Rückgängig“.</li>
                 <li><b>Termin heißt „bis“:</b> Ab 2 Wochen vorher steht das ToDo jeden Tag unter Heute, nach Termin sortiert, rot ab dem Tag davor. „Unter Heute ab“ ändert das für ein einzelnes ToDo, von „Erst am Tag“ bis „Sofort“.</li>
-                <li><b>Matrix:</b> Vier Felder aus „wichtig“ und „eilig“. „Wichtig“ schaltest du im Neu- oder Bearbeiten-Fenster ein, eilig ist ein ToDo von selbst, wenn es überfällig, heute oder morgen fällig ist. Am Handy unter ToDos oben auf „Matrix“, sonst in der Seitenleiste.</li>
+                <li><b>Matrix:</b> Vier Felder aus „wichtig“ und „eilig“. „Wichtig“ schaltest du im Neu- oder Bearbeiten-Fenster ein, eilig ist ein ToDo von selbst, wenn es überfällig oder in höchstens 3 Tagen fällig ist. Am Handy unter ToDos oben auf „Matrix“, sonst in der Seitenleiste.</li>
                 <li><b>Datum:</b> Das ✕ daneben entfernt den Termin. <b>Thema</b> steht nur da, wenn der Bereich Themen hat.</li>
                 <li><b>Unterpunkte</b> sind eine kleine Checkliste im ToDo. Sind alle abgehakt, ist das ToDo erledigt. Sie gelten sofort, Titel und Co. erst mit „Fertig“.</li>
                 <li>Beim Anlegen legt Strg+Enter im Notizfeld das ToDo gleich an.</li>

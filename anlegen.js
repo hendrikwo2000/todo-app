@@ -443,3 +443,5 @@ for (const k of document.querySelectorAll(".neu-knopf")) {
     } else oeffneAnlegen(kalOffen ? { art: "termin" } : {});
   });
 }
+// Ein Klick irgendwo ins Feld oeffnet gleich den Kalender (seit 01.01.2027).
+anlegenBis.addEventListener("click", () => { try { anlegenBis.showPicker?.(); } catch (e) { /* oeffnet selbst */ } });
