@@ -6,7 +6,7 @@
    auch das iPad hoch, bis Etappe 2 dort die Seitenleiste bringt).
 
    Die Leiste unten hat vier Felder: Heute | ToDos | Kalender | Neu.
-   - Heute: grosser Titel, Datum, Wochenstreifen Mo-So; darunter der Tag
+   - Heute: grosser Titel, Datum, Wochenstreifen mit heute in der Mitte; darunter der Tag
      (#tagOben aus kalender.js), "Heute geschafft" und die Gewohnheiten.
    - ToDos: nur die Bereiche. Gewaehlt wird im Bereichsfenster (von links, Knopf
      neben dem Titel; bis 18.12.2026 stand dort eine Chip-Reihe).
@@ -177,10 +177,10 @@ function dWocheZeichnen() {
   if (dAnsicht !== "heute") return;
   const heute = todayStr();
   const tag = dTag || heute;
-  // Am Handy steht heute in der Mitte (3 davor, 3 danach), Pfeile blaettern um
-  // 7 Tage. Sonst wie bisher Montag bis Sonntag.
+  // Heute steht in der Mitte (3 davor, 3 danach), Pfeile blaettern um 7 Tage -
+  // auf allen Geraeten (seit 01.01.2027; vorher ab 700 px Montag bis Sonntag).
   const abstand = Math.round((dAusIso(tag) - dAusIso(heute)) / 864e5);
-  const start = dKlein() ? dPlus(heute, 7 * Math.round(abstand / 7) - 3) : dPlus(tag, -dWtNr(tag));
+  const start = dPlus(heute, 7 * Math.round(abstand / 7) - 3);
   let tageTodos = {}, tageTermine = {};
   try {
     tageTodos = nachTagen(kalenderTermine(true));
