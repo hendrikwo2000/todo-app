@@ -3067,7 +3067,7 @@ function nextOrder(catId, themaId, inhalt = state) {
 // unterpunkte (seit 01.12.2026): Texte aus dem Neu-Fenster - in DERSELBEN
 // Speicherung wie das ToDo, zwei schnelle save() hintereinander koennten sich
 // sonst um den Stand (409) streiten.
-function addTodoTo(categoryId, themaId, text, due, note, unterpunkte = []) {
+function addTodoTo(categoryId, themaId, text, due, note, unterpunkte = [], wichtig = false) {
   text = (text || "").trim();
   if (!text) return false;
   const todo = {
@@ -3077,6 +3077,7 @@ function addTodoTo(categoryId, themaId, text, due, note, unterpunkte = []) {
     text: text,
     due: due || null,
     note: (note && note.trim()) ? note.trim() : null,
+    wichtig: !!wichtig,
     done: false,
     createdAt: new Date().toISOString(),
     completedAt: null,
@@ -4297,6 +4298,15 @@ function baueUnterpunkteAnzeige(t) {
   return huelle;
 }
 
+// Der Stern hinter dem Titel eines wichtigen ToDos (seit 01.01.2027).
+function baueStern() {
+  const s = document.createElement("span");
+  s.className = "wichtig-stern";
+  s.textContent = " ★";
+  s.title = "Wichtig";
+  return s;
+}
+
 function renderTodo(t) {
   const li = document.createElement("li");
   // Streifen-Ampel: blau ohne Termin, gelb mit Termin, rot wenn dringend.
@@ -4367,6 +4377,7 @@ function renderTodo(t) {
   const txt = document.createElement("div");
   txt.className = "todo-text";
   txt.textContent = t.text;
+  if (t.wichtig) txt.append(baueStern());
   main.appendChild(txt);
 
   if (t.due) {

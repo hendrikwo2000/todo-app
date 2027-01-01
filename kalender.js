@@ -245,6 +245,7 @@ function kalenderTermine(nurHeute) {
         text: t.text,
         due: t.due,
         vorlauf: typeof t.vorlauf === "number" ? t.vorlauf : null,
+        wichtig: !!t.wichtig,
         boardId,
         boardName: listenName[boardId] || "",
         bereich: (cat && !istOhneBereich(cat.id)) ? cat.name : "",
@@ -4138,6 +4139,7 @@ function baueEintrag(t, mitDatum, faellig, mitBis = false, relativ = false) {
   const titel = document.createElement("span");
   titel.className = "kal-eintrag-titel";
   titel.textContent = t.text;
+  if (t.wichtig) titel.append(baueStern());
   text.appendChild(titel);
 
   // Herkunft: Listenname nur, wenn es NICHT die gerade aktive Liste ist -
@@ -4219,7 +4221,8 @@ function springeZuToDo(boardId, todoId) {
   if (!imKalender) schliesseKalender();
   if (boardId !== aktiveListe) wechsleListe(boardId);
   startEdit(todoId);
-  if (imKalender) return;
+  // In der Matrix ist die Liste nicht zu sehen - dann nur das Fenster.
+  if (imKalender || document.documentElement.classList.contains("d-matrix")) return;
   const karte = document.querySelector(`.todo[data-id="${todoId}"]`);
   if (!karte) return;
   karte.scrollIntoView({ behavior: "smooth", block: "center" });

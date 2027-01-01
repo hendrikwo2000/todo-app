@@ -305,6 +305,7 @@ Bereich „Privat".
 
 - **＋ ToDo** anlegen: Text, optional eine Notiz und über 📅 ein Termin
 - Häkchen setzen = erledigt, Häkchen raus = wieder offen
+- **★ Wichtig** einschalten: die **Matrix** ordnet die ToDos nach wichtig und eilig (überfällig, heute, morgen)
 - Doppelklick zum Bearbeiten, 🗑️ zum Löschen
 - Zwischen Bereichen und Themen hin- und herziehen
 

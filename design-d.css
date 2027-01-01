@@ -1900,3 +1900,20 @@ html.d-klein .gast-unten { display: block; grid-column: 1 / -1; flex-basis: 100%
 html:root .schieb-knopf, html:root .google-btn { color: var(--blau-text) !important; }
 /* Nur fuer Vorleseprogramme: die Seite braucht eine Hauptueberschrift. */
 .nur-vorlesen { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Matrix und "wichtig" (seit 01.01.2027) ---------- */
+.wichtig-stern { color: #f5a300; }
+.wichtig-zeile { cursor: pointer; }
+.wichtig-zeile .kal-schalter { margin-left: auto; }
+.d-felder, .d-umschalter { display: none; }
+html.d-klein.d-todos .d-umschalter, html.d-klein.d-matrix .d-umschalter { display: flex; margin: 12px 0 0; }
+html.d-matrix .d-felder { display: grid; gap: 18px; margin-top: 16px; }
+html.d-gross.d-matrix .d-felder { grid-template-columns: 1fr 1fr; gap: 24px; }
+html.d-matrix #board, html.d-matrix .d-datum, html.d-matrix .d-woche, html.d-matrix #tagOben { display: none !important; }
+.d-feld { display: flex; flex-direction: column; min-width: 0; }
+.d-feld h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0 4px 8px; font-size: 18px; }
+.d-feld h2 small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.d-feld h2 span { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--muted); }
+.d-feld .tag-gruppe { flex: 1; }
+.d-feld-leer { margin: 0; padding: 14px; color: var(--muted); font-size: 14px; }
+html:root #dMatrix .kal-faellig.rot { color: var(--rot-text) !important; font-weight: 500; }

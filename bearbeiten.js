@@ -43,6 +43,7 @@ const bearbeitenBis       = document.getElementById("bearbeitenBis");
 const bearbeitenBisWeg    = document.getElementById("bearbeitenBisWeg");
 const bearbeitenVorlaufZeile = document.getElementById("bearbeitenVorlaufZeile");
 const bearbeitenVorlauf   = document.getElementById("bearbeitenVorlauf");
+const bearbeitenWichtig   = document.getElementById("bearbeitenWichtig");
 const bearbeitenUpListe   = document.getElementById("bearbeitenUnterpunkte");
 const bearbeitenUpNeu     = document.getElementById("bearbeitenUnterpunktNeu");
 
@@ -62,7 +63,7 @@ let bearbeitenAusgang = "", bearbeitenAusgangUp = "";
 function bearbeitenStandFelder() {
   return JSON.stringify([bearbeitenTitel.value.trim(), bearbeitenNotiz.value.trim(), bearbeitenBis.value,
     bearbeitenBis.value ? bearbeitenVorlauf.value : "", bearbeitenBereich.value,
-    bearbeitenThemaZeile.hidden ? "" : bearbeitenThema.value]);
+    bearbeitenThemaZeile.hidden ? "" : bearbeitenThema.value, bearbeitenWichtig.checked]);
 }
 function bearbeitenStandUp() {
   const punkte = state.unterpunkte.filter(u => u.todoId === bearbeitenId).map(u => [u.id, u.text, !!u.done]);
@@ -129,6 +130,7 @@ function fuelleBearbeiten(t) {
   detailGeaendert = false;
   bearbeitenTitel.value = t.text;
   bearbeitenNotiz.value = t.note || "";
+  bearbeitenWichtig.checked = !!t.wichtig;
 
   // Bereiche: "Ohne Bereich" zuerst, dann die der Liste in ihrer Reihenfolge
   // (wie im Neu-Fenster).
@@ -343,10 +345,11 @@ function speichereBearbeiten() {
 // jeder Aenderung). Ergebnis: ob sich etwas geaendert hat. Ein leerer Titel
 // laesst den alten stehen.
 function uebernimmBearbeiten(t) {
-  const vorher = JSON.stringify([t.text, t.note, t.due, t.vorlauf, t.categoryId, t.themaId, t.order]);
+  const vorher = JSON.stringify([t.text, t.note, t.due, t.vorlauf, t.categoryId, t.themaId, t.order, !!t.wichtig]);
   const text = bearbeitenTitel.value.trim();
   if (text) t.text = text;
   t.note = bearbeitenNotiz.value.trim() || null;
+  t.wichtig = bearbeitenWichtig.checked;
   t.due = bearbeitenBis.value || null;
   // Vorlauf nur mit Termin (siehe imVorlauf); leer = Standard.
   t.vorlauf = (t.due && bearbeitenVorlauf.value !== "") ? Number(bearbeitenVorlauf.value) : null;
@@ -370,7 +373,7 @@ function uebernimmBearbeiten(t) {
     // Datum entfernt: ab jetzt sortiert es sich mit den termin-losen.
     t.order = nextOrder(t.categoryId, t.themaId);
   }
-  return JSON.stringify([t.text, t.note, t.due, t.vorlauf, t.categoryId, t.themaId, t.order]) !== vorher;
+  return JSON.stringify([t.text, t.note, t.due, t.vorlauf, t.categoryId, t.themaId, t.order, !!t.wichtig]) !== vorher;
 }
 
 // ---------- Detailfenster (Entwurf D, Etappe 3, seit 09.12.2026) ----------
@@ -465,7 +468,7 @@ document.addEventListener("pointercancel", bearbeitenZeigerLos, true);
 // wird mit Speichern, Enter im Titel, einem Klick daneben oder auf ein anderes
 // ToDo - NICHT mit ✕, Escape und Abbrechen (die verwerfen, seit 19.12.2026, siehe
 // verwirfDetail). Unterpunkte gelten weiter sofort (eigene Objekte).
-const DETAIL_FELDER = [bearbeitenTitel, bearbeitenNotiz, bearbeitenBereich, bearbeitenThema, bearbeitenBis, bearbeitenVorlauf];
+const DETAIL_FELDER = [bearbeitenTitel, bearbeitenNotiz, bearbeitenBereich, bearbeitenThema, bearbeitenBis, bearbeitenVorlauf, bearbeitenWichtig];
 for (const art of ["input", "change"]) {
   bearbeitenForm.addEventListener(art, e => {
     if (bearbeitenDetail && DETAIL_FELDER.includes(e.target)) detailGeaendert = true;

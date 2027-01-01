@@ -689,6 +689,14 @@ zustande. Zusätzlich zur Bot-Prüfung gilt höchstens ein Eintrag pro Minute
 - **„Alle ToDos“ ist am PC/iPad eine Spalte** (680 px, `uebersichtGross()` in `app.js`). Zwei Spalten hat Hendrik verworfen. „n erledigt“ steht im Bereichskopf, leere Bereiche sind Kopfzeilen am Ende mit ihrem ＋, erledigte ToDos ohne Bereich stehen zuletzt. Am Handy gibt es ein gemeinsames „Erledigt“, leere Bereiche rutschen ebenfalls nach unten.
 - **Überfällig** zeigt eine Karte wie Heute mit denselben Knöpfen zum Verschieben (Heute, Morgen, Datum, „Alle auf heute“).
 
+### Matrix und „wichtig“
+
+Seit 01.01.2027. Eisenhower in vier Feldern (`dMatrixZeichnen` in `ansichten.js`): Sofort machen, Einplanen, Kurz erledigen, Irgendwann. **Wichtig** setzt man selbst (Schalter-Zeile im Neu- und Bearbeiten-Fenster, Spalte `todos.wichtig`), **eilig** ergibt sich aus dem Datum (`isUrgent`: überfällig, heute, morgen). Nur die offenen ToDos der aktiven Liste, ohne Bereichsfilter. Die Reihenfolge der normalen Listen und „Heute“ ändert der Stern bewusst nicht.
+
+- Handy: Umschalter Liste | Matrix unter dem Titel in ToDos (`#dUmschalter`). PC/iPad: Eintrag in der Seitenleiste. `dAnsicht` hat dafür den Wert `matrix`.
+- Fehlt beim Speichern das Feld `wichtig` (alte App aus dem Cache), behält die API den gespeicherten Wert.
+- Die Klasse `d-matrix` gehört an `<html>`; der Behälter heißt `.d-felder` (gleicher Name blendet die ganze Seite aus).
+
 ### Bereichsfenster am Handy
 
 Unter „ToDos“ öffnet der Knopf links vom Titel ein Fenster von links (`#dFenster`, Logik `dFensterZeichnen` / `dFensterOeffnen` / `dFensterSchliessen` in `ansichten.js`): „Alle ToDos“ und alle Bereiche der aktiven Liste mit Farbpunkt, Zahl und rotem Punkt bei Überfälligem.

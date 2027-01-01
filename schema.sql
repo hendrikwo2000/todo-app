@@ -144,7 +144,9 @@ CREATE TABLE todos (
   wiederholung TEXT,
   -- Tage vor dem Termin, ab denen das ToDo unter Heute steht (NULL = Standard
   -- der App, 14). Rahmen prueft die API, siehe migration-vorlauf.sql.
-  vorlauf      INTEGER
+  vorlauf      INTEGER,
+  -- 1 = wichtig (Matrix, seit 01.01.2027); NULL/0 = nicht
+  wichtig      INTEGER
 );
 
 -- ------------------------------------------------------------ Unterpunkte ---

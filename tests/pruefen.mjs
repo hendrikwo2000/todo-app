@@ -308,3 +308,17 @@ test("Namen aus fremder Hand stehen maskiert in den Mails", async () => {
     assert.ok(m.html.includes("X&lt;a"), m.subject);
   }
 });
+
+test("Wichtig wird gespeichert, eine alte App ohne das Feld loescht es nicht", async () => {
+  const { ruf, DB } = await welt();
+  const mit = x => inhalt("a", { todos: [{ ...inhalt("a").todos[0], ...x }] });
+  const wert = () => DB.lies("SELECT wichtig FROM todos WHERE id = 'todo-a'")[0].wichtig;
+  await ruf("PUT", "/api/todos", { als: "anna", body: mit({ wichtig: true }) });
+  assert.equal(wert(), 1);
+  await ruf("PUT", "/api/todos", { als: "anna", body: mit({}) });
+  assert.equal(wert(), 1);
+  const r = await ruf("GET", "/api/todos", { als: "anna" });
+  assert.equal(r.d.daten.a.todos[0].wichtig, true);
+  await ruf("PUT", "/api/todos", { als: "anna", body: mit({ wichtig: false }) });
+  assert.equal(wert(), 0);
+});

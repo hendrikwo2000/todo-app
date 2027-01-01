@@ -77,6 +77,7 @@ function todoAus(t) {
     createdAt: t.created_at,
     completedAt: t.completed_at,
     vorlauf: t.vorlauf ?? null,   // null = Standard der App
+    wichtig: t.wichtig === 1,
   };
 }
 function unterpunktAus(u) {
@@ -99,7 +100,7 @@ async function inhaltDerListe(env, boardId) {
     ).bind(boardId),
     env.DB.prepare(
       `SELECT t.id, t.list_id, t.thema_id, t.text, t.note, t.due, t.done,
-              t.position, t.created_at, t.completed_at, t.vorlauf
+              t.position, t.created_at, t.completed_at, t.vorlauf, t.wichtig
          FROM todos t
          JOIN lists l ON l.id = t.list_id
         WHERE l.board_id = ?`
@@ -168,7 +169,7 @@ export async function onRequestGet({ request, env }) {
       ).bind(nutzerId),
       env.DB.prepare(
         `SELECT t.id, t.list_id, t.thema_id, t.text, t.note, t.due, t.done,
-                t.position, t.created_at, t.completed_at, t.vorlauf, l.board_id
+                t.position, t.created_at, t.completed_at, t.vorlauf, t.wichtig, l.board_id
            FROM todos t
            JOIN lists l ON l.id = t.list_id
            JOIN board_members m ON m.board_id = l.board_id
@@ -325,6 +326,18 @@ export async function onRequestPut({ request, env }) {
     return json({ error: "Datenbankfehler beim Lesen" }, 500);
   }
 
+  // Eine App-Version aus dem Cache kennt "wichtig" noch nicht und schickt das
+  // Feld gar nicht mit - dann bleibt der gespeicherte Wert stehen.
+  let wichtigBisher;
+  try {
+    const alt = await env.DB.prepare(
+      "SELECT t.id FROM todos t JOIN lists l ON l.id = t.list_id WHERE l.board_id = ? AND t.wichtig = 1"
+    ).bind(boardId).all();
+    wichtigBisher = new Set(alt.results.map(z => z.id));
+  } catch (e) {
+    return json({ error: "Datenbankfehler beim Lesen" }, 500);
+  }
+
   // Nur DIESE Liste ersetzen. batch() laeuft als eine Transaktion - entweder
   // steht am Ende alles drin oder nichts. Kindtabellen ausdruecklich zuerst,
   // nicht auf ON DELETE CASCADE verlassen (haengt an PRAGMA foreign_keys).
@@ -383,8 +396,8 @@ export async function onRequestPut({ request, env }) {
     anweisungen.push(
       env.DB.prepare(
         `INSERT INTO todos
-           (id, list_id, thema_id, text, note, due, done, position, created_at, completed_at, vorlauf)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+           (id, list_id, thema_id, text, note, due, done, position, created_at, completed_at, vorlauf, wichtig)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(
         t.id,
         t.categoryId,
@@ -396,7 +409,8 @@ export async function onRequestPut({ request, env }) {
         typeof t.order === "number" ? t.order : null,
         t.createdAt || new Date().toISOString(),
         t.completedAt ?? null,
-        t.vorlauf ?? null
+        t.vorlauf ?? null,
+        (t.wichtig === undefined ? wichtigBisher.has(t.id) : !!t.wichtig) ? 1 : 0
       )
     );
   }

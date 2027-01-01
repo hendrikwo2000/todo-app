@@ -53,6 +53,7 @@ const anlegenThema       = document.getElementById("anlegenThema");
 const anlegenThemaPlus   = document.getElementById("anlegenThemaPlus");
 const anlegenBis         = document.getElementById("anlegenBis");
 const anlegenBisWeg      = document.getElementById("anlegenBisWeg");
+const anlegenWichtig     = document.getElementById("anlegenWichtig");
 const anlegenUpListe     = document.getElementById("anlegenUnterpunkte");
 const anlegenUpNeu       = document.getElementById("anlegenUnterpunktNeu");
 
@@ -108,6 +109,7 @@ function oeffneAnlegen(vorgabe = {}) {
   anlegenNotiz.value = vorgabe.notiz || "";
   anlegenPunkte = [];
   anlegenUpNeu.value = "";
+  anlegenWichtig.checked = false;
   zeichneAnlegenPunkte();
   anlegenBereichPlus.hidden = anlegenVorgabe.ohneBereich;
   fuelleAnlegenBereiche();
@@ -353,7 +355,7 @@ async function legeAusFensterAn() {
   const punkte = anlegenPunkte.map(p => p.text.replace(/[ \t]+$/gm, ""));
   anlegenPunkte = [];
   schliesseAnlegen();
-  addTodoTo(bereich, thema, text, anlegenBis.value || null, anlegenNotiz.value, punkte);   // rendert und speichert selbst
+  addTodoTo(bereich, thema, text, anlegenBis.value || null, anlegenNotiz.value, punkte, anlegenWichtig.checked);   // rendert und speichert selbst
   // Das neue ToDo kann ausserhalb des Bildes landen (anderer Bereich, im
   // Kalender gar nicht zu sehen) - kurz sagen, dass und wo es liegt.
   const wo = istOhneBereich(bereich) ? "" : ` in ${bereichName}${themaName ? " › " + themaName : ""}`;

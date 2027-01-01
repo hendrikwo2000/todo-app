@@ -8,7 +8,8 @@
    Die Leiste unten hat vier Felder: Heute | ToDos | Kalender | Neu.
    - Heute: grosser Titel, Datum, Wochenstreifen mit heute in der Mitte; darunter der Tag
      (#tagOben aus kalender.js), "Heute geschafft" und die Gewohnheiten.
-   - ToDos: nur die Bereiche. Gewaehlt wird im Bereichsfenster (von links, Knopf
+   - ToDos: Umschalter Liste | Matrix (seit 01.01.2027; am PC/iPad steht
+     "Matrix" in der Seitenleiste). Liste = die Bereiche. Gewaehlt wird im Bereichsfenster (von links, Knopf
      neben dem Titel; bis 18.12.2026 stand dort eine Chip-Reihe).
    - Kalender: der bisherige Kalender (kalender.js), unveraendert.
    - Neu: das bisherige Neu-Fenster (anlegen.js, Hendriks Wahl).
@@ -20,8 +21,8 @@
    ==================================================================== */
 
 const D_ANSICHT_KEY = "dAnsicht";
-let dAnsicht = "heute";          // "heute" | "todos" (Kalender = kalOffen)
-try { if (localStorage.getItem(D_ANSICHT_KEY) === "todos") dAnsicht = "todos"; }
+let dAnsicht = "heute";          // "heute" | "todos" | "matrix" | "ueber" (Kalender = kalOffen)
+try { const a = localStorage.getItem(D_ANSICHT_KEY); if (a === "todos" || a === "matrix") dAnsicht = a; }
 catch (e) { /* kein Speicher - dann eben Heute */ }
 let dFilter = "alle";            // "alle" | Bereichs-ID
 let dTag = null;                 // im Wochenstreifen gewaehlter Tag, null = heute
@@ -112,6 +113,7 @@ function dAktualisieren() {
   wechsel("d-heute", dAnsicht === "heute");
   wechsel("d-todos", dAnsicht === "todos");
   wechsel("d-ueber", dAnsicht === "ueber");
+  wechsel("d-matrix", dAnsicht === "matrix");
   // Ein einzelner Bereich: sein Spaltenkopf (Name, ＋ ToDo, Kopieren) ist der Titel.
   wechsel("d-ein-bereich", dAnsicht === "todos" && dFilter !== "alle");
   // Das Bereichsfenster gibt es nur am Handy im Reiter ToDos - sonst zu.
@@ -121,7 +123,7 @@ function dAktualisieren() {
     if (dHeuteKnopf.getAttribute("aria-pressed") !== an) dHeuteKnopf.setAttribute("aria-pressed", an);
   }
   if (dListeKnopf) {
-    const an = String(!kal && dAnsicht === "todos");
+    const an = String(!kal && (dAnsicht === "todos" || dAnsicht === "matrix"));
     if (dListeKnopf.getAttribute("aria-pressed") !== an) dListeKnopf.setAttribute("aria-pressed", an);
   }
   // Seitenleiste: der gewaehlte Eintrag
@@ -134,8 +136,16 @@ function dAktualisieren() {
   }
   dKopf.hidden = false;
   dTitel.hidden = false;
+  for (const k of dUmschalter.children) {
+    const an = String(k.dataset.a === dAnsicht);
+    if (k.getAttribute("aria-selected") !== an) k.setAttribute("aria-selected", an);
+  }
 
-  if (dAnsicht === "ueber") {
+  if (dAnsicht === "matrix") {
+    // Wie unter "ToDos" der Listenname mit Wechsler, am PC/iPad "Matrix".
+    const meta = typeof listen !== "undefined" && window.lwKnopf ? listen.find(b => b.id === aktiveListe) : null;
+    dTitel.replaceChildren(!klein ? "Matrix" : meta ? window.lwKnopf(meta.name, "lw-titelknopf") : "ToDos");
+  } else if (dAnsicht === "ueber") {
     dTitel.replaceChildren("Überfällig");
     const zahl = document.createElement("span");
     zahl.className = "d-anzahl";
@@ -308,6 +318,59 @@ function dUeberZeichnen() {
   }
 }
 
+// ---------- Matrix (seit 01.01.2027) ----------
+// Eisenhower in vier Feldern, nur die offenen ToDos der aktiven Liste.
+// "Wichtig" setzt man selbst (Schalter im Neu-/Bearbeiten-Fenster), "eilig"
+// ist das Datum: ueberfaellig, heute oder morgen (isUrgent, app.js).
+const D_FELDER = [
+  ["Sofort machen", "wichtig · eilig", true, true],
+  ["Einplanen", "wichtig · nicht eilig", true, false],
+  ["Kurz erledigen", "eilig · nicht wichtig", false, true],
+  ["Irgendwann", "nicht wichtig · nicht eilig", false, false],
+];
+function dMatrixZeichnen() {
+  const ziel = document.getElementById("dMatrix");
+  if (dAnsicht !== "matrix" || typeof state !== "object" || !state.todos) { ziel.replaceChildren(); return; }
+  const bereiche = new Map(state.categories.map(c => [c.id, c]));
+  // Nach Termin, ohne Termin hinten.
+  const offene = state.todos.filter(t => !t.done)
+    .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  ziel.replaceChildren(...D_FELDER.map(([name, unter, wichtig, eilig]) => {
+    const hier = offene.filter(t => !!t.wichtig === wichtig && isUrgent(t.due) === eilig);
+    const feld = document.createElement("section");
+    feld.className = "d-feld";
+    const kopf = document.createElement("h2");
+    const klein = document.createElement("small");
+    klein.textContent = unter;
+    const zahl = document.createElement("span");
+    zahl.textContent = hier.length;
+    kopf.append(name, klein, zahl);
+    // Dieselben Zeilen wie unter Heute (kalender.js): Abhaken, Uhr, Antippen.
+    const karte = document.createElement("div");
+    karte.className = "tag-gruppe";
+    for (const t of hier) {
+      const c = bereiche.get(t.categoryId);
+      karte.append(baueEintrag({
+        id: t.id, text: t.text, due: t.due, wichtig: !!t.wichtig, boardId: aktiveListe,
+        bereich: c && !istOhneBereich(c.id) ? c.name : "", farbe: c ? c.farbe : null,
+      }, true, eilig));
+    }
+    if (!hier.length) {
+      const leer = document.createElement("p");
+      leer.className = "d-feld-leer";
+      leer.textContent = "Nichts";
+      karte.append(leer);
+    }
+    feld.append(kopf, karte);
+    return feld;
+  }));
+}
+const dUmschalter = document.getElementById("dUmschalter");
+dUmschalter.addEventListener("click", e => {
+  const k = e.target.closest("[data-a]");
+  if (k && k.dataset.a !== dAnsicht) dAnsichtSetzen(k.dataset.a);
+});
+
 // ---------- Seitenleiste ----------
 // Die Bereiche der aktiven Liste in der Reihenfolge, die der Nutzer gewaehlt hat
 // (Seitenleiste und Bereichsfenster).
@@ -469,7 +532,7 @@ document.getElementById("dSeite").addEventListener("click", e => {
   if (!n) return;
   const d = n.dataset.d;
   if (d === "kalender") { if (!kalOffen) oeffneKalender(); return; }
-  if (d === "heute" || d === "ueber") return dWaehle(d);
+  if (d === "heute" || d === "ueber" || d === "matrix") return dWaehle(d);
   if (d === "alle") return dWaehle("todos", d);
   if (d.startsWith("b:")) return dWaehle("todos", d.slice(2));
 });
@@ -542,6 +605,7 @@ function dNachTagOben() {
   dWocheZeichnen();
   dFilterAnwenden();
   dUeberZeichnen();
+  dMatrixZeichnen();
   dSeiteZeichnen();
   if (dFenster.classList.contains("offen")) dFensterZeichnen();   // Zahlen nachziehen, solange es offen ist
   dAktualisieren();      // die Seitenleiste ist neu - gewaehlten Eintrag markieren
