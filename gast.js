@@ -56,9 +56,9 @@
       todos: [
         todo("g-haushalt", "Wäsche aufhängen", inTagen(0)),
         todo("g-haushalt", "Einkaufen: Obst und Kaffee", inTagen(1)),
-        todo("g-arbeit", "Angebot prüfen", inTagen(0)),
-        todo("g-arbeit", "Unterlagen sortieren", null),
-        todo("g-freizeit", "Geburtstagsgeschenk besorgen", inTagen(4)),
+        todo("g-arbeit", "Angebot prüfen", inTagen(0), { wichtig: true }),
+        todo("g-arbeit", "Unterlagen sortieren", null, { wichtig: true }),
+        todo("g-freizeit", "Geburtstagsgeschenk besorgen", inTagen(4), { wichtig: true }),
         todo("g-freizeit", "Buch zu Ende lesen", null),
       ],
       unterpunkte: [],

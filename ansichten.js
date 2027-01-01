@@ -8,9 +8,9 @@
    Die Leiste unten hat vier Felder: Heute | ToDos | Kalender | Neu.
    - Heute: grosser Titel, Datum, Wochenstreifen mit heute in der Mitte; darunter der Tag
      (#tagOben aus kalender.js), "Heute geschafft" und die Gewohnheiten.
-   - ToDos: Umschalter Liste | Matrix (seit 01.01.2027; am PC/iPad steht
-     "Matrix" in der Seitenleiste). Liste = die Bereiche. Gewaehlt wird im Bereichsfenster (von links, Knopf
-     neben dem Titel; bis 18.12.2026 stand dort eine Chip-Reihe).
+   - ToDos: die Bereiche. Ein Tipp auf den Titel oeffnet das Menue mit
+     Liste | Matrix, den Bereichen und den Listen (listenwahl.js, seit
+     01.01.2027); am PC/iPad steht "Matrix" in der Seitenleiste.
    - Kalender: der bisherige Kalender (kalender.js), unveraendert.
    - Neu: das bisherige Neu-Fenster (anlegen.js, Hendriks Wahl).
    Einstellungen und die laufende Uhr stehen oben rechts (.kopf-knoepfe),
@@ -31,19 +31,6 @@ const dKopf = document.getElementById("dKopf");
 const dTitel = document.getElementById("dTitel");
 const dDatum = document.getElementById("dDatum");
 const dWoche = document.getElementById("dWoche");
-// Bereichsfenster (nur Handy): das Fenster steht in index.html, der Knopf dazu
-// wird in dAktualisieren links vor den Titel gesetzt (der Titel wird bei jedem
-// Zeichnen neu befuellt, der Knopf bleibt dabei dieselbe Schaltflaeche).
-const dFenster = document.getElementById("dFenster");
-const dFensterListe = document.getElementById("dFensterListe");
-const dFensterKnopf = document.createElement("button");
-dFensterKnopf.type = "button";
-dFensterKnopf.className = "d-fenster-knopf";
-dFensterKnopf.title = "Bereiche";
-dFensterKnopf.setAttribute("aria-label", "Bereiche");
-dFensterKnopf.setAttribute("aria-haspopup", "dialog");
-dFensterKnopf.setAttribute("aria-expanded", "false");
-dFensterKnopf.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M9.5 4.5v15"/></svg>';
 // Fest gehalten: zeichneTagOben leert #tagOben samt "Heute geschafft" - danach
 // faende getElementById den losgeloesten Block nicht mehr.
 const dGeschafft = document.getElementById("geschafftHeute");
@@ -116,8 +103,6 @@ function dAktualisieren() {
   wechsel("d-matrix", dAnsicht === "matrix");
   // Ein einzelner Bereich: sein Spaltenkopf (Name, ＋ ToDo, Kopieren) ist der Titel.
   wechsel("d-ein-bereich", dAnsicht === "todos" && dFilter !== "alle");
-  // Das Bereichsfenster gibt es nur am Handy im Reiter ToDos - sonst zu.
-  if (dFenster.classList.contains("offen") && (!klein || dAnsicht !== "todos" || kal)) dFensterSchliessen(false);
   if (dHeuteKnopf) {
     const an = String(!kal && dAnsicht === "heute");
     if (dHeuteKnopf.getAttribute("aria-pressed") !== an) dHeuteKnopf.setAttribute("aria-pressed", an);
@@ -136,11 +121,6 @@ function dAktualisieren() {
   }
   dKopf.hidden = false;
   dTitel.hidden = false;
-  for (const k of dUmschalter.children) {
-    const an = String(k.dataset.a === dAnsicht);
-    if (k.getAttribute("aria-selected") !== an) k.setAttribute("aria-selected", an);
-  }
-
   if (dAnsicht === "matrix") {
     // Wie unter "ToDos" der Listenname mit Wechsler, am PC/iPad "Matrix".
     const meta = typeof listen !== "undefined" && window.lwKnopf ? listen.find(b => b.id === aktiveListe) : null;
@@ -169,8 +149,6 @@ function dAktualisieren() {
     // Ohne Liste (noch nicht geladen): wie frueher.
     const aktive = typeof listen !== "undefined" && window.lwKnopf ? listen.find(b => b.id === aktiveListe) : null;
     dTitel.replaceChildren(aktive ? window.lwKnopf(aktive.name, "lw-titelknopf") : dKlein() ? "ToDos" : "Alle ToDos");
-    // Am Handy links vom Titel der Knopf zum Bereichsfenster.
-    if (dKlein()) dTitel.prepend(dFensterKnopf);
     const zahl = document.createElement("span");
     zahl.className = "d-anzahl";
     zahl.textContent = offen;
@@ -257,8 +235,8 @@ dWoche.addEventListener("touchend", e => {
 });
 
 // ---------- Filter pruefen ----------
-// Seit 18.12.2026 gibt es am Handy keine Chip-Reihe mehr (dafuer das Bereichsfenster
-// weiter unten). Uebrig ist die Pruefung, ob der gemerkte Filter noch gilt.
+// Seit 18.12.2026 gibt es am Handy keine Chip-Reihe mehr (dafuer das Menue hinter dem Titel,
+// listenwahl.js). Uebrig ist die Pruefung, ob der gemerkte Filter noch gilt.
 function dFilterPruefen() {
   if (typeof state !== "object" || !state.categories) return;
   // Gewaehlter Bereich geloescht (oder andere Liste): zurueck auf Alle. Ein alter
@@ -352,10 +330,14 @@ function dMatrixZeichnen() {
     karte.className = "tag-gruppe";
     for (const t of hier) {
       const c = bereiche.get(t.categoryId);
-      karte.append(baueEintrag({
+      const zeile = baueEintrag({
         id: t.id, text: t.text, due: t.due, wichtig: !!t.wichtig, boardId: aktiveListe,
         bereich: c && !istOhneBereich(c.id) ? c.name : "", farbe: c ? c.farbe : null,
-      }, true, eilig));
+      }, true, eilig);
+      // Unterpunkte wie in der Liste (app.js): "1 von 2" klappt sie auf.
+      const punkte = baueUnterpunkteAnzeige(t);
+      if (punkte) zeile.append(punkte);
+      karte.append(zeile);
     }
     if (!hier.length) {
       const leer = document.createElement("p");
@@ -367,15 +349,9 @@ function dMatrixZeichnen() {
     return feld;
   }));
 }
-const dUmschalter = document.getElementById("dUmschalter");
-dUmschalter.addEventListener("click", e => {
-  const k = e.target.closest("[data-a]");
-  if (k && k.dataset.a !== dAnsicht) dAnsichtSetzen(k.dataset.a);
-});
-
 // ---------- Seitenleiste ----------
 // Die Bereiche der aktiven Liste in der Reihenfolge, die der Nutzer gewaehlt hat
-// (Seitenleiste und Bereichsfenster).
+// (Seitenleiste und Titel-Menue).
 function dBereicheInReihenfolge() {
   return (typeof bereichsReihenfolge !== "undefined" && bereichsReihenfolge.length)
     ? bereichsReihenfolge.map(id => state.categories.find(c => c.id === id)).filter(Boolean)
@@ -431,34 +407,32 @@ function dSeiteZeichnen() {
   }
 }
 
-// ---------- Bereichsfenster (nur Handy) ----------
-// Von links, wie in der Claude-App (Hendrik, 18.12.2026: die scrollbare Chip-Reihe
-// gefiel ihm nicht). Der Knopf sitzt links neben dem Titel im Reiter ToDos.
-// Inhalt: "Alle ToDos" und die Bereiche der aktiven Liste - dieselben Zeilen
-// (.d-nav) wie die Seitenleiste am PC, mit Zahl und rotem Punkt bei Ueberfaelligem.
-// Ein Tipp waehlt den Bereich und schliesst das Fenster.
-function dFensterZeichnen() {
-  if (typeof state !== "object" || !state.categories) return;
+// ---------- Bereiche im Titel-Menue (nur Handy) ----------
+// Seit 01.01.2027 stehen sie im Blatt hinter dem Titel (listenwahl.js), zusammen
+// mit Liste | Matrix und den Listen - das Fenster von links ist weg.
+// Dieselben Zeilen (.d-nav) wie die Seitenleiste am PC.
+window.dBereichsZeilen = () => {
+  if (typeof state !== "object" || !state.categories) return [];
   const heute = todayStr();
   const offene = state.todos.filter(t => !t.done);
-  const eintraege = [dFensterEintrag("alle", null, "Alle ToDos", offene.length, false)];
+  const eintraege = [dBereichsZeile("alle", null, "Alle ToDos", offene.length, false)];
   for (const c of dBereicheInReihenfolge()) {
     const n = offene.filter(t => t.categoryId === c.id);
     // "Ohne Bereich" nur, wenn darin etwas liegt; echte Bereiche immer (wie die Seitenleiste).
     if (istOhneBereich(c.id) && !n.length) continue;
-    eintraege.push(dFensterEintrag(c.id, istOhneBereich(c.id) ? "ohne" : (c.farbe || "grau"), c.name, n.length,
+    eintraege.push(dBereichsZeile(c.id, istOhneBereich(c.id) ? "ohne" : (c.farbe || "grau"), c.name, n.length,
       n.some(t => t.due && t.due < heute)));
   }
-  dFensterListe.replaceChildren(...eintraege);
-  const meta = typeof listen !== "undefined" ? listen.find(b => b.id === aktiveListe) : null;
-  document.getElementById("dFensterTitel").textContent = meta ? `Bereiche · ${meta.name}` : "Bereiche";
-}
-function dFensterEintrag(schluessel, farbe, name, zahl, ueber) {
+  return eintraege;
+};
+window.dAnsichtJetzt = () => dAnsicht;
+function dBereichsZeile(schluessel, farbe, name, zahl, ueber) {
   const an = dAnsicht === "todos" && dFilter === schluessel;
   const b = document.createElement("button");
   b.type = "button";
   b.className = "d-nav" + (an ? " an" : "");
-  b.dataset.f = schluessel;
+  b.dataset.a = "bereich";
+  b.dataset.id = schluessel;
   if (an) b.setAttribute("aria-current", "page");
   if (farbe === null) {
     // "Alle ToDos": das Haken-Symbol aus der Seitenleiste
@@ -484,41 +458,6 @@ function dFensterEintrag(schluessel, farbe, name, zahl, ueber) {
   b.append(z);
   return b;
 }
-function dFensterOeffnen() {
-  dFensterZeichnen();
-  dFenster.classList.add("offen");
-  dFensterKnopf.setAttribute("aria-expanded", "true");
-  // Tastatur und Sprachausgabe: auf den gewaehlten Eintrag
-  (dFensterListe.querySelector(".an") || dFensterListe.firstElementChild)?.focus({ preventScroll: true });
-}
-function dFensterSchliessen(fokus) {
-  if (!dFenster.classList.contains("offen")) return;
-  dFenster.classList.remove("offen");
-  dFensterKnopf.setAttribute("aria-expanded", "false");
-  if (fokus) dFensterKnopf.focus({ preventScroll: true });
-}
-dFensterKnopf.addEventListener("click", dFensterOeffnen);
-dFenster.addEventListener("click", e => {
-  if (e.target.closest(".d-fenster-schleier")) return dFensterSchliessen(true);
-  const b = e.target.closest(".d-nav[data-f]");
-  if (!b) return;
-  dWaehle("todos", b.dataset.f);
-  dFensterSchliessen(false);
-});
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && dFenster.classList.contains("offen")) dFensterSchliessen(true);
-});
-// Wischen nach links schliesst - wie in der Claude-App.
-let dFensterX = null, dFensterY = null;
-dFenster.addEventListener("touchstart", e => { dFensterX = e.touches[0].clientX; dFensterY = e.touches[0].clientY; }, { passive: true });
-dFenster.addEventListener("touchend", e => {
-  if (dFensterX === null) return;
-  const dx = e.changedTouches[0].clientX - dFensterX;
-  const dy = e.changedTouches[0].clientY - dFensterY;
-  dFensterX = null;
-  if (dx < -50 && Math.abs(dx) > Math.abs(dy) * 1.5) dFensterSchliessen(true);
-}, { passive: true });
-
 // Ein Eintrag der Seitenleiste: Ansicht + Filter setzen.
 function dWaehle(ansicht, filter) {
   if (filter) {
@@ -609,7 +548,6 @@ function dNachTagOben() {
   dUeberZeichnen();
   dMatrixZeichnen();
   dSeiteZeichnen();
-  if (dFenster.classList.contains("offen")) dFensterZeichnen();   // Zahlen nachziehen, solange es offen ist
   dAktualisieren();      // die Seitenleiste ist neu - gewaehlten Eintrag markieren
   dGeschafftPlatzieren();
   // Detailfenster (bearbeiten.js): gewaehlte Zeile markieren, Felder nachziehen.

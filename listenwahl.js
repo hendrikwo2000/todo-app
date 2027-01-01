@@ -161,6 +161,9 @@ function lwNeuHtml() {
     + `</span></button>`;
 }
 
+// Nur am Handy und nur, wenn man waehlt (nicht beim Bearbeiten der Listen).
+function lwMitAnsicht() { return dKlein() && !lwBearb && !lwNurBearb; }
+
 function lwInhaltHtml() {
   const zeilen = listen.map(lwZeile).join("");
   // Kopf wie in den anderen Blaettern: ✕ links, Titel mittig, rechts Stift oder ✓.
@@ -168,15 +171,25 @@ function lwInhaltHtml() {
     ? `<button type="button" class="kopf-rund kopf-ok" aria-label="Fertig" title="Fertig" data-a="bearb-ende">${BLATT_HAKEN}</button>`
     : `<button type="button" class="kopf-rund" aria-label="Bearbeiten" title="Bearbeiten" data-a="bearb">${symbolSvg("stift")}</button>`;
   const kopf = `<div class="blatt-kopf"><div class="blatt-links"><button type="button" class="kopf-rund kopf-abbrechen" aria-label="Schließen" data-a="zu">${BLATT_KREUZ}</button></div>`
-    + `<span class="blatt-titel">${lwBearb ? "Listen bearbeiten" : "Liste wählen"}</span>`
+    + `<span class="blatt-titel">${lwBearb ? "Listen bearbeiten" : lwMitAnsicht() ? "ToDos" : "Liste wählen"}</span>`
     + `<div class="blatt-rechts">${rechts}</div></div>`;
-  return `${kopf}<div class="lw-karte lw-liste">${zeilen}</div><div class="lw-karte">${lwNeuHtml()}</div>`;
+  // Am Handy hinter dem Titel (seit 01.01.2027): Liste | Matrix und die Bereiche
+  // ueber den Listen. Die Bereichszeilen haengt lwAnsichtFuellen ein.
+  let ansicht = "";
+  if (lwMitAnsicht()) {
+    const jetzt = window.dAnsichtJetzt();
+    const knopf = (a, text) => `<button type="button" class="anlegen-reiter-knopf" role="tab" aria-selected="${jetzt === a}" data-a="ansicht" data-id="${a}">${text}</button>`;
+    ansicht = `<div class="anlegen-reiter lw-ansicht" role="tablist" aria-label="Darstellung" data-schalter="todos">${knopf("todos", "Liste")}${knopf("matrix", "Matrix")}</div>`
+      + `<h2 class="lw-gruppe">Bereiche</h2><div class="lw-karte lw-bereiche"></div><h2 class="lw-gruppe">Listen</h2>`;
+  }
+  return `${kopf}${ansicht}<div class="lw-karte lw-liste">${zeilen}</div><div class="lw-karte">${lwNeuHtml()}</div>`;
 }
 
 function lwZeichnen() {
   if (!lwHuelle) return;
   const inhalt = lwHuelle.querySelector(".lw-inhalt");
   inhalt.innerHTML = lwInhaltHtml();
+  inhalt.querySelector(".lw-bereiche")?.append(...window.dBereichsZeilen());
   // Am Handy sitzt der Kopf wie in den anderen Blaettern direkt im Kasten:
   // so bleibt er beim Scrollen stehen und traegt den Griff.
   const kopf = inhalt.querySelector(":scope > .blatt-kopf");
@@ -249,6 +262,8 @@ async function lwKlick(e) {
       lwBearb = false; lwMenue = lwUmb = lwLoesch = null;
       break;
     case "detail": if (b) listeBlatt(b); return;
+    case "ansicht": lwSchliessen(); dWaehle(id); return;
+    case "bereich": lwSchliessen(); dWaehle("todos", id); return;
     case "liste":
       if (b && b.id !== aktiveListe) wechsleListe(b.id);
       lwSchliessen();

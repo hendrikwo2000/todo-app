@@ -7530,8 +7530,8 @@ body.verwaltung .admin-popup.vw-unten .admin-popup-box {
 /* Offenes Fenster oder Schublade: die Seite dahinter steht still. Am PC/iPad
    (d-gross) stehen manche Fenster als Spalte daneben - dort scrollt sie weiter.
    Den Rest (iOS) macht der touchmove-Waechter in navigation.js. */
-html:not(.d-gross):has(.d-fenster.offen, .admin-popup:not([hidden]), .kal-popup:not([hidden]), .lw-huelle),
-html:not(.d-gross):has(.d-fenster.offen, .admin-popup:not([hidden]), .kal-popup:not([hidden]), .lw-huelle) body { overflow: hidden; }
+html:not(.d-gross):has(.admin-popup:not([hidden]), .kal-popup:not([hidden]), .lw-huelle),
+html:not(.d-gross):has(.admin-popup:not([hidden]), .kal-popup:not([hidden]), .lw-huelle) body { overflow: hidden; }
 
 /* Termin: Titelzeile in Ansicht und Bearbeiten gleich hoch, damit Titel und
    Farbpunkt beim Wechsel nicht rutschen. */

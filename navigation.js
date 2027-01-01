@@ -78,7 +78,7 @@ document.addEventListener("click", e => {
 // scrollen kann. Alles andere (Schleier, Fenster ohne Ueberlaenge, Liste am
 // Anschlag) wird verworfen - overflow: hidden und overscroll-behavior reichen
 // Safari dafuer nicht.
-const FENSTER = ".d-fenster.offen, .admin-popup:not([hidden]), .kal-popup:not([hidden]), .lw-huelle";
+const FENSTER = ".admin-popup:not([hidden]), .kal-popup:not([hidden]), .lw-huelle";
 // Was als Spalte NEBEN der Liste steht (PC/iPad), sperrt nichts.
 function fensterSperrt(f) {
   if (f.matches(".d-detail")) return false;

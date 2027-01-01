@@ -785,41 +785,6 @@ html:root .tag-oben .kal-gruppe {
 html:root .tag-oben .kal-gruppe-anzahl { font-size: 15px; font-weight: 500; color: var(--muted); }
 html:root .tag-gruppe { box-shadow: none !important; border-radius: 12px !important; }
 
-/* ====================================================================
-   Bereichsfenster am Handy (18.12.2026): statt der Chip-Reihe oben in ToDos ein
-   Fenster von links (wie in der Claude-App), geoeffnet vom Knopf links neben dem
-   Titel. Inhalt: "Alle ToDos" und die Bereiche - dieselben Zeilen (.d-nav) wie die
-   Seitenleiste am PC. ansichten.js: dFensterZeichnen.
-   Sichtbarkeit per visibility statt [hidden]: so kann es ausgleiten, und die
-   hidden-CSS-Falle (eigene display-Regel schlaegt [hidden]) gibt es gar nicht erst.
-   ==================================================================== */
-.d-fenster-knopf {
-  display: inline-grid; place-items: center; align-self: center; flex: none;
-  width: 40px; height: 40px; margin: 0 -2px 0 -8px; padding: 0;
-  border: 0; border-radius: 50%; background: none; color: var(--muted);
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.d-fenster-knopf svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.d-fenster-knopf[aria-expanded="true"] { color: var(--accent); }
-.d-fenster {
-  position: fixed; inset: 0; z-index: 90;   /* ueber der Leiste (58), unter Sperre (100) und Listenwahl (109/110) */
-  visibility: hidden; transition: visibility 0s linear .3s;
-}
-.d-fenster.offen { visibility: visible; transition-delay: 0s; }
-.d-fenster-schleier { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; transition: opacity .3s; touch-action: none; }
-.d-fenster.offen .d-fenster-schleier { opacity: 1; }
-.d-fenster-blatt {
-  position: absolute; top: 0; bottom: 0; left: 0; width: min(82vw, 320px); overflow-y: auto; overscroll-behavior: contain;
-  padding: max(22px, var(--oben)) 12px calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left));
-  background: var(--bg); box-shadow: 8px 0 40px rgba(0, 0, 0, .2);
-  transform: translateX(-104%); transition: transform .3s cubic-bezier(.2, .8, .2, 1);
-}
-.d-fenster.offen .d-fenster-blatt { transform: none; }
-.d-fenster .d-gruppe { padding-top: 6px; }
-.d-fenster .d-nav { min-height: 44px; font-size: 16.5px; }
-/* Ab 700 px gibt es die Seitenleiste - dann weder Knopf noch Fenster. */
-html:not(.d-klein) .d-fenster, html:not(.d-klein) .d-fenster-knopf { display: none !important; }
-@media (prefers-reduced-motion: reduce) { .d-fenster, .d-fenster-schleier, .d-fenster-blatt { transition: none; } }
 /* ===== Zeitleiste fuer heute (seit 18.12.2026, Entwurf C + Balken aus B) =====
    kalender.js baueZeitleiste/fuelleZeitleiste/baueAlsNaechstes. Spalten: Uhrzeit | Punkt+Linie | Text. */
 .tag-gruppe:has(> .zl) { --zl-grund: var(--row); }
@@ -1905,8 +1870,12 @@ html:root .schieb-knopf, html:root .google-btn { color: var(--blau-text) !import
 .wichtig-stern { color: #f5a300; }
 .wichtig-zeile { cursor: pointer; }
 .wichtig-zeile .kal-schalter { margin-left: auto; }
-.d-felder, .d-umschalter { display: none; }
-html.d-klein.d-todos .d-umschalter, html.d-klein.d-matrix .d-umschalter { display: flex; margin: 12px 0 0; }
+.d-felder { display: none; }
+/* Titel-Menue am Handy: Liste | Matrix, Bereiche, Listen */
+.lw-ansicht { margin-bottom: 12px; }
+.lw-gruppe { margin: 0 6px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.lw-bereiche { padding: 4px; }
+.lw-bereiche .d-nav { width: 100%; min-height: 44px; font-size: 16.5px; }
 html.d-matrix .d-felder { display: grid; gap: 18px; margin-top: 16px; }
 html.d-gross.d-matrix .d-felder { grid-template-columns: 1fr 1fr; gap: 24px; }
 html.d-matrix #board, html.d-matrix .d-datum, html.d-matrix .d-woche, html.d-matrix #tagOben { display: none !important; }
@@ -1917,3 +1886,6 @@ html.d-matrix #board, html.d-matrix .d-datum, html.d-matrix .d-woche, html.d-mat
 .d-feld .tag-gruppe { flex: 1; }
 .d-feld-leer { margin: 0; padding: 14px; color: var(--muted); font-size: 14px; }
 html:root #dMatrix .kal-faellig.rot { color: var(--rot-text) !important; font-weight: 500; }
+#dMatrix .kal-todo-zeile { flex-wrap: wrap; }
+#dMatrix .kal-todo-zeile > .kal-eintrag { flex: 1 1 0; width: auto; }
+#dMatrix .unterpunkte-huelle { flex: 0 0 100%; box-sizing: border-box; margin-top: -4px; padding: 0 12px 8px 38px; }

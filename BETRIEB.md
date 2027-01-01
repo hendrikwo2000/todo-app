@@ -693,16 +693,13 @@ zustande. Zusätzlich zur Bot-Prüfung gilt höchstens ein Eintrag pro Minute
 
 Seit 01.01.2027. Eisenhower in vier Feldern (`dMatrixZeichnen` in `ansichten.js`): Sofort machen, Einplanen, Kurz erledigen, Irgendwann. **Wichtig** setzt man selbst (Schalter-Zeile im Neu- und Bearbeiten-Fenster, Spalte `todos.wichtig`), **eilig** ergibt sich aus dem Datum (`D_EILIG_TAGE`: überfällig oder in höchstens 3 Tagen; die rote Markierung `isUrgent` bleibt bei morgen). Nur die offenen ToDos der aktiven Liste, ohne Bereichsfilter. Die Reihenfolge der normalen Listen und „Heute“ ändert der Stern bewusst nicht.
 
-- Handy: Umschalter Liste | Matrix unter dem Titel in ToDos (`#dUmschalter`). PC/iPad: Eintrag in der Seitenleiste. `dAnsicht` hat dafür den Wert `matrix`.
+- Handy: Liste | Matrix im Titel-Menü (siehe unten). PC/iPad: Eintrag in der Seitenleiste. `dAnsicht` hat dafür den Wert `matrix`.
 - Fehlt beim Speichern das Feld `wichtig` (alte App aus dem Cache), behält die API den gespeicherten Wert.
 - Die Klasse `d-matrix` gehört an `<html>`; der Behälter heißt `.d-felder` (gleicher Name blendet die ganze Seite aus).
 
-### Bereichsfenster am Handy
+### Titel-Menü am Handy
 
-Unter „ToDos“ öffnet der Knopf links vom Titel ein Fenster von links (`#dFenster`, Logik `dFensterZeichnen` / `dFensterOeffnen` / `dFensterSchliessen` in `ansichten.js`): „Alle ToDos“ und alle Bereiche der aktiven Liste mit Farbpunkt, Zahl und rotem Punkt bei Überfälligem.
-
-- **Zu geht es** per Tipp auf den Schleier, Wischen nach links, Escape, Wahl eines Eintrags oder Wechsel der Ansicht. Wischen vom linken Rand zum **Öffnen** gibt es bewusst nicht (Kollision mit der Zurück-Geste von Safari).
-- Die Sichtbarkeit läuft über `visibility` und die Klasse `.offen`, nicht über `[hidden]`: So gleitet es auch wieder hinaus.
+Seit 01.01.2027: ein Tipp auf den Titel in „ToDos“ öffnet ein Blatt mit Liste | Matrix, den Bereichen der aktiven Liste (`dBereichsZeilen` in `ansichten.js`) und den Listen (`listenwahl.js`). Das Fenster von links und der Knopf neben dem Titel sind entfallen. Beim Bearbeiten der Listen und aus den Einstellungen stehen nur die Listen da.
 
 ### Karte: Tippen, Wischen, Werkzeuge
 
