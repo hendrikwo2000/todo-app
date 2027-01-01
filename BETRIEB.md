@@ -34,7 +34,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v225`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v226`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 

@@ -4474,7 +4474,18 @@ for (const b of einKnoepfe) b.addEventListener("click", () => {
 // Am Handy haengt "Listen" an listenwahl.js (eigenes Blatt).
 document.getElementById("listenZeile").addEventListener("click", () => { if (!amHandyBlatt()) zeigeEinAnsicht("listen"); });
 document.getElementById("gewZeile").addEventListener("click", () => zeigeEinAnsicht("gewohnheiten"));
-document.getElementById("kontoZeile").addEventListener("click", () => zeigeEinAnsicht("konto"));
+document.getElementById("kontoZeile").addEventListener("click", () => {
+  // Wer gerade die Mailadresse markiert hat, will kopieren - nicht ins Konto.
+  const markiert = window.getSelection();
+  if (String(markiert) && document.getElementById("kontoKopfMail").contains(markiert.anchorNode)) return;
+  zeigeEinAnsicht("konto");
+});
+// Als div (siehe design-d.css) braucht die Zeile Enter und Leertaste von Hand.
+document.getElementById("kontoZeile").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  zeigeEinAnsicht("konto");
+});
 document.getElementById("googleAbschnitt").addEventListener("click", () => zeigeEinAnsicht("google"));
 document.getElementById("appAbschnitt").addEventListener("click", () => zeigeEinAnsicht("app"));
 document.getElementById("neueListe").addEventListener("click", neueListeAnlegen);

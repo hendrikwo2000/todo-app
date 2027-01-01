@@ -1377,6 +1377,10 @@ html:root #tagOben .fok-oben-kopf .fok-oben-gruppe { width: auto; flex: 1; min-w
 .konto-kopf-zeile { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .konto-kopf-name, .konto-kopf-mail { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .konto-kopf-mail { font-size: 13px; font-weight: 400; color: var(--muted); }
+/* Die Adresse laesst sich markieren und kopieren. Deshalb ist die Zeile ein div mit role=button -
+   in einem echten <button> laesst der Browser nichts markieren. */
+div.ein-zeile-knopf { box-sizing: border-box; }
+.konto-kopf-mail { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; cursor: text; align-self: flex-start; max-width: 100%; }
 .ein-kopf-konto .pille { margin-left: 0; }   /* die Admin-Pille steht neben dem Namen, die Mailadresse bekommt die ganze Breite darunter */
 
 /* Aufgeklappt: die Listen laufen ueber die ganze Breite (der Einzug fuer die Symbol-Kacheln entfaellt). */
