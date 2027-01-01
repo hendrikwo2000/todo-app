@@ -64,10 +64,14 @@ html.d-handy .kopf-knopf:not([hidden]) {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* Neu sitzt am Handy in der Leiste; die Uhr erscheint oben nur, solange sie laeuft. */
-html.d-handy .kopf-knoepfe .neu-knopf,
-html.d-handy .kopf-knoepfe .timer-knopf:not(.laeuft) { display: none !important; }
-html.d-handy .kopf-knoepfe .timer-knopf.laeuft { color: var(--accent); font-variant-numeric: tabular-nums; }
+/* Neu sitzt am Handy in der Leiste; oben rechts steht die Uhr, laufend als blaue Kapsel mit der Zeit. */
+html.d-handy .kopf-knoepfe .neu-knopf { display: none !important; }
+html.d-handy .kopf-knoepfe .timer-knopf.laeuft {
+  height: 34px; margin: 5px 8px 5px 0; padding: 0 12px 0 9px;
+  background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); font-variant-numeric: tabular-nums;
+}
+/* Ohne Lauf ist die Zeit leer - kein Abstand neben dem Symbol. */
+html.d-handy .kopf-knopf .timer-zeit:empty { display: none; }
 
 /* ---------- Unter dem Titel: Datum, Wochenstreifen, Chips ---------- */
 .d-kopf[hidden] { display: none; }
@@ -109,13 +113,17 @@ html.d-heute #board, html.d-heute #ohneBereichZone { display: none !important; }
 html.d-heute #tagOben .kal-liste-kopf { display: none; }
 html.d-heute #tagOben { margin-top: 6px; }
 
-/* ---------- Leiste: Heute | ToDos | Kalender | Neu, flach am Rand ---------- */
-html.d-handy .fusszeile .timer-knopf,
-html.d-handy .fusszeile .ein-knopf { display: none !important; }
+/* ---------- Leiste: Heute | ToDos | Neu | Kalender | Konto, flach am Rand ---------- */
+html.d-handy .fusszeile .timer-knopf { display: none !important; }
 html.d-handy .fuss-heute { order: 0; }
 html.d-handy .fuss-ansicht[data-ansicht="liste"] { order: 1; }
-html.d-handy .fuss-ansicht[data-ansicht="kalender"] { order: 2; }
-html.d-handy #fussPlus { order: 3; }
+html.d-handy #fussPlus { order: 2; }
+html.d-handy .fuss-ansicht[data-ansicht="kalender"] { order: 3; }
+html.d-handy .fusszeile .ein-knopf { order: 4; }
+html.d-handy .fuss-avatar { width: 24px; height: 24px; font-size: 10px; }
+/* Sind die Einstellungen offen, ist nur "Konto" blau - nicht zugleich der Reiter darunter. */
+html.d-handy body:has(:is(#einstellungenPopup, #gewFenster, #hilfeFenster):not([hidden])) .fuss-knopf[aria-pressed="true"]:not(.ein-knopf) { color: var(--muted) !important; }
+html.d-handy body:has(:is(#einstellungenPopup, #gewFenster, #hilfeFenster):not([hidden])) .fuss-avatar { outline: 2px solid var(--accent); outline-offset: 1.5px; }
 
 html.d-handy .fusszeile.unten:not([hidden]) {
   left: 0 !important;
@@ -144,7 +152,7 @@ html.d-handy .fuss-knopf[aria-pressed="true"] .fuss-symbol svg { stroke-width: 2
 /* Dunkel: ToDos und Kalender nehmen das hellere Blau (style.css, --akzent-auf-glas),
    "Heute" hing noch am normalen - beim Umschalten sprang die Farbe. */
 html.d-handy[data-theme="dark"] .fuss-heute[aria-pressed="true"] { color: var(--akzent-auf-glas); }
-/* Neu: einfacher blauer Kreis, ohne Beschriftung (der Name steht weiter als
+/* Neu: zartblauer Kreis (seit 01.01.2027), ohne Beschriftung (der Name steht weiter als
    title und fuer Screenreader am Knopf). */
 html.d-handy #fussPlus { color: var(--accent); }
 html.d-handy #fussPlus .fuss-text {
@@ -153,7 +161,7 @@ html.d-handy #fussPlus .fuss-text {
 }
 html.d-handy #fussPlus .fuss-symbol {
   width: 36px; height: 36px; border-radius: 50%;
-  background: var(--accent) !important; color: #fff !important;
+  background: color-mix(in srgb, var(--accent) 20%, transparent) !important; color: var(--accent) !important;
   display: grid; place-items: center;
 }
 html.d-handy #fussPlus .fuss-symbol svg { width: 22px; height: 22px; stroke-width: 2.4; }
@@ -265,9 +273,6 @@ html.d-ueber .d-datum, html.d-ueber .d-woche, html.d-ueber #tagOben { display: n
 html.d-gross .kalender { left: var(--d-seite-b) !important; width: auto !important; right: 0 !important; }
 
 /* Zahnrad im Kopf des Kalenders: nur am Handy (an der Seitenleiste steht es unten links) */
-.d-kal-zahnrad { display: none !important; }
-html.d-klein .d-kal-zahnrad:not([hidden]) { display: grid !important; place-items: center; color: var(--muted); }
-.d-kal-zahnrad svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ====================================================================
    Etappe 3 (09.12.2026): Detailfenster rechts am PC und iPad (ab 700 px).
@@ -1436,7 +1441,6 @@ html.d-klein .kal-kopf {
   padding-left: calc(max(26px, env(safe-area-inset-left)) - max(14px, env(safe-area-inset-left)));
   min-height: calc(var(--kopf-oben) + 44px);
 }
-html.d-klein .d-kal-zahnrad:not([hidden]) svg { width: 24px; height: 24px; }   /* wie das Zahnrad bei Heute */
 /* Mit dem breiteren Zahnrad und dem Rand bei 26 px wurde der Monat knapp ("Dezember ..." bei 375 px).
    Das Zahnrad ist 44 px breit, sein Symbol 24: links daneben ist Luft, in die "Heute" und der Filter
    ruecken duerfen. Das Zahnrad selbst rueckte am 20.12.2026 abends um 8 px an "Heute" heran (margin-left
@@ -1447,10 +1451,6 @@ html.d-klein .d-kal-zahnrad:not([hidden]) svg { width: 24px; height: 24px; }   /
   /* Gleiche Buchstabenabstaende wie der Titel bei Heute (-.02em): wirkt gleich und spart rund 10 px,
      damit auch "September 2026" bei 375 px ohne Auslassungspunkte passt. */
   html.d-klein .kal-monat { letter-spacing: -.02em; }
-}
-html.d-klein .d-kal-zahnrad:not([hidden]) {
-  width: 44px; height: 44px;
-  margin-right: calc(max(26px, env(safe-area-inset-right)) - 8px - max(14px, env(safe-area-inset-right)));
 }
 
 /* ====================================================================

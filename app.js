@@ -1219,6 +1219,10 @@ function zeichneKontoKopf() {
   seite.textContent = kreis.textContent;
   seite.style.background = kreis.style.background;
   document.getElementById("seiteKontoName").textContent = eigenerName || "Konto";
+  // Und im Feld "Konto" der Leiste am Handy.
+  const leiste = document.querySelector(".fuss-avatar");
+  leiste.textContent = kreis.textContent;
+  leiste.style.background = kreis.style.background;
 }
 
 function oeffneEinstellungen() {

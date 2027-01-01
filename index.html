@@ -116,12 +116,6 @@
         <button type="button" class="kopf-knopf neu-knopf" title="Neu anlegen" aria-label="Neu anlegen" aria-haspopup="dialog" hidden>
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-        <button type="button" class="kopf-knopf ein-knopf kopf-zahnrad-app" title="Einstellungen" aria-label="Einstellungen" hidden>
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-            <path d="M10.21 4.82 L10.58 2.51 L13.42 2.51 L13.79 4.82 L15.81 5.66 L17.71 4.28 L19.72 6.29 L18.34 8.19 L19.18 10.21 L21.49 10.58 L21.49 13.42 L19.18 13.79 L18.34 15.81 L19.72 17.71 L17.71 19.72 L15.81 18.34 L13.79 19.18 L13.42 21.49 L10.58 21.49 L10.21 19.18 L8.19 18.34 L6.29 19.72 L4.28 17.71 L5.66 15.81 L4.82 13.79 L2.51 13.42 L2.51 10.58 L4.82 10.21 L5.66 8.19 L4.28 6.29 L6.29 4.28 L8.19 5.66 Z"/>
-            <circle cx="12" cy="12" r="3.2"/>
-          </svg>
-        </button>
       </div>
     </header>
 
@@ -256,11 +250,8 @@
       <span class="fuss-text">Neu</span>
     </button>
     <button type="button" class="fuss-knopf ein-knopf" title="Einstellungen" hidden>
-      <span class="fuss-symbol"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-        <path d="M10.21 4.82 L10.58 2.51 L13.42 2.51 L13.79 4.82 L15.81 5.66 L17.71 4.28 L19.72 6.29 L18.34 8.19 L19.18 10.21 L21.49 10.58 L21.49 13.42 L19.18 13.79 L18.34 15.81 L19.72 17.71 L17.71 19.72 L15.81 18.34 L13.79 19.18 L13.42 21.49 L10.58 21.49 L10.21 19.18 L8.19 18.34 L6.29 19.72 L4.28 17.71 L5.66 15.81 L4.82 13.79 L2.51 13.42 L2.51 10.58 L4.82 10.21 L5.66 8.19 L4.28 6.29 L6.29 4.28 L8.19 5.66 Z"/>
-        <circle cx="12" cy="12" r="3.2"/>
-      </svg></span>
-      <span class="fuss-text">Einstellungen</span>
+      <span class="fuss-symbol"><span class="konto-avatar fuss-avatar" aria-hidden="true"></span></span>
+      <span class="fuss-text">Konto</span>
     </button>
   </nav>
 
@@ -478,9 +469,6 @@
            Kopf und Raster. Steht deshalb IM Kopf: der ist der Bezugsrahmen
            fuer die Position. -->
       <div id="kalFilter" class="kal-filter" role="menu" aria-label="Quellen" hidden></div>
-      <!-- Zahnrad im Kalender-Reiter am Handy (Entwurf D, 09.12.2026): die
-           Einstellungen stehen dort oben rechts, nicht in der Leiste. -->
-      <button type="button" class="kal-pfeil d-kal-zahnrad ein-knopf" title="Einstellungen" aria-label="Einstellungen" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.21 4.82 L10.58 2.51 L13.42 2.51 L13.79 4.82 L15.81 5.66 L17.71 4.28 L19.72 6.29 L18.34 8.19 L19.18 10.21 L21.49 10.58 L21.49 13.42 L19.18 13.79 L18.34 15.81 L19.72 17.71 L17.71 19.72 L15.81 18.34 L13.79 19.18 L13.42 21.49 L10.58 21.49 L10.21 19.18 L8.19 18.34 L6.29 19.72 L4.28 17.71 L5.66 15.81 L4.82 13.79 L2.51 13.42 L2.51 10.58 L4.82 10.21 L5.66 8.19 L4.28 6.29 L6.29 4.28 L8.19 5.66 Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     </div>
 
     <div id="kalWochentage" class="kal-wochentage"></div>
@@ -1333,9 +1321,9 @@
               <ul>
                 <li>Bei Gewohnheiten mit Zielmenge zählst du mit − und ＋.</li>
                 <li><b>Flamme:</b> Unter Einstellungen › Gewohnheiten › „Flamme zählt“ wählst du <i>Insgesamt</i> (alle erledigten Tage, ein ausgelassener Tag kostet nichts) oder <i>In Reihe</i> (Tage am Stück, ein ausgelassener Tag setzt sie auf null).</li>
-                <li><b>Fokus-Bildschirm:</b> zeigt die laufende Zeit, das ToDo mit Notiz und Unterpunkten, dazu „Stoppen“ und „Erledigt“. Ausgeblendet läuft die Uhr weiter; ein Tipp auf die Zeit <span class="ohne-fuss">neben dem ＋</span><span class="mit-fuss">unten</span> holt ihn zurück.</li>
+                <li><b>Fokus-Bildschirm:</b> zeigt die laufende Zeit, das ToDo mit Notiz und Unterpunkten, dazu „Stoppen“ und „Erledigt“. Ausgeblendet läuft die Uhr weiter; ein Tipp auf die Zeit <span class="ohne-fuss">neben dem ＋</span><span class="mit-fuss">oben rechts</span> holt ihn zurück.</li>
                 <li><b>Startest du ein anderes ToDo</b>, während die Uhr läuft, bleibt die bisherige Zeit beim alten, ab jetzt zählt das neue. Am Rechner kannst du die Uhr auch auf eine Karte ziehen.</li>
-                <li><b>Ohne ToDo</b> startest du über die Uhr <span class="ohne-fuss">neben dem ＋</span><span class="mit-fuss">unten</span>. Hakst du das ToDo ab, stoppt die Uhr. Vergessenes trägst du über „Zeit nachtragen“ nach (im Fenster der Uhr oder unter Einstellungen › Zeit).</li>
+                <li><b>Ohne ToDo</b> startest du über die Uhr <span class="ohne-fuss">neben dem ＋</span><span class="mit-fuss">oben rechts</span>. Hakst du das ToDo ab, stoppt die Uhr. Vergessenes trägst du über „Zeit nachtragen“ nach (im Fenster der Uhr oder unter Einstellungen › Zeit).</li>
                 <li><b>Verlauf:</b> Alle Gewohnheiten stehen untereinander, je mit einem Monatskalender, auch die, die heute nicht dran sind. Ein Tipp auf einen Tag hakt ihn ab oder öffnet ihn wieder, „Rückgängig“ steht danach unten. Bei Zielmengen trägst du die Zahl ein. Daneben steht der Reiter Statistik.</li>
                 <li>Den Verlauf öffnest du auch über Einstellungen › Gewohnheiten › „Verlauf &amp; Statistik“.</li>
                 <li>Die Zeiterfassung (samt Uhr an den ToDos) und die Gewohnheiten lassen sich unter Einstellungen mit „Anzeige“ ausblenden.</li>

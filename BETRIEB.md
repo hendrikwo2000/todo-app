@@ -34,7 +34,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v224`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v225`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -682,7 +682,7 @@ zustande. Zusätzlich zur Bot-Prüfung gilt höchstens ein Eintrag pro Minute
 
 ### Ansichten und Navigation
 
-- **Handy** (`html.d-klein`): Leiste unten mit Heute | ToDos | Kalender | Neu. Zeit und Einstellungen sind dort ausgeblendet, oben rechts stehen dafür das Zahnrad und, solange sie läuft, die Uhr (`.kopf-knoepfe`; im Kalender `.d-kal-zahnrad`).
+- **Handy** (`html.d-klein`): Leiste unten mit Heute | ToDos | Neu (zartblauer Kreis, mittig) | Kalender | Konto (Initialen, öffnet die Einstellungen), seit 01.01.2027. Oben rechts steht die Uhr, laufend als Kapsel mit der Zeit (`.kopf-knoepfe`). Kein Zahnrad mehr, auch nicht im Kalender; Zeit ist in der Leiste ausgeblendet, damit das ＋ mittig bleibt.
 - **PC und iPad** (`html.d-gross`): Seitenleiste `#dSeite` statt Leiste: Heute, Überfällig, Kalender, Alle ToDos, je Bereich ein Eintrag, Zeit; ganz oben „＋ Neu“, unten Initialen-Kreis mit Namen (`.d-konto`, öffnet die Einstellungen, seit 01.01.2027). Die Knöpfe werden beim Laden über `.timer-knopf` / `.neu-knopf` / `.ein-knopf` eingesammelt und stehen deshalb fest im HTML.
 - `dAnsicht` ist `heute`, `todos` oder `ueber` (gemerkt in localStorage), dazu `dFilter` (`alle` oder Bereichs-ID). Der Kalender ist kein Wert davon, sondern die Klasse `kal-ansicht` aus `kalender.js`. `ansichten.js` umwickelt `render()` aus `app.js`, damit Seitenleiste und Zahlen nach jeder Änderung stimmen.
 - Der Filter wirkt über ein eigenes `<style id="dFilterStil">`, weil `render()` die Spalten jedes Mal neu baut. `dFilterPruefen()` stellt auf „alle“ zurück, wenn der gewählte Bereich nicht mehr da ist.
