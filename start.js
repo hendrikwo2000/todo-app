@@ -269,8 +269,7 @@ function zeigeHinweisAm(ziel, text, opt = {}) {
   const mitteX = r.left + r.width / 2, mitteY = r.top + r.height / 2;
   const klemme = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
   let platz, links, oben;
-  // Neu und Zahnrad stehen unten in der Seitenleiste Seite an Seite: rechts daneben laege die
-  // Blase auf dem Nachbarn, also darueber.
+  // Das Konto steht ganz unten in der Seitenleiste: die Blase kommt darueber.
   if (breite >= 700 && mitteX < 300 && !ziel.closest(".d-fuss")) {
     platz = "rechts";
     links = r.right + ABSTAND;

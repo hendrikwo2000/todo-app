@@ -1214,6 +1214,11 @@ function zeichneKontoKopf() {
   kreis.style.background = avatarFarbe(eigeneNutzerId, eigeneFarbe);
   document.getElementById("kontoKopfName").textContent = eigenerName || "Konto";
   document.getElementById("kontoKopfMail").textContent = eigeneEmail;
+  // Dasselbe unten in der Seitenleiste (PC/iPad): der Eintrag oeffnet die Einstellungen.
+  const seite = document.getElementById("seiteAvatar");
+  seite.textContent = kreis.textContent;
+  seite.style.background = kreis.style.background;
+  document.getElementById("seiteKontoName").textContent = eigenerName || "Konto";
 }
 
 function oeffneEinstellungen() {

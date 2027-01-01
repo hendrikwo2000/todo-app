@@ -227,13 +227,15 @@ body:has(#fusszeile[hidden]) .d-seite { display: none !important; }
 .d-gruppe { margin: 0; padding: 20px 10px 6px; font-size: 13px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .d-fuss { margin-top: auto; padding-top: 14px; display: flex; align-items: center; gap: 4px; }
 .d-neu-knopf {
-  flex: 1; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px;
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; margin-bottom: 8px;
   border: 0; border-radius: 10px; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer;
 }
-.d-neu-knopf svg, .d-zahnrad svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.d-zahnrad { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 22px; background: none; color: var(--muted); cursor: pointer; }
-.d-zahnrad[hidden] { display: none; }
-@media (hover: hover) { .d-neu-knopf:hover { background: var(--accent-soft); } .d-zahnrad:hover { background: var(--hover); } }
+.d-neu-knopf svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.d-konto { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 15.5px; text-align: left; cursor: pointer; }
+.d-konto[hidden] { display: none; }
+.d-konto .konto-avatar { width: 30px; height: 30px; flex: none; font-size: 12.5px; }
+.d-konto-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .d-neu-knopf:hover { background: var(--accent-soft); } .d-konto:hover { background: var(--hover); } }
 
 /* Flaeche rechts der Seitenleiste */
 html.d-gross body { padding-left: var(--d-seite-b) !important; padding-right: 0 !important; }
@@ -1056,7 +1058,7 @@ html.d-gross #einstellungenPopup :is(.ein-kopfzeile, .ein-blaettern > div) {
 html.d-gross :is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster) .ein-blaettern { padding-bottom: 20px !important; }
 /* "Fertig" weg, sein Platz bleibt - der Titel steht wie vorher. */
 html.d-gross #einstellungenZu { visibility: hidden; }
-html.d-gross body:has(:is(#einstellungenPopup, #hilfeFenster):not([hidden])) .d-zahnrad { background: var(--chip); color: var(--accent); }
+html.d-gross body:has(:is(#einstellungenPopup, #hilfeFenster):not([hidden])) .d-konto { background: var(--chip); }
 /* Rechts ist fest Platz fuer das Seitenfenster: die Spalte steht immer gleich,
    egal ob dort gerade etwas offen ist (Hendrik: "es verrutscht alles"). */
 html.d-gross :is(#einstellungenPopup, #gewFenster, #zeitFenster, #hilfeFenster) { right: 400px; }

@@ -34,7 +34,7 @@ oder Telefonnummern hineinschreiben.
 | Live | `todo.it-wolf.org`, Pages-Projekt `todo-app`; **Push auf `main` ist sofort live** |
 | Datenbank | D1 `todo`, Bindung `DB` |
 | Technik | Reines HTML/CSS/JS, kein Build, kein `package.json`; Server: Pages Functions |
-| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v223`) |
+| Cache-Version | `CACHE_NAME` in `sw.js` (heute `todo-shell-v224`) |
 | Nachbarprojekt | `Claude-Code/Tageswerte` (`werte.it-wolf.org`, eigenes Repo) nutzt dieselbe D1 und Anmeldung |
 | Außerhalb des Repos | `ToDo/entwuerfe`, `ToDo/entwicklung`, `ToDo/archiv`, Google-Verifizierung (`ToDo/*.md`) |
 
@@ -85,7 +85,7 @@ Module):
 | `zeiterfassung.js` | Stoppuhr, Nachtragen, Statistik, CSV |
 | `geschafft.js`, `hilfe.js`, `start.js` | „Heute geschafft“, Hilfe, Erststart |
 | `anlegen.js`, `bearbeiten.js` | Fenster „Neu“ und „Bearbeiten“ |
-| `navigation.js` | Handy-Leiste, Seitenleiste, Zahnrad |
+| `navigation.js` | Handy-Leiste, Seitenleiste, Einstellungen-Knöpfe |
 | `blatt.js` | Handy-Fenster als Blatt von unten (drei Stufen) |
 | `ansichten.js` | Gerätestufen, Seitenleiste, Titel, Ansichten Heute/ToDos/Überfällig |
 | `listenwahl.js` | Listen wechseln und verwalten |
@@ -683,7 +683,7 @@ zustande. Zusätzlich zur Bot-Prüfung gilt höchstens ein Eintrag pro Minute
 ### Ansichten und Navigation
 
 - **Handy** (`html.d-klein`): Leiste unten mit Heute | ToDos | Kalender | Neu. Zeit und Einstellungen sind dort ausgeblendet, oben rechts stehen dafür das Zahnrad und, solange sie läuft, die Uhr (`.kopf-knoepfe`; im Kalender `.d-kal-zahnrad`).
-- **PC und iPad** (`html.d-gross`): Seitenleiste `#dSeite` statt Leiste: Heute, Überfällig, Kalender, Alle ToDos, je Bereich ein Eintrag, Zeit, unten Neu und Zahnrad. Die Knöpfe werden beim Laden über `.timer-knopf` / `.neu-knopf` / `.ein-knopf` eingesammelt und stehen deshalb fest im HTML.
+- **PC und iPad** (`html.d-gross`): Seitenleiste `#dSeite` statt Leiste: Heute, Überfällig, Kalender, Alle ToDos, je Bereich ein Eintrag, Zeit; ganz oben „＋ Neu“, unten Initialen-Kreis mit Namen (`.d-konto`, öffnet die Einstellungen, seit 01.01.2027). Die Knöpfe werden beim Laden über `.timer-knopf` / `.neu-knopf` / `.ein-knopf` eingesammelt und stehen deshalb fest im HTML.
 - `dAnsicht` ist `heute`, `todos` oder `ueber` (gemerkt in localStorage), dazu `dFilter` (`alle` oder Bereichs-ID). Der Kalender ist kein Wert davon, sondern die Klasse `kal-ansicht` aus `kalender.js`. `ansichten.js` umwickelt `render()` aus `app.js`, damit Seitenleiste und Zahlen nach jeder Änderung stimmen.
 - Der Filter wirkt über ein eigenes `<style id="dFilterStil">`, weil `render()` die Spalten jedes Mal neu baut. `dFilterPruefen()` stellt auf „alle“ zurück, wenn der gewählte Bereich nicht mehr da ist.
 - **„Alle ToDos“ ist am PC/iPad eine Spalte** (680 px, `uebersichtGross()` in `app.js`). Zwei Spalten hat Hendrik verworfen. „n erledigt“ steht im Bereichskopf, leere Bereiche sind Kopfzeilen am Ende mit ihrem ＋, erledigte ToDos ohne Bereich stehen zuletzt. Am Handy gibt es ein gemeinsames „Erledigt“, leere Bereiche rutschen ebenfalls nach unten.
@@ -1702,8 +1702,8 @@ Eine Zeile in den Einstellungen (`#hilfeOeffnen`), öffnet das Fenster
 - **Erst-Tipps:** NUR neue Konten (der Server meldet `neuesKonto`, app.js ruft `startNeuesKonto()`). `localStorage.tippsOffen` (per `kontoSchluessel`) ist ein Array der noch offenen Menuepunkte (heute, ueber, kalender, alle, zeit, neu, einstellungen). Ein Klick in der Einfangphase auf den Punkt (Seitenleiste, Kopfzeile, Handy-Leiste - Zuordnung in `TIPP_ORTE`) entfernt den Schluessel und zeigt kurz darauf die Sprechblase (siehe unten). Jeder Tipp kommt genau einmal. `logout()` raeumt `tippsOffen` (`startVergiss()`), sonst erbte das naechste Konto im selben Browser die Reste. Dauerhafte Tipp-Streifen hat Hendrik abgelehnt.
 - **Startkarte** (`start.js`): die Knoepfe tragen die Klassen ihrer Gegenstuecke: `btn primary` ("＋ ToDo anlegen", wie unter Alle ToDos), `btn google-btn` (wie im Kalender/in den Einstellungen, `GOOGLE_G_SVG` aus kalender.js), `btn` ("＋ Gewohnheit anlegen"), mittig untereinander unter "Zum Start" (CSS: design-d.css, `.startkarte`).
 - **Benutzt = weg:** `startBenutzt(art)` merkt die Art in `localStorage.startGenutzt` (pro Konto und Geraet, `kontoSchluessel`), `startFehlt()` laesst benutzte Arten weg, auch wenn nichts angelegt wurde. Zuruecksetzen: `startNeuesKonto()` (Server meldet neues/leer geraeumtes Konto) und `startVergiss()` (Abmelden, Konto/Daten loeschen via `leereKontoSpeicher()`).
-- **Ablauf:** ToDo -> `oeffneAnlegen()`, Gewohnheit -> `gewOeffneNeu()`; sobald das Fenster (`#anlegenPopup` / `#gewDialog`) wieder zu ist (MutationObserver auf `hidden`), kommt 0,4 s spaeter die Blase am echten Knopf (Neu bzw. Zahnrad) mit kurzem Aufleuchten. Kalender: echter Seitenwechsel zu Google, deshalb merkt `localStorage.startHinweis` die Blase fuer den Rueckweg (2,6 s nach dem Laden, am Zahnrad).
-- **Sprechblase** `zeigeHinweisAm(ziel, text, {leuchten, dauer})` (start.js, global): `position: fixed`, Platz rechts neben Menuepunkten der Seitenleiste, darueber (untere Haelfte und Fuss der Seitenleiste, weil Neu und Zahnrad dort nebeneinander stehen), sonst darunter; Pfeil per `--pfeil-x/-y`; 5,5 s oder naechster Tipp. Ist das Ziel nicht sichtbar, kommt der Text als Toast. Dunkel `#3a3a3c` (heller als die Seitenleiste, sonst verschwindet sie). Die Erst-Tipps nutzen dieselbe Blase direkt am angetippten Menuepunkt; alle anderen Meldungen (angelegt, Rueckgaengig ...) bleiben unten.
+- **Ablauf:** ToDo -> `oeffneAnlegen()`, Gewohnheit -> `gewOeffneNeu()`; sobald das Fenster (`#anlegenPopup` / `#gewDialog`) wieder zu ist (MutationObserver auf `hidden`), kommt 0,4 s spaeter die Blase am echten Knopf (Neu bzw. Einstellungen) mit kurzem Aufleuchten. Kalender: echter Seitenwechsel zu Google, deshalb merkt `localStorage.startHinweis` die Blase fuer den Rueckweg (2,6 s nach dem Laden, am Zahnrad).
+- **Sprechblase** `zeigeHinweisAm(ziel, text, {leuchten, dauer})` (start.js, global): `position: fixed`, Platz rechts neben Menuepunkten der Seitenleiste, darueber (untere Haelfte und Fuss der Seitenleiste), sonst darunter; Pfeil per `--pfeil-x/-y`; 5,5 s oder naechster Tipp. Ist das Ziel nicht sichtbar, kommt der Text als Toast. Dunkel `#3a3a3c` (heller als die Seitenleiste, sonst verschwindet sie). Die Erst-Tipps nutzen dieselbe Blase direkt am angetippten Menuepunkt; alle anderen Meldungen (angelegt, Rueckgaengig ...) bleiben unten.
 - **Falle beim Testen:** In der Browser-Pane laufen Uebergaenge und `requestAnimationFrame` nur, wenn ein Bild gezeichnet wird; `getComputedStyle(...).opacity` liest dort 0, obwohl die Blase im Screenshot voll da ist. Ausmessen deshalb mit `offsetWidth` (die Blase startet mit scale .96).
 
 ## Benachrichtigungen
